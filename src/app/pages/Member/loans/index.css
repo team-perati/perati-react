@@ -1,0 +1,16 @@
+.large-rows  {
+    font-size: 20px;
+    font-weight: bolder;
+}
+
+.large-columns {
+
+    font-size: 20px;
+    font-weight: bolder;
+}
+
+.large-columns .ant-table-thead {
+
+    font-size: 20px;
+    font-weight: bolder;
+}

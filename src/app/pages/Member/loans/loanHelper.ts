@@ -1,0 +1,257 @@
+import { randomId } from '../../utils'
+import { Frequency } from '../../../../domain/entities/SystemSettings'
+import { LoanPayment, LoanTerms } from '../../../../domain/entities/Loan'
+import moment from 'moment'
+
+export const isDue = (date: number | string, paymentDate?: number): boolean => {
+    const today = paymentDate ? moment.unix(paymentDate) : moment()
+    const dueDate = typeof date === 'number' ? moment.unix(date) : moment(date)
+
+    const daysElapse = today.diff(dueDate, 'days')
+    if (daysElapse === 0) {
+        return false
+    }
+    return today > dueDate
+}
+
+export const calculateDaysElapsed = (
+    date: number | string,
+    paymentDate?: number
+): number => {
+    let today = paymentDate ? moment.unix(paymentDate) : moment()
+    today = moment(today.format('MMMM DD YYYY'))
+
+    let dueDate = typeof date === 'number' ? moment.unix(date) : moment(date)
+    dueDate = moment(dueDate.format('MMMM DD YYYY'))
+    return today.diff(dueDate, 'days')
+}
+
+export const calculateInterest = (
+    remainingBalance: number,
+    compound: string,
+    interest: number,
+    amount: number,
+    due: number,
+    paymentDate?: number
+): number => {
+    const daysElapsed = calculateDaysElapsed(due, paymentDate)
+    if (daysElapsed <= 0) {
+        return 0
+    }
+    let interestPay = 0
+    const interestRate = interest / 100
+    if (compound === 'fix') {
+        interestPay = interestRate * amount
+    }
+    if (compound === 'continuous') {
+        interestPay = remainingBalance * interestRate
+    }
+    return interestPay || 0
+}
+
+export const calculateTotalPayments = (loanTerms: {
+    termYears: number
+    termMonths: number
+    payback: Frequency
+    compound: string
+}) => {
+    const { termYears, termMonths, payback } = loanTerms
+    const monthsToPay = termYears * 12 + termMonths
+    if (payback.toLowerCase() === 'weekly') {
+        return monthsToPay * 4
+    }
+    if (payback.toLowerCase() === 'yearly') {
+        return monthsToPay / 12
+    }
+    return monthsToPay
+}
+
+export const calculateInterestPayment = (
+    amount: number,
+    interest: number,
+    compound: string,
+    payments?: LoanPayment[]
+) => {
+    let interestPayment = 0
+    const interestRate = interest / 100
+    if (compound === 'fix') {
+        interestPayment = interestRate * amount
+    }
+    if (compound === 'continuous' && payments) {
+        if (payments && payments.length) {
+            const lastPay = payments[payments.length - 1]
+            if (lastPay && lastPay.endingBalance) {
+                interestPayment = lastPay.endingBalance * interestRate
+            }
+        } else {
+            interestPayment = interestRate * amount
+        }
+    }
+
+    return interestPayment
+}
+
+export const calculateMonthlyPayment = (
+    amount: number,
+    interest: number,
+    loanTerms: LoanTerms
+): number => {
+    const interestRate = interest / 100
+    const monthsToPay = calculateTotalPayments(loanTerms)
+    if (loanTerms.compound === 'continuous') {
+        const i = interestRate
+        const n = monthsToPay
+        const u = i * (1 + i) ** n
+        const d = (1 + i) ** n - 1
+        return amount * (u / d)
+    }
+
+    if (loanTerms.compound === 'fix') {
+        const overallInterest = amount * interestRate * monthsToPay
+        return (overallInterest + amount) / monthsToPay
+    }
+    return 0
+}
+
+export const calculateLoanInterest = (
+    amount: number,
+    interest: number,
+    loanTerms: LoanTerms
+): number => {
+    const monthsToPay = calculateTotalPayments(loanTerms)
+
+    const interestRate = interest / 100
+
+    let loanAmount = amount
+    let totalInterestPayment = 0
+    const monthlyPayment = calculateMonthlyPayment(amount, interest, loanTerms)
+
+    for (let m = 1; m <= monthsToPay; m++) {
+        const beginningLoanBalance = loanAmount
+        const interestPayment =
+            loanTerms.compound === 'fix'
+                ? calculateInterestPayment(amount, interest, loanTerms.compound)
+                : interestRate * loanAmount
+        let principalPayment = monthlyPayment - interestPayment
+
+        loanAmount = loanAmount - principalPayment
+        if (loanAmount < 0) {
+            loanAmount = 0
+            principalPayment = beginningLoanBalance
+        }
+        totalInterestPayment += interestPayment
+    }
+    return totalInterestPayment
+}
+
+export const generatePaymentMockSchedule = (
+    amount: number,
+    interest: number,
+    numberOfPayments: number,
+    monthlyPayment: number,
+    loanTerms: LoanTerms
+) => {
+    let loanAmount = amount
+    const interestRate = interest / 100
+    const arrayOfArrays = []
+    const { payback, termYears, termMonths } = loanTerms
+    if (payback !== 'yearly') {
+        for (let m = 1; m <= numberOfPayments; m++) {
+            const beginningLoanBalance = loanAmount
+            let interestPayment =
+                loanTerms.compound === 'fix'
+                    ? calculateInterestPayment(
+                          amount,
+                          interest,
+                          loanTerms.compound || 'fix'
+                      )
+                    : interestRate * loanAmount
+            let principalPayment = monthlyPayment - interestPayment
+
+            loanAmount = loanAmount - principalPayment
+            if (parseFloat(loanAmount.toFixed(2)) <= 0) {
+                loanAmount = 0
+                principalPayment = beginningLoanBalance
+            }
+            const monthlyData: any = {
+                beginningBalance: beginningLoanBalance,
+                interest: interestPayment,
+                principal: principalPayment,
+                endingBalance: loanAmount,
+                paymentNumber: m,
+                id: randomId(5),
+            }
+            arrayOfArrays.push(monthlyData)
+        }
+    } else {
+        for (let y = 1; y <= termYears; y++) {
+            const yearData = []
+            for (let m = 1; m <= 12; m++) {
+                const beginningLoanBalance = loanAmount
+                let interestPayment =
+                    loanTerms.compound === 'fix'
+                        ? calculateInterestPayment(
+                              amount,
+                              interest,
+                              loanTerms.compound || 'fix'
+                          )
+                        : interestRate * loanAmount
+                let principalPayment = monthlyPayment - interestPayment
+
+                loanAmount = loanAmount - principalPayment
+                if (loanAmount < 0) {
+                    loanAmount = 0
+                    principalPayment = beginningLoanBalance
+                }
+
+                const monthlyData: any = {
+                    beginningBalance: beginningLoanBalance,
+                    interest: interestPayment,
+                    principal: principalPayment,
+                    endingBalance: loanAmount,
+                    year: y,
+                    month: m,
+                    id: randomId(5),
+                }
+                yearData.push(monthlyData)
+            }
+            // }
+            arrayOfArrays.push(yearData)
+        }
+        const yearDataExtra = []
+        if (termMonths > 0) {
+            for (let m = 1; m <= termMonths; m++) {
+                const beginningLoanBalance = loanAmount
+                let interestPayment =
+                    loanTerms.compound === 'fix'
+                        ? calculateInterestPayment(
+                              amount,
+                              interest,
+                              loanTerms.compound || 'fix'
+                          )
+                        : interestRate * loanAmount
+                let principalPayment = monthlyPayment - interestPayment
+
+                loanAmount = loanAmount - principalPayment
+
+                if (loanAmount < 0) {
+                    loanAmount = 0
+                    principalPayment = beginningLoanBalance
+                }
+
+                const monthlyData: any = {
+                    beginningBalance: beginningLoanBalance,
+                    interest: interestPayment,
+                    principal: principalPayment,
+                    endingBalance: loanAmount,
+                    year: termYears + 1,
+                    month: m,
+                    id: randomId(12),
+                }
+                yearDataExtra.push(monthlyData)
+            }
+            arrayOfArrays.push(yearDataExtra)
+        }
+    }
+    return arrayOfArrays
+}

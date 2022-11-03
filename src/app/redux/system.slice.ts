@@ -1,0 +1,131 @@
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { SystemSettings } from '../../domain/entities/SystemSettings'
+import { SystemService } from '../../domain/usecases/system.usecase'
+import { SystemLocalImplementation } from '../../data/repositories/system.local'
+import moment from 'moment'
+
+export const initialSystemState: SystemSettings = {
+    shareStartDate: '01/02',
+    shareDurationInDays: 52 * 7,
+    loanInterestRate: 5,
+    shareDividendFrequency: 'annually',
+    deductionFrequency: 'annually',
+    deductionFormula: 'equal',
+    shareDepositStartDate: 10,
+    shareDepositDeadlineInHours: 6 * 24,
+    shareMinDeposit: 260,
+    shareMaxDeposit: 260,
+    sharePenalty: 0,
+    overallShares: 0,
+    currency: '₱',
+    showNewExpense: false,
+    currentYear: moment().year().toString(),
+    expenseState: {
+        showNewExpense: false,
+    },
+    expenseCategories: [],
+    expenses: [],
+    notice: {
+        show: false,
+        message: '',
+        type: '',
+        description: '',
+    },
+    uniformLoanInterest: false,
+    withInitialLoanPayment: true,
+    compoundInterest: 'continuous',
+    loanPenalty: true,
+    weightedMemberShares: {
+        [moment().format('YYYY')]: 0,
+    },
+    memberShares: {
+        [moment().format('YYYY')]: 0,
+    },
+    overallLoan: {
+        [moment().format('YYYY')]: 0,
+    },
+    overallIncome: {
+        [moment().format('YYYY')]: 0,
+    },
+    overallPrincipal: {
+        [moment().format('YYYY')]: 0,
+    },
+    remainingBalance: {
+        [moment().format('YYYY')]: 0,
+    },
+    overallUnpaidInterest: {
+        [moment().format('YYYY')]: 0,
+    },
+    overallExpenses: {
+        [moment().format('YYYY')]: 0,
+    },
+    // loanPenaltyUniformity: true,
+}
+
+const localImpl = new SystemLocalImplementation()
+
+export const exportData = () => {
+    const systemService = new SystemService(localImpl)
+    return systemService.Export()
+}
+
+export const systemInit = () => {
+    const systemService = new SystemService(localImpl)
+    return systemService.systemInit()
+}
+
+export const importData = (payload: any) => {
+    const systemService = new SystemService(localImpl)
+    return systemService.Import(payload)
+}
+
+export const getSystemConfig = createAsyncThunk(
+    'system/getSystemConfig',
+    (): any => {
+        const systemService = new SystemService(localImpl)
+        return systemService.getSystemConfig()
+    }
+)
+
+type systemKeys = keyof typeof initialSystemState
+
+export const updateSystemConfig = createAsyncThunk(
+    'system/updateSystemConfig',
+    (payload: typeof initialSystemState[systemKeys]): any => {
+        const systemService = new SystemService(localImpl)
+        return systemService.updateSystemConfig(payload)
+    }
+)
+export const systemSlice = createSlice({
+    name: 'system',
+    initialState: initialSystemState,
+    reducers: {
+        updateSystemState: (
+            state: { [key: string]: any },
+            action: PayloadAction<{
+                name: string
+                value: any
+            }>
+        ) => {
+            state[action.payload.name] = action.payload.value
+        },
+    },
+    extraReducers: (builder) => {
+        builder.addCase(getSystemConfig.fulfilled, (state, action) => {
+            if (!action.payload) return
+            return {
+                ...state,
+                ...action.payload,
+            }
+        })
+        builder.addCase(updateSystemConfig.fulfilled, (state, action) => {
+            if (!action.payload) return
+            return {
+                ...state,
+                ...action.payload,
+            }
+        })
+    },
+})
+
+export const { updateSystemState } = systemSlice.actions

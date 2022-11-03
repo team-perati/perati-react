@@ -1,0 +1,123 @@
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { LoginProp, User } from '../../../domain/entities/default/AdminUser'
+// import { AuthLocalImplementation } from '../../../data/repositories/auth/auth.local'
+import { AuthService } from '../../../domain/usecases/auth.usecase'
+import { AuthFirebaseImplementation } from '../../../data/repositories/auth/auth.firebase'
+
+interface InitState {
+    isLoggedIn: boolean
+    user: User
+    errMessage: string
+    loading: boolean
+}
+const initialState: InitState = {
+    isLoggedIn: false,
+    loading: false,
+    user: {
+        displayName: '',
+        email: '',
+        type: 'staff',
+        partnerCode: '',
+        emailVerified: false,
+        myTeams: [],
+        activeTeam: '',
+    },
+    errMessage: '',
+}
+
+const localImpl = new AuthFirebaseImplementation()
+
+export const login = createAsyncThunk('auth/login', (payload: LoginProp) => {
+    const authService = new AuthService(localImpl)
+    return authService.Login(payload)
+})
+
+export const logout = createAsyncThunk(
+    'auth/logout',
+    (callback: () => void) => {
+        const authService = new AuthService(localImpl)
+        return authService.Logout(callback)
+    }
+)
+
+export const register = (payload: User) => {
+    const authService = new AuthService(localImpl)
+    return authService.Register(payload)
+}
+
+export const isLoggedIn = createAsyncThunk('auth/isLoggedIn', async () => {
+    const authService = new AuthService(localImpl)
+    const resp = await authService.isLoggedIn()
+    return resp
+})
+
+export const updateUser = createAsyncThunk(
+    'auth/updateUser',
+    async (
+        payload: Partial<User> & {
+            id: string
+        }
+    ) => {
+        const authService = new AuthService(localImpl)
+        const resp = await authService.updateUser(payload, payload.id)
+        const { id, ...rest } = payload
+        if (resp) return rest
+    }
+)
+
+export const authSlice = createSlice({
+    name: 'auth',
+    initialState,
+    reducers: {
+        clearErr: (state) => {
+            state.errMessage = ''
+        },
+    },
+    extraReducers: (builder) => {
+        builder.addCase(login.fulfilled, (state, action) => {
+            if (!action.payload) return
+            state.user =
+                typeof action.payload === 'string'
+                    ? initialState.user
+                    : action.payload
+
+            state.isLoggedIn = true
+            state.errMessage =
+                typeof action.payload === 'string' ? action.payload : ''
+            state.loading = false
+        })
+        builder.addCase(login.rejected, (state, action) => {
+            state.user = initialState.user
+            state.isLoggedIn = false
+            state.errMessage = action.error.code || ''
+            state.loading = false
+        })
+        builder.addCase(login.pending, (state) => {
+            state.user = initialState.user
+            state.isLoggedIn = false
+            state.errMessage = ''
+            state.loading = true
+        })
+        builder.addCase(isLoggedIn.fulfilled, (state, action) => {
+            state.user = action.payload ? action.payload : initialState.user
+            state.isLoggedIn = true
+        })
+        builder.addCase(isLoggedIn.rejected, (state) => {
+            state.user = initialState.user
+            state.isLoggedIn = false
+        })
+        builder.addCase(logout.pending, (state) => {
+            state.user = initialState.user
+            state.isLoggedIn = false
+        })
+
+        builder.addCase(updateUser.fulfilled, (state, action) => {
+            state.user = {
+                ...state.user,
+                ...action.payload,
+            }
+        })
+    },
+})
+
+export const { clearErr } = authSlice.actions

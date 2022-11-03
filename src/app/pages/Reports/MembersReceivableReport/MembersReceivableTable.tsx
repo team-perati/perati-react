@@ -1,0 +1,153 @@
+import './index.css'
+import React, { useEffect, useState } from 'react'
+import { CSVLink } from 'react-csv'
+import { Button, Input } from 'antd'
+import { FileExcelOutlined } from '@ant-design/icons'
+import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
+import { Member } from '../../../../domain/entities/Member'
+import moment from 'moment'
+import { annualDividendColumns, membersReceivableColumns } from './utils'
+import { DividendFrequency } from '../../../../domain/entities/SystemSettings'
+import { capitalize } from '../../utils'
+import { useAppSelector } from '../../../store'
+import { shallowEqual } from 'react-redux'
+import Table from '../../../components/Table'
+
+const Menu = (data: Member[], columns: any[]) => {
+    const styles = useAppSelector((state) => state.styles, shallowEqual)
+    const [headers, setHeaders] = useState<any>([])
+    useEffect(() => {
+        if (!data.length) return
+        const keys = Object.keys(data[0])
+        const hdrs: { key: string; label: string }[] = []
+
+        keys.forEach((key) => {
+            const idx = columns.findIndex((column) => column.dataIndex === key)
+            if (idx < 0) return
+
+            hdrs.push({
+                key,
+                label: capitalize(key),
+            })
+        })
+        setHeaders(hdrs)
+    }, [data, columns])
+
+    const date = moment().format('MMM YYYY')
+    return (
+        <CSVLink
+            filename={`${date} - Receivables`}
+            data={data}
+            headers={headers}
+        >
+            <Button
+                icon={<FileExcelOutlined style={{ fontSize: 18 }} />}
+                style={{
+                    backgroundColor: styles.primary,
+                    color: 'white',
+                }}
+                shape={'round'}
+            >
+                Export to Excel
+            </Button>
+        </CSVLink>
+        // <Menu>
+        //     <Menu.Item
+        //         key="1"
+        //         icon={
+        //             <FileExcelOutlined
+        //                 style={{ fontSize: 18, color: 'green' }}
+        //             />
+        //         }
+        //     >
+        //         <CSVLink
+        //             filename={`${date} - Receivables`}
+        //             headers={headers}
+        //             data={data}
+        //         >
+        //             To Excel Spreadsheet
+        //         </CSVLink>
+        //     </Menu.Item>
+        //     {/*<Menu.Item*/}
+        //     {/*    key="2"*/}
+        //     {/*    icon={*/}
+        //     {/*        <FilePdfOutlined*/}
+        //     {/*            style={{ fontSize: 18, color: 'rgb(19,121,170)' }}*/}
+        //     {/*        />*/}
+        //     {/*    }*/}
+        //     {/*>*/}
+        //     {/*    To PDF*/}
+        //     {/*</Menu.Item>*/}
+        // </Menu>
+    )
+}
+
+const MembersReceivableTable = ({
+    data,
+    currentMonth,
+    shareDividendFrequency,
+}: {
+    data: Array<MemberReceivable>
+    currentMonth: string
+    shareDividendFrequency: DividendFrequency
+}) => {
+    const [filteredMembers, setFilteredMembers] = useState<any>([])
+    const [toSearch, setToSearch] = useState('')
+    const handleSearch = (e: string) => {
+        setToSearch(e)
+    }
+
+    useEffect(() => {
+        let timeout: any
+        if (toSearch) {
+            timeout = setTimeout(() => {
+                const copied = [...data]
+                const filtered = copied.filter((member: MemberReceivable) => {
+                    const splittedTitle = member.name
+                        .toLowerCase()
+                        .replace(/ /g, '')
+                    return splittedTitle.includes(toSearch)
+                })
+                setFilteredMembers(filtered)
+            }, 100)
+        } else {
+            setFilteredMembers(data)
+        }
+        return () => {
+            timeout && clearTimeout(timeout)
+        }
+    }, [data, toSearch])
+
+    return (
+        <Table
+            dataSource={filteredMembers}
+            columns={annualDividendColumns}
+            columnsState={{
+                persistenceType: 'localStorage',
+                persistenceKey: shareDividendFrequency,
+            }}
+            headerTitle={
+                <Input
+                    value={toSearch}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    style={{
+                        width: 400,
+                    }}
+                    allowClear
+                    placeholder={'Please enter'}
+                    addonBefore={<>Search name</>}
+                />
+            }
+            toolBarRender={() => [
+                Menu(
+                    filteredMembers,
+                    currentMonth === 'Annual'
+                        ? annualDividendColumns
+                        : membersReceivableColumns
+                ),
+            ]}
+        />
+    )
+}
+
+export default MembersReceivableTable

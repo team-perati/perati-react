@@ -1,0 +1,512 @@
+import React, { useEffect, useState } from 'react'
+import {
+    ModalForm,
+    ProForm,
+    ProFormDateTimePicker,
+    ProFormDigit,
+} from '@ant-design/pro-components'
+import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
+import { Col, Divider, Form, message, Row, Statistic, Typography } from 'antd'
+import moment from 'moment'
+import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
+import { useAppDispatch, useAppSelector } from '../../../../store'
+import { payLoan } from '../../../../redux/loans/loans.slice'
+import { calculateInterest } from '../loanHelper'
+import { randomId } from '../../../utils'
+import { shallowEqual } from 'react-redux'
+
+interface MemberLoanData extends Loan {
+    name: string
+    frequency: string
+}
+interface PayLoanProp {
+    data: MemberLoanData
+    onCancel: () => void
+    handleSuccess: () => void
+}
+
+function PayLoan({
+    data: memberLoanData,
+    onCancel: handleCancel,
+    handleSuccess,
+}: PayLoanProp) {
+    const [previewAmortization, setPreviewAmortization] = useState(false)
+    const [paymentDate, setPaymentDate] = useState(moment().unix())
+    // const handlePreviewAmortization = () => {
+    //     setPreviewAmortization(true)
+    // }
+    const handleClosePreviewLoanPayment = () => {
+        setPreviewAmortization(false)
+    }
+    const [interest, setInterest] = useState(0)
+    const [totalInterestPayment, setTotalInterestPayment] = useState(0)
+    const [totalPrincipalPayment, setTotalPrincipalPayment] = useState(0)
+
+    const [values, setValues] = useState({
+        amount: 0,
+    })
+    const [form] = Form.useForm()
+
+    const { currentUser, styles } = useAppSelector(
+        (state) => ({
+            currentUser: state.auth.user,
+            styles: state.styles,
+        }),
+        shallowEqual
+    )
+    const [previousPayment, setPreviousPayment] = useState<LoanPayment>({
+        beginningBalance: 0,
+        interest: 0,
+        principal: 0,
+        endingBalance: 0,
+        creation: 0,
+        modified: 0,
+        modifiedBy: '',
+        amountPaid: 0,
+        id: '',
+        paidPendingInterest: 0,
+        due: 0,
+        pendingInterest: 0,
+        currentInterest: 0,
+        loanPenalty: true,
+    })
+
+    const dispatch = useAppDispatch()
+    const handleFieldChange = (field: any) => {
+        const key = Object.keys(field)[0]
+        if (key === 'interest') {
+            setTotalInterestPayment(field[key])
+            // const amount = field[key]
+            // if (amount) {
+            //     const interestPayment = pendingInterest - amount
+            //     console.log(interestPayment, pendingInterest)
+            //     if (interestPayment < 0) {
+            //         setTotalPrincipalPayment(-interestPayment)
+            //         setTotalInterestPayment(pendingInterest)
+            //     } else {
+            //         setTotalInterestPayment(amount)
+            //         setTotalPrincipalPayment(0)
+            //     }
+            // } else {
+            //     setTotalInterestPayment(0)
+            //     setTotalPrincipalPayment(0)
+            // }
+        }
+        if (key === 'principal') {
+            setTotalPrincipalPayment(field[key])
+        }
+
+        if (key === 'startDate') {
+            const paymentDate = moment(field[key]).unix()
+            // const due = isDue(memberLoanData.due, paymentDate)
+            // if (due) {
+            //     const interestRate = memberLoanData.interest / 100
+            //     const interest = memberLoanData.remainingBalance * interestRate
+            //     const newPendingInterest =
+            //         interest + memberLoanData.pendingInterest
+            //
+            //     setPendingInterest(newPendingInterest)
+            // }
+
+            setPaymentDate(paymentDate)
+        }
+        setValues({
+            ...values,
+            ...field,
+        })
+    }
+    const handleSubmit = async (data: any) => {
+        const beginningLoanBalance = memberLoanData.remainingBalance
+        let totalInterest = interest + memberLoanData.pendingInterest
+        totalInterest = totalInterest || Math.fround(totalInterestPayment)
+        const creationDate =
+            currentUser.type !== 'staff'
+                ? moment(data.startDate).unix()
+                : moment().unix()
+        const principalPayment = Math.fround(totalPrincipalPayment)
+        const endingBalance = Math.fround(
+            beginningLoanBalance - principalPayment
+        )
+        let paidPendingInterest = 0
+        if (totalInterest) {
+            if (memberLoanData.pendingInterest < totalInterestPayment) {
+                paidPendingInterest =
+                    totalInterestPayment - memberLoanData.pendingInterest
+                paidPendingInterest = totalInterest - paidPendingInterest
+            } else {
+                paidPendingInterest = totalInterestPayment
+            }
+        }
+        const amountToPay =
+            data.amount || Math.round(principalPayment + totalInterestPayment)
+        const payload: LoanPayment = {
+            beginningBalance: beginningLoanBalance,
+            interest: Math.fround(totalInterestPayment),
+            principal: principalPayment,
+            endingBalance,
+            amountPaid: amountToPay,
+            creation: creationDate,
+            modified: moment().unix(),
+            modifiedBy: currentUser.email,
+            id: randomId(10),
+            paidPendingInterest: parseFloat(paidPendingInterest.toFixed(2)),
+            due: memberLoanData.due,
+            pendingInterest: memberLoanData.pendingInterest,
+            currentInterest: totalInterest,
+            loanPenalty: memberLoanData.loanPenalty,
+        }
+        dispatch(
+            payLoan({
+                loanId: memberLoanData.id,
+                payment: payload,
+            })
+        )
+        // if (resp) {
+        message.success('Payment successfully recorded.')
+
+        // let due = memberLoanData.due
+        // if (!memberLoanData.loanPenalty) {
+        // due = moment.unix(memberLoanData.due).add(1, 'month').unix()
+        // const interestRate = memberLoanData.interest / 100
+        // newPendingInterest = interestRate * payload.endingBalance
+        // }
+
+        // dispatch(
+        //     updateLoan({
+        //         ...memberLoanData,
+        //         due: due,
+        //         pendingInterest: parseFloat(newPendingInterest.toFixed(2)),
+        //     })
+        // )
+        handleSuccess()
+        handleCancel()
+        // } else {
+        //     message.error(
+        //         'Something went wrong with your payment. Please refresh this window and try again.'
+        //     )
+        // }
+    }
+
+    useEffect(() => {
+        if (!memberLoanData.loanPenalty) return
+        const interest = calculateInterest(
+            memberLoanData.remainingBalance,
+            memberLoanData.compound,
+            memberLoanData.interest,
+            memberLoanData.amount,
+            memberLoanData.due,
+            paymentDate
+        )
+        const totalInterest = interest + memberLoanData.pendingInterest
+        if (values.amount) {
+            const interestPayment = totalInterest - values.amount
+            if (interestPayment < 0) {
+                setTotalPrincipalPayment(-interestPayment)
+                setTotalInterestPayment(totalInterest)
+            } else {
+                setTotalInterestPayment(values.amount)
+                setTotalPrincipalPayment(0)
+            }
+        } else {
+            setTotalInterestPayment(0)
+            setTotalPrincipalPayment(0)
+        }
+
+        setInterest(interest)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paymentDate, values.amount, memberLoanData.loanPenalty])
+
+    useEffect(() => {
+        if (memberLoanData.payments.length) {
+            setPreviousPayment(
+                memberLoanData.payments[memberLoanData.payments.length - 1]
+            )
+        } else {
+            setPreviousPayment({
+                ...previousPayment,
+                beginningBalance: memberLoanData.amount,
+                endingBalance: memberLoanData.amount,
+            })
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+    return (
+        <>
+            <ModalForm<Loan>
+                form={form}
+                visible
+                autoFocusFirstInput
+                modalProps={{
+                    onCancel: handleCancel,
+                    okText: 'Submit',
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                        form.submit()
+                    }
+                }}
+                submitTimeout={2000}
+                onFinish={handleSubmit}
+                initialValues={{
+                    startDate: moment(),
+                    loanSelection: memberLoanData.id,
+                }}
+                onValuesChange={handleFieldChange}
+                submitter={{
+                    submitButtonProps: {
+                        style: {
+                            backgroundColor: styles.primary,
+                            color: 'white',
+                        },
+                    },
+                }}
+                // submitter={false}
+            >
+                <Row wrap={false}>
+                    <Col span={8}>
+                        <table cellPadding={'5px 10px'}>
+                            <tbody>
+                                <tr>
+                                    <th colSpan={2} align={'center'}>
+                                        Loan Details
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td>Due Date</td>
+                                    <td align={'right'}>
+                                        {moment
+                                            .unix(memberLoanData.due)
+                                            .format('MMM DD, YYYY')}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Percentage</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={memberLoanData.interest}
+                                            suffix={'%'}
+                                            prefixCls={'%'}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Amount</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={memberLoanData.amount}
+                                            prefix={'₱'}
+                                            prefixCls={'₱'}
+                                            precision={2}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Remaining Balance</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={
+                                                memberLoanData.remainingBalance
+                                            }
+                                            prefix={'₱'}
+                                            prefixCls={'₱'}
+                                            precision={2}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Pending Interest</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={
+                                                memberLoanData.pendingInterest +
+                                                interest
+                                            }
+                                            prefix={'₱'}
+                                            prefixCls={'₱'}
+                                            precision={2}
+                                            valueStyle={{
+                                                color:
+                                                    memberLoanData.pendingInterest >
+                                                    0
+                                                        ? '#cf1322'
+                                                        : 'unset',
+                                            }}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th colSpan={2} align={'center'}>
+                                        Payment Breakdown
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <td>Principal</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={totalPrincipalPayment}
+                                            prefix={'₱'}
+                                            prefixCls={'₱'}
+                                            precision={2}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Interest</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={totalInterestPayment}
+                                            prefix={'₱'}
+                                            prefixCls={'₱'}
+                                            precision={2}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Balance after payment</td>
+                                    <td align={'right'}>
+                                        <Statistic
+                                            value={
+                                                memberLoanData.remainingBalance -
+                                                totalPrincipalPayment
+                                            }
+                                            prefix={'₱'}
+                                            prefixCls={'₱'}
+                                            precision={2}
+                                        />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        {/*<br />*/}
+                        {/*<Row justify={'center'}>*/}
+                        {/*    <Col>*/}
+                        {/*        <Typography.Link*/}
+                        {/*            onClick={handlePreviewAmortization}*/}
+                        {/*            disabled={*/}
+                        {/*                memberLoanData && memberLoanData.id ? false : true*/}
+                        {/*            }*/}
+                        {/*        >*/}
+                        {/*            View Amortization Schedule*/}
+                        {/*        </Typography.Link>*/}
+                        {/*    </Col>*/}
+                        {/*</Row>*/}
+                    </Col>
+                    <div style={{ height: '200px' }}>
+                        <Divider type={'vertical'} style={{ height: '100%' }} />
+                    </div>
+                    <Col flex={'auto'}>
+                        <div style={{ marginLeft: 20 }}>
+                            <Typography.Title level={2}>
+                                {memberLoanData.title}
+                            </Typography.Title>
+                        </div>
+                        <Divider />
+                        <div style={{ marginLeft: 20 }}>
+                            {memberLoanData.loanPenalty ? (
+                                <ProFormDigit
+                                    rules={[
+                                        {
+                                            required: true,
+                                            type: 'number',
+                                            message: 'This field is required',
+                                        },
+                                    ]}
+                                    width="sm"
+                                    name="amount"
+                                    label="Amount"
+                                    placeholder="Please Enter"
+                                    min={0}
+                                    max={
+                                        memberLoanData.pendingInterest +
+                                        interest +
+                                        memberLoanData.remainingBalance
+                                    }
+                                />
+                            ) : (
+                                <ProForm.Group>
+                                    <ProFormDigit
+                                        rules={[
+                                            {
+                                                required: true,
+                                                type: 'number',
+                                                message:
+                                                    'This field is required',
+                                            },
+                                        ]}
+                                        width="sm"
+                                        name="interest"
+                                        label="Interest"
+                                        placeholder="Please Enter"
+                                        min={0}
+                                    />
+                                    <ProFormDigit
+                                        rules={[
+                                            {
+                                                required: true,
+                                                type: 'number',
+                                                message:
+                                                    'This field is required',
+                                            },
+                                        ]}
+                                        width="sm"
+                                        name="principal"
+                                        label="Principal"
+                                        placeholder="Please Enter"
+                                        min={0}
+                                    />
+                                </ProForm.Group>
+                            )}
+
+                            {currentUser.type !== 'staff' && (
+                                <ProFormDateTimePicker
+                                    name={'startDate'}
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required',
+                                        },
+                                    ]}
+                                    label={'Payment Date'}
+                                    width={216}
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY',
+                                        disabledDate: (date) => {
+                                            const customDate = moment
+                                                .unix(memberLoanData.due)
+                                                .add(1, 'day')
+                                                .format('YYYY-MM-DD')
+                                            return (
+                                                memberLoanData.loanPenalty &&
+                                                date &&
+                                                date >
+                                                    moment(
+                                                        customDate,
+                                                        'YYYY-MM-DD'
+                                                    )
+                                            )
+                                        },
+                                    }}
+                                />
+                            )}
+                        </div>
+                    </Col>
+                </Row>
+            </ModalForm>
+
+            {previewAmortization && (
+                <PreviewLoanAmortizationSchedule
+                    handleClose={handleClosePreviewLoanPayment}
+                    data={memberLoanData}
+                    // monthlyPayment={monthlyPayment.toFixed(2)}
+                    // numberOfPayments={numberOfPayments}
+                    // totalPayment={totalPayment.toFixed(2)}
+                    // totalInterest={totalInterest.toFixed(2)}
+                    // tableData={tableData}
+                />
+            )}
+        </>
+    )
+}
+
+export default PayLoan

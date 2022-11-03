@@ -1,0 +1,33 @@
+.settings-card {
+
+    background: #fff;
+    border-radius: 5px;
+    border: 1px solid #eaeaea;
+    position: relative;
+    max-width: 726px;
+}
+
+.settings-card-content {
+
+    position: relative;
+    background-color: #fff;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    padding: 24px;
+}
+
+.settings-card-footer {
+
+    position: relative;
+    min-height: 54px;
+    align-items: center;
+    background-color: #fafafa;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-top: 1px solid #eaeaea;
+    color: #444;
+    font-size: .875rem;
+    padding: 12px 24px;
+    box-sizing: border-box;
+    line-height: 1.6;
+}

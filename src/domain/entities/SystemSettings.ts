@@ -1,0 +1,73 @@
+import { Actions } from './default/actions'
+
+export type Frequency = 'weekly' | 'monthly' | 'yearly'
+export type DividendFrequency = 'monthly' | 'annually' | 'quarterly'
+export type DeductionFrequency = 'equal' | 'percentage' | 'reversePercentage'
+// | 'biweekly'
+// | 'quarterly'
+
+export interface SystemSettings {
+    shareStartDate: string
+    shareDurationInDays: number
+    loanInterestRate: number
+    shareDividendFrequency: DividendFrequency
+    deductionFrequency: DividendFrequency
+    deductionFormula: DeductionFrequency
+    shareDepositStartDate: number // get date and time only, year is excluded
+    shareDepositDeadlineInHours: number
+    shareMinDeposit: number
+    shareMaxDeposit: number
+    sharePenalty: number
+    overallShares: number
+    currency: string
+    showNewExpense: boolean
+    expenseState: any
+    expenseCategories: string[]
+    currentYear: string
+    expenses: Expense[]
+    notice: {
+        type: string
+        description: string
+        message: string
+        show: boolean
+    }
+    uniformLoanInterest: boolean
+    withInitialLoanPayment: boolean
+    compoundInterest: 'fix' | 'continuous'
+    loanPenalty: boolean
+    weightedMemberShares: {
+        [key: string]: number
+    }
+    memberShares: {
+        [key: string]: number
+    }
+    overallLoan: {
+        [key: string]: number
+    }
+    overallIncome: {
+        [key: string]: number
+    }
+    overallPrincipal: {
+        [key: string]: number
+    }
+    remainingBalance: {
+        [key: string]: number
+    }
+    overallUnpaidInterest: {
+        [key: string]: number
+    }
+    overallExpenses: {
+        [key: string]: number
+    }
+    // loanPenaltyUniformity: boolean
+}
+
+export interface Expense extends Actions {
+    amount: number
+    title: string
+    purpose: string
+    releaseDate: number
+    requestDate: number
+    category: string
+    id: string
+}

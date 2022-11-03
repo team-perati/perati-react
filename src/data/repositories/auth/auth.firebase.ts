@@ -1,0 +1,162 @@
+import { AuthRepository } from '../../../domain/repositories/auth.repository'
+import { LoginProp, User } from '../../../domain/entities/default/AdminUser'
+import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+} from 'firebase/auth'
+import { app, auth, currentAuth, db } from '../../../app/boot'
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { firebaseAdd } from '../default'
+
+export class AuthFirebaseImplementation implements AuthRepository {
+    async getUser(id: string): Promise<undefined | User> {
+        const docData = (await getDoc(doc(db, 'users', id))).data()
+        if (!docData) return undefined
+        const payload: User = {
+            email: docData.email,
+            emailVerified: docData.emailVerified,
+            displayName: docData.displayName,
+            partnerCode: docData.partnerCode,
+            type: docData.type,
+            myTeams: docData.myTeams || [],
+            activeTeam: docData.activeTeam || '',
+        }
+        return payload
+    }
+    setStorage(key: string, data: any) {
+        localStorage.setItem(key, JSON.stringify(data))
+    }
+    getStorage(key: string): undefined | any {
+        const item = localStorage.getItem(key)
+        if (item) {
+            return JSON.parse(item)
+        } else {
+            return undefined
+        }
+    }
+
+    async Login(payload: LoginProp): Promise<User | undefined> {
+        const { email, password } = payload
+        // if (email === 'administrator' && password === 'ThouShallNotPass01!') {
+        //     const user: User = {
+        //         type: 'superadmin',
+        //         email,
+        //         name: email,
+        //         emailVerified: true,
+        //         partnerCode: 'perati',
+        //     }
+        //     this.setStorage('auth', user)
+        //     return user
+        // }
+        const auth = currentAuth(app)
+        try {
+            const resp = await signInWithEmailAndPassword(auth, email, password)
+            const user = await this.getUser(resp.user.uid)
+            return user
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+            throw err
+        }
+        // .then((userCredential) => {
+        //     // Signed in
+        //     const user = userCredential.user;
+        //     // ...
+        // })
+        // .catch((error) => {
+        //     const errorCode = error.code;
+        //     const errorMessage = error.message;
+        // });
+    }
+    async isLoggedIn(): Promise<false | User> {
+        return new Promise((res, rej) => {
+            auth.onAuthStateChanged(
+                async function (user) {
+                    if (user) {
+                        const authuser = auth.currentUser
+                        if (!authuser) return
+                        const docSnap = await getDoc(
+                            doc(db, 'users', authuser.uid)
+                        )
+                        const docData = docSnap.data()
+                        if (!docData) return
+                        const payload: User = {
+                            email: docData.email,
+                            emailVerified: docData.emailVerified,
+                            displayName: docData.displayName,
+                            partnerCode: docData.partnerCode,
+                            type: docData.type,
+                            myTeams: docData.myTeams || [],
+                            id: docSnap.id,
+                            activeTeam: docData.activeTeam || '',
+                        }
+                        res(payload)
+                        // User is signed in.
+                        // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
+                    } else {
+                        rej(false)
+                        // No user is signed in.
+                        // This always redirects back to the login screen.
+                    }
+                },
+                () => {
+                    rej(false)
+                }
+            )
+        })
+    }
+    async Register(
+        payload: User
+    ): Promise<{ status: string; message: string }> {
+        try {
+            const { user } = await createUserWithEmailAndPassword(
+                auth,
+                payload.email,
+                payload.password as string
+            )
+            const userRecord: User = firebaseAdd(payload)
+            // if (userRecord.type === 'admin') {
+            //     let invitePayload = {
+            //         partnerCode: userRecord.partnerCode,
+            //         owner: userRecord.email,
+            //     }
+            //     invitePayload = firebaseAdd(invitePayload)
+            //     await setDoc(
+            //         doc(db, 'partnerCodes', userRecord.partnerCode),
+            //         invitePayload
+            //     )
+            // }
+            const userId = user.uid
+            await setDoc(doc(db, 'users', userId), userRecord)
+            auth.signOut()
+
+            return {
+                status: 'success',
+                message: 'User successfully registered',
+            }
+        } catch (err: any) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+            return { status: err.code, message: err.message as string }
+        }
+    }
+    async Logout(callback: () => void) {
+        await signOut(auth)
+        callback()
+    }
+
+    async verifyCode(code: string): Promise<boolean> {
+        const docData = await getDoc(doc(db, 'partnerCodes', code))
+        return docData.exists()
+    }
+
+    async updateUser(payload: Partial<User>, uid: string): Promise<boolean> {
+        try {
+            await updateDoc(doc(db, 'users', uid), payload)
+            return true
+        } catch (err) {
+            return false
+        }
+    }
+}

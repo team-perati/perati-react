@@ -1,0 +1,42 @@
+import { Actions } from './default/actions'
+
+export interface Member extends Actions {
+    id: string
+    firstName: string
+    lastName: string
+    // middleName: string
+    creation: number
+    tags: string[]
+    name: string
+    modified: number
+    totalShare: number
+    totalLoan: number
+    totalIncomeContribution: number
+    accountNumber: string
+    phoneNumber?: string
+    email?: string
+    weightedMemberShare: {
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
+    }
+    memberShare: {
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
+    }
+    memberLoan: {
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
+    }
+    incomeContribution: {
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
+    }
+}

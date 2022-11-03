@@ -1,0 +1,16 @@
+.memberListContainer {
+    padding: 0
+}
+
+.default-member-loans {
+    background-color: #e6f7ff;
+}
+.default-member-loans:hover {
+    background-color: #e6f7ff!important;
+    cursor: default;
+}
+
+.member-list-row:hover {
+    background-color: #e6f7ff!important;
+    cursor: default;
+}

@@ -1,0 +1,146 @@
+import React, { useEffect } from 'react'
+import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+// import { Switch } from 'react-router'
+import PublicRoute from './routes/PublicRoute'
+import ProtectedRoute from './routes/ProtectedRoute'
+import Login from './pages/Login/Login'
+import MemberContainer from './pages/Member/MemberContainer'
+// import SettingsContainer from './pages/Settings/SettingsContainer'
+import ReportContainer from './pages/Reports/ReportContainer'
+import AddMember from './pages/Member/AddMember'
+import UpdateMember from './pages/Member/UpdateMember'
+import MemberReceivableReport from './pages/Reports/MembersReceivableReport/MembersReceivableReport'
+import LoansReport from './pages/Reports/Loans/LoansReport'
+import ViewMemberLoans from './pages/Member/loans/ViewMemberLoans'
+import SettingsContainer from './pages/Settings/SettingsContainer'
+import ExpensesContainer from './pages/Expenses/ExpensesContainer'
+import { isLoggedIn } from './redux/auth/auth.slice'
+import { useAppDispatch } from './store'
+import UserRegister from './pages/Register/Registeration'
+import MyTeam from './pages/My/MyTeam'
+import PageNotFound from './routes/components/PageNotFound'
+
+const RouteManager = () => {
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+        dispatch(isLoggedIn())
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+    const router = createBrowserRouter([
+        {
+            path: '*',
+            element: <PageNotFound />,
+        },
+        {
+            path: '/',
+            element: <PublicRoute />,
+            children: [
+                {
+                    path: 'register',
+                    element: <UserRegister />,
+                },
+                {
+                    path: 'login',
+                    element: <Login />,
+                },
+            ],
+        },
+        {
+            path: '/',
+            element: <ProtectedRoute />,
+            children: [
+                {
+                    path: 'teams/:teamId/reports',
+                    element: <ReportContainer />,
+                },
+                {
+                    path: 'teams/:teamId/receivable',
+                    element: <MemberReceivableReport />,
+                },
+                {
+                    path: 'teams/:teamId/expenses',
+                    element: <ExpensesContainer />,
+                },
+                {
+                    path: 'teams/:teamId/settings',
+                    element: <SettingsContainer />,
+                },
+                {
+                    path: 'teams/:teamId/loans',
+                    element: <LoansReport />,
+                },
+                {
+                    path: 'teams/:teamId/members',
+                    element: <MemberContainer />,
+                },
+                {
+                    path: 'teams/:teamId/members/add',
+                    element: <AddMember />,
+                },
+                {
+                    path: 'teams/:teamId/members/:memberId',
+                    element: <UpdateMember />,
+                },
+                {
+                    path: 'teams/:teamId/members/:memberId/loans',
+                    element: <ViewMemberLoans />,
+                },
+                {
+                    path: 'teams/:teamId',
+                    element: <MyTeam />,
+                },
+            ],
+        },
+    ])
+    return (
+        <RouterProvider router={router} />
+        // <Layout>
+        // <Router children={<Fragment>
+        //     <Routes>
+        //         <Route element={<PublicRoute />}>
+        //             <Route index element={<Skeleton type="result" />} />
+        //             <Route path={'/register'} element={<UserRegister />} />
+        //             <Route path={'/login'} element={<Login />} />
+        //         </Route>
+
+        //         <Route element={<ProtectedRoute />}>
+        //             <Route
+        //                 path={'/reports'}
+        //                 element={<ReportContainer />} />
+        //             <Route
+        //                 path={'/receivable'}
+        //                 element={<MemberReceivableReport />} />
+        //             <Route path={'/loans'} element={<LoansReport />} />
+        //             <Route
+        //                 path={'/expenses'}
+        //                 element={<ExpensesContainer />} />
+        //             <Route
+        //                 path={'/settings'}
+        //                 element={<SettingsContainer />} />
+
+        //             <Route
+        //                 path={'/members'}
+        //                 element={<MemberContainer />} />
+        //             <Route path={'/members/add'} element={<AddMember />} />
+        //             <Route
+        //                 path={'/members/:memberId'}
+        //                 element={<UpdateMember />} />
+        //             <Route
+        //                 path={'/members/:memberId/loans'}
+        //                 element={<ViewMemberLoans />} />
+        //             {/*<Route*/}
+        //             {/*    path={'/shares/add/:memberId'}*/}
+        //             {/*    element={<AddShare />}*/}
+        //             {/*/>*/}
+        //             <Route
+        //                 path={'*'}
+        //                 element={<Navigate to={'/receivable'} />} />
+        //         </Route>
+        //         <Route path={'*'} element={<Navigate to={''} />} />
+        //     </Routes>
+        // </Fragment>} location={''} navigator={undefined}/>
+        // </Layout>
+    )
+}
+
+export default RouteManager

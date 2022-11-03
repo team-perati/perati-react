@@ -1,0 +1,217 @@
+import { ModalForm } from '@ant-design/pro-components'
+import React, { useEffect, useState } from 'react'
+import { useAppDispatch, useAppSelector } from '../../../store'
+import {
+    Col,
+    Form,
+    message,
+    Modal,
+    Row,
+    Statistic,
+    Timeline,
+    Typography,
+} from 'antd'
+import { shallowEqual } from 'react-redux'
+import {
+    deleteShare,
+    getMemberShare,
+    updateSharesState,
+} from '../../../redux/shares/shares.slice'
+import { memberStateInitialValues } from '../UpdateMember'
+import { Share } from '../../../../domain/entities/Share'
+import moment from 'moment'
+import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
+import UpdateShare from './UpdateShare'
+import { getMember, getMembers } from '../../../redux/members/members.slice'
+
+function MemberSharesBreakdown() {
+    const dispatch = useAppDispatch()
+    const [shares, setShares] = useState<Share[]>([])
+    const [form] = Form.useForm()
+    const [toEditShare, setToEditShare] = useState<any>({
+        show: false,
+    })
+
+    const { addData, currency, styles, currentYear } = useAppSelector(
+        (state) => ({
+            addData: state.shares.addData,
+            currency: state.systemConfig.currency,
+            currentYear: state.systemConfig.currentYear,
+            styles: state.styles,
+        }),
+        shallowEqual
+    )
+    const handleGetUserShares = () => {
+        const memberShares = getMemberShare(addData.id).filter(
+            (share: Share) => {
+                const yearOfShare = moment.unix(share.creation).format('YYYY')
+                if (yearOfShare === currentYear) return true
+
+                return false
+            }
+        )
+        setShares(memberShares)
+        dispatch(getMembers())
+    }
+    const handleCancel = () => {
+        dispatch(
+            updateSharesState({
+                name: 'addData',
+                value: {
+                    ...memberStateInitialValues,
+                    showUserSharesBreakdown: false,
+                },
+            })
+        )
+        form.resetFields()
+    }
+    const handleEditShare = async (share: Share) => {
+        const memberData = getMember(share.memberId)
+        setToEditShare({
+            ...share,
+            memberName: memberData.name,
+            show: true,
+        })
+    }
+
+    const handleDeleteShare = (share: Share) => {
+        dispatch(deleteShare(share.id))
+        // if (resp) {
+        message.success('Share successfully deleted.')
+        handleGetUserShares()
+        // } else {
+        //     message.error(
+        //         "We can't find it, so we can't delete it. Please do a refresh and try again. "
+        //     )
+        // }
+    }
+
+    const handleCloseEditShare = () => {
+        setToEditShare({
+            show: false,
+        })
+    }
+
+    const handleSuccess = () => {
+        // dispatch(getMembers())
+        handleGetUserShares()
+    }
+
+    useEffect(() => {
+        if (addData.showUserSharesBreakdown) {
+            handleGetUserShares()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [addData.showUserSharesBreakdown])
+
+    return (
+        <ModalForm
+            form={form}
+            visible={addData.showUserSharesBreakdown}
+            modalProps={{
+                onCancel: handleCancel,
+                maskClosable: true,
+                closable: true,
+            }}
+            submitter={false}
+            width={400}
+            title={
+                <>
+                    <Typography.Title level={3}>
+                        {addData.name}
+                    </Typography.Title>
+                    <Typography.Text type={'secondary'}>
+                        Share History
+                    </Typography.Text>
+                </>
+            }
+        >
+            {toEditShare.show && (
+                <UpdateShare
+                    data={toEditShare}
+                    onClose={handleCloseEditShare}
+                    onSuccess={handleSuccess}
+                />
+            )}
+            <Timeline mode={'right'}>
+                {shares.map((share: Share) => {
+                    // const dte = new Date(share.creation)
+                    const newDate = moment
+                        .unix(share.creation)
+                        .format('MMMM D, YYYY')
+                    return (
+                        <Timeline.Item
+                            key={share.memberId}
+                            label={
+                                <Row justify={'space-between'} wrap={false}>
+                                    <Col>{newDate}</Col>
+                                    <Col>
+                                        <Row wrap={false} gutter={[12, 12]}>
+                                            <Col>
+                                                <EditOutlined
+                                                    style={{
+                                                        color: styles.primary,
+                                                    }}
+                                                    onClick={() =>
+                                                        handleEditShare(share)
+                                                    }
+                                                />
+                                            </Col>
+                                            <Col>
+                                                <DeleteOutlined
+                                                    style={{ color: 'red' }}
+                                                    onClick={() => {
+                                                        const title =
+                                                            'Are you sure to delete this share?'
+
+                                                        Modal.confirm({
+                                                            centered: true,
+                                                            title,
+                                                            onOk: () =>
+                                                                handleDeleteShare(
+                                                                    share
+                                                                ),
+                                                            autoFocusButton:
+                                                                'cancel',
+                                                        })
+                                                    }}
+                                                />
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                </Row>
+                            }
+                            color={'green'}
+                        >
+                            <div
+                                style={{
+                                    width: '95%',
+                                }}
+                            >
+                                <Statistic
+                                    value={share.amount}
+                                    prefix={
+                                        <Typography.Text>
+                                            {currency}
+                                        </Typography.Text>
+                                    }
+                                    prefixCls={`${currency}`}
+                                    precision={2}
+                                />
+                            </div>
+                        </Timeline.Item>
+                    )
+                })}
+            </Timeline>
+            {/*<Divider orientation={'center'} style={{ margin: '5px 0' }}>*/}
+            {/*    Total:{' '}*/}
+            {/*    <Typography.Text style={{ fontSize: 18, fontWeight: 'bold' }}>*/}
+            {/*        {currency}*/}
+            {/*        {totalShare}*/}
+            {/*    </Typography.Text>*/}
+            {/*</Divider>*/}
+        </ModalForm>
+    )
+}
+
+export default MemberSharesBreakdown

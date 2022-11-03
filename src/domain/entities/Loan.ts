@@ -1,0 +1,92 @@
+import { Frequency } from './SystemSettings'
+import { Actions } from './default/actions'
+
+export const loanPayBackValues = [
+    {
+        value: 'weekly',
+        label: 'Weekly',
+    },
+    // {
+    //     value: 'biweekly',
+    //     label: 'Biweekly',
+    // },
+    {
+        value: 'monthly',
+        label: 'Monthly',
+    },
+    // {
+    //     value: 'quarterly',
+    //     label: 'Quarterly',
+    // },
+    {
+        value: 'yearly',
+        label: 'Yearly',
+    },
+]
+export const compoundInterestTypeValues = [
+    {
+        value: 'fix',
+        label: 'Fix',
+    },
+    {
+        value: 'continuous',
+        label: 'Continuous/Diminishing Balance',
+    },
+]
+
+export interface Loan extends Actions {
+    memberId: string
+    id: string
+    payments: LoanPayment[]
+    amount: number
+    interest: number
+    termYears: number
+    termMonths: number
+    payback: Frequency
+    monthlyPayment: number
+    compound: string
+    title: string
+    name?: string
+    totalInterestPaid: number
+    totalPrincipalPaid: number
+    remainingBalance: number
+    due: number
+    pendingInterest: number
+    loanPenalty: boolean
+}
+export type UpdateLoanType = Omit<Loan, 'memberId' | 'id'>
+
+export interface LoanProps {
+    amount: number
+    interest: number
+    termYears: number
+    termMonths: number
+    payback: Frequency
+    compound: string
+}
+
+export interface LoanTerms {
+    termYears: number
+    termMonths: number
+    payback: Frequency
+    compound: string
+}
+
+export interface LoanPayment extends Actions {
+    beginningBalance: number
+    interest: number
+    principal: number
+    endingBalance: number
+    amountPaid: number
+    id: string
+    paidPendingInterest: number
+    due: number
+    pendingInterest: number
+    currentInterest: number
+    loanPenalty: boolean
+}
+
+export const paymentMapping = {
+    weekly: 4 * 12,
+    monthly: 12,
+}

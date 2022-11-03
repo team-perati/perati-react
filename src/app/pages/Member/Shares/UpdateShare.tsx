@@ -1,0 +1,134 @@
+import React from 'react'
+import { Form, message, Typography } from 'antd'
+import {
+    ModalForm,
+    ProForm,
+    ProFormDatePicker,
+    ProFormDigit,
+} from '@ant-design/pro-components'
+import { useAppDispatch, useAppSelector } from '../../../store'
+import { shallowEqual } from 'react-redux'
+import { updateShare } from '../../../redux/shares/shares.slice'
+import { Share } from '../../../../domain/entities/Share'
+import moment from 'moment'
+
+interface UpdateShareProp extends Share {
+    memberName: string
+    frequency: string
+}
+function UpdateShare({
+    data,
+    onClose,
+    onSuccess,
+}: {
+    data: UpdateShareProp
+    onClose: () => void
+    onSuccess: () => void
+}) {
+    const dispatch = useAppDispatch()
+    const [form] = Form.useForm()
+    // const [value, setValue] = useState({
+    //
+    // })
+    const { user, styles } = useAppSelector(
+        (state) => ({
+            user: state.auth.user,
+            styles: state.styles,
+        }),
+        shallowEqual
+    )
+
+    const handleSubmit = async (dt: any) => {
+        const payload: any = {
+            ...data,
+            amount: dt.amount,
+            creation: moment(dt.creation).unix(),
+            modified: moment().unix(),
+            modifiedBy: user.email,
+        }
+
+        dispatch(updateShare(payload))
+        message.success(`Contribution successfully updated`)
+        onSuccess()
+        handleCancel()
+    }
+
+    const handleCancel = () => {
+        onClose()
+        form.resetFields()
+    }
+
+    return (
+        <ModalForm<Share>
+            form={form}
+            title={
+                <>
+                    <Typography.Title level={3}>
+                        {data.memberName}
+                    </Typography.Title>
+                    <div>
+                        <Typography.Text
+                            style={{ fontWeight: 700, fontSize: 18 }}
+                        >
+                            {data.frequency}
+                        </Typography.Text>
+                    </div>
+                </>
+            }
+            visible
+            autoFocusFirstInput
+            modalProps={{
+                onCancel: handleCancel,
+                okText: 'Submit',
+            }}
+            submitTimeout={2000}
+            onFinish={handleSubmit}
+            width={540}
+            initialValues={{
+                creation: moment.unix(data.creation),
+                amount: data.amount,
+            }}
+            submitter={{
+                submitButtonProps: {
+                    style: {
+                        backgroundColor: styles.primary,
+                        color: 'white',
+                    },
+                },
+            }}
+            // @ts-ignore
+        >
+            <ProForm.Group>
+                <ProFormDigit
+                    rules={[
+                        {
+                            required: true,
+                            type: 'number',
+                            message: 'This field is required',
+                        },
+                    ]}
+                    width="sm"
+                    name="amount"
+                    label="Amount"
+                    placeholder="360.50"
+                />
+                <ProFormDatePicker
+                    name={'creation'}
+                    label={'Date added'}
+                    width={'sm'}
+                    // @ts-ignore
+                    format={'MMM D, YYYY - hh:mma'}
+                    rules={[
+                        {
+                            required: true,
+                            type: 'date',
+                            message: 'This field is required',
+                        },
+                    ]}
+                />
+            </ProForm.Group>
+        </ModalForm>
+    )
+}
+
+export default UpdateShare
