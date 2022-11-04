@@ -20,6 +20,8 @@ const initialTeamState: TeamSlice = {
         partnerCode: '',
         owner: '',
         avatar: '',
+        members: {},
+        memberIds: [],
     },
     myTeams: [],
     loading: false,

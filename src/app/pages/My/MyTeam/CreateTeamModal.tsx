@@ -46,6 +46,8 @@ const CreateTeamModal = () => {
             partnerCode: sluggifiedName,
             owner: user.email,
             avatar: rainbowColors[randomIdx],
+            members: {},
+            memberIds: [],
         }
         await createTeam(teamPayload)
         const myTeams = user.myTeams || []

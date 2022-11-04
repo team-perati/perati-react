@@ -38,12 +38,7 @@ function SettingsContainer() {
     }, [])
 
     return (
-        <div
-            style={{
-                position: 'relative',
-                backgroundColor: 'white',
-            }}
-        >
+        <div className="page-layout">
             {notice.show && (
                 <Alert
                     type={'info'}

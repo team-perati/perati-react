@@ -4,4 +4,8 @@ export interface Team {
     owner: string
     id?: string
     avatar: string
+    memberIds: string[]
+    members: {
+        [key: string]: 'owner' | 'editor' | 'viewer'
+    }
 }

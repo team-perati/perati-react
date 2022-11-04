@@ -1,5 +1,5 @@
 import { Button, Col, Row } from 'antd'
-import './index.css'
+import '../index.css'
 import logo from '../../../assets/404.jpg'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../store'

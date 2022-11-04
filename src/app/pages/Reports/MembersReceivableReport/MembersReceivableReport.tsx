@@ -601,11 +601,7 @@ function MemberReceivableReport() {
     //     setValues(obj)
     // }, [])
     return (
-        <div
-            style={{
-                height: '100%',
-            }}
-        >
+        <div className="page-layout">
             <YearSelection />
             <ProCard.Group direction={'row'} bordered>
                 <ProCard>

@@ -1,0 +1,19 @@
+.team-table * div {
+    border-radius: 10px !important;
+}
+
+.team-table table th:first-child {
+    border-top-left-radius: 10px !important;
+}
+
+.team-table table th:nth-child(2) {
+    border-top-right-radius: 10px !important;
+}
+
+/* .team-table * th {
+    border-radius: 10px 10px 0 0;
+} */
+
+.team-table .ant-table-pagination-right {
+    padding: 0 24px;
+}

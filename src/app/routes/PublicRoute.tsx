@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { Layout, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
@@ -16,7 +16,6 @@ const PublicRoute = () => {
         }),
         shallowEqual
     )
-
     const navigate = useNavigate()
     useEffect(() => {
         dispatch(isLoggedIn())

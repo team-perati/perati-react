@@ -1,0 +1,13 @@
+.main-layout-content {
+    display: flex;
+    justify-content: center;
+}
+
+.page-layout {
+    width: 936px;
+}
+@media only screen and (max-width: 984px) {
+    .main-layout-content {
+        display: unset;
+    }
+}

@@ -1,5 +1,6 @@
+import './index.css'
 import { ReactNode, useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { MenuDataItem, ProLayout } from '@ant-design/pro-components'
@@ -163,7 +164,11 @@ function ProtectedRoute() {
     useEffect(() => {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
-        dispatch(isLoggedIn())
+        dispatch(isLoggedIn()).then((resp: any) => {
+            if (resp.error && resp.error.message === 'Rejected') {
+                navigate('/')
+            }
+        })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
@@ -174,7 +179,7 @@ function ProtectedRoute() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, user.myTeams])
 
-    return isLoggedInUser ? (
+    return (
         <div
             style={{
                 height: '100vh',
@@ -335,14 +340,7 @@ function ProtectedRoute() {
                 )}
                 breadcrumbRender={false}
             >
-                <div
-                    style={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        height: 'calc(100vh - 56px)',
-                        overflow: 'auto',
-                    }}
-                >
+                <div className="main-layout-content">
                     <div
                         style={{
                             backgroundColor: '#ffff',
@@ -350,7 +348,6 @@ function ProtectedRoute() {
                     >
                         <Layout
                             style={{
-                                height: '100%',
                                 padding: 24,
                             }}
                         >
@@ -361,8 +358,6 @@ function ProtectedRoute() {
                 <CreateTeamModal />
             </ProLayout>
         </div>
-    ) : (
-        <Navigate to={'/'} />
     )
 }
 

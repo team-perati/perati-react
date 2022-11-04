@@ -113,7 +113,7 @@ function ExpensesContainer() {
     }, [])
 
     return (
-        <div>
+        <div className="page-layout">
             <NewExpenseCategory />
             <NewExpense />
             {updateExpenseData.show && (

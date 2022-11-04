@@ -287,7 +287,7 @@ const MemberList = () => {
                 headerTitle={
                     <Row gutter={[12, 12]}>
                         <Col>
-                            <Link to={'/members/add'}>
+                            <Link to={`/teams/${activeTeam}/members/add`}>
                                 <Button
                                     size={'large'}
                                     shape={'round'}

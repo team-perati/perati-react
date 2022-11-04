@@ -62,15 +62,7 @@ function AddMember() {
         }
     }
     return (
-        <div
-            style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: 20,
-                height: '100%',
-            }}
-        >
+        <div className="page-layout">
             <Card
                 style={{
                     maxWidth: 500,

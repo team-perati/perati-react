@@ -85,7 +85,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             email: docData.email,
                             emailVerified: docData.emailVerified,
                             displayName: docData.displayName,
-                            partnerCode: docData.partnerCode,
+                            partnerCode: docData.partnerCode || '',
                             type: docData.type,
                             myTeams: docData.myTeams || [],
                             id: docSnap.id,

@@ -3,9 +3,16 @@ import React from 'react'
 import { Button, Col, Row } from 'antd'
 import { useAppSelector } from '../../store'
 import { Link } from 'react-router-dom'
+import { shallowEqual } from 'react-redux'
 
 function MemberListActions() {
-    const styles = useAppSelector((state) => state.styles)
+    const { styles, activeTeam } = useAppSelector(
+        (state) => ({
+            styles: state.styles,
+            activeTeam: state.auth.user.activeTeam,
+        }),
+        shallowEqual
+    )
     // const navigate = useNavigate()
     // const handleAddMember = () => {
     //     navigate('/members/add')
@@ -23,7 +30,7 @@ function MemberListActions() {
                                 padding: '0 0 10px 0',
                             }}
                         >
-                            <Link to={'/members/add'}>
+                            <Link to={`/members/${activeTeam}/add`}>
                                 <Button
                                     style={{
                                         border: 'none',

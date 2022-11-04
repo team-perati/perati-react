@@ -9,20 +9,22 @@ import ViewLoanPayments from './loans/ViewLoanPayments'
 
 function MemberContainer() {
     return (
-        <Row>
-            <Col span={24}>
-                <MemberSharesBreakdown />
-                <AddShare />
-                <ApplyLoan />
-                <ViewLoanPayments />
-                <Row>
-                    <Col span={24}>
-                        <MemberList />
-                    </Col>
-                </Row>
-            </Col>
-            <Outlet />
-        </Row>
+        <div className="page-layout">
+            <Row>
+                <Col span={24}>
+                    <MemberSharesBreakdown />
+                    <AddShare />
+                    <ApplyLoan />
+                    <ViewLoanPayments />
+                    <Row>
+                        <Col span={24}>
+                            <MemberList />
+                        </Col>
+                    </Row>
+                </Col>
+                <Outlet />
+            </Row>
+        </div>
     )
 }
 
