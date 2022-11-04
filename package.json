@@ -32,7 +32,8 @@
         "eject": "react-scripts eject",
         "check_tsx": "yarn run prettier --write src/**/*.tsx && yarn run prettier --write src/**/**/*.tsx && eslint src/. --ext .tsx --fix",
         "check_ts": "yarn run prettier --write src/**/*.ts && eslint src/**/*.ts --fix",
-        "check": "yarn run check_tsx && yarn run check_ts"
+        "check": "yarn run check_tsx && yarn run check_ts",
+        "prepare": "husky install"
     },
     "eslintConfig": {
         "extends": [
@@ -67,6 +68,11 @@
         "eslint-plugin-prettier": "^4.2.1",
         "eslint-plugin-promise": "^6.0.0",
         "eslint-plugin-react-hooks": "^4.6.0",
+        "husky": "^8.0.1",
+        "lint-staged": "^13.0.3",
         "prettier": "^2.7.1"
+    },
+    "lint-staged": {
+        "*.js": "eslint --cache --fix"
     }
 }
