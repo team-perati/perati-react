@@ -8,7 +8,6 @@ import {
 import { app, auth, currentAuth, db } from '../../../app/boot'
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { firebaseAdd } from '../default'
-
 export class AuthFirebaseImplementation implements AuthRepository {
     async getUser(id: string): Promise<undefined | User> {
         const docData = (await getDoc(doc(db, 'users', id))).data()
@@ -108,7 +107,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
     }
     async Register(
         payload: User
-    ): Promise<{ status: string; message: string }> {
+    ): Promise<{ status: string; message: string; user?: User }> {
         try {
             const { user } = await createUserWithEmailAndPassword(
                 auth,
@@ -128,17 +127,25 @@ export class AuthFirebaseImplementation implements AuthRepository {
             //     )
             // }
             const userId = user.uid
+            userRecord.id = userId
             await setDoc(doc(db, 'users', userId), userRecord)
-            auth.signOut()
+            if (!payload.activeTeam) {
+                auth.signOut()
+            }
 
             return {
                 status: 'success',
                 message: 'User successfully registered',
+                user: userRecord,
             }
         } catch (err: any) {
             // eslint-disable-next-line no-console
             console.log(err)
-            return { status: err.code, message: err.message as string }
+            return {
+                status: err.code,
+                message: err.message as string,
+                user: undefined,
+            }
         }
     }
     async Logout(callback: () => void) {

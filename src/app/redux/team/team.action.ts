@@ -1,6 +1,6 @@
 import { TeamFirebaseImplementation } from '../../../data/repositories/team/team.firebase'
 import { TeamService } from '../../../domain/usecases/team.usecase'
-import { Team } from '../../../domain/entities/Team'
+import { Team, TeamMember, TeamPermission } from '../../../domain/entities/Team'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 const localImpl = new TeamFirebaseImplementation()
 
@@ -15,3 +15,56 @@ export const getMyTeams = createAsyncThunk(
         return await teamService.getMyTeams(payload)
     }
 )
+
+export const getTeam = async (payload: string): Promise<Team | undefined> => {
+    const teamService = new TeamService(localImpl)
+    const team = await teamService.getMyTeams([payload])
+    if (!team) return undefined
+    if (!team[0]) return undefined
+    return team[0]
+}
+
+export const getTeamMembers = createAsyncThunk(
+    'team/getTeamMembers',
+    async (partnerCode: string): Promise<TeamMember[]> => {
+        const teamService = new TeamService(localImpl)
+        return await teamService.getTeamMembers(partnerCode)
+    }
+)
+
+export const getTeamMemberPermission = createAsyncThunk(
+    'team/getTeamMemberPermission',
+    async (payload: {
+        partnerCode: string
+        memberId: string
+    }): Promise<TeamPermission> => {
+        const teamService = new TeamService(localImpl)
+        return await teamService.getTeamMemberPermission(payload)
+    }
+)
+
+export const addTeamMember = async (
+    payload: TeamMember,
+    partnerCode: string
+): Promise<boolean> => {
+    const teamService = new TeamService(localImpl)
+    return await teamService.addTeamMember(payload, partnerCode)
+}
+
+export const removeTeamMember = async (
+    memberId: string,
+    partnerCode: string
+): Promise<boolean> => {
+    const teamService = new TeamService(localImpl)
+    return await teamService.removeTeamMember(memberId, partnerCode)
+}
+
+export const updateTeamMember = async (
+    payload: Partial<TeamMember> & {
+        id: string
+        partnerCode: string
+    }
+): Promise<boolean> => {
+    const teamService = new TeamService(localImpl)
+    return await teamService.updateTeamMember(payload)
+}

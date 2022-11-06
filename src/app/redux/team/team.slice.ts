@@ -1,6 +1,10 @@
-import { Team } from '@/domain/entities/Team'
+import { Team, TeamMember, TeamPermission } from '@/domain/entities/Team'
 import { createSlice } from '@reduxjs/toolkit'
-import { getMyTeams } from './team.action'
+import {
+    getMyTeams,
+    getTeamMemberPermission,
+    getTeamMembers,
+} from './team.action'
 
 interface TeamSlice {
     showCreateModal: boolean
@@ -8,7 +12,9 @@ interface TeamSlice {
     selectedTeamId: string
     selectedTeamData: Team
     myTeams: Team[]
+    currentTeamMembers: TeamMember[]
     loading: boolean
+    currentTeamPermission: TeamPermission
 }
 
 const initialTeamState: TeamSlice = {
@@ -20,11 +26,18 @@ const initialTeamState: TeamSlice = {
         partnerCode: '',
         owner: '',
         avatar: '',
-        members: {},
-        memberIds: [],
+        // members: {},
+        // memberIds: [],
     },
     myTeams: [],
+    currentTeamMembers: [],
     loading: false,
+    currentTeamPermission: {
+        role: 'viewer',
+        status: 'pending',
+        dateAccepted: 0,
+        isRemoved: false,
+    },
 }
 
 export const teamSlice = createSlice({
@@ -44,8 +57,16 @@ export const teamSlice = createSlice({
         },
     },
     extraReducers: (builder) => {
-        builder.addCase(getMyTeams.fulfilled, (state: TeamSlice, action) => {
+        builder.addCase(getMyTeams.fulfilled, (state, action) => {
             state.myTeams = action.payload
+        })
+
+        builder.addCase(getTeamMembers.fulfilled, (state, action) => {
+            state.currentTeamMembers = action.payload
+        })
+
+        builder.addCase(getTeamMemberPermission.fulfilled, (state, action) => {
+            state.currentTeamPermission = action.payload
         })
     },
 })

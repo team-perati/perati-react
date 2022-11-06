@@ -14,7 +14,7 @@ export class AuthService {
 
     async Register(
         payload: User
-    ): Promise<{ status: string; message: string }> {
+    ): Promise<{ status: string; message: string; user?: User }> {
         return await this.authRepo.Register(payload)
     }
 

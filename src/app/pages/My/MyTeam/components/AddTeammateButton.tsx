@@ -46,9 +46,7 @@ const AddTeammateButton = () => {
                         copyable={{
                             text:
                                 window.location.host +
-                                '/invite/' +
-                                currentTeam.partnerCode +
-                                `?invitedBy=${user.id}`,
+                                `/register?invitedBy=${user.id}&partnerCode=${currentTeam.partnerCode}`,
                         }}
                     >
                         /{currentTeam.partnerCode}

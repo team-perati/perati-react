@@ -6,8 +6,37 @@
 .page-layout {
     width: 936px;
 }
+
+.wrapper-layout-content {
+    padding: 24px;
+}
+
+.hide-on-mobile {
+    display: default;
+}
+
+.primary-text {
+    font-size: 20px;
+}
 @media only screen and (max-width: 984px) {
     .main-layout-content {
         display: unset;
+    }
+
+    .page-layout {
+        width: 100%;
+    }
+}
+@media only screen and (max-width: 500px) {
+    .wrapper-layout-content {
+        padding: 12px;
+    }
+
+    .hide-on-mobile {
+        display: none;
+    }
+
+    .primary-text {
+        font-size: 16px;
     }
 }

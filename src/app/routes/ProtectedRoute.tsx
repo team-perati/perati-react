@@ -29,7 +29,7 @@ import { randomId } from '../pages/utils'
 import { isDue } from '../pages/Member/loans/loanHelper'
 import CreateTeamModal from '../pages/My/MyTeam/CreateTeamModal'
 import ProtectedHeaderTitle from './components/ProtectedHeaderTitle'
-import { getMyTeams } from '../redux/team/team.action'
+import { getMyTeams, getTeamMemberPermission } from '../redux/team/team.action'
 
 function ProtectedRoute() {
     const { isLoggedInUser, user, loans, activeTeam } = useAppSelector(
@@ -176,6 +176,12 @@ function ProtectedRoute() {
         if (!isLoggedInUser) return
 
         dispatch(getMyTeams(user.myTeams))
+        dispatch(
+            getTeamMemberPermission({
+                partnerCode: user.activeTeam,
+                memberId: user.id as string,
+            })
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, user.myTeams])
 
@@ -346,11 +352,7 @@ function ProtectedRoute() {
                             backgroundColor: '#ffff',
                         }}
                     >
-                        <Layout
-                            style={{
-                                padding: 24,
-                            }}
-                        >
+                        <Layout className="wrapper-layout-content">
                             <Outlet />
                         </Layout>
                     </div>

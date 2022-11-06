@@ -14,6 +14,73 @@ import logo from '../../../assets/mainicon1280x654.png'
 import { updateUser } from '../../../app/redux/auth/auth.slice'
 import { Team } from '../../../domain/entities/Team'
 import { useEffect } from 'react'
+import { TitleProps } from 'antd/lib/typography/Title'
+
+interface TeamHeaderProps {
+    id: string
+    avatar: string
+    name: string
+    sizeLevel?: TitleProps['level']
+}
+
+const sizeMapping: {
+    [key: number]: {
+        avatarSize: number
+        fontSize: number
+    }
+} = {
+    '1': {
+        avatarSize: 45,
+        fontSize: 32,
+    },
+}
+export const TeamHeader = ({
+    id,
+    avatar,
+    name,
+    sizeLevel,
+}: TeamHeaderProps) => {
+    const { loggedIn } = useAppSelector(
+        (state) => ({
+            loggedIn: state.auth.isLoggedIn,
+        }),
+        shallowEqual
+    )
+    const navigate = useNavigate()
+    const handleClickTeamHome = () => {
+        if (!loggedIn) return
+        navigate(`/teams/${id}`)
+    }
+    return (
+        <Row
+            align="middle"
+            gutter={[6, 0]}
+            style={{ cursor: 'pointer', userSelect: 'none' }}
+            onClick={handleClickTeamHome}
+        >
+            <Col>
+                <Avatar
+                    size={sizeLevel ? sizeMapping[sizeLevel].avatarSize : 30}
+                    style={{
+                        background: `linear-gradient(rgba(${avatar}, 1), rgba(${avatar}, 0.5))`,
+                    }}
+                />
+            </Col>
+            <Col>
+                {/* <div style={{ marginTop: 4 }}> */}
+                <Typography.Title
+                    level={sizeLevel || 4}
+                    style={{
+                        marginBottom: 0,
+                    }}
+                >
+                    {name}
+                </Typography.Title>
+                {/* </div> */}
+            </Col>
+        </Row>
+    )
+}
 
 const ProtectedHeaderTitle = () => {
     const dispatch = useAppDispatch()
@@ -45,6 +112,9 @@ const ProtectedHeaderTitle = () => {
                 activeTeam: team.partnerCode,
             })
         )
+        navigate(`/teams/${team.partnerCode}`, {
+            replace: true,
+        })
     }
 
     useEffect(() => {
@@ -58,9 +128,6 @@ const ProtectedHeaderTitle = () => {
             })
         )
 
-        navigate(`/teams/${myTeam.partnerCode}`, {
-            replace: true,
-        })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam, myTeams])
     return (
@@ -92,38 +159,16 @@ const ProtectedHeaderTitle = () => {
             <Col>
                 <Row align="middle" gutter={[6, 0]}>
                     <Col className="team-header-container">
-                        <Row
-                            align="middle"
-                            gutter={[6, 0]}
-                            style={{ cursor: 'pointer', userSelect: 'none' }}
-                            onClick={() => navigate(`/teams/${activeTeam}`)}
-                        >
-                            <Col>
-                                <Avatar
-                                    size={30}
-                                    style={{
-                                        background: `linear-gradient(rgba(${currentTeam.avatar}, 1), rgba(${currentTeam.avatar}, 0.5))`,
-                                    }}
-                                />
-                            </Col>
-                            <Col>
-                                <div style={{ marginTop: 4 }}>
-                                    <span
-                                        style={{
-                                            fontWeight: 500,
-                                            fontSize: 18,
-                                        }}
-                                    >
-                                        {currentTeam.name}
-                                    </span>
-                                </div>
-                            </Col>
-                        </Row>
+                        <TeamHeader
+                            id={activeTeam}
+                            avatar={currentTeam.avatar}
+                            name={currentTeam.name}
+                        />
                     </Col>
                     <Col>
                         <Dropdown
                             trigger={['click']}
-                            placement="bottomCenter"
+                            placement="bottom"
                             overlay={
                                 <div
                                     style={{

@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Card, Col, Form, Input, message, Row, Typography } from 'antd'
 import { register } from '../../redux/auth/auth.slice'
 import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { addTeamMember, getTeam } from '../../redux/team/team.action'
+import { Team } from '../../../domain/entities/Team'
+import { TeamHeader } from '../../routes/components/ProtectedHeaderTitle'
+import moment from 'moment'
 
 function UserRegister() {
     const { errMessage, styles } = useAppSelector(
@@ -14,12 +18,14 @@ function UserRegister() {
         shallowEqual
     )
     const [login, setLogin] = useState(false)
-
+    const [isLoading, setIsLoading] = useState(false)
+    const location = useLocation()
     const [values, setValues] = useState<any>({
         email: '',
         password: '',
         verifyPassword: '',
     })
+    const [inviter, setInviter] = useState<Team | undefined>(undefined)
     const navigate = useNavigate()
     const handleFinish = async (data: any) => {
         if (data.password !== data.verifyPassword) {
@@ -29,17 +35,23 @@ function UserRegister() {
             })
             return
         }
+
+        setIsLoading(true)
+        const myTeams = inviter ? [inviter.partnerCode] : []
+        const team = inviter ? inviter.partnerCode : ''
         const resp = await register({
             email: data.email,
             password: data.password,
             partnerCode: data.partnerCode,
             type: 'admin',
             emailVerified: false,
-            displayName: '',
-            myTeams: [],
-            activeTeam: '',
+            displayName:
+                data.displayName.firstName + ' ' + data.displayName.lastName,
+            myTeams,
+            activeTeam: team,
         })
 
+        setIsLoading(false)
         if (resp.status === 'auth/email-already-in-use') {
             setValues({
                 email: 'error',
@@ -52,7 +64,24 @@ function UserRegister() {
             return
         }
 
-        message.success('User successfully created')
+        message.success('Account successfully created')
+        if (inviter && resp.user) {
+            message.info(`Adding you as team member of ${inviter.name}.`)
+            await addTeamMember(
+                {
+                    id: resp.user.id as string,
+                    role: 'viewer',
+                    status: 'pending',
+                    creation: moment().unix(),
+                    modified: moment().unix(),
+                    modifiedBy: resp.user.email,
+                    isRemoved: false,
+                    dateAccepted: 0,
+                },
+                team
+            )
+            navigate(`/teams/${team}`)
+        }
         form.resetFields()
         setLogin(true)
         // navigate('members')
@@ -76,6 +105,21 @@ function UserRegister() {
         })
         form.resetFields(['email', 'password', 'verifyPassword'])
     }
+
+    useEffect(() => {
+        const getTeamData = async () => {
+            const queryParamsString = location.search.substring(1), // remove the "?" at the start
+                searchParams = new URLSearchParams(queryParamsString),
+                partnerCode = searchParams.get('partnerCode')
+            // invitedBy = searchParams.get('invitedBy')
+
+            if (!partnerCode) return
+            const teamData = await getTeam(partnerCode)
+            setInviter(teamData)
+        }
+        getTeamData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     useEffect(() => {
         if (errMessage) {
             message.error(errMessage)
@@ -108,18 +152,31 @@ function UserRegister() {
                 <div
                     style={{
                         marginBottom: '10px',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        width: '100%',
+                        // display: 'flex',
+                        // justifyContent: 'center',
+                        // width: '100%',
                     }}
                 >
-                    <Row>
+                    {inviter && (
+                        <Row justify="center">
+                            <Col>
+                                <TeamHeader
+                                    id={inviter.id as string}
+                                    avatar={inviter.avatar}
+                                    name={inviter.name}
+                                    sizeLevel={1}
+                                />
+                            </Col>
+                        </Row>
+                    )}
+                    {inviter && <br />}
+                    <Row justify="center">
                         <Col>
                             <Typography.Title
                                 level={3}
                                 style={{
                                     color: '#132438',
-                                    fontWeight: 'bolder',
+                                    // fontWeight: 'bolder',
                                 }}
                             >
                                 Registration
@@ -134,18 +191,54 @@ function UserRegister() {
                     onValuesChange={handleValuesChange}
                     layout={'vertical'}
                 >
+                    <Form.Item label="Full Name" required>
+                        <Input.Group compact>
+                            <Form.Item
+                                name={['displayName', 'firstName']}
+                                noStyle
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'First name is required',
+                                    },
+                                ]}
+                            >
+                                <Input
+                                    size="large"
+                                    style={{ width: '50%' }}
+                                    placeholder="Juan"
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name={['displayName', 'lastName']}
+                                noStyle
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'Last name is required',
+                                    },
+                                ]}
+                            >
+                                <Input
+                                    size="large"
+                                    style={{ width: '50%' }}
+                                    placeholder="dela Cruz"
+                                />
+                            </Form.Item>
+                        </Input.Group>
+                    </Form.Item>
                     <Form.Item
                         name="email"
                         label={'Email'}
                         rules={[
                             {
                                 required: true,
-                                message: 'Invalid email',
+                                message: `Email can't be blank`,
                                 type: 'email',
                             },
                         ]}
-                        validateStatus={values.email}
-                        help={values.email ? 'email already exists' : ''}
+                        // validateStatus={values.email}
+                        // help={values.email ? 'email already exists' : ''}
                     >
                         <Input
                             size="large"
@@ -159,16 +252,16 @@ function UserRegister() {
                         rules={[
                             {
                                 required: true,
-                                message: 'Invalid password',
+                                message: `Password can't be blank`,
                             },
                         ]}
-                        validateStatus={
-                            values.verifyPassword || values.password
-                        }
-                        hasFeedback
-                        help={
-                            values.verifyPassword ? 'Password do not match' : ''
-                        }
+                        // validateStatus={
+                        //     values.verifyPassword || values.password
+                        // }
+                        // hasFeedback
+                        // help={
+                        //     values.verifyPassword ? 'Password do not match' : ''
+                        // }
                     >
                         <Input.Password
                             className="changeB"
@@ -189,11 +282,11 @@ function UserRegister() {
                             },
                         ]}
                         // validateStatus={values.verifyPassword}
-                        validateStatus={values.verifyPassword}
-                        hasFeedback
-                        help={
-                            values.verifyPassword ? 'Password not matched' : ''
-                        }
+                        // validateStatus={values.verifyPassword}
+                        // hasFeedback
+                        // help={
+                        //     values.verifyPassword ? 'Password not matched' : ''
+                        // }
                     >
                         <Input.Password
                             className="changeBa"
@@ -208,8 +301,11 @@ function UserRegister() {
                         <Button
                             htmlType="submit"
                             size="large"
+                            onClick={() => {
+                                form.validateFields()
+                            }}
                             block
-                            // loading={isLoading}
+                            loading={isLoading}
                             // disabled={password.length > 1 && email.length > 1 ? false : true}
                             style={{
                                 fontWeight: 'bold',

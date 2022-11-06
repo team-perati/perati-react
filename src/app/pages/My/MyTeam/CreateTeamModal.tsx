@@ -1,4 +1,4 @@
-import { createTeam } from '../../../redux/team/team.action'
+import { addTeamMember, createTeam } from '../../../redux/team/team.action'
 import { Team } from '@/domain/entities/Team'
 import { Button, Col, Input, message, Row, Typography } from 'antd'
 import { useEffect, useState } from 'react'
@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '../../../store'
 import { updateUser } from '../../../../app/redux/auth/auth.slice'
 import { rainbowColors } from '../../Reports/MembersReceivableReport/helper'
 import { useNavigate } from 'react-router-dom'
+import moment from 'moment'
 
 const CreateTeamModal = () => {
     const { showCreateModal, user } = useAppSelector(
@@ -46,8 +47,8 @@ const CreateTeamModal = () => {
             partnerCode: sluggifiedName,
             owner: user.email,
             avatar: rainbowColors[randomIdx],
-            members: {},
-            memberIds: [],
+            // members: {},
+            // memberIds: [],
         }
         await createTeam(teamPayload)
         const myTeams = user.myTeams || []
@@ -57,6 +58,19 @@ const CreateTeamModal = () => {
                 id: user.id as string,
                 activeTeam: teamPayload.partnerCode,
             })
+        )
+        await addTeamMember(
+            {
+                status: 'accepted',
+                role: 'owner',
+                dateAccepted: moment().unix(),
+                id: user.id as string,
+                isRemoved: false,
+                creation: moment().unix(),
+                modified: moment().unix(),
+                modifiedBy: user.email,
+            },
+            teamPayload.partnerCode
         )
         // dispatch(updateUs)
         message.success('Successfully created team. Switching...')

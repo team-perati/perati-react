@@ -19,6 +19,7 @@ import { useAppDispatch } from './store'
 import UserRegister from './pages/Register/Registeration'
 import MyTeam from './pages/My/MyTeam'
 import PageNotFound from './routes/components/PageNotFound'
+import Invite from './pages/Invite/Invite'
 
 const RouteManager = () => {
     const dispatch = useAppDispatch()
@@ -32,6 +33,10 @@ const RouteManager = () => {
             element: <PageNotFound />,
         },
         {
+            path: '/invite/:teamId',
+            element: <Invite />,
+        },
+        {
             path: '/',
             element: <PublicRoute />,
             children: [
@@ -40,6 +45,7 @@ const RouteManager = () => {
                     element: <UserRegister />,
                 },
                 {
+                    index: true,
                     path: 'login',
                     element: <Login />,
                 },

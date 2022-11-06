@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Layout, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
@@ -17,6 +17,7 @@ const PublicRoute = () => {
         shallowEqual
     )
     const navigate = useNavigate()
+    const location = useLocation()
     useEffect(() => {
         dispatch(isLoggedIn())
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -24,7 +25,10 @@ const PublicRoute = () => {
 
     useEffect(() => {
         if (loggedIn) {
-            navigate(`/teams/${activeTeam}`)
+            const search = location.search || ''
+            navigate(`/teams/${activeTeam}${search}`, {
+                replace: true,
+            })
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user])
@@ -34,9 +38,9 @@ const PublicRoute = () => {
         }
     }, [errMessage])
     useEffect(() => {
-        if (!loggedIn) {
-            navigate('/login')
-        }
+        // if (!loggedIn) {
+        //     navigate('/login')
+        // }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn])
     return (

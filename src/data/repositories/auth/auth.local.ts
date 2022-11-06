@@ -25,23 +25,26 @@ export class AuthLocalImplementation {
             this.setStorage(keys, users)
         }
         if (users) {
-            const { email, password } = payload
-            if (
-                email === 'administrator' &&
-                password === 'ThouShallNotPass01!'
-            ) {
-                const user: User = {
-                    type: 'superadmin',
-                    email,
-                    displayName: email,
-                    emailVerified: false,
-                    partnerCode: 'perati',
-                    myTeams: [],
-                    activeTeam: '',
-                }
-                this.setStorage('auth', user)
-                return user
-            }
+            // const { email, password } = payload
+            // if (
+            //     email === 'administrator' &&
+            //     password === 'ThouShallNotPass01!'
+            // ) {
+            //     const user: User = {
+            //         type: 'superadmin',
+            //         email,
+            //         displayName: email,
+            //         emailVerified: false,
+            //         partnerCode: 'perati',
+            //         myTeams: [],
+            //         activeTeam: '',
+            //         permissions: {
+            //             role: 'viewer',
+            //         },
+            //     }
+            //     this.setStorage('auth', user)
+            //     return user
+            // }
             const idx = users.findIndex(
                 (user: any) =>
                     user.username === payload.email &&
