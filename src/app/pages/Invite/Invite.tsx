@@ -1,18 +1,92 @@
-import { Row, Col, Typography, Modal } from 'antd'
-import React from 'react'
+import { message, Skeleton } from 'antd'
+import moment from 'moment'
+import React, { useEffect } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { User } from '../../../domain/entities/default/AdminUser'
+import { isLoggedIn, updateUser } from '../../redux/auth/auth.slice'
+import { addTeamMember } from '../../redux/team/team.action'
+import { useAppDispatch } from '../../store'
 
 const Invite = () => {
+    const dispatch = useAppDispatch()
+    const params = useParams()
+    const location = useLocation()
+    const navigate = useNavigate()
+
+    const addMemberToTeam = async (user: User, partnerCode: string) => {
+        const myTeams = user.myTeams || []
+        dispatch(
+            updateUser({
+                myTeams: [...myTeams, partnerCode],
+                id: user.id as string,
+                activeTeam: partnerCode,
+            })
+        )
+        await addTeamMember(
+            {
+                status: 'accepted',
+                role: 'owner',
+                dateAccepted: moment().unix(),
+                id: user.id as string,
+                isRemoved: false,
+                creation: moment().unix(),
+                modified: moment().unix(),
+                modifiedBy: user.email,
+            },
+            partnerCode
+        )
+    }
+
+    useEffect(() => {
+        dispatch(isLoggedIn()).then((resp: any) => {
+            const inviteCode = params.teamId as string
+
+            if (resp.type.includes('rejected')) {
+                const href = `/register${location.search}&partnerCode=${inviteCode}`
+                navigate(href)
+                return
+            }
+
+            if (resp.type.includes('fulfilled')) {
+                const user = resp.payload
+                if (user.myTeams.includes(inviteCode)) {
+                    message.info('You are already in this team.', 10)
+                    if (user.activeTeam !== inviteCode) {
+                        dispatch(
+                            updateUser({
+                                id: user.id as string,
+                                activeTeam: inviteCode,
+                            })
+                        )
+                    }
+                    navigate(`/teams/${inviteCode}`, {
+                        replace: true,
+                    })
+                    return
+                }
+
+                addMemberToTeam(user, inviteCode)
+            }
+        })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
     return (
-        <div>
-            <Row justify="center">
-                <Col>
-                    <Modal visible centered footer={null} closable={false}>
-                        <Typography.Title style={{ textAlign: 'center' }}>
-                            YOU ARE INVITED!
-                        </Typography.Title>
-                    </Modal>
-                </Col>
-            </Row>
+        <div
+            style={{
+                height: '100vh',
+                width: '100vw',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                flexDirection: 'column',
+            }}
+        >
+            {/* <div> */}
+            <Skeleton paragraph={{ rows: 5 }} style={{ width: 500 }} />
+            <Skeleton paragraph={{ rows: 5 }} style={{ width: 500 }} />
+            <Skeleton paragraph={{ rows: 5 }} style={{ width: 500 }} />
+            {/* </div> */}
         </div>
     )
 }

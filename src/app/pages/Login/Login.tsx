@@ -7,11 +7,12 @@ import { shallowEqual } from 'react-redux'
 // @ts-ignore
 import logo from '../../../assets/mainicon1280x654.png'
 import { ProCard } from '@ant-design/pro-components'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 function Login() {
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
+    const location = useLocation()
     const { isLoading, errMessage, styles } = useAppSelector(
         (state) => ({
             errMessage: state.auth.errMessage,
@@ -150,10 +151,14 @@ function Login() {
                 </Form>
 
                 <Typography.Title level={5}>
-                    Don't have an account?
+                    Don't have an account?{' '}
+                    <Typography.Link
+                        onClick={() => navigate(`/register${location.search}`)}
+                    >
+                        Register now!
+                    </Typography.Link>
                 </Typography.Title>
-                <Button
-                    onClick={() => navigate('/register')}
+                {/* <Button
                     disabled={isLoading}
                     shape={'round'}
                     block
@@ -165,7 +170,7 @@ function Login() {
                     }}
                 >
                     Register now!
-                </Button>
+                </Button> */}
                 {/* <Typography.Link
                             onClick={() => navigate('/register/admin')}
                         >

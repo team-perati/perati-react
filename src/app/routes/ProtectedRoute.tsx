@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
-import { MenuDataItem, ProLayout } from '@ant-design/pro-components'
+import { ProLayout } from '@ant-design/pro-components'
 import logo from '../../assets/mainicon1280x654.png'
 
 import { protectedRoutes } from './index'
@@ -15,13 +15,11 @@ import {
     Dropdown,
     Layout,
     Menu,
-    message,
     Modal,
     Row,
     Typography,
-    Upload,
 } from 'antd'
-import { exportData, getSystemConfig, importData } from '../redux/system.slice'
+import { getSystemConfig } from '../redux/system.slice'
 import { payLoan } from '../redux/loans/loans.slice'
 import { Loan, LoanPayment } from '../../domain/entities/Loan'
 import moment from 'moment'
@@ -42,7 +40,7 @@ function ProtectedRoute() {
         shallowEqual
     )
     const [, setOpenKeys] = useState(['reports'])
-    const [collapsed, setCollapsed] = useState(false)
+    // const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const dispatch = useAppDispatch()
@@ -52,7 +50,7 @@ function ProtectedRoute() {
         } else {
             setOpenKeys(['reports'])
         }
-        setCollapsed(collapsed)
+        // setCollapsed(collapsed)
     }
 
     const handleLogout = () => {
@@ -63,52 +61,52 @@ function ProtectedRoute() {
         )
     }
 
-    const handleNavigate = (item: any) => {
-        if (item.key === 'logout') {
-            handleLogout()
-            return
-        }
-        navigate(`/teams/${activeTeam}${item.path}`)
-    }
+    // const handleNavigate = (item: any) => {
+    //     if (item.key === 'logout') {
+    //         handleLogout()
+    //         return
+    //     }
+    //     navigate(`/teams/${activeTeam}${item.path}`)
+    // }
 
-    const handleChange = (info: any) => {
-        const reader = new FileReader()
-        reader.onload = (event) => {
-            const res: any = event?.target?.result
+    // const handleChange = (info: any) => {
+    //     const reader = new FileReader()
+    //     reader.onload = (event) => {
+    //         const res: any = event?.target?.result
 
-            const resp = window.confirm(
-                'This will replace all the data inside the system! Hope you know what you are doing!'
-            )
-            if (!resp) {
-                info.fileList = []
-                return
-            }
-            const response = importData(res)
-            if (response === 'data-exists') {
-                message.error(
-                    'There is an existing data available in storage. Please remove, then import again.',
-                    10
-                )
-                return
-            }
-            message.success(
-                'Successfully imported data. Please do a quick refresh.',
-                10
-            )
-        } // desired file content
-        reader.readAsText(info.fileList[0].originFileObj)
-    }
+    //         const resp = window.confirm(
+    //             'This will replace all the data inside the system! Hope you know what you are doing!'
+    //         )
+    //         if (!resp) {
+    //             info.fileList = []
+    //             return
+    //         }
+    //         const response = importData(res)
+    //         if (response === 'data-exists') {
+    //             message.error(
+    //                 'There is an existing data available in storage. Please remove, then import again.',
+    //                 10
+    //             )
+    //             return
+    //         }
+    //         message.success(
+    //             'Successfully imported data. Please do a quick refresh.',
+    //             10
+    //         )
+    //     } // desired file content
+    //     reader.readAsText(info.fileList[0].originFileObj)
+    // }
 
-    const handleConfirm = () => {
-        const data = exportData()
-        const a = document.createElement('a')
-        const file = new Blob([JSON.stringify(data)], {
-            type: 'text/plain;charset=utf-8',
-        })
-        a.href = URL.createObjectURL(file)
-        a.download = 'hello.txt'
-        a.click()
-    }
+    // const handleConfirm = () => {
+    //     const data = exportData()
+    //     const a = document.createElement('a')
+    //     const file = new Blob([JSON.stringify(data)], {
+    //         type: 'text/plain;charset=utf-8',
+    //     })
+    //     a.href = URL.createObjectURL(file)
+    //     a.download = 'hello.txt'
+    //     a.click()
+    // }
 
     const handleLoanPenalties = () => {
         loans.forEach((ln: Loan) => {
@@ -199,6 +197,12 @@ function ProtectedRoute() {
                 location={{
                     pathname: location.pathname,
                 }}
+                menuProps={{
+                    style: {
+                        fontWeight: 500,
+                        lineHeight: 0,
+                    },
+                }}
                 menuDataRender={() => {
                     const routes = [...protectedRoutes]
                     if (user.type === 'staff') {
@@ -231,56 +235,67 @@ function ProtectedRoute() {
                     }
                     return routes
                 }}
-                menuItemRender={(item: MenuDataItem, dom: ReactNode) => {
-                    if (collapsed) {
-                        return dom
-                    }
-                    if (item.key === 'import') {
-                        return (
-                            <Upload
-                                customRequest={() => null}
-                                onChange={handleChange}
-                                showUploadList={false}
-                            >
-                                <span
-                                    style={{
-                                        fontSize: 16,
-                                        color: 'white',
-                                        opacity: 0.8,
-                                    }}
-                                >
-                                    {dom}
-                                </span>
-                            </Upload>
-                        )
-                    }
-
-                    if (item.key === 'export') {
-                        return (
-                            <Menu.Item
-                                onClick={handleConfirm}
-                                icon={item.icon}
-                                style={{ padding: 0 }}
-                            >
-                                {item.name}
-                            </Menu.Item>
-                        )
-                    }
-
+                menuItemRender={(item: any, dom: ReactNode) => {
                     return (
-                        <Menu.Item
-                            onClick={() => handleNavigate(item)}
-                            icon={item.icon}
-                            style={{
-                                padding: 0,
-                                backgroundColor: 'transparent',
-                                borderBottom: '1px solid #efefef',
-                                borderRadius: 0,
-                            }}
+                        <Typography.Link
+                            onClick={() =>
+                                navigate(`/teams/${activeTeam}${item.path}`)
+                            }
                         >
-                            {item.name}
-                        </Menu.Item>
+                            {dom}
+                        </Typography.Link>
                     )
+                    // if (collapsed) {
+                    //     item.onClick = () => handleNavigate(item)
+                    //     // return item.icon
+                    //     return null
+                    // }
+                    // if (item.key === 'import') {
+                    //     return (
+                    //         <Upload
+                    //             customRequest={() => null}
+                    //             onChange={handleChange}
+                    //             showUploadList={false}
+                    //         >
+                    //             <span
+                    //                 style={{
+                    //                     fontSize: 16,
+                    //                     color: 'white',
+                    //                     opacity: 0.8,
+                    //                 }}
+                    //             >
+                    //                 {dom}
+                    //             </span>
+                    //         </Upload>
+                    //     )
+                    // }
+
+                    // if (item.key === 'export') {
+                    //     return (
+                    //         <Menu.Item
+                    //             onClick={handleConfirm}
+                    //             icon={item.icon}
+                    //             style={{ padding: 0 }}
+                    //         >
+                    //             {item.name}
+                    //         </Menu.Item>
+                    //     )
+                    // }
+
+                    // return (
+                    //     <Menu.Item
+                    //         onClick={() => handleNavigate(item)}
+                    //         icon={item.icon}
+                    //         style={{
+                    //             padding: 0,
+                    //             backgroundColor: 'transparent',
+                    //             borderBottom: '1px solid #efefef',
+                    //             borderRadius: 0,
+                    //         }}
+                    //     >
+                    //         {item.name}
+                    //     </Menu.Item>
+                    // )
                 }}
                 onCollapse={handleCloseKeys}
                 contentStyle={{

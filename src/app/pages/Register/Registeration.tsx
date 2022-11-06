@@ -319,7 +319,9 @@ function UserRegister() {
                     </Form.Item>
                 </Form>
 
-                <Typography.Link onClick={() => navigate('/login')}>
+                <Typography.Link
+                    onClick={() => navigate(`/login${location.search}`)}
+                >
                     {login ? 'Login now!' : 'Already have an account?'}
                 </Typography.Link>
             </Card>

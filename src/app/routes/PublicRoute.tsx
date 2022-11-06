@@ -26,6 +26,18 @@ const PublicRoute = () => {
     useEffect(() => {
         if (loggedIn) {
             const search = location.search || ''
+
+            const queryParamsString = location.search.substring(1), // remove the "?" at the start
+                searchParams = new URLSearchParams(queryParamsString),
+                partnerCode = searchParams.get('partnerCode'),
+                invitedBy = searchParams.get('invitedBy')
+
+            if (invitedBy && partnerCode) {
+                navigate(`/invite/${partnerCode}`, {
+                    replace: true,
+                })
+                return
+            }
             navigate(`/teams/${activeTeam}${search}`, {
                 replace: true,
             })

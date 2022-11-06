@@ -11,7 +11,7 @@ import React from 'react'
 import { MenuDataItem } from '@ant-design/pro-components'
 
 const iconStyle = {
-    fontSize: 18,
+    fontSize: 16,
 }
 export const protectedRoutes: Array<MenuDataItem> = [
     {
