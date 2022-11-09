@@ -2,6 +2,7 @@ import { Team, TeamMember, TeamPermission } from '../entities/Team'
 
 export interface TeamRepository {
     createTeam: (payload: Team) => Promise<any>
+    getMyTeam(teamId: string, callback: (payload: Team) => void): () => void
     getMyTeams: (payload: string[]) => Promise<Team[]>
     getTeamMembers: (partnerCode: string) => Promise<TeamMember[]>
     addTeamMember(payload: TeamMember, partnerCode: string): Promise<boolean>

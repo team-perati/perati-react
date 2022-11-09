@@ -15,6 +15,10 @@ export class TeamService {
         return await this.teamRepo.getMyTeams(payload)
     }
 
+    getMyTeam(teamId: string, callback: (payload: Team) => void): () => void {
+        return this.teamRepo.getMyTeam(teamId, callback)
+    }
+
     async getTeamMembers(partnerCode: string): Promise<TeamMember[]> {
         return await this.teamRepo.getTeamMembers(partnerCode)
     }

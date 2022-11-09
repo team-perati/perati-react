@@ -267,7 +267,7 @@ LoanTableProps) => {
                         title: 'Actions',
                         key: 'option',
                         valueType: 'option',
-                        align: 'right',
+                        align: 'center',
                         render: (_, row, _index) => {
                             if (row.remainingBalance === 0) {
                                 return [

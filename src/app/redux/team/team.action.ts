@@ -24,6 +24,14 @@ export const getTeam = async (payload: string): Promise<Team | undefined> => {
     return team[0]
 }
 
+export const getMyTeam = (
+    payload: string,
+    callback: (payload: Team) => void
+): (() => void) => {
+    const teamService = new TeamService(localImpl)
+    return teamService.getMyTeam(payload, callback)
+}
+
 export const getTeamMembers = createAsyncThunk(
     'team/getTeamMembers',
     async (partnerCode: string): Promise<TeamMember[]> => {

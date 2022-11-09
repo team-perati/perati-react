@@ -11,6 +11,7 @@ import {
     query,
     where,
     increment,
+    onSnapshot,
 } from 'firebase/firestore'
 import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
@@ -31,6 +32,22 @@ export class TeamFirebaseImplementation implements TeamRepository {
             } as Team
         })
         return await Promise.all(teams)
+    }
+    getMyTeam(teamId: string, callback: (payload: Team) => void): () => void {
+        // const teams = payload.map(async (teamId) => {
+        // const data = await getDoc(ref)
+        // return {
+        //     ...snap.data(),
+        //     id: snap.id,
+        // } as Team
+        // })
+        // return await Promise.all(teams)
+        const ref = doc(db, 'team', teamId)
+        return onSnapshot(ref, (doc) => {
+            const data = doc.data()
+            if (!data) return
+            callback && callback(data as Team)
+        })
     }
 
     async getTeamMembers(partnerCode: string): Promise<TeamMember[]> {
