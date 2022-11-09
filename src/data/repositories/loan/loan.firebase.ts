@@ -110,9 +110,11 @@ export class LoanFirebaseImplementation
     async calculateMemberLoan(payload: Loan, remove?: true) {
         const monthOfLoan = moment.unix(payload.creation).format('MMMM')
         const yearOfLoan = moment.unix(payload.creation).format('YYYY')
-        const { partnerCode, amount } = payload
+        const { partnerCode, amount, remainingBalance } = payload
         const amountVal = remove ? -amount : amount
-        const remainingBalanceVal = remove ? amount : -amount
+        const remainingBalanceVal = remove
+            ? -remainingBalance
+            : remainingBalance
 
         await this.addLoanToTeam(
             yearOfLoan,

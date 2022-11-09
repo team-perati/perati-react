@@ -15,6 +15,7 @@ import { updateUser } from '../../../app/redux/auth/auth.slice'
 import { Team } from '../../../domain/entities/Team'
 import { useEffect } from 'react'
 import { TitleProps } from 'antd/lib/typography/Title'
+import { getTeam } from '../../redux/team/team.action'
 
 interface TeamHeaderProps {
     id: string
@@ -130,6 +131,29 @@ const ProtectedHeaderTitle = () => {
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam, myTeams])
+
+    useEffect(() => {
+        if (!currentTeam) {
+            const getTeamData = async () => {
+                const resp = await getTeam(activeTeam)
+                dispatch(
+                    updateTeamState({
+                        selectedTeamData: resp,
+                    })
+                )
+            }
+            getTeamData()
+        }
+
+        // return () => {
+        //     dispatch(
+        //         updateTeamState({
+        //             selectedTeamData: initialTeamState.selectedTeamData,
+        //         })
+        //     )
+        // }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentTeam, activeTeam])
     return (
         <Row justify={'center'} align="middle" gutter={[6, 0]}>
             <Col>

@@ -18,7 +18,7 @@ interface TeamSlice {
     currentTeamPermission: TeamPermission
 }
 
-const initialTeamState: TeamSlice = {
+export const initialTeamState: TeamSlice = {
     showCreateModal: false,
     createModal: false,
     selectedTeamId: '',
