@@ -113,7 +113,7 @@ const AddLoan = () => {
             termYears: datum.termYears || 0,
             modifiedBy: currentUser.email,
             monthlyPayment,
-            id: randomId(10),
+            // id: randomId(10),
             compound: compoundInterest,
             title: datum.title,
             totalInterestPaid: withInitialLoanPayment ? interestToPay : 0,
@@ -122,6 +122,8 @@ const AddLoan = () => {
             due: moment.unix(creationDate).add(1, 'month').unix(),
             pendingInterest: withInitialLoanPayment ? 0 : interestToPay,
             loanPenalty: datum.loanPenalty,
+            partnerCode: currentUser.activeTeam,
+            isRemoved: false,
         }
         // console.log(payload)
         // return
@@ -442,9 +444,9 @@ const AddLoan = () => {
                             }}
                             proFieldProps={{}}
                             name={'loanPenalty'}
-                            label={'Monthly Due'}
-                            checkedChildren={'Enable'}
-                            unCheckedChildren={'Disable'}
+                            label={'Monthly Dues'}
+                            checkedChildren={'Enabled'}
+                            unCheckedChildren={'Disabled'}
                         />
                     </ProForm.Group>
                     {/*    <ProFormDigit*/}

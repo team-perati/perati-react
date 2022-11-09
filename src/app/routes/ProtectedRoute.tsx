@@ -20,7 +20,7 @@ import {
     Typography,
 } from 'antd'
 import { getSystemConfig } from '../redux/system.slice'
-import { payLoan } from '../redux/loans/loans.slice'
+// import { payLoan } from '../redux/loans/loans.slice'
 import { Loan, LoanPayment } from '../../domain/entities/Loan'
 import moment from 'moment'
 import { randomId } from '../pages/utils'
@@ -139,12 +139,12 @@ function ProtectedRoute() {
                         loanPenalty: loan.loanPenalty,
                     }
 
-                    dispatch(
-                        payLoan({
-                            loanId: loan.id,
-                            payment: newPay,
-                        })
-                    )
+                    // dispatch(
+                    //     payLoan({
+                    //         loanId: loan.id,
+                    //         payment: newPay,
+                    //     })
+                    // )
                 }
             }
         })

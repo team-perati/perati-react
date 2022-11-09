@@ -107,4 +107,17 @@ export class TeamFirebaseImplementation implements TeamRepository {
         )
         return true
     }
+    async getTeamMember(payload: {
+        id: string
+        partnerCode: string
+    }): Promise<TeamMember> {
+        // payload = firebaseAdd(payload)
+        const { id, partnerCode } = payload
+        const snap = await getDoc(doc(db, 'team', partnerCode, 'members', id))
+
+        return {
+            ...snap.data(),
+            id,
+        } as TeamMember
+    }
 }

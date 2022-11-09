@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { useAppSelector } from '../../../../store'
+import { useAppDispatch, useAppSelector } from '../../../../store'
 // import { getMembers } from '../../../../redux/members/members.slice'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-components'
-import { Member } from '../../../../../domain/entities/Member'
 import { shallowEqual } from 'react-redux'
 import { Divider, Form, Steps } from 'antd'
 import { SolutionOutlined, UserOutlined } from '@ant-design/icons'
+import { getTeamMembers } from '../../../../redux/team/team.action'
 
 interface SelectMemberProp {
     onCancel: () => void
@@ -13,14 +13,16 @@ interface SelectMemberProp {
 }
 
 function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
-    const { members, styles } = useAppSelector(
+    const { members, styles, activeTeam } = useAppSelector(
         (state) => ({
-            members: state.members.members,
+            members: state.team.currentTeamMembers,
             styles: state.styles,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
 
+    const dispatch = useAppDispatch()
     const [form] = Form.useForm()
 
     const [filteredMembers, setFilteredMembers] = useState<
@@ -40,10 +42,10 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             label: string
             value: string
         }[] = []
-        members.forEach((member: Member) => {
+        members.forEach((member) => {
             if (member.id === 'default') return
             newMembers.push({
-                label: member.name,
+                label: member.displayName as string,
                 value: member.id,
             })
         })
@@ -53,7 +55,9 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
 
     useEffect(() => {
         // dispatch(getMembers())
-    }, [])
+        dispatch(getTeamMembers(activeTeam))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
 
     return (
         <ModalForm

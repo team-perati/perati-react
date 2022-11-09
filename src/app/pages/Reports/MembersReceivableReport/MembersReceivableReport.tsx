@@ -583,7 +583,7 @@ function MemberReceivableReport() {
 
     useEffect(() => {
         dispatch(getMembers())
-        dispatch(getAllMemberLoans())
+        // dispatch(getAllMemberLoans(activeTeam))
         dispatch(getAllMemberShare())
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])

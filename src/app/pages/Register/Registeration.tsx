@@ -5,7 +5,7 @@ import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { addTeamMember, getTeam } from '../../redux/team/team.action'
-import { Team } from '../../../domain/entities/Team'
+import { Team, teamMemberInitialState } from '../../../domain/entities/Team'
 import { TeamHeader } from '../../routes/components/ProtectedHeaderTitle'
 import moment from 'moment'
 
@@ -69,6 +69,7 @@ function UserRegister() {
             message.info(`Adding you as team member of ${inviter.name}.`)
             await addTeamMember(
                 {
+                    ...teamMemberInitialState,
                     id: resp.user.id as string,
                     role: 'viewer',
                     status: 'pending',

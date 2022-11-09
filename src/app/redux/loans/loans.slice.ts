@@ -1,7 +1,8 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Loan, LoanPayment } from '../../../domain/entities/Loan'
+import { Loan } from '../../../domain/entities/Loan'
 import { LoanService } from '../../../domain/usecases/loan.usecase'
-import { LoanLocalImplementation } from '../../../data/repositories/loan.local'
+import { LoanFirebaseImplementation } from '../../../data/repositories/loan/loan.firebase'
+import { UpdateLoanProp } from '../../../domain/repositories/loan.repository'
 
 export interface ViewLoan extends Loan {
     show: boolean
@@ -41,90 +42,103 @@ export const initialLoansState: InitState = {
         due: 0,
         pendingInterest: 0,
         loanPenalty: true,
+        partnerCode: '',
+        isRemoved: false,
     },
     memberLoans: [],
     ready: false,
     showSelectMember: false,
 }
 
-const localImpl = new LoanLocalImplementation()
+// const localImpl = new LoanLocalImplementation()
+const repo = new LoanFirebaseImplementation()
 
-export const addLoan = createAsyncThunk('loans/addLoan', (payload: any) => {
-    const loanService = new LoanService(localImpl)
-    return loanService.AddLoan(payload)
-})
+export const addLoan = createAsyncThunk(
+    'loans/addLoan',
+    async (payload: Loan) => {
+        const loanService = new LoanService(repo)
+        return await loanService.AddLoan(payload)
+    }
+)
 
-export const getLoan = (payload: string) => {
-    const loanService = new LoanService(localImpl)
-    return loanService.GetLoan(payload)
+export const getLoan = async (payload: string) => {
+    const loanService = new LoanService(repo)
+    return await loanService.GetLoan(payload)
 }
 //
-// export const updateLoan = (loanId: string, payload: any) => {
-//     const loanService = new LoanService(localImpl)
-//     return loanService.UpdateLoan(loanId, payload)
-// }
-
-export const payLoan = createAsyncThunk(
-    'loans/payLoan',
-    (payload: { loanId: string; payment: LoanPayment }): Loan | undefined => {
-        const loanService = new LoanService(localImpl)
-        return loanService.AddLoanPayment(payload.loanId, payload.payment)
-    }
-)
-
 export const updateLoan = createAsyncThunk(
     'loans/updateLoan',
-    (payload: Loan): Loan => {
-        const loanService = new LoanService(localImpl)
-        return loanService.UpdateLoan(payload)
+    async (
+        payload: Partial<Loan> & {
+            id: string
+        }
+    ) => {
+        const loanService = new LoanService(repo)
+        return await loanService.UpdateLoan(payload)
     }
 )
 
-export const updateLoanPayment = createAsyncThunk(
-    'loans/updateLoanPayment',
-    (payload: {
-        loanId: string
-        payment: LoanPayment
-        newPendingInterest: number
-    }): Loan | undefined => {
-        const loanService = new LoanService(localImpl)
-        return loanService.UpdateLoanPayment(
-            payload.loanId,
-            payload.payment,
-            payload.newPendingInterest
-        )
-    }
-)
+// export const payLoan = createAsyncThunk(
+//     'loans/payLoan',
+//     (payload: { loanId: string; payment: LoanPayment }): Loan | undefined => {
+//         const loanService = new LoanService(repo)
+//         return loanService.AddLoanPayment(payload.loanId, payload.payment)
+//     }
+// )
 
-export const removeLoanPayment = createAsyncThunk(
-    'loans/removeLoanPayment',
-    (payload: { loanId: string; paymentId: string }): Loan | undefined => {
-        const loanService = new LoanService(localImpl)
-        return loanService.RemovePayment(payload.loanId, payload.paymentId)
-    }
-)
+// export const updateLoan = createAsyncThunk(
+//     'loans/updateLoan',
+//     (payload: Loan): Loan => {
+//         const loanService = new LoanService(repo)
+//         return loanService.UpdateLoan(payload)
+//     }
+// )
+
+// export const updateLoanPayment = createAsyncThunk(
+//     'loans/updateLoanPayment',
+//     (payload: {
+//         loanId: string
+//         payment: LoanPayment
+//         newPendingInterest: number
+//     }): Loan | undefined => {
+//         const loanService = new LoanService(repo)
+//         return loanService.UpdateLoanPayment(
+//             payload.loanId,
+//             payload.payment,
+//             payload.newPendingInterest
+//         )
+//     }
+// )
+
+// export const removeLoanPayment = createAsyncThunk(
+//     'loans/removeLoanPayment',
+//     (payload: { loanId: string; paymentId: string }): Loan | undefined => {
+//         const loanService = new LoanService(repo)
+//         return loanService.RemovePayment(payload.loanId, payload.paymentId)
+//     }
+// )
 
 export const deleteLoan = createAsyncThunk(
     'loans/deleteLoan',
-    (payload: string): string | undefined => {
-        const loanService = new LoanService(localImpl)
-        return loanService.RemoveLoan(payload)
+    async (payload: string) => {
+        const loanService = new LoanService(repo)
+        return await loanService.RemoveLoan(payload)
     }
 )
 
 export const getMemberLoans = createAsyncThunk(
     'loans/getMemberLoans',
-    (payload: string): Loan[] => {
-        const loanService = new LoanService(localImpl)
-        return loanService.GetMemberLoans(payload)
+    async (payload: { memberId: string; partnerCode: string }) => {
+        const loanService = new LoanService(repo)
+        return await loanService.GetMemberLoans(payload)
     }
 )
 
 export const getAllMemberLoans = createAsyncThunk(
     'loans/getAllMemberLoans',
-    (): Loan[] => {
-        const loanService = new LoanService(localImpl)
-        return loanService.GetAllMemberLoan()
+    async (partnerCode: string) => {
+        const loanService = new LoanService(repo)
+        return await loanService.GetAllMemberLoan(partnerCode)
     }
 )
 
@@ -159,6 +173,7 @@ export const loansSlice = createSlice({
             state.ready = true
         })
         builder.addCase(addLoan.fulfilled, (state, action) => {
+            if (!action.payload) return
             state.loans = [...state.loans, action.payload]
         })
         builder.addCase(deleteLoan.fulfilled, (state, action) => {
@@ -179,73 +194,79 @@ export const loansSlice = createSlice({
             }
         })
         builder.addCase(updateLoan.fulfilled, (state, action) => {
-            if (action.payload) {
-                const idx = state.loans.findIndex(
-                    (loan) => loan.id === action.payload.id
-                )
-                if (idx >= 0) {
-                    state.loans[idx] = action.payload
-                }
-
-                const memberloansIdx = state.memberLoans.findIndex(
-                    (loan) => loan.id === action.payload.id
-                )
-                if (memberloansIdx >= 0) {
-                    state.memberLoans[memberloansIdx] = action.payload
+            if (!action.payload) return
+            const payload = action.payload as UpdateLoanProp
+            // if (action.payload) {
+            const idx = state.loans.findIndex((loan) => loan.id === payload.id)
+            if (idx >= 0) {
+                state.loans[idx] = {
+                    ...state.loans[idx],
+                    ...payload,
                 }
             }
-        })
-        builder.addCase(updateLoanPayment.fulfilled, (state, action) => {
-            if (action.payload) {
-                const idx = state.loans.findIndex(
-                    (loan) => loan.id === action?.payload?.id
-                )
-                if (idx >= 0) {
-                    state.loans[idx] = action.payload
-                }
 
-                const memberloansIdx = state.memberLoans.findIndex(
-                    (loan) => loan.id === action.payload?.id
-                )
-                if (memberloansIdx >= 0) {
-                    state.memberLoans[memberloansIdx] = action.payload
+            const memberloansIdx = state.memberLoans.findIndex(
+                (loan) => loan.id === payload.id
+            )
+            if (memberloansIdx >= 0) {
+                state.memberLoans[memberloansIdx] = {
+                    ...state.loans[idx],
+                    ...payload,
                 }
             }
+            // }
         })
-        builder.addCase(removeLoanPayment.fulfilled, (state, action) => {
-            if (action.payload) {
-                const idx = state.loans.findIndex(
-                    (loan) => loan.id === action.payload?.id
-                )
-                if (idx >= 0) {
-                    state.loans[idx] = action.payload
-                }
+        // builder.addCase(updateLoanPayment.fulfilled, (state, action) => {
+        //     if (action.payload) {
+        //         const idx = state.loans.findIndex(
+        //             (loan) => loan.id === action?.payload?.id
+        //         )
+        //         if (idx >= 0) {
+        //             state.loans[idx] = action.payload
+        //         }
 
-                const memberloansIdx = state.memberLoans.findIndex(
-                    (loan) => loan.id === action.payload?.id
-                )
-                if (memberloansIdx >= 0) {
-                    state.memberLoans[memberloansIdx] = action.payload
-                }
-            }
-        })
-        builder.addCase(payLoan.fulfilled, (state, action) => {
-            if (action.payload) {
-                const idx = state.loans.findIndex(
-                    (loan) => loan.id === action.payload?.id
-                )
-                if (idx >= 0) {
-                    state.loans[idx] = action.payload
-                }
+        //         const memberloansIdx = state.memberLoans.findIndex(
+        //             (loan) => loan.id === action.payload?.id
+        //         )
+        //         if (memberloansIdx >= 0) {
+        //             state.memberLoans[memberloansIdx] = action.payload
+        //         }
+        //     }
+        // })
+        // builder.addCase(removeLoanPayment.fulfilled, (state, action) => {
+        //     if (action.payload) {
+        //         const idx = state.loans.findIndex(
+        //             (loan) => loan.id === action.payload?.id
+        //         )
+        //         if (idx >= 0) {
+        //             state.loans[idx] = action.payload
+        //         }
 
-                const memberloansIdx = state.memberLoans.findIndex(
-                    (loan) => loan.id === action.payload?.id
-                )
-                if (memberloansIdx >= 0) {
-                    state.memberLoans[memberloansIdx] = action.payload
-                }
-            }
-        })
+        //         const memberloansIdx = state.memberLoans.findIndex(
+        //             (loan) => loan.id === action.payload?.id
+        //         )
+        //         if (memberloansIdx >= 0) {
+        //             state.memberLoans[memberloansIdx] = action.payload
+        //         }
+        //     }
+        // })
+        // builder.addCase(payLoan.fulfilled, (state, action) => {
+        //     if (action.payload) {
+        //         const idx = state.loans.findIndex(
+        //             (loan) => loan.id === action.payload?.id
+        //         )
+        //         if (idx >= 0) {
+        //             state.loans[idx] = action.payload
+        //         }
+
+        //         const memberloansIdx = state.memberLoans.findIndex(
+        //             (loan) => loan.id === action.payload?.id
+        //         )
+        //         if (memberloansIdx >= 0) {
+        //             state.memberLoans[memberloansIdx] = action.payload
+        //         }
+        //     }
+        // })
     },
 })
 

@@ -77,8 +77,10 @@ function UpdateLoan({
                           loanPenalty: loanData.loanPenalty,
                       },
                   ]
-        const payload: Loan = {
-            ...loanData,
+        const payload: Partial<Loan> & {
+            id: string
+        } = {
+            // ...loanData,
             amount: datum.amount,
             interest: datum.interest,
             title: datum.title,
@@ -96,11 +98,12 @@ function UpdateLoan({
                 loanData.payments.length > 1
                     ? loanData.totalInterestPaid
                     : interestToPay,
+            id: loanData.id as string,
         }
         dispatch(updateLoan(payload))
         // if (resp) {
         message.success(`Contribution successfully updated`)
-        handleonSuccessEditPaymentSuccess()
+        // handleonSuccessEditPaymentSuccess()
         onSuccess()
         handleCancel()
         // } else {
@@ -115,22 +118,25 @@ function UpdateLoan({
         form.resetFields()
     }
 
-    const handleonSuccessEditPaymentSuccess = () => {
-        dispatch(getAllMemberLoans())
-    }
+    // const handleonSuccessEditPaymentSuccess = () => {
+    //     dispatch(getAllMemberLoans(currentUser.activeTeam))
+    // }
 
     useEffect(() => {
         setLoading(true)
-        const loan = getLoan(id)
-        if (loan) {
-            setLoanData(loan)
-        } else {
-            message.error(
-                'Loan not found. Please try to refresh or close the window and try again.'
-            )
-            onClose()
+        const getLoanData = async () => {
+            const loan = await getLoan(id)
+            if (loan) {
+                setLoanData(loan)
+            } else {
+                message.error(
+                    'Loan not found. Please try to refresh or close the window and try again.'
+                )
+                onClose()
+            }
+            setLoading(false)
         }
-        setLoading(false)
+        getLoanData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id])
 

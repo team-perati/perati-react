@@ -21,10 +21,11 @@ export interface MemberLoan extends Loan {
 
 const { Divider } = ProCard
 function LoansReport() {
-    const { loans, systemData } = useAppSelector(
+    const { loans, systemData, activeTeam } = useAppSelector(
         (state) => ({
             loans: state.loans.loans,
             systemData: state.systemConfig,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
@@ -83,10 +84,10 @@ function LoansReport() {
     }, [systemData])
 
     useEffect(() => {
-        dispatch(getAllMemberLoans())
+        dispatch(getAllMemberLoans(activeTeam))
         // dispatch(getSystemConfig())
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [activeTeam])
     return (
         <div className="page-layout">
             <ApplyLoan />

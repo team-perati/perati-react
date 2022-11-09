@@ -1,5 +1,6 @@
-import { Actions } from './default/actions'
+import { memberStateInitialValues } from '../../app/pages/Member/UpdateMember'
 import { User } from './default/AdminUser'
+import { Member } from './Member'
 
 type TeamRole = 'owner' | 'editor' | 'viewer'
 export interface Team {
@@ -19,7 +20,16 @@ type pending = 'pending'
 type rejected = 'rejected'
 type TeamMemberStatus = success | pending | rejected
 
-interface TeamMate extends Actions {
+interface TeamMate
+    extends Omit<
+        Member,
+        | 'email'
+        | 'firstName'
+        | 'accountNumber'
+        | 'phoneNumber'
+        | 'tags'
+        | 'name'
+    > {
     id: string
     role: TeamRole
     status: TeamMemberStatus
@@ -29,7 +39,13 @@ interface TeamMate extends Actions {
 
 export type TeamMember = TeamMate & Partial<User>
 
-export type TeamPermission = Omit<
-    TeamMember,
-    'id' | 'creation' | 'modified' | 'modifiedBy'
->
+export interface TeamPermission {
+    role: TeamRole
+    status: TeamMemberStatus
+    isRemoved: boolean
+    dateAccepted: number
+}
+
+const { email, firstName, accountNumber, phoneNumber, tags, name, ...rest } =
+    memberStateInitialValues
+export const teamMemberInitialState = rest

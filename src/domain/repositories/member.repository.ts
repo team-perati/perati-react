@@ -7,3 +7,10 @@ export interface MemberRepository {
     RemoveMember(id: string): string | undefined
     GetMember(id: string): Member
 }
+export interface MemberFirebaseRepository {
+    AddMember(payload: Member): Promise<Member>
+    UpdateMember(payload: Member): Promise<Member | undefined>
+    GetMembers(): Promise<Member[]>
+    RemoveMember(id: string): Promise<string | undefined>
+    GetMember(id: string): Promise<Member>
+}

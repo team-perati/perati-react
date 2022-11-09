@@ -4,13 +4,13 @@ import { Button, message, Modal, Tooltip } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import UpdateLoanPayment, { MemberLoanData } from './UpdateLoanPayment'
-import {
-    getAllMemberLoans,
-    removeLoanPayment,
-} from '../../../../redux/loans/loans.slice'
-import { useAppDispatch } from '../../../../store'
+import // getAllMemberLoans,
+// removeLoanPayment,
+'../../../../redux/loans/loans.slice'
+import { useAppDispatch, useAppSelector } from '../../../../store'
 import Table from '../../../../components/Table'
 import { getSystemConfig } from '../../../../redux/system.slice'
+import { shallowEqual } from 'react-redux'
 
 function LoanPaymentTable({
     data,
@@ -24,6 +24,10 @@ function LoanPaymentTable({
     onSuccess: () => void
 }) {
     const dispatch = useAppDispatch()
+    const activeTeam = useAppSelector(
+        (state) => state.auth.user.activeTeam,
+        shallowEqual
+    )
     const newPayments = [...data]
     const [payments, setPayments] = useState(data)
     const prevPayment = newPayments.pop()
@@ -47,12 +51,12 @@ function LoanPaymentTable({
         })
     }
     const handleDeleteLoanPayment = (row: LoanPayment) => {
-        dispatch(
-            removeLoanPayment({
-                loanId: loanData.id,
-                paymentId: row.id,
-            })
-        )
+        // dispatch(
+        //     removeLoanPayment({
+        //         loanId: loanData.id,
+        //         paymentId: row.id,
+        //     })
+        // )
         const payments = [...loanData.payments]
         const idx = payments.findIndex((payment) => payment.id === row.id)
         if (idx >= 0) {
@@ -70,7 +74,7 @@ function LoanPaymentTable({
     }
 
     const handlePaySuccess = () => {
-        dispatch(getAllMemberLoans())
+        // dispatch(getAllMemberLoans(activeTeam))
         onSuccess()
         handleCancel()
     }

@@ -1,5 +1,4 @@
 import { addTeamMember, createTeam } from '../../../redux/team/team.action'
-import { Team } from '@/domain/entities/Team'
 import { Button, Col, Input, message, Row, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
@@ -9,6 +8,7 @@ import { updateUser } from '../../../../app/redux/auth/auth.slice'
 import { rainbowColors } from '../../Reports/MembersReceivableReport/helper'
 import { useNavigate } from 'react-router-dom'
 import moment from 'moment'
+import { Team, teamMemberInitialState } from '../../../../domain/entities/Team'
 
 const CreateTeamModal = () => {
     const { showCreateModal, user } = useAppSelector(
@@ -61,6 +61,7 @@ const CreateTeamModal = () => {
         )
         await addTeamMember(
             {
+                ...teamMemberInitialState,
                 status: 'accepted',
                 role: 'owner',
                 dateAccepted: moment().unix(),

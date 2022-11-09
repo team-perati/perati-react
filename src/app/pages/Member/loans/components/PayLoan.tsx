@@ -10,7 +10,7 @@ import { Col, Divider, Form, message, Row, Statistic, Typography } from 'antd'
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-import { payLoan } from '../../../../redux/loans/loans.slice'
+// import { payLoan } from '../../../../redux/loans/loans.slice'
 import { calculateInterest } from '../loanHelper'
 import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
@@ -155,12 +155,12 @@ function PayLoan({
             currentInterest: totalInterest,
             loanPenalty: memberLoanData.loanPenalty,
         }
-        dispatch(
-            payLoan({
-                loanId: memberLoanData.id,
-                payment: payload,
-            })
-        )
+        // dispatch(
+        //     payLoan({
+        //         loanId: memberLoanData.id,
+        //         payment: payload,
+        //     })
+        // )
         // if (resp) {
         message.success('Payment successfully recorded.')
 

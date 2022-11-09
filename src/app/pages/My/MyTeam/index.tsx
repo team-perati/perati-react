@@ -1,5 +1,5 @@
 import './index.css'
-import { Avatar, Card, Col, Row, Table, Typography } from 'antd'
+import { Card, Col, Row, Table, Typography } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
 import AddTeammateButton from './components/AddTeammateButton'
 import { useAppDispatch, useAppSelector } from '../../../store'
@@ -80,33 +80,27 @@ const MyTeam = () => {
         {
             title: 'Team Member',
             dataIndex: 'displayName',
-            width: '60%',
             render: (text: string, row: any) => {
                 return (
-                    <Row align="middle" gutter={[12, 0]} wrap={false}>
-                        <Col>
-                            <Avatar
-                                size={45}
-                                style={{
-                                    fontSize: 20,
-                                }}
-                                icon={
-                                    <UserOutlined
-                                        style={{
-                                            fontSize: 28,
-                                            marginLeft: 2,
-                                        }}
-                                    />
-                                }
-                            />
+                    <Row align="middle" gutter={[12, 0]}>
+                        <Col className="hide-on-mobile">
+                            <p className="team-avatar">
+                                <UserOutlined className="team-avatar-icon" />
+                            </p>
+                            {/* <Avatar
+                                className="team-avatar"
+                                // size={45}
+                                icon={}
+                            /> */}
                         </Col>
                         <Col>
                             <Row>
-                                <Col>
-                                    <Typography.Text className="primary-text">
-                                        {text}
-                                    </Typography.Text>
-                                </Col>
+                                <Typography.Paragraph
+                                    className="primary-text"
+                                    style={{ margin: 0 }}
+                                >
+                                    {text}
+                                </Typography.Paragraph>
                             </Row>
                             <Row>
                                 <Col>
@@ -126,7 +120,6 @@ const MyTeam = () => {
         {
             title: 'Role',
             dataIndex: 'role',
-
             render: (text: string, data: TeamMember) => {
                 return (
                     <TeamRole

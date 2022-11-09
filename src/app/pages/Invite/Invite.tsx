@@ -3,6 +3,7 @@ import moment from 'moment'
 import React, { useEffect } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { User } from '../../../domain/entities/default/AdminUser'
+import { teamMemberInitialState } from '../../../domain/entities/Team'
 import { isLoggedIn, updateUser } from '../../redux/auth/auth.slice'
 import { addTeamMember } from '../../redux/team/team.action'
 import { useAppDispatch } from '../../store'
@@ -24,6 +25,7 @@ const Invite = () => {
         )
         await addTeamMember(
             {
+                ...teamMemberInitialState,
                 status: 'accepted',
                 role: 'owner',
                 dateAccepted: moment().unix(),

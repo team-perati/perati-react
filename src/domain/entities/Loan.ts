@@ -36,7 +36,7 @@ export const compoundInterestTypeValues = [
 
 export interface Loan extends Actions {
     memberId: string
-    id: string
+    id?: string
     payments: LoanPayment[]
     amount: number
     interest: number
@@ -53,6 +53,8 @@ export interface Loan extends Actions {
     due: number
     pendingInterest: number
     loanPenalty: boolean
+    partnerCode: string
+    isRemoved: boolean
 }
 export type UpdateLoanType = Omit<Loan, 'memberId' | 'id'>
 

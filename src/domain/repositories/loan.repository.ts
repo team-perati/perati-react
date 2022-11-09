@@ -16,3 +16,36 @@ export interface LoanRepository {
 
     RemovePayment(loanId: string, paymentId: string): Loan | undefined
 }
+
+export type UpdateLoanProp = Partial<Loan> & {
+    id: string
+}
+
+export interface LoanFirebaseRepository {
+    AddLoan(payload: Loan): Promise<Loan | false>
+    UpdateLoan(
+        payload: Partial<Loan> & {
+            id: string
+        }
+    ): Promise<UpdateLoanProp | false>
+    GetMemberLoans(payload: {
+        memberId: string
+        partnerCode: string
+    }): Promise<Loan[]>
+    GetAllMemberLoan(partnerCode: string): Promise<Loan[]>
+    RemoveLoan(id: string): Promise<string | false>
+    GetLoan(id: string): Promise<Loan>
+    // AddLoanPayment(id: string, payload: LoanPayment): Promise<boolean>
+    // UpdateLoanPayment(
+    //     id: string,
+    //     payload: LoanPayment,
+    //     newPendingInterest: number
+    // ): Promise<boolean>
+
+    // RemovePayment(loanId: string, paymentId: string): Promise<boolean>
+    // addIncomeToMember(
+    //     loan: Loan,
+    //     payload: LoanPayment,
+    //     remove?: boolean
+    // ): Promise<void>
+}

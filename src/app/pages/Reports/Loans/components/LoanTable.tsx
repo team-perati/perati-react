@@ -96,8 +96,8 @@ LoanTableProps) => {
         })
     }
     const handleDeleteLoan = async (loan: Loan) => {
-        await dispatch(deleteLoan(loan.id))
-        getSystemData()
+        await dispatch(deleteLoan(loan.id as string))
+        // getSystemData()
     }
     const handleClosePayLoan = () => {
         setPayLoanData({
@@ -112,36 +112,36 @@ LoanTableProps) => {
 
     const handleUpdateSuccess = () => {
         dispatch(getMemberLoans(updateLoanData.memberId))
-        getSystemData()
+        // getSystemData()
     }
 
     const handlePaySuccess = () => {
         // dispatch(getMemberLoans(payLoanData.memberId))
-        getSystemData()
+        // getSystemData()
         if (route.pathname.includes('reports')) {
             // dispatch(getAllMemberLoans())
         }
     }
 
-    const handleNewLoan = (e: any) => {
-        if (e.key === 'non-member-loan') {
-            const member = getMember('default')
-            dispatch(
-                updateMemberState({
-                    name: 'applyLoanData',
-                    value: {
-                        ...member,
-                        show: true,
-                        memberId: 'default',
-                    },
-                })
-            )
-        }
+    // const handleNewLoan = (e: any) => {
+    //     if (e.key === 'non-member-loan') {
+    //         const member = getMember('default')
+    //         dispatch(
+    //             updateMemberState({
+    //                 name: 'applyLoanData',
+    //                 value: {
+    //                     ...member,
+    //                     show: true,
+    //                     memberId: 'default',
+    //                 },
+    //             })
+    //         )
+    //     }
 
-        if (e.key === 'member-loan') {
-            handleShowMemberSelection()
-        }
-    }
+    //     if (e.key === 'member-loan') {
+    //         handleShowMemberSelection()
+    //     }
+    // }
 
     const handleSearch = (e: string) => {
         setToSearch(e)
@@ -410,7 +410,7 @@ LoanTableProps) => {
                     ) : (
                         <Row align={'middle'} gutter={[12, 12]}>
                             <Col>
-                                <Dropdown
+                                {/* <Dropdown
                                     overlay={
                                         <Menu onClick={handleNewLoan}>
                                             <Menu.Item key={'non-member-loan'}>
@@ -421,18 +421,19 @@ LoanTableProps) => {
                                             </Menu.Item>
                                         </Menu>
                                     }
+                                > */}
+                                <Button
+                                    size={'large'}
+                                    shape={'round'}
+                                    style={{
+                                        backgroundColor: styles.primary,
+                                        color: 'white',
+                                    }}
+                                    onClick={() => handleShowMemberSelection()}
                                 >
-                                    <Button
-                                        size={'large'}
-                                        shape={'round'}
-                                        style={{
-                                            backgroundColor: styles.primary,
-                                            color: 'white',
-                                        }}
-                                    >
-                                        <PlusOutlined /> Loan
-                                    </Button>
-                                </Dropdown>
+                                    <PlusOutlined /> Loan
+                                </Button>
+                                {/* </Dropdown> */}
                             </Col>
                             <Col>
                                 <Row>

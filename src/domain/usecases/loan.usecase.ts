@@ -1,15 +1,15 @@
 import { Loan, LoanPayment } from '../entities/Loan'
-import { LoanRepository } from '../repositories/loan.repository'
+import { LoanFirebaseRepository } from '../repositories/loan.repository'
 // import moment from "moment";
 
 export class LoanService {
-    LoanRepo: LoanRepository
+    LoanRepo: LoanFirebaseRepository
 
-    constructor(ir: LoanRepository) {
+    constructor(ir: LoanFirebaseRepository) {
         this.LoanRepo = ir
     }
 
-    calculateTotalPayment(data: LoanPayment[]): [number, number] {
+    calculateTotalPayment(data: LoanPayment[]) {
         let totalInterestPaid = 0
         let totalPrincipalPaid = 0
         data.forEach((loanPayment) => {
@@ -28,12 +28,12 @@ export class LoanService {
     //     return 0
     // }
 
-    AddLoan(payload: Loan): Loan {
-        return this.LoanRepo.AddLoan(payload)
+    async AddLoan(payload: Loan) {
+        return await this.LoanRepo.AddLoan(payload)
     }
 
-    GetMemberLoans(payload: string): Loan[] {
-        return this.LoanRepo.GetMemberLoans(payload)
+    async GetMemberLoans(payload: { memberId: string; partnerCode: string }) {
+        return await this.LoanRepo.GetMemberLoans(payload)
         // return loans.map((loan) => {
         //     const [totalInterestPaid, totalPrincipalPaid] =
         //         this.calculateTotalPayment(loan.payments)
@@ -46,12 +46,12 @@ export class LoanService {
         // })
     }
 
-    RemoveLoan(id: string): string | undefined {
-        return this.LoanRepo.RemoveLoan(id)
+    async RemoveLoan(id: string) {
+        return await this.LoanRepo.RemoveLoan(id)
     }
 
-    GetLoan(id: string): Loan {
-        return this.LoanRepo.GetLoan(id)
+    async GetLoan(id: string) {
+        return await this.LoanRepo.GetLoan(id)
         // if (!loan) return
         // const [totalInterestPaid, totalPrincipalPaid] =
         //     this.calculateTotalPayment(loan.payments)
@@ -64,11 +64,15 @@ export class LoanService {
         // }
     }
 
-    UpdateLoan(payload: any): Loan {
-        return this.LoanRepo.UpdateLoan(payload)
+    async UpdateLoan(
+        payload: Partial<Loan> & {
+            id: string
+        }
+    ) {
+        return await this.LoanRepo.UpdateLoan(payload)
     }
-    GetAllMemberLoan(): Loan[] {
-        return this.LoanRepo.GetAllMemberLoan()
+    async GetAllMemberLoan(partnerCode: string) {
+        return await this.LoanRepo.GetAllMemberLoan(partnerCode)
 
         // return loans.map((loan) => {
         //     const [totalInterestPaid, totalPrincipalPaid] =
@@ -82,19 +86,19 @@ export class LoanService {
         // })
     }
 
-    AddLoanPayment(id: string, payload: LoanPayment): Loan | undefined {
-        return this.LoanRepo.AddLoanPayment(id, payload)
-    }
+    // AddLoanPayment(id: string, payload: LoanPayment): Loan | undefined {
+    //     return this.LoanRepo.AddLoanPayment(id, payload)
+    // }
 
-    RemovePayment(loanId: string, paymentId: string): Loan | undefined {
-        return this.LoanRepo.RemovePayment(loanId, paymentId)
-    }
+    // RemovePayment(loanId: string, paymentId: string): Loan | undefined {
+    //     return this.LoanRepo.RemovePayment(loanId, paymentId)
+    // }
 
-    UpdateLoanPayment(
-        id: string,
-        payload: LoanPayment,
-        newPendingInterest: number
-    ): Loan | undefined {
-        return this.LoanRepo.UpdateLoanPayment(id, payload, newPendingInterest)
-    }
+    // UpdateLoanPayment(
+    //     id: string,
+    //     payload: LoanPayment,
+    //     newPendingInterest: number
+    // ): Loan | undefined {
+    //     return this.LoanRepo.UpdateLoanPayment(id, payload, newPendingInterest)
+    // }
 }

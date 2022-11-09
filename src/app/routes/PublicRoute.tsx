@@ -50,9 +50,9 @@ const PublicRoute = () => {
         }
     }, [errMessage])
     useEffect(() => {
-        // if (!loggedIn) {
-        //     navigate('/login')
-        // }
+        if (!loggedIn) {
+            navigate('/login')
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn])
     return (

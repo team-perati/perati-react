@@ -114,6 +114,7 @@ const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
                                     ? undefined
                                     : 'danger'
                             }
+                            className="primary-text"
                             style={{
                                 textTransform: 'capitalize',
                             }}

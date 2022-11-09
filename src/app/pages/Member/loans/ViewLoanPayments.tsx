@@ -35,13 +35,16 @@ function ViewLoanPayments() {
     const handleEditPaymentSuccess = () => {}
 
     useEffect(() => {
-        if (!memberLoanData.showLoanStatus) return
-        const data = getLoan(memberLoanData.id)
-        if (data && data.payments) {
-            setTable(data.payments)
-        } else {
-            setTable([])
+        const getLoanData = async () => {
+            if (!memberLoanData.showLoanStatus || !memberLoanData.id) return
+            const data = await getLoan(memberLoanData.id)
+            if (data && data.payments) {
+                setTable(data.payments)
+            } else {
+                setTable([])
+            }
         }
+        getLoanData()
     }, [memberLoanData])
 
     return (

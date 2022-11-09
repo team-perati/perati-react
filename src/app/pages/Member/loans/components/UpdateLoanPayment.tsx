@@ -10,7 +10,7 @@ import { Col, Divider, Form, message, Row, Statistic, Typography } from 'antd'
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-import { updateLoanPayment } from '../../../../redux/loans/loans.slice'
+// import { updateLoanPayment } from '../../../../redux/loans/loans.slice'
 import { calculateInterest } from '../loanHelper'
 import { shallowEqual } from 'react-redux'
 
@@ -215,13 +215,13 @@ function UpdateLoanPayment({
             loanPenalty: previousPayment.loanPenalty,
         }
 
-        dispatch(
-            updateLoanPayment({
-                loanId: memberLoanData.id,
-                payment: payload,
-                newPendingInterest,
-            })
-        )
+        // dispatch(
+        //     updateLoanPayment({
+        //         loanId: memberLoanData.id,
+        //         payment: payload,
+        //         newPendingInterest,
+        //     })
+        // )
         // const newPayments = [...memberLoanData.payments, payload]
         // // console.log(
         // //     payload,

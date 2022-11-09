@@ -7,9 +7,9 @@ import {
     SettingOutlined,
     DollarOutlined,
 } from '@ant-design/icons'
-import React from 'react'
 import { MenuDataItem } from '@ant-design/pro-components'
-
+import { FaHandHoldingUsd } from 'react-icons/fa'
+import { MdCardMembership } from 'react-icons/md'
 const iconStyle = {
     fontSize: 16,
 }
@@ -27,10 +27,16 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/members',
     },
     {
+        name: 'Shares',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'shares',
+        path: '/shares',
+    },
+    {
         name: 'Loans',
         key: 'loans',
         path: '/loans',
-        icon: <TableOutlined style={iconStyle} />,
+        icon: <FaHandHoldingUsd style={iconStyle} />,
     },
 
     {

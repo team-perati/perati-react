@@ -203,10 +203,11 @@ const ProtectedHeaderTitle = () => {
                                                         style={{
                                                             borderRadius: 5,
                                                         }}
+                                                        align="middle"
                                                     >
                                                         <Col>
                                                             <Avatar
-                                                                size={30}
+                                                                size={26}
                                                                 style={{
                                                                     background: `linear-gradient(rgba(${team.avatar}, 1), rgba(${team.avatar}, 0.5))`,
                                                                 }}

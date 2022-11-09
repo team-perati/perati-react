@@ -12,9 +12,10 @@ import { shallowEqual } from 'react-redux'
 function ViewMemberLoans() {
     const dispatch = useAppDispatch()
     const { memberId } = useParams()
-    const { memberLoans } = useAppSelector(
+    const { memberLoans, activeTeam } = useAppSelector(
         (state) => ({
             memberLoans: state.loans.memberLoans,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
@@ -65,7 +66,8 @@ function ViewMemberLoans() {
 
     useEffect(() => {
         if (!memberId) return
-        dispatch(getMemberLoans(memberId))
+        if (!activeTeam) return
+        dispatch(getMemberLoans({ memberId, partnerCode: activeTeam }))
         const memberData = getMember(memberId)
         if (memberData) {
             setMember(memberData)
@@ -73,7 +75,7 @@ function ViewMemberLoans() {
             message.error('Error getting member. Please try again')
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [memberId])
+    }, [memberId, activeTeam])
 
     // useEffect(() => {
     //     // const lns = memberLoans.map((loan: Loan) => {
@@ -115,6 +117,7 @@ function ViewMemberLoans() {
     //         timeout && clearTimeout(timeout)
     //     }
     // }, [values, toSearch])
+    console.log(memberLoans)
     return member ? (
         <div>
             {/*{toPreview.show && (*/}

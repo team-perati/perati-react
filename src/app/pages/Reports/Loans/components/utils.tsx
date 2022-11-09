@@ -137,7 +137,8 @@ export const memberReportColumns: ProColumns<MemberLoan>[] = [
 ]
 
 export const getOverallMemberInterestAndCapital = () => {
-    const resp: any = getAllMemberLoans()
+    // const resp: any = getAllMemberLoans()
+    const resp: any[] = []
     let totalInterestPaidPerUser = 0
     let totalPrincipalPaidPerUser = 0
     resp.forEach((loan: Loan) => {
