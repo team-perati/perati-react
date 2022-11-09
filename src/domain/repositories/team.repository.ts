@@ -12,8 +12,36 @@ export interface TeamRepository {
             partnerCode: string
         }
     ): Promise<boolean>
+    updateTeam(
+        payload: Partial<Team> & {
+            id: string
+        }
+    ): Promise<boolean>
     getTeamMemberPermission(payload: {
         partnerCode: string
         memberId: string
     }): Promise<TeamPermission>
+
+    addLoanToTeam(
+        yearOfLoan: string,
+        monthOfLoan: string,
+        partnerCode: string,
+        amount: number,
+        remainingBalance: number
+    ): Promise<boolean>
+    addIncomeToTeam(
+        partnerCode: string,
+        yearOfPayment: string,
+        monthOfPayment: string,
+        incomeVal: number,
+        principalVal: number,
+        remainingVal: number
+    ): Promise<boolean>
+    addUnpaidInterestToSystem(
+        partnerCode: string,
+        yearOfPayment: string,
+        monthOfPayment: string,
+        amount: number,
+        remove?: boolean
+    ): Promise<boolean>
 }

@@ -10,9 +10,11 @@ import {
     updateDoc,
     query,
     where,
+    increment,
 } from 'firebase/firestore'
-import { firebaseAdd } from '../default'
+import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
+import { message } from 'antd'
 
 export class TeamFirebaseImplementation implements TeamRepository {
     async createTeam(payload: Team): Promise<any> {
@@ -107,17 +109,155 @@ export class TeamFirebaseImplementation implements TeamRepository {
         )
         return true
     }
+    async updateTeam(
+        payload: Partial<Team> & {
+            id: string
+        }
+    ): Promise<boolean> {
+        const { id, ...rest } = payload
+        await updateDoc(doc(db, 'team', id), {
+            modified: moment().unix(),
+            modifiedBy: auth?.currentUser?.uid,
+            ...rest,
+        })
+        return true
+    }
     async getTeamMember(payload: {
-        id: string
+        memberId: string
         partnerCode: string
     }): Promise<TeamMember> {
         // payload = firebaseAdd(payload)
-        const { id, partnerCode } = payload
-        const snap = await getDoc(doc(db, 'team', partnerCode, 'members', id))
+        const { memberId, partnerCode } = payload
+        const snap = await getDoc(
+            doc(db, 'team', partnerCode, 'members', memberId)
+        )
 
         return {
             ...snap.data(),
-            id,
+            id: memberId,
         } as TeamMember
+    }
+    async addRemainingBalanceToSystem(
+        partnerCode: string,
+        yearOfLoan: string,
+        monthOfLoan: string,
+        amount: number
+    ) {
+        try {
+            const ref = doc(db, 'team', partnerCode)
+
+            await updateDoc(ref, {
+                [`remainingBalance.${yearOfLoan}.Annual`]: increment(amount),
+                [`remainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(amount),
+            })
+            return true
+        } catch (err) {
+            message.error(getErrorMessage(err))
+            return false
+        }
+    }
+
+    async addLoanToTeam(
+        yearOfLoan: string,
+        monthOfLoan: string,
+        partnerCode: string,
+        amount: number,
+        remainingBalance: number
+    ) {
+        // const key = 'system-settings'
+        // const sysData: SystemSettings = this.getStorage(key)
+        // if (sysData) {
+        //     if (!sysData.overallLoan[yearOfLoan]) {
+        //         sysData.overallLoan[yearOfLoan] = 0
+        //     }
+        //     sysData.overallLoan[yearOfLoan] += amount
+        //     if (!sysData.remainingBalance[yearOfLoan]) {
+        //         sysData.remainingBalance[yearOfLoan] = 0
+        //     }
+        //     sysData.remainingBalance[yearOfLoan] += remainingBalance
+        //     this.setStorage(key, sysData)
+        // }
+
+        try {
+            const ref = doc(db, 'team', partnerCode)
+
+            await updateDoc(ref, {
+                [`remainingBalance.${yearOfLoan}.Annual`]:
+                    increment(remainingBalance),
+                [`remainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(remainingBalance),
+                [`overallLoan.${yearOfLoan}.Annual`]: increment(amount),
+                [`overallLoan.${yearOfLoan}.${monthOfLoan}`]: increment(amount),
+            })
+            return true
+        } catch (err) {
+            message.error(getErrorMessage(err))
+            return false
+        }
+    }
+
+    async addIncomeToTeam(
+        partnerCode: string,
+        yearOfPayment: string,
+        monthOfPayment: string,
+        incomeVal: number,
+        principalVal: number,
+        remainingVal: number
+    ) {
+        try {
+            const teamRef = doc(db, 'team', partnerCode)
+
+            await updateDoc(teamRef, {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                [`overallIncome.${yearOfPayment}.Annual`]: increment(incomeVal),
+                [`overallIncome.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(incomeVal),
+                [`overallPrincipal.${yearOfPayment}.Annual`]:
+                    increment(principalVal),
+                [`overallPrincipal.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(principalVal),
+                [`remainingBalance.${yearOfPayment}.Annual`]:
+                    increment(remainingVal),
+                [`remainingBalance.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(remainingVal),
+            })
+            return true
+        } catch (err) {
+            message.error(getErrorMessage(err))
+            return false
+        }
+    }
+
+    async addUnpaidInterestToSystem(
+        partnerCode: string,
+        yearOfPayment: string,
+        monthOfPayment: string,
+        amount: number,
+        remove?: boolean
+    ) {
+        const value = remove ? -amount : amount
+        await updateDoc(doc(db, 'team', partnerCode), {
+            modified: moment().unix(),
+            modifiedBy: auth?.currentUser?.uid,
+            [`overallUnpaidInterest.${yearOfPayment}.Annual`]: increment(value),
+            [`overallUnpaidInterest.${yearOfPayment}.${monthOfPayment}`]:
+                increment(value),
+        })
+        return true
+        // const key = 'system-settings'
+        // const sysData = this.getStorage(key)
+        // if (sysData) {
+        //     if (!sysData.overallUnpaidInterest[yearOfPayment]) {
+        //         sysData.overallUnpaidInterest[yearOfPayment] = 0
+        //     }
+        //     if (!remove) {
+        //         sysData.overallUnpaidInterest[yearOfPayment] += amount
+        //     } else {
+        //         sysData.overallUnpaidInterest[yearOfPayment] -= amount
+        //     }
+        //     this.setStorage(key, sysData)
+        // }
     }
 }

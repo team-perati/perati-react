@@ -1,9 +1,13 @@
 import { memberStateInitialValues } from '../../app/pages/Member/UpdateMember'
+import { initialSystemState } from '../../app/redux/system.slice'
 import { User } from './default/AdminUser'
 import { Member } from './Member'
+import { SystemSettings } from './SystemSettings'
 
 type TeamRole = 'owner' | 'editor' | 'viewer'
-export interface Team {
+
+type TeamSettings = Omit<SystemSettings, 'notice'>
+export interface Team extends TeamSettings {
     name: string
     partnerCode: string
     owner: string
@@ -46,6 +50,16 @@ export interface TeamPermission {
     dateAccepted: number
 }
 
-const { email, firstName, accountNumber, phoneNumber, tags, name, ...rest } =
-    memberStateInitialValues
-export const teamMemberInitialState = rest
+const {
+    email,
+    firstName,
+    accountNumber,
+    phoneNumber,
+    tags,
+    name,
+    ...restOfMemberState
+} = memberStateInitialValues
+export const teamMemberInitialState = restOfMemberState
+
+const { notice, ...restOfTeamState } = initialSystemState
+export const teamInitialState = restOfTeamState

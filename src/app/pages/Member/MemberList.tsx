@@ -71,6 +71,7 @@ const MemberList = () => {
             totalUnpaidInterest: 0,
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
+            overallLoan: 0,
         })
 
     const handleRemove = async (row: Member) => {
@@ -146,10 +147,12 @@ const MemberList = () => {
 
     useEffect(() => {
         const totalWeightedShares = parseFloat(
-            (sysData.weightedMemberShares[currentYear] || 0).toFixed(2)
+            (sysData.weightedMemberShares[currentYear]['Annual'] || 0).toFixed(
+                2
+            )
         )
         const totalShares = parseFloat(
-            (sysData.memberShares[currentYear] || 0).toFixed(2)
+            (sysData.memberShares[currentYear]['Annual'] || 0).toFixed(2)
         )
         setCurrentData({
             ...currentData,

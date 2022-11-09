@@ -80,7 +80,14 @@ function UpdateExpense({
             const prevExpense = data.amount
             const newExpense = dt.amount
             const prevExpenseYear = moment.unix(data.releaseDate).format('YYYY')
+            const prevExpenseMonth = moment
+                .unix(data.releaseDate)
+                .format('MMMM')
+
             const newExpenseYear = moment
+                .unix(payload.releaseDate)
+                .format('YYYY')
+            const newExpenseMonth = moment
                 .unix(payload.releaseDate)
                 .format('YYYY')
 
@@ -89,8 +96,18 @@ function UpdateExpense({
             }
 
             if (prevExpense !== newExpense) {
-                expensesSummary[prevExpenseYear] -= prevExpense
-                expensesSummary[newExpenseYear] += newExpense
+                expensesSummary[prevExpenseYear]['Annual'] -= prevExpense
+                if (!expensesSummary[prevExpenseYear][prevExpenseMonth]) {
+                    expensesSummary[prevExpenseYear][prevExpenseMonth] = 0
+                }
+                expensesSummary[prevExpenseYear][prevExpenseMonth] -=
+                    prevExpense
+
+                expensesSummary[newExpenseYear]['Annual'] += newExpense
+                if (!expensesSummary[newExpenseYear][newExpenseMonth]) {
+                    expensesSummary[newExpenseYear][newExpenseMonth] = 0
+                }
+                expensesSummary[newExpenseYear][newExpenseMonth] += newExpense
             }
 
             dispatch(

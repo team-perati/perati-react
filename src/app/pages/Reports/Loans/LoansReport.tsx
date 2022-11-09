@@ -8,7 +8,6 @@ import ViewLoanPayments from '../../Member/loans/ViewLoanPayments'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import ApplyLoan from '../../Member/loans/ApplyLoan'
 import { MemberReceivableReportSummary } from '../MembersReceivableReport/MembersReceivableReport'
-import { SystemSettings } from '../../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
 // import { getSystemConfig } from '../../../redux/system.slice'
 import moment from 'moment'
@@ -21,10 +20,11 @@ export interface MemberLoan extends Loan {
 
 const { Divider } = ProCard
 function LoansReport() {
-    const { loans, systemData, activeTeam } = useAppSelector(
+    const { loans, systemData, activeTeam, currentYear } = useAppSelector(
         (state) => ({
             loans: state.loans.loans,
-            systemData: state.systemConfig,
+            systemData: state.team.selectedTeamData,
+            currentYear: state.systemConfig.currentYear,
             activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -40,6 +40,7 @@ function LoansReport() {
             totalUnpaidInterest: 0,
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
+            overallLoan: 0,
         })
     const [cashInHand, setCashInHand] = useState(0)
     const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
@@ -49,31 +50,81 @@ function LoansReport() {
         setFilteredLoans(
             loans.filter((loan: Loan) => {
                 const loanYear = moment.unix(loan.creation).format('YYYY')
-                if (loanYear === systemData.currentYear) return true
+                if (loanYear === currentYear) return true
 
                 return false
             })
         )
-    }, [loans, systemData.currentYear])
+    }, [loans, currentYear])
 
     useEffect(() => {
-        const sysData: SystemSettings = systemData
-        const currentYear = sysData.currentYear
+        const sysData = systemData
         const annualData: MemberReceivableReportSummary = {
             totalExpenses: 0,
-            totalShares: sysData.memberShares[currentYear] || 0,
-            totalIncome: sysData.overallIncome[currentYear] || 0,
-            totalRemainingBalance: sysData.remainingBalance[currentYear] || 0,
-            totalUnpaidInterest:
-                sysData.overallUnpaidInterest[currentYear] || 0,
-            totalWeightedShares: sysData.weightedMemberShares[currentYear] || 0,
-            totalPrincipalPaid: sysData.overallPrincipal[currentYear] || 0,
+            totalShares: 0,
+            totalIncome: 0,
+            totalRemainingBalance: 0,
+            totalUnpaidInterest: 0,
+            totalWeightedShares: 0,
+            totalPrincipalPaid: 0,
+            overallLoan: 0,
         }
-        annualData.totalWeightedShares =
-            sysData.weightedMemberShares[currentYear] || 0
+        if (
+            sysData.memberShares[currentYear] &&
+            sysData.memberShares[currentYear]['Annual']
+        ) {
+            annualData.totalShares = sysData.memberShares[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallIncome[currentYear] &&
+            sysData.overallIncome[currentYear]['Annual']
+        ) {
+            annualData.totalIncome =
+                sysData.overallIncome[currentYear]['Annual']
+        }
+
+        if (
+            sysData.remainingBalance[currentYear] &&
+            sysData.remainingBalance[currentYear]['Annual']
+        ) {
+            annualData.totalRemainingBalance =
+                sysData.remainingBalance[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallUnpaidInterest[currentYear] &&
+            sysData.overallUnpaidInterest[currentYear]['Annual']
+        ) {
+            annualData.totalUnpaidInterest =
+                sysData.overallUnpaidInterest[currentYear]['Annual']
+        }
+
+        if (
+            sysData.weightedMemberShares[currentYear] &&
+            sysData.weightedMemberShares[currentYear]['Annual']
+        ) {
+            annualData.totalWeightedShares =
+                sysData.weightedMemberShares[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallPrincipal[currentYear] &&
+            sysData.overallPrincipal[currentYear]['Annual']
+        ) {
+            annualData.totalPrincipalPaid =
+                sysData.overallPrincipal[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallLoan[currentYear] &&
+            sysData.overallLoan[currentYear]['Annual']
+        ) {
+            annualData.overallLoan = sysData.overallLoan[currentYear]['Annual']
+        }
 
         setInterestPaidPerUser(annualData.totalIncome)
-        setLoanAmount(sysData.overallLoan[currentYear])
+        setLoanAmount(annualData.overallLoan)
         setCashInHand(
             annualData.totalIncome +
                 annualData.totalShares -
@@ -81,7 +132,7 @@ function LoansReport() {
                 annualData.totalUnpaidInterest
         )
         setCurrentData(annualData)
-    }, [systemData])
+    }, [systemData, currentYear])
 
     useEffect(() => {
         dispatch(getAllMemberLoans(activeTeam))

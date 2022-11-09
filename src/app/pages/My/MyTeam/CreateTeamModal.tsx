@@ -8,7 +8,11 @@ import { updateUser } from '../../../../app/redux/auth/auth.slice'
 import { rainbowColors } from '../../Reports/MembersReceivableReport/helper'
 import { useNavigate } from 'react-router-dom'
 import moment from 'moment'
-import { Team, teamMemberInitialState } from '../../../../domain/entities/Team'
+import {
+    Team,
+    teamInitialState,
+    teamMemberInitialState,
+} from '../../../../domain/entities/Team'
 
 const CreateTeamModal = () => {
     const { showCreateModal, user } = useAppSelector(
@@ -47,8 +51,7 @@ const CreateTeamModal = () => {
             partnerCode: sluggifiedName,
             owner: user.email,
             avatar: rainbowColors[randomIdx],
-            // members: {},
-            // memberIds: [],
+            ...teamInitialState,
         }
         await createTeam(teamPayload)
         const myTeams = user.myTeams || []

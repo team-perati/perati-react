@@ -1,7 +1,6 @@
 import { MemberRepository } from '../../domain/repositories/member.repository'
 import { Member } from '../../domain/entities/Member'
 import moment from 'moment'
-import { SystemSettings } from '../../domain/entities/SystemSettings'
 import { Loan } from '../../domain/entities/Loan'
 import { Share } from '../../domain/entities/Share'
 import { getWeight } from '../../app/pages/Reports/MembersReceivableReport/helper'
@@ -20,7 +19,7 @@ export class MemberLocalImplementation implements MemberRepository {
     }
     addRemainingBalanceToSystem(yearOfLoan: string, amount: number) {
         const key = 'system-settings'
-        const sysData: SystemSettings = this.getStorage(key)
+        const sysData = this.getStorage(key)
         if (sysData) {
             if (!sysData.remainingBalance[yearOfLoan]) {
                 sysData.remainingBalance[yearOfLoan] = 0
@@ -35,7 +34,7 @@ export class MemberLocalImplementation implements MemberRepository {
         remove?: true
     ) {
         const key = 'system-settings'
-        const sysData: SystemSettings = this.getStorage(key)
+        const sysData = this.getStorage(key)
         if (sysData) {
             if (!sysData.overallUnpaidInterest[yearOfPayment]) {
                 sysData.overallUnpaidInterest[yearOfPayment] = 0
@@ -64,7 +63,7 @@ export class MemberLocalImplementation implements MemberRepository {
         remainingBalance: number
     ) {
         const key = 'system-settings'
-        const sysData: SystemSettings = this.getStorage(key)
+        const sysData = this.getStorage(key)
         if (sysData) {
             if (!sysData.overallIncome[yearOfPayment]) {
                 sysData.overallIncome[yearOfPayment] = 0
@@ -86,7 +85,7 @@ export class MemberLocalImplementation implements MemberRepository {
         remainingBalance: number
     ) {
         const key = 'system-settings'
-        const sysData: SystemSettings = this.getStorage(key)
+        const sysData = this.getStorage(key)
         if (sysData) {
             if (!sysData.overallLoan[yearOfLoan]) {
                 sysData.overallLoan[yearOfLoan] = 0
@@ -225,7 +224,7 @@ export class MemberLocalImplementation implements MemberRepository {
     // }
     addShareToSystem(yearOfShare: string, amount: number) {
         const key = 'system-settings'
-        const sysData: SystemSettings = this.getStorage(key)
+        const sysData = this.getStorage(key)
         if (sysData) {
             if (!sysData.memberShares[yearOfShare]) {
                 sysData.memberShares[yearOfShare] = 0
@@ -236,7 +235,7 @@ export class MemberLocalImplementation implements MemberRepository {
     }
     addWeightedShareToSystem(yearOfShare: string, weightedShare: number) {
         const key = 'system-settings'
-        const sysSettings: SystemSettings = this.getStorage(key)
+        const sysSettings = this.getStorage(key)
         if (sysSettings) {
             if (!sysSettings.weightedMemberShares[yearOfShare]) {
                 sysSettings.weightedMemberShares[yearOfShare] = 0

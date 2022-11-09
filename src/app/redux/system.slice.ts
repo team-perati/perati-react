@@ -36,28 +36,52 @@ export const initialSystemState: SystemSettings = {
     compoundInterest: 'continuous',
     loanPenalty: true,
     weightedMemberShares: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     memberShares: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     overallLoan: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     overallIncome: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     overallPrincipal: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     remainingBalance: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     overallUnpaidInterest: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     overallExpenses: {
-        [moment().format('YYYY')]: 0,
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
     },
     // loanPenaltyUniformity: true,
 }

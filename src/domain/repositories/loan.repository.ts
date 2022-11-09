@@ -35,6 +35,7 @@ export interface LoanFirebaseRepository {
     GetAllMemberLoan(partnerCode: string): Promise<Loan[]>
     RemoveLoan(id: string): Promise<string | false>
     GetLoan(id: string): Promise<Loan>
+    calculateMemberLoan(payload: Loan, remove?: true): Promise<boolean>
     // AddLoanPayment(id: string, payload: LoanPayment): Promise<boolean>
     // UpdateLoanPayment(
     //     id: string,

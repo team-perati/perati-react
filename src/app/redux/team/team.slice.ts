@@ -1,5 +1,6 @@
 import { Team, TeamMember, TeamPermission } from '@/domain/entities/Team'
 import { createSlice } from '@reduxjs/toolkit'
+import { initialSystemState } from '../system.slice'
 import {
     getMyTeams,
     getTeamMemberPermission,
@@ -26,6 +27,7 @@ const initialTeamState: TeamSlice = {
         partnerCode: '',
         owner: '',
         avatar: '',
+        ...initialSystemState,
         // members: {},
         // memberIds: [],
     },

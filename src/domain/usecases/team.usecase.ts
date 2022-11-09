@@ -48,4 +48,12 @@ export class TeamService {
     ): Promise<boolean> {
         return await this.teamRepo.updateTeamMember(payload)
     }
+
+    async updateTeam(
+        payload: Partial<Team> & {
+            id: string
+        }
+    ): Promise<boolean> {
+        return await this.teamRepo.updateTeam(payload)
+    }
 }

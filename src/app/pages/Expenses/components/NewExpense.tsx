@@ -86,13 +86,17 @@ function NewExpense() {
             id: randomId(10),
         }
         const yearOfRelease = moment.unix(payload.releaseDate).format('YYYY')
+        const monthOfRelease = moment.unix(payload.releaseDate).format('MMMM')
+
         const overallExpensesObject = {
             ...overallExpenses,
         }
-        if (!overallExpensesObject[yearOfRelease]) {
-            overallExpensesObject[yearOfRelease] = 0
+        if (!overallExpensesObject[yearOfRelease][monthOfRelease]) {
+            overallExpensesObject[yearOfRelease][monthOfRelease] = 0
         }
-        overallExpensesObject[yearOfRelease] += payload.amount
+        overallExpensesObject[yearOfRelease]['Annual'] += payload.amount
+        overallExpensesObject[yearOfRelease][monthOfRelease] += payload.amount
+
         const newExpenses = [...expenses, payload]
         dispatch(
             updateSystemConfig({

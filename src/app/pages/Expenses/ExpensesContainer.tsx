@@ -79,7 +79,7 @@ function ExpensesContainer() {
             const expensesSummary = {
                 ...overallExpenses,
             }
-            expensesSummary[prevExpenseYear] -= prevExpense
+            expensesSummary[prevExpenseYear]['Annual'] -= prevExpense
 
             dispatch(
                 updateSystemConfig({
@@ -92,7 +92,7 @@ function ExpensesContainer() {
     }
 
     useEffect(() => {
-        setYearlyExpenses(overallExpenses[currentYear] || 0)
+        setYearlyExpenses(overallExpenses[currentYear]['Annual'] || 0)
     }, [currentYear, overallExpenses])
 
     useEffect(() => {

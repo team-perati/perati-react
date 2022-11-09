@@ -11,7 +11,6 @@ import { getAllMemberShare } from '../../../redux/shares/shares.slice'
 import { ProCard } from '@ant-design/pro-components'
 import { keyValueDates } from './utils'
 // import moment from 'moment'
-import { getAllMemberLoans } from '../../../redux/loans/loans.slice'
 import {
     Expense,
     SystemSettings,
@@ -45,6 +44,7 @@ export interface MemberReceivableReportSummary {
     totalUnpaidInterest: number
     totalWeightedShares: number
     totalPrincipalPaid: number
+    overallLoan: number
 }
 const obj: MonthsObjProp = {}
 keyValueDates.forEach((keyValueDate) => {
@@ -107,6 +107,7 @@ function MemberReceivableReport() {
             totalUnpaidInterest: 0,
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
+            overallLoan: 0,
         })
     // const [totalDeduction, setTotalDeduction] = useState(0)
     // const [grossShare] = useState(0)
@@ -135,20 +136,62 @@ function MemberReceivableReport() {
             totalUnpaidInterest: 0,
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
+            overallLoan: 0,
         }
         const sysData: SystemSettings = systemData
-        annualData.totalWeightedShares = parseFloat(
-            (sysData.weightedMemberShares[currentYear] || 0).toFixed(2)
-        )
-        annualData.totalShares = parseFloat(
-            (sysData.memberShares[currentYear] || 0).toFixed(2)
-        )
-        annualData.totalIncome = parseFloat(
-            (sysData.overallIncome[currentYear] || 0).toFixed(2)
-        )
-        annualData.totalExpenses = parseFloat(
-            (sysData.overallExpenses[currentYear] || 0).toFixed(2)
-        )
+        if (
+            sysData.memberShares[currentYear] &&
+            sysData.memberShares[currentYear]['Annual']
+        ) {
+            annualData.totalShares = sysData.memberShares[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallIncome[currentYear] &&
+            sysData.overallIncome[currentYear]['Annual']
+        ) {
+            annualData.totalIncome =
+                sysData.overallIncome[currentYear]['Annual']
+        }
+
+        if (
+            sysData.remainingBalance[currentYear] &&
+            sysData.remainingBalance[currentYear]['Annual']
+        ) {
+            annualData.totalRemainingBalance =
+                sysData.remainingBalance[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallUnpaidInterest[currentYear] &&
+            sysData.overallUnpaidInterest[currentYear]['Annual']
+        ) {
+            annualData.totalUnpaidInterest =
+                sysData.overallUnpaidInterest[currentYear]['Annual']
+        }
+
+        if (
+            sysData.weightedMemberShares[currentYear] &&
+            sysData.weightedMemberShares[currentYear]['Annual']
+        ) {
+            annualData.totalWeightedShares =
+                sysData.weightedMemberShares[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallPrincipal[currentYear] &&
+            sysData.overallPrincipal[currentYear]['Annual']
+        ) {
+            annualData.totalPrincipalPaid =
+                sysData.overallPrincipal[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallLoan[currentYear] &&
+            sysData.overallLoan[currentYear]['Annual']
+        ) {
+            annualData.overallLoan = sysData.overallLoan[currentYear]['Annual']
+        }
         // annualData.overallLoan = sysData.overallLoan[currentYear]
 
         // setCashInHand({

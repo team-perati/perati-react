@@ -5,7 +5,6 @@ import {
     addDoc,
     collection,
     doc,
-    FieldValue,
     getDoc,
     getDocs,
     increment,
@@ -50,26 +49,107 @@ export class LoanFirebaseImplementation
     //         this.setStorage(key, sysData)
     //     }
     // }
-    async addIncomeToTeam(
-        partnerCode: string,
-        yearOfPayment: string,
-        incomeVal: FieldValue,
-        principalVal: FieldValue,
-        remainingVal: FieldValue
-    ) {
-        const teamRef = doc(db, 'team', partnerCode)
 
-        await updateDoc(teamRef, {
-            modified: moment().unix(),
-            modifiedBy: auth?.currentUser?.uid,
-            [`overallIncome.${yearOfPayment}`]: incomeVal,
-            [`overallPrincipal.${yearOfPayment}`]: principalVal,
-            [`remainingBalance.${yearOfPayment}`]: remainingVal,
+    async calculateMemberLoanIncome(loan: Loan, remove?: boolean) {
+        // const member = await this.getTeamMember({
+        //     memberId: loan.memberId,
+        //     partnerCode: loan.partnerCode,
+        // })
+        // const memberIncomeContribution: TeamMember['incomeContribution'] = {
+        // ...member.incomeContribution,
+        // }
+        // let totalPrincipalPaid = 0
+        // let totalIncome = 0
+        // let totalRemainingBalance = 0
+        // if (!member) return undefined
+        const { partnerCode, payments } = loan
+
+        const promises = payments.map(async (payment) => {
+            const incomeVal = payment.interest - payment.paidPendingInterest
+            const principalPaymentVal = payment.principal
+
+            const income = remove ? -incomeVal : incomeVal
+            const principalPayment = remove
+                ? principalPaymentVal
+                : -principalPaymentVal
+
+            const monthOfPayment = moment.unix(payment.creation).format('MMMM')
+            const yearOfPayment = moment.unix(payment.creation).format('YYYY')
+            await this.addIncomeToTeam(
+                partnerCode,
+                yearOfPayment,
+                monthOfPayment,
+                income,
+                principalPayment,
+                -principalPayment
+            )
+
+            await this.addIncomeToMember(loan, payment, false, remove)
+            return true
+            // totalIncome += income
+            // totalPrincipalPaid += principalPayment
+            // totalRemainingBalance += -principalPayment
+
+            // if (!memberIncomeContribution[yearOfPayment]) {
+            //     memberIncomeContribution[yearOfPayment] = {
+            //         Annual: 0,
+            //     }
+            // }
+
+            // if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
+            //     memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
+            // }
+
+            // memberIncomeContribution[yearOfPayment]['Annual'] += income
+            // memberIncomeContribution[yearOfPayment][monthOfPayment] += income
+            // member.totalIncomeContribution += income
         })
+        await Promise.all(promises)
+    }
+
+    async calculateMemberLoan(payload: Loan, remove?: true) {
+        const monthOfLoan = moment.unix(payload.creation).format('MMMM')
+        const yearOfLoan = moment.unix(payload.creation).format('YYYY')
+        const { partnerCode, amount } = payload
+        const amountVal = remove ? -amount : amount
+        const remainingBalanceVal = remove ? amount : -amount
+
+        await this.addLoanToTeam(
+            yearOfLoan,
+            monthOfLoan,
+            partnerCode,
+            amountVal,
+            remainingBalanceVal
+        )
+        await this.calculateMemberLoanIncome(payload, remove)
+        // if (!remove) {
+
+        //     newMember =
+        //     if (newMember) {
+        //         newMember.totalLoan += payload.amount
+        //     }
+        // } else {
+        //     await this.addLoanToTeam(
+        //         yearOfLoan,
+        //         partnerCode,
+        //         amountVal,
+        //         remainingBalanceVal
+        //     )
+        //     newMember = this.calculateMemberLoanIncome(payload, true)
+        //     if (newMember) {
+        //         newMember.totalLoan -= amount
+        //     }
+        // }
+        // if (newMember) {
+        //     const resp = this.UpdateMember(newMember)
+        //     if (resp) return true
+        // }
+        return false
     }
     async addIncomeToMember(
         loan: Loan,
         payload: LoanPayment,
+        withTeam: boolean,
         remove?: boolean
     ) {
         const income = payload.interest - payload.paidPendingInterest
@@ -77,69 +157,68 @@ export class LoanFirebaseImplementation
         const monthOfPayment = moment.unix(payload.creation).format('MMMM')
         const yearOfPayment = moment.unix(payload.creation).format('YYYY')
         // const member = this.findMember(loan.memberId)
-        if (loan.memberId) {
-            const memberRef = doc(
-                db,
-                'team',
-                loan.partnerCode,
-                'members',
-                loan.memberId
-            )
-            const incomeVal = remove ? increment(-income) : increment(income)
-            const principalVal = remove
-                ? increment(-principalPayment)
-                : increment(principalPayment)
-            const remainingVal = remove ? increment(income) : increment(-income)
+        if (!loan.memberId) return false
 
-            await updateDoc(memberRef, {
-                modified: moment().unix(),
-                modifiedBy: auth?.currentUser?.uid,
-                [`incomeContribution.${yearOfPayment}.${monthOfPayment}`]:
-                    incomeVal,
-                [`incomeContribution.${yearOfPayment}.Annual`]: incomeVal,
-                totalIncomeContribution: incomeVal,
-            })
+        const memberRef = doc(
+            db,
+            'team',
+            loan.partnerCode,
+            'members',
+            loan.memberId
+        )
+        const incomeVal = remove ? increment(-income) : increment(income)
+
+        await updateDoc(memberRef, {
+            modified: moment().unix(),
+            modifiedBy: auth?.currentUser?.uid,
+            [`incomeContribution.${yearOfPayment}.${monthOfPayment}`]:
+                incomeVal,
+            [`incomeContribution.${yearOfPayment}.Annual`]: incomeVal,
+            totalIncomeContribution: incomeVal,
+        })
+        if (withTeam) {
             await this.addIncomeToTeam(
                 loan.partnerCode,
                 yearOfPayment,
-                incomeVal,
-                principalVal,
-                remainingVal
+                monthOfPayment,
+                remove ? -income : income,
+                remove ? -principalPayment : principalPayment,
+                remove ? principalPayment : -principalPayment
             )
-            // const memberIncomeContribution: TeamMember['incomeContribution'] = {
-            //     ...member.incomeContribution,
-            // }
-            // if (!memberIncomeContribution[yearOfPayment]) {
-            //     memberIncomeContribution[yearOfPayment] = {
-            //         Annual: 0,
-            //     }
-            // }
-            // if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
-            //     memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
-            // }
-
-            // if (!remove) {
-            //     memberIncomeContribution[yearOfPayment]['Annual'] += income
-            //     memberIncomeContribution[yearOfPayment][monthOfPayment] +=
-            //         income
-            //     member.totalIncomeContribution += income
-            // } else {
-            //     memberIncomeContribution[yearOfPayment]['Annual'] -= income
-            //     memberIncomeContribution[yearOfPayment][monthOfPayment] -=
-            //         income
-            //     member.totalIncomeContribution -= income
-
-            //     this.addIncomeToSystem(
-            //         yearOfPayment,
-            //         -income,
-            //         -principalPayment,
-            //         principalPayment
-            //     )
-            // }
-            // member.incomeContribution = memberIncomeContribution
-            // const resp = this.UpdateMember(member)
-            return true
         }
+        // const memberIncomeContribution: TeamMember['incomeContribution'] = {
+        //     ...member.incomeContribution,
+        // }
+        // if (!memberIncomeContribution[yearOfPayment]) {
+        //     memberIncomeContribution[yearOfPayment] = {
+        //         Annual: 0,
+        //     }
+        // }
+        // if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
+        //     memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
+        // }
+
+        // if (!remove) {
+        //     memberIncomeContribution[yearOfPayment]['Annual'] += income
+        //     memberIncomeContribution[yearOfPayment][monthOfPayment] +=
+        //         income
+        //     member.totalIncomeContribution += income
+        // } else {
+        //     memberIncomeContribution[yearOfPayment]['Annual'] -= income
+        //     memberIncomeContribution[yearOfPayment][monthOfPayment] -=
+        //         income
+        //     member.totalIncomeContribution -= income
+
+        //     this.addIncomeToSystem(
+        //         yearOfPayment,
+        //         -income,
+        //         -principalPayment,
+        //         principalPayment
+        //     )
+        // }
+        // member.incomeContribution = memberIncomeContribution
+        // const resp = this.UpdateMember(member)
+        return true
     }
     // addLoanToSystem(amount: number) {
     //     const key = 'system-settings'
@@ -174,9 +253,9 @@ export class LoanFirebaseImplementation
     //     return false
     // }
     async AddLoan(payload: Loan) {
-        // const res = this.addLoanToMember(payload.memberId, payload.amount)
-        // if (!res)
-        //     throw `Loan unsuccessfully added to member: ${payload.memberId}`
+        // // const res = this.addLoanToMember(payload.memberId, payload.amount)
+        // // if (!res)
+        // //     throw `Loan unsuccessfully added to member: ${payload.memberId}`
         // const key = 'loans'
         // let loans = this.getStorage(key)
         // if (!loans) {
@@ -185,20 +264,31 @@ export class LoanFirebaseImplementation
 
         // loans.push(payload)
         // this.setStorage(key, loans)
-        // payload = firebaseAdd(payload)
-        // const noPayment: any = {
-        //     ...payload,
-        //     payments: [],
+        // try {
+        //     const noPayment: any = {
+        //         ...payload,
+        //         payments: [],
+        //     }
+        //     this.calculateMemberLoan(noPayment)
+        //     if (payload.payments[0]) {
+        //         this.addIncomeToMember(payload, payload.payments[0])
+        //     }
+        // } catch (err) {
+        //     // eslint-disable-next-line no-console
+        //     console.log(err)
         // }
-        // this.calculateMemberLoan(noPayment)
-        // if (payload.payments[0]) {
-        //     this.addIncomeToMember(payload, payload.payments[0])
-        // }
+        // return payload
         try {
             const resp = await addDoc(collection(db, 'loans'), payload)
             payload.id = resp.id
+
+            const noPayment: any = {
+                ...payload,
+                payments: [],
+            }
+            await this.calculateMemberLoan(noPayment)
             if (payload.payments[0]) {
-                await this.addIncomeToMember(payload, payload.payments[0])
+                await this.addIncomeToMember(payload, payload.payments[0], true)
             }
             return payload
         } catch (err) {
@@ -235,11 +325,29 @@ export class LoanFirebaseImplementation
     }
     async RemoveLoan(id: string) {
         try {
+            const loan = await this.GetLoan(id)
+            await this.calculateMemberLoan(loan, true)
             await updateDoc(doc(db, 'loans', id), {
                 isRemoved: true,
                 modified: moment().unix(),
                 modifiedBy: auth.currentUser?.uid,
             })
+
+            const monthOfLoan = moment.unix(loan.creation).format('MMMM')
+            const yearOfLoan = moment.unix(loan.creation).format('YYYY')
+            await this.addUnpaidInterestToSystem(
+                loan.partnerCode,
+                yearOfLoan,
+                monthOfLoan,
+                loan.pendingInterest,
+                true
+            )
+            await this.addRemainingBalanceToSystem(
+                loan.partnerCode,
+                yearOfLoan,
+                monthOfLoan,
+                -loan.totalPrincipalPaid
+            )
             return id
         } catch (err) {
             message.error(getErrorMessage(err))

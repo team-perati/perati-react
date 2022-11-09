@@ -25,7 +25,7 @@ import PayLoan from '../../../Member/loans/components/PayLoan'
 import { shallowEqual } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import Table from '../../../../components/Table'
-import { getSystemConfig } from '../../../../redux/system.slice'
+// import { getSystemConfig } from '../../../../redux/system.slice'
 import SelectMember from './SelectMember'
 
 interface LoanTableProps {
@@ -75,9 +75,9 @@ LoanTableProps) => {
     const route = useLocation()
     const dispatch = useAppDispatch()
 
-    const getSystemData = () => {
-        dispatch(getSystemConfig())
-    }
+    // const getSystemData = () => {
+    //     dispatch(getSystemConfig())
+    // }
 
     const handleEditLoan = async (loan: Loan) => {
         const memberData = getMember(loan.memberId)

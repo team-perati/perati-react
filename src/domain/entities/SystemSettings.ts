@@ -36,28 +36,52 @@ export interface SystemSettings {
     compoundInterest: 'fix' | 'continuous'
     loanPenalty: boolean
     weightedMemberShares: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     memberShares: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     overallLoan: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     overallIncome: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     overallPrincipal: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     remainingBalance: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     overallUnpaidInterest: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     overallExpenses: {
-        [key: string]: number
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
     }
     // loanPenaltyUniformity: boolean
 }
