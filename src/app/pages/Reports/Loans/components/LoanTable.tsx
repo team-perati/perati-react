@@ -27,6 +27,7 @@ import { useLocation } from 'react-router-dom'
 import Table from '../../../../components/Table'
 // import { getSystemConfig } from '../../../../redux/system.slice'
 import SelectMember from './SelectMember'
+import { TeamMember } from '../../../../../domain/entities/Team'
 
 interface LoanTableProps {
     dataSource: Loan[]
@@ -173,15 +174,14 @@ LoanTableProps) => {
         )
     }
 
-    const handleFinishMemberSelection = (memberId: string) => {
-        const member = getMember(memberId)
+    const handleFinishMemberSelection = (member: TeamMember) => {
         dispatch(
             updateMemberState({
                 name: 'applyLoanData',
                 value: {
                     ...member,
                     show: true,
-                    memberId: memberId,
+                    memberId: member.id,
                 },
             })
         )

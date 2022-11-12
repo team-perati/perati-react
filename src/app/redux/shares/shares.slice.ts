@@ -1,11 +1,13 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Member } from '../../../domain/entities/Member'
-import { memberStateInitialValues } from '../../pages/Member/UpdateMember'
 import { ShareService } from '../../../domain/usecases/shares.usecase'
-import { Share } from '../../../domain/entities/Share'
-import { ShareLocalImplementation } from '../../../data/repositories/shares.local'
+import { CalculateShare, Share } from '../../../domain/entities/Share'
+import { ShareFirebaseImplementation } from '../../../data/repositories/share/share.firebase'
+import {
+    TeamMember,
+    teamMemberInitialState,
+} from '../../../domain/entities/Team'
 
-interface AddDataSharesType extends Member {
+interface AddDataSharesType extends TeamMember {
     show: boolean
     showUserSharesBreakdown: boolean
     frequency: string
@@ -16,10 +18,14 @@ interface InitState {
     shares: Share[]
     ready: boolean
 }
-const initialState: InitState = {
+export const initialShareState: InitState = {
     showAddModal: false,
     addData: {
-        ...memberStateInitialValues,
+        ...teamMemberInitialState,
+        role: 'viewer',
+        status: 'pending',
+        isRemoved: false,
+        dateAccepted: 0,
         show: false,
         showUserSharesBreakdown: false,
         frequency: '',
@@ -28,53 +34,63 @@ const initialState: InitState = {
     ready: false,
 }
 
-const localImpl = new ShareLocalImplementation()
+const localImpl = new ShareFirebaseImplementation()
 
 export const addShare = createAsyncThunk(
     'shares/addShare',
-    (payload: Share) => {
+    async (payload: Omit<Share, 'id'>) => {
         const shareService = new ShareService(localImpl)
-        return shareService.AddShare(payload)
+        return await shareService.AddShare(payload)
     }
 )
 
 export const getAllMemberShare = createAsyncThunk(
     'shares/getAllMemberShare',
-    () => {
+    async (payload: { memberId: string; partnerCode: string }) => {
         const shareService = new ShareService(localImpl)
-        return shareService.GetAllMemberShare()
+        return await shareService.GetAllMemberShare(payload)
     }
 )
 
-export const getMemberShare = (memberId: string) => {
+export const getMemberShare = async (payload: {
+    memberId: string
+    partnerCode: string
+}) => {
     const shareService = new ShareService(localImpl)
-    return shareService.GetMemberShares(memberId)
+    return await shareService.GetMemberShares(payload)
 }
 
-export const getShare = (shareId: string) => {
+export const getShare = async (shareId: string) => {
     const shareService = new ShareService(localImpl)
-    return shareService.GetShare(shareId)
+    return await shareService.GetShare(shareId)
 }
 
 export const deleteShare = createAsyncThunk(
     'shares/deleteShare',
-    (shareId: string) => {
+    async (
+        payload: CalculateShare & {
+            id: string
+        }
+    ) => {
         const shareService = new ShareService(localImpl)
-        return shareService.DeleteShare(shareId)
+        return await shareService.DeleteShare(payload)
     }
 )
 
 export const updateShare = createAsyncThunk(
     'shares/updateShare',
-    (payload: Share) => {
+    async (updatePayload: { payload: Share; prevShare: CalculateShare }) => {
         const shareService = new ShareService(localImpl)
-        return shareService.UpdateShare(payload)
+        return await shareService.UpdateShare(
+            updatePayload.payload,
+            updatePayload.prevShare
+        )
     }
 )
 
 export const shareSlice = createSlice({
     name: 'shares',
-    initialState,
+    initialState: initialShareState,
     reducers: {
         updateSharesState: (
             state: { [key: string]: any },
@@ -95,6 +111,7 @@ export const shareSlice = createSlice({
             state.ready = false
         })
         builder.addCase(addShare.fulfilled, (state, action) => {
+            if (!action.payload) return
             state.shares = [...state.shares, action.payload]
         })
         builder.addCase(deleteShare.fulfilled, (state, action) => {

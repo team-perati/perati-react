@@ -8,9 +8,10 @@ import {
 import { app, auth, currentAuth, db } from '../../../app/boot'
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { firebaseAdd } from '../default'
+import { USERS_REPOSITORY } from '../constants'
 export class AuthFirebaseImplementation implements AuthRepository {
     async getUser(id: string): Promise<undefined | User> {
-        const docData = (await getDoc(doc(db, 'users', id))).data()
+        const docData = (await getDoc(doc(db, USERS_REPOSITORY, id))).data()
         if (!docData) return undefined
         const payload: User = {
             email: docData.email,
@@ -76,7 +77,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
                         const authuser = auth.currentUser
                         if (!authuser) return
                         const docSnap = await getDoc(
-                            doc(db, 'users', authuser.uid)
+                            doc(db, USERS_REPOSITORY, authuser.uid)
                         )
                         const docData = docSnap.data()
                         if (!docData) return
@@ -114,6 +115,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
                 payload.email,
                 payload.password as string
             )
+            delete payload.password
             const userRecord: User = firebaseAdd(payload)
             // if (userRecord.type === 'admin') {
             //     let invitePayload = {
@@ -128,7 +130,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
             // }
             const userId = user.uid
             userRecord.id = userId
-            await setDoc(doc(db, 'users', userId), userRecord)
+            await setDoc(doc(db, USERS_REPOSITORY, userId), userRecord)
             if (!payload.activeTeam) {
                 auth.signOut()
             }
@@ -160,7 +162,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
 
     async updateUser(payload: Partial<User>, uid: string): Promise<boolean> {
         try {
-            await updateDoc(doc(db, 'users', uid), payload)
+            await updateDoc(doc(db, USERS_REPOSITORY, uid), payload)
             return true
         } catch (err) {
             return false

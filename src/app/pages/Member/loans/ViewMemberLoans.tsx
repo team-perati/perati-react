@@ -117,7 +117,7 @@ function ViewMemberLoans() {
     //         timeout && clearTimeout(timeout)
     //     }
     // }, [values, toSearch])
-    console.log(memberLoans)
+
     return member ? (
         <div>
             {/*{toPreview.show && (*/}

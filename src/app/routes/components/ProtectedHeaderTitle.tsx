@@ -133,6 +133,7 @@ const ProtectedHeaderTitle = () => {
     }, [activeTeam, myTeams])
 
     useEffect(() => {
+        if (!activeTeam) return
         // if (!currentTeam) {
         // const getTeamData = () => {
         const resp = getMyTeam(activeTeam, (data) => {

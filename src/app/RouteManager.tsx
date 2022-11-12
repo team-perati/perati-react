@@ -20,7 +20,7 @@ import UserRegister from './pages/Register/Registeration'
 import MyTeam from './pages/My/MyTeam'
 import PageNotFound from './routes/components/PageNotFound'
 import Invite from './pages/Invite/Invite'
-import SharesContainer from './pages/Shares/SharesContainer'
+// import SharesContainer from './pages/Shares/SharesContainer'
 
 const RouteManager = () => {
     const dispatch = useAppDispatch()
@@ -74,16 +74,16 @@ const RouteManager = () => {
                 },
                 {
                     path: 'teams/:teamId/shares',
-                    element: <SharesContainer />,
+                    element: <MemberContainer />,
                 },
                 {
                     path: 'teams/:teamId/loans',
                     element: <LoansReport />,
                 },
-                {
-                    path: 'teams/:teamId/members',
-                    element: <MemberContainer />,
-                },
+                // {
+                //     path: 'teams/:teamId/members',
+                //     element: <MemberContainer />,
+                // },
                 {
                     path: 'teams/:teamId/members/add',
                     element: <AddMember />,

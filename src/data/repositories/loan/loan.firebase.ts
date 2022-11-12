@@ -16,6 +16,7 @@ import moment from 'moment'
 import { auth, db } from '../../../app/boot'
 import { Loan, LoanPayment } from '../../../domain/entities/Loan'
 import { LoanFirebaseRepository } from '../../../domain/repositories/loan.repository'
+import { LOANS_REPOSITORY } from '../constants'
 import { getErrorMessage } from '../default'
 import { TeamFirebaseImplementation } from '../team/team.firebase'
 
@@ -258,7 +259,7 @@ export class LoanFirebaseImplementation
         // // const res = this.addLoanToMember(payload.memberId, payload.amount)
         // // if (!res)
         // //     throw `Loan unsuccessfully added to member: ${payload.memberId}`
-        // const key = 'loans'
+        // const key = LOANS_REPOSITORY
         // let loans = this.getStorage(key)
         // if (!loans) {
         //     loans = []
@@ -281,7 +282,7 @@ export class LoanFirebaseImplementation
         // }
         // return payload
         try {
-            const resp = await addDoc(collection(db, 'loans'), payload)
+            const resp = await addDoc(collection(db, LOANS_REPOSITORY), payload)
             payload.id = resp.id
 
             const noPayment: any = {
@@ -302,7 +303,7 @@ export class LoanFirebaseImplementation
 
     async GetMemberLoans(payload: { memberId: string; partnerCode: string }) {
         const { memberId, partnerCode } = payload
-        const ref = collection(db, 'loans')
+        const ref = collection(db, LOANS_REPOSITORY)
         const q = query(
             ref,
             where('memberId', '==', memberId),
@@ -320,7 +321,7 @@ export class LoanFirebaseImplementation
             } as Loan
         })
         return await Promise.all(data)
-        // const key = 'loans'
+        // const key = LOANS_REPOSITORY
         // const loans: Loan[] = this.getStorage(key)
         // if (loans) return loans.filter((loan) => loan.memberId === id)
         // return []
@@ -329,7 +330,7 @@ export class LoanFirebaseImplementation
         try {
             const loan = await this.GetLoan(id)
             await this.calculateMemberLoan(loan, true)
-            await updateDoc(doc(db, 'loans', id), {
+            await updateDoc(doc(db, LOANS_REPOSITORY, id), {
                 isRemoved: true,
                 modified: moment().unix(),
                 modifiedBy: auth.currentUser?.uid,
@@ -355,7 +356,7 @@ export class LoanFirebaseImplementation
             message.error(getErrorMessage(err))
             return false
         }
-        // const key = 'loans'
+        // const key = LOANS_REPOSITORY
         // const loans = this.getStorage(key)
         // if (loans) {
         //     const idx = loans.findIndex((loan: Loan) => loan.id === id)
@@ -384,7 +385,7 @@ export class LoanFirebaseImplementation
         // payload = firebaseAdd(payload)
         try {
             const { id, ...rest } = payload
-            await updateDoc(doc(db, 'loans', id), {
+            await updateDoc(doc(db, LOANS_REPOSITORY, id), {
                 modified: moment().unix(),
                 modifiedBy: auth?.currentUser?.uid,
                 ...rest,
@@ -396,7 +397,7 @@ export class LoanFirebaseImplementation
         }
     }
     // UpdateLoan(payload: Loan) {
-    //     const key = 'loans'
+    //     const key = LOANS_REPOSITORY
     //     const loans = this.getStorage(key)
     //     if (loans) {
     //         const idx = loans.findIndex((loan: Loan) => loan.id === payload.id)
@@ -420,14 +421,14 @@ export class LoanFirebaseImplementation
     //     }
     // }
     async GetLoan(id: string) {
-        const snap = await getDoc(doc(db, 'loans', id))
+        const snap = await getDoc(doc(db, LOANS_REPOSITORY, id))
         const data = snap.data()
 
         return {
             ...data,
             id,
         } as Loan
-        // const key = 'loans'
+        // const key = LOANS_REPOSITORY
         // const loans = this.getStorage(key)
         // if (loans) {
         //     const idx = loans.findIndex((loan: Loan) => loan.id === id)
@@ -435,7 +436,7 @@ export class LoanFirebaseImplementation
         // }
     }
     async GetAllMemberLoan(partnerCode: string) {
-        const ref = collection(db, 'loans')
+        const ref = collection(db, LOANS_REPOSITORY)
         const q = query(
             ref,
             where('isRemoved', '==', false),
@@ -454,7 +455,7 @@ export class LoanFirebaseImplementation
     }
 
     // AddLoanPayment(loanId: string, payload: LoanPayment) {
-    //     const key = 'loans'
+    //     const key = LOANS_REPOSITORY
     //     const loans: Loan[] = this.getStorage(key)
     //     if (loans) {
     //         const idx = loans.findIndex((loan: Loan) => loan.id === loanId)
@@ -523,7 +524,7 @@ export class LoanFirebaseImplementation
     //     payload: LoanPayment,
     //     newPendingInterest: number
     // ) {
-    //     const key = 'loans'
+    //     const key = LOANS_REPOSITORY
     //     const loans: Loan[] = this.getStorage(key)
     //     if (loans) {
     //         const idx = loans.findIndex((loan: Loan) => loan.id === loanId)
@@ -580,7 +581,7 @@ export class LoanFirebaseImplementation
     // }
 
     // RemovePayment(loanId: string, paymentId: string): Loan | undefined {
-    //     const loanKey = 'loans'
+    //     const loanKey = LOANS_REPOSITORY
     //     const loans: Loan[] = this.getStorage(loanKey)
     //     if (loans) {
     //         const loanIdx = loans.findIndex((loan) => loan.id === loanId)

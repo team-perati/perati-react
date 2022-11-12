@@ -1,8 +1,8 @@
-import { LoanRepository } from '../../domain/repositories/loan.repository'
-import { Loan, LoanPayment } from '../../domain/entities/Loan'
-import { MemberLocalImplementation } from './member.localImp'
+import { LoanRepository } from '../../../domain/repositories/loan.repository'
+import { Loan, LoanPayment } from '../../../domain/entities/Loan'
+import { MemberLocalImplementation } from '../team/member.localImp'
 import moment from 'moment'
-import { Member } from '../../domain/entities/Member'
+import { Member } from '../../../domain/entities/Member'
 // import { SystemSettings } from '../../domain/entities/SystemSettings'
 
 export class LoanLocalImplementation

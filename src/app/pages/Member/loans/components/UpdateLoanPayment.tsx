@@ -83,6 +83,7 @@ function UpdateLoanPayment({
                   pendingInterest: memberLoanData.prevPayment.pendingInterest,
                   currentInterest: memberLoanData.prevPayment.currentInterest,
                   loanPenalty: memberLoanData.prevPayment.loanPenalty,
+                  isRemoved: false,
               }
             : {
                   interest: 0,
@@ -99,6 +100,7 @@ function UpdateLoanPayment({
                   pendingInterest: memberLoanData.pendingInterest,
                   currentInterest: 0,
                   loanPenalty: memberLoanData.loanPenalty,
+                  isRemoved: false,
               }
     )
     const handleFieldChange = (field: any) => {
@@ -213,6 +215,7 @@ function UpdateLoanPayment({
             pendingInterest: previousPayment.pendingInterest,
             currentInterest: previousPayment.currentInterest,
             loanPenalty: previousPayment.loanPenalty,
+            isRemoved: false,
         }
 
         // dispatch(

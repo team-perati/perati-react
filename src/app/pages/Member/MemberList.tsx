@@ -1,5 +1,5 @@
 import './memberListContainer.css'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
     Button,
     Col,
@@ -9,48 +9,35 @@ import {
     Input,
     Menu,
     // Menu,
-    message,
-    Modal,
     Row,
     Statistic,
-    Tag,
-    Tooltip,
     Typography,
 } from 'antd'
 import {
-    DeleteOutlined,
-    EditOutlined,
     FilterOutlined,
-    InfoCircleOutlined,
-    // MoreOutlined,
     PlusOutlined,
+    // MoreOutlined,
 } from '@ant-design/icons'
 import { useAppDispatch, useAppSelector } from '../../store'
-import {
-    getMembers,
-    removeMember,
-    // updateMemberState,
-} from '../../redux/members/members.slice'
 import { shallowEqual } from 'react-redux'
-import { Member } from '../../../domain/entities/Member'
-import { Link, useNavigate } from 'react-router-dom'
 import { updateSharesState } from '../../redux/shares/shares.slice'
-import { memberStateInitialValues } from './UpdateMember'
 import Table from '../../components/Table'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
 // import { ProCard } from '@ant-design/pro-components'
 import { MemberReceivableReportSummary } from '../Reports/MembersReceivableReport/MembersReceivableReport'
 import InviteMember from './InviteMember'
+import { TeamMember } from '../../../domain/entities/Team'
+import { getTeamMembers } from '../../redux/team/team.action'
 
 const MemberList = () => {
     const dispatch = useAppDispatch()
     const [toSearch, setToSearch] = useState('')
-    const navigate = useNavigate()
+    // const navigate = useNavigate()
     const { members, styles, currentYear, sysData, activeTeam } =
         useAppSelector(
             (state) => ({
                 activeTeam: state.auth.user.activeTeam,
-                members: state.members.members,
+                members: state.team.currentTeamMembers,
                 styles: state.styles,
                 currentYear: state.systemConfig.currentYear,
                 sysData: state.systemConfig,
@@ -58,8 +45,8 @@ const MemberList = () => {
             shallowEqual
         )
     const [activeFilter, setActiveFilter] = useState('all')
-    const [filteredMembers, setFilteredMembers] = useState<Member[]>([])
-    const [defaultMember, setDefaultMember] = useState<Member[]>([])
+    const [filteredMembers, setFilteredMembers] = useState<TeamMember[]>([])
+    const [defaultMember, setDefaultMember] = useState<TeamMember[]>([])
     const [showInviteMember, setShowInviteMember] = useState(false)
 
     const [currentData, setCurrentData] =
@@ -74,10 +61,10 @@ const MemberList = () => {
             overallLoan: 0,
         })
 
-    const handleRemove = async (row: Member) => {
-        await dispatch(removeMember(row.id))
-        message.success('Successfully removed a member')
-    }
+    // const handleRemove = async (row: TeamMember) => {
+    //     await dispatch(removeMember(row.id))
+    //     message.success('Successfully removed a member')
+    // }
 
     // const handleShowInviteMember = () => {
     //     setShowInviteMember(true)
@@ -87,20 +74,18 @@ const MemberList = () => {
         setShowInviteMember(false)
     }
 
-    const handleShowAddShare = (row: Member) => {
+    const handleShowAddShare = () => {
         dispatch(
             updateSharesState({
                 name: 'addData',
                 value: {
-                    ...memberStateInitialValues,
-                    ...row,
                     show: true,
                 },
             })
         )
     }
 
-    const handleViewUserShare = (row: Member) => {
+    const handleViewUserShare = (row: TeamMember) => {
         dispatch(
             updateSharesState({
                 name: 'addData',
@@ -166,10 +151,11 @@ const MemberList = () => {
         let timeout: any
         if (toSearch) {
             timeout = setTimeout(() => {
-                const filtered = defaultMember.filter((member: Member) => {
-                    const splittedTitle = member.name
-                        .toLowerCase()
-                        .replace(/ /g, '')
+                const filtered = defaultMember.filter((member: TeamMember) => {
+                    const splittedTitle =
+                        member.displayName ||
+                        member.firstName +
+                            member.lastName.toLowerCase().replace(/ /g, '')
                     if (member.id === 'default') return false
                     return splittedTitle.includes(toSearch)
                 })
@@ -187,11 +173,11 @@ const MemberList = () => {
         setDefaultMember(
             members
                 .filter(
-                    (member: Member) =>
+                    (member: TeamMember) =>
                         member.id === 'default' ||
                         member.memberShare[currentYear]
                 )
-                .map((member: Member) => ({
+                .map((member: TeamMember) => ({
                     ...member,
                     totalIncomeContribution:
                         member.incomeContribution[currentYear] &&
@@ -219,19 +205,19 @@ const MemberList = () => {
     }, [members, currentYear])
 
     useEffect(() => {
-        dispatch(getMembers())
+        dispatch(getTeamMembers(activeTeam))
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [activeTeam])
 
     useEffect(() => {
         if (activeFilter === 'non-member') {
             setFilteredMembers(
-                members.filter((data: Member) => data.id === 'default')
+                members.filter((data: TeamMember) => data.id === 'default')
             )
         }
         if (activeFilter === 'member') {
             setFilteredMembers(
-                members.filter((data: Member) => data.id !== 'default')
+                members.filter((data: TeamMember) => data.id !== 'default')
             )
         }
         if (activeFilter === 'all') {
@@ -290,18 +276,19 @@ const MemberList = () => {
                 headerTitle={
                     <Row gutter={[12, 12]}>
                         <Col>
-                            <Link to={`/teams/${activeTeam}/members/add`}>
-                                <Button
-                                    size={'large'}
-                                    shape={'round'}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                >
-                                    <PlusOutlined /> Member
-                                </Button>
-                            </Link>
+                            {/* <Link to={`/teams/${activeTeam}/members/add`}> */}
+                            <Button
+                                size={'large'}
+                                shape={'round'}
+                                onClick={() => handleShowAddShare()}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                <PlusOutlined /> Share
+                            </Button>
+                            {/* </Link> */}
                         </Col>
                         <Row>
                             <Col>
@@ -359,54 +346,26 @@ const MemberList = () => {
                 columnEmptyText={''}
                 columns={[
                     {
-                        dataIndex: 'name',
+                        dataIndex: 'displayName',
                         title: 'Name',
-                        render: (_el, row: Member) => {
+                        render: (_el, row: TeamMember) => {
                             return (
-                                <Row
-                                    style={{
-                                        cursor: 'default',
-                                    }}
-                                >
+                                <Row>
                                     <Col span={24}>
-                                        <Row>
-                                            <Col span={24}>
-                                                <div
-                                                    style={{
-                                                        textTransform:
-                                                            'capitalize',
-                                                    }}
-                                                >
-                                                    <Typography.Text
-                                                        style={{
-                                                            fontWeight: 500,
-                                                            fontSize: 14,
-                                                        }}
-                                                    >
-                                                        {row.id === 'default'
-                                                            ? 'system default'
-                                                            : row.name}
-                                                    </Typography.Text>
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                        <Row>
-                                            <Col span={24}>
-                                                <Tag color={styles.primary}>
-                                                    <Typography.Text
-                                                        style={{
-                                                            fontWeight: 500,
-                                                            fontSize: 12,
-                                                            color: 'white',
-                                                        }}
-                                                    >
-                                                        {row.id === 'default'
-                                                            ? 'non-member'
-                                                            : 'member'}
-                                                    </Typography.Text>
-                                                </Tag>
-                                            </Col>
-                                        </Row>
+                                        <div
+                                            style={{
+                                                textTransform: 'capitalize',
+                                            }}
+                                        >
+                                            <Typography.Text
+                                                style={{
+                                                    fontWeight: 500,
+                                                    fontSize: 14,
+                                                }}
+                                            >
+                                                {row.displayName}
+                                            </Typography.Text>
+                                        </div>
                                     </Col>
                                 </Row>
                             )
@@ -492,80 +451,80 @@ const MemberList = () => {
                     },
 
                     {
-                        title: 'Actions',
+                        title: '',
                         key: 'option',
                         valueType: 'option',
                         align: 'center',
 
-                        render: (_text, row: Member) => {
+                        render: (_text, row: TeamMember) => {
                             if (row.id === 'default') return []
                             return [
-                                <Typography.Link
-                                    onClick={() => handleShowAddShare(row)}
-                                >
-                                    Add Share
-                                </Typography.Link>,
+                                // <Typography.Link
+                                //     onClick={() => handleShowAddShare(row)}
+                                // >
+                                //     Add Share
+                                // </Typography.Link>,
                                 <Typography.Link
                                     onClick={() => handleViewUserShare(row)}
                                 >
                                     View Shares
                                 </Typography.Link>,
-                                <Divider
-                                    type={'vertical'}
-                                    key={'divider-actions'}
-                                />,
-                                <span
-                                    key={'edit-member'}
-                                    onClick={() => {
-                                        navigate(
-                                            `teams/${activeTeam}/members/${row.id}`
-                                        )
-                                    }}
-                                >
-                                    <Tooltip title={'Update Member'}>
-                                        <EditOutlined />
-                                    </Tooltip>
-                                </span>,
-                                <Tooltip
-                                    title={'Delete Member'}
-                                    key={'delete-member'}
-                                >
-                                    <DeleteOutlined
-                                        style={{ color: 'red' }}
-                                        onClick={() => {
-                                            const title = (
-                                                <>
-                                                    <Typography.Title level={4}>
-                                                        Shares and Loans of this
-                                                        member will be removed.
-                                                        Proceed with caution!
-                                                    </Typography.Title>
-                                                </>
-                                            )
+                                // <Divider
+                                //     type={'vertical'}
+                                //     key={'divider-actions'}
+                                // />,
+                                // <span
+                                //     key={'edit-member'}
+                                //     onClick={() => {
+                                //         navigate(
+                                //             `teams/${activeTeam}/members/${row.id}`
+                                //         )
+                                //     }}
+                                // >
+                                //     <Tooltip title={'Update Member'}>
+                                //         <EditOutlined />
+                                //     </Tooltip>
+                                // </span>,
+                                // <Tooltip
+                                //     title={'Delete Member'}
+                                //     key={'delete-member'}
+                                // >
+                                //     <DeleteOutlined
+                                //         style={{ color: 'red' }}
+                                //         onClick={() => {
+                                //             const title = (
+                                //                 <>
+                                //                     <Typography.Title level={4}>
+                                //                         Shares and Loans of this
+                                //                         member will be removed.
+                                //                         Proceed with caution!
+                                //                     </Typography.Title>
+                                //                 </>
+                                //             )
 
-                                            Modal.confirm({
-                                                centered: true,
-                                                title,
+                                //             Modal.confirm({
+                                //                 centered: true,
+                                //                 title,
 
-                                                okButtonProps: {
-                                                    danger: true,
-                                                    disabled:
-                                                        row.id === 'default',
-                                                },
-                                                okText: 'Proceed Anyway',
-                                                icon: (
-                                                    <InfoCircleOutlined
-                                                        style={{
-                                                            color: 'red',
-                                                        }}
-                                                    />
-                                                ),
-                                                onOk: () => handleRemove(row),
-                                                autoFocusButton: 'cancel',
-                                            })
-                                        }}
-                                    />
-                                </Tooltip>,
+                                //                 okButtonProps: {
+                                //                     danger: true,
+                                //                     disabled:
+                                //                         row.id === 'default',
+                                //                 },
+                                //                 okText: 'Proceed Anyway',
+                                //                 icon: (
+                                //                     <InfoCircleOutlined
+                                //                         style={{
+                                //                             color: 'red',
+                                //                         }}
+                                //                     />
+                                //                 ),
+                                //                 onOk: () => handleRemove(row),
+                                //                 autoFocusButton: 'cancel',
+                                //             })
+                                //         }}
+                                //     />
+                                // </Tooltip>,
                             ]
                         },
                     },

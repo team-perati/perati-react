@@ -1,7 +1,7 @@
-import { ShareRepository } from '../../domain/repositories/share.repository'
-import { Share } from '../../domain/entities/Share'
-import { Member } from '../../domain/entities/Member'
-import { MemberLocalImplementation } from './member.localImp'
+import { ShareRepository } from '../../../domain/repositories/share.repository'
+import { Share } from '../../../domain/entities/Share'
+import { Member } from '../../../domain/entities/Member'
+import { MemberLocalImplementation } from '../team/member.localImp'
 
 export class ShareLocalImplementation
     extends MemberLocalImplementation

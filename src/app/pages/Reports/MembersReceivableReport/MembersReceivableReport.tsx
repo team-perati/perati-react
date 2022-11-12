@@ -6,8 +6,6 @@ import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 import MembersReceivableTable from './MembersReceivableTable'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
-import { getMembers } from '../../../redux/members/members.slice'
-import { getAllMemberShare } from '../../../redux/shares/shares.slice'
 import { ProCard } from '@ant-design/pro-components'
 import { keyValueDates } from './utils'
 // import moment from 'moment'
@@ -18,6 +16,7 @@ import {
 // import YearSelection from './components/YearSelection'
 import { Member } from '../../../../domain/entities/Member'
 import YearSelection from './components/YearSelection'
+import { getTeamMembers } from '../../../redux/team/team.action'
 
 const { Divider } = ProCard
 export const maintenancePercentage = 0.1
@@ -74,9 +73,9 @@ function MemberReceivableReport() {
         deductionFormula,
         systemData,
         currentYear,
+        activeTeam,
     } = useAppSelector(
         (state) => ({
-            shares: state.shares.shares,
             members: state.members.members.filter(
                 (member) => member.id !== 'default'
             ),
@@ -90,6 +89,7 @@ function MemberReceivableReport() {
             deductionFormula: state.systemConfig.deductionFormula,
             systemData: state.systemConfig,
             currentYear: state.systemConfig.currentYear,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
@@ -259,6 +259,7 @@ function MemberReceivableReport() {
                 modifiedBy: member.modifiedBy,
                 modified: member.modified,
                 creation: member.creation,
+                isRemoved: false,
             })
         })
         setMembersReceivableBreakdown(memberPayable)
@@ -625,11 +626,11 @@ function MemberReceivableReport() {
     // ])
 
     useEffect(() => {
-        dispatch(getMembers())
+        if (!activeTeam) return
+        dispatch(getTeamMembers(activeTeam))
         // dispatch(getAllMemberLoans(activeTeam))
-        dispatch(getAllMemberShare())
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [activeTeam])
 
     // useEffect(() => {
     //     const obj: any = {}

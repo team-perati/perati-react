@@ -16,16 +16,17 @@ import {
 import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
 import { message } from 'antd'
+import { TEAM_REPOSITORY } from '../constants'
 
 export class TeamFirebaseImplementation implements TeamRepository {
     async createTeam(payload: Team): Promise<any> {
         payload = firebaseAdd(payload)
-        await setDoc(doc(db, 'team', payload.partnerCode), payload)
+        await setDoc(doc(db, TEAM_REPOSITORY, payload.partnerCode), payload)
         return true
     }
     async getMyTeams(payload: string[]): Promise<Team[]> {
         const teams = payload.map(async (teamId) => {
-            const snap = await getDoc(doc(db, 'team', teamId))
+            const snap = await getDoc(doc(db, TEAM_REPOSITORY, teamId))
             return {
                 ...snap.data(),
                 id: snap.id,
@@ -42,7 +43,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         // } as Team
         // })
         // return await Promise.all(teams)
-        const ref = doc(db, 'team', teamId)
+        const ref = doc(db, TEAM_REPOSITORY, teamId)
         return onSnapshot(ref, (doc) => {
             const data = doc.data()
             if (!data) return
@@ -51,7 +52,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
     }
 
     async getTeamMembers(partnerCode: string): Promise<TeamMember[]> {
-        const ref = collection(db, 'team', partnerCode, 'members')
+        const ref = collection(db, TEAM_REPOSITORY, partnerCode, 'members')
         const q = query(ref, where('isRemoved', '==', false))
         const snap = await getDocs(q)
         const data: any = snap.docs.map(async (docSnap) => {
@@ -70,7 +71,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
     }): Promise<TeamPermission> {
         const ref = doc(
             db,
-            'team',
+            TEAM_REPOSITORY,
             payload.partnerCode,
             'members',
             payload.memberId
@@ -91,7 +92,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
     ): Promise<boolean> {
         payload = firebaseAdd(payload)
         await setDoc(
-            doc(db, 'team', partnerCode, 'members', payload.id),
+            doc(db, TEAM_REPOSITORY, partnerCode, 'members', payload.id),
             payload
         )
         return true
@@ -101,11 +102,14 @@ export class TeamFirebaseImplementation implements TeamRepository {
         partnerCode: string
     ): Promise<boolean> {
         // payload = firebaseAdd(payload)
-        await updateDoc(doc(db, 'team', partnerCode, 'members', memberId), {
-            isRemoved: true,
-            modified: moment().unix(),
-            modifiedBy: auth?.currentUser?.uid,
-        })
+        await updateDoc(
+            doc(db, TEAM_REPOSITORY, partnerCode, 'members', memberId),
+            {
+                isRemoved: true,
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+            }
+        )
         return true
     }
     async updateTeamMember(
@@ -117,7 +121,13 @@ export class TeamFirebaseImplementation implements TeamRepository {
         // payload = firebaseAdd(payload)
         const { id, partnerCode, ...rest } = payload
         await updateDoc(
-            doc(db, 'team', payload.partnerCode, 'members', payload.id),
+            doc(
+                db,
+                TEAM_REPOSITORY,
+                payload.partnerCode,
+                'members',
+                payload.id
+            ),
             {
                 modified: moment().unix(),
                 modifiedBy: auth?.currentUser?.uid,
@@ -132,7 +142,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         }
     ): Promise<boolean> {
         const { id, ...rest } = payload
-        await updateDoc(doc(db, 'team', id), {
+        await updateDoc(doc(db, TEAM_REPOSITORY, id), {
             modified: moment().unix(),
             modifiedBy: auth?.currentUser?.uid,
             ...rest,
@@ -146,7 +156,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         // payload = firebaseAdd(payload)
         const { memberId, partnerCode } = payload
         const snap = await getDoc(
-            doc(db, 'team', partnerCode, 'members', memberId)
+            doc(db, TEAM_REPOSITORY, partnerCode, 'members', memberId)
         )
 
         return {
@@ -161,7 +171,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         amount: number
     ) {
         try {
-            const ref = doc(db, 'team', partnerCode)
+            const ref = doc(db, TEAM_REPOSITORY, partnerCode)
 
             await updateDoc(ref, {
                 [`remainingBalance.${yearOfLoan}.Annual`]: increment(amount),
@@ -197,7 +207,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         // }
 
         try {
-            const ref = doc(db, 'team', partnerCode)
+            const ref = doc(db, TEAM_REPOSITORY, partnerCode)
 
             await updateDoc(ref, {
                 [`remainingBalance.${yearOfLoan}.Annual`]:
@@ -223,7 +233,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         remainingVal: number
     ) {
         try {
-            const teamRef = doc(db, 'team', partnerCode)
+            const teamRef = doc(db, TEAM_REPOSITORY, partnerCode)
 
             await updateDoc(teamRef, {
                 modified: moment().unix(),
@@ -255,7 +265,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         remove?: boolean
     ) {
         const value = remove ? -amount : amount
-        await updateDoc(doc(db, 'team', partnerCode), {
+        await updateDoc(doc(db, TEAM_REPOSITORY, partnerCode), {
             modified: moment().unix(),
             modifiedBy: auth?.currentUser?.uid,
             [`overallUnpaidInterest.${yearOfPayment}.Annual`]: increment(value),
@@ -276,5 +286,31 @@ export class TeamFirebaseImplementation implements TeamRepository {
         //     }
         //     this.setStorage(key, sysData)
         // }
+    }
+
+    async addShareToTeam(
+        yearOfShare: string,
+        monthOfShare: string,
+        partnerCode: string,
+        amount: number,
+        weightedShare: number
+    ) {
+        try {
+            const ref = doc(db, TEAM_REPOSITORY, partnerCode)
+
+            await updateDoc(ref, {
+                [`memberShares.${yearOfShare}.Annual`]: increment(amount),
+                [`memberShares.${yearOfShare}.${monthOfShare}`]:
+                    increment(amount),
+                [`weightedMemberShares.${yearOfShare}.Annual`]:
+                    increment(weightedShare),
+                [`weightedMemberShares.${yearOfShare}.${monthOfShare}`]:
+                    increment(weightedShare),
+            })
+            return true
+        } catch (err) {
+            message.error(getErrorMessage(err))
+            return false
+        }
     }
 }

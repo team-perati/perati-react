@@ -69,6 +69,7 @@ function PayLoan({
         pendingInterest: 0,
         currentInterest: 0,
         loanPenalty: true,
+        isRemoved: false,
     })
 
     const dispatch = useAppDispatch()
@@ -154,6 +155,7 @@ function PayLoan({
             pendingInterest: memberLoanData.pendingInterest,
             currentInterest: totalInterest,
             loanPenalty: memberLoanData.loanPenalty,
+            isRemoved: false,
         }
         // dispatch(
         //     payLoan({

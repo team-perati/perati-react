@@ -137,6 +137,7 @@ function ProtectedRoute() {
                         pendingInterest: loan.pendingInterest,
                         currentInterest: loan.pendingInterest + penalty,
                         loanPenalty: loan.loanPenalty,
+                        isRemoved: false,
                     }
 
                     // dispatch(

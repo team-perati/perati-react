@@ -1,32 +1,38 @@
-import React, { useEffect, useState } from 'react'
-import { Form, message, Typography } from 'antd'
+import { useEffect, useState } from 'react'
+import { Form, message } from 'antd'
 import {
     ModalForm,
     ProForm,
     ProFormDatePicker,
     ProFormDigit,
+    ProFormSelect,
 } from '@ant-design/pro-components'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import {
     addShare,
-    getMemberShare,
+    initialShareState,
     updateSharesState,
 } from '../../../redux/shares/shares.slice'
-import { memberStateInitialValues } from '../UpdateMember'
 import { Share } from '../../../../domain/entities/Share'
-import { getMembers } from '../../../redux/members/members.slice'
 import moment from 'moment'
-import { randomId } from '../../utils'
 
 function AddShare() {
     const dispatch = useAppDispatch()
-    const [memberTotalShareAmount, setMemberTotalShareAmount] = useState(0)
+
+    const [filteredMembers, setFilteredMembers] = useState<
+        {
+            label: string
+            value: string
+        }[]
+    >([])
     const [form] = Form.useForm()
 
-    const { addData, user, currency, styles } = useAppSelector(
+    const { showAddShare, activeTeam, user, styles, members } = useAppSelector(
         (state) => ({
-            addData: state.shares.addData,
+            showAddShare: state.shares.addData.show,
+            members: state.team.currentTeamMembers,
+            activeTeam: state.auth.user.activeTeam,
             user: state.auth.user,
             currency: state.systemConfig.currency,
             styles: state.styles,
@@ -37,18 +43,19 @@ function AddShare() {
     )
 
     const handleSubmit = async (data: Share) => {
-        const payload: Share = {
-            memberId: addData.id,
+        const payload: Omit<Share, 'id'> = {
+            memberId: data.memberId,
             amount: data.amount,
             creation: moment(data.creation).unix(),
             modified: moment().unix(),
             modifiedBy: user.email,
-            id: randomId(10),
+            partnerCode: activeTeam,
+            isRemoved: false,
         }
         dispatch(addShare(payload))
         message.success(`Share of '${payload.amount}' successfully purchased`)
         handleCancel()
-        dispatch(getMembers())
+        // dispatch(getMembers())
     }
 
     const handleCancel = () => {
@@ -56,7 +63,7 @@ function AddShare() {
             updateSharesState({
                 name: 'addData',
                 value: {
-                    ...memberStateInitialValues,
+                    ...initialShareState.addData,
                     show: false,
                 },
             })
@@ -65,43 +72,60 @@ function AddShare() {
     }
 
     useEffect(() => {
-        if (addData.show) {
-            const shares = getMemberShare(addData.id)
-            let totalShare = 0
-            shares.forEach((share: Share) => (totalShare += share.amount))
-            setMemberTotalShareAmount(totalShare)
-            // const isPastDue = calculateDueDate(frequency, dueDate)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [addData.show])
+        const newMembers: {
+            label: string
+            value: string
+        }[] = []
+        members.forEach((member) => {
+            if (member.id === 'default') return
+            newMembers.push({
+                label: member.displayName as string,
+                value: member.id,
+            })
+        })
+
+        setFilteredMembers(newMembers)
+    }, [members])
+    // useEffect(() => {
+    //     if (showAddShare) {
+    //         const shares = getMemberShare(addData.id)
+    //         let totalShare = 0
+    //         shares.forEach((share: Share) => (totalShare += share.amount))
+    //         setMemberTotalShareAmount(totalShare)
+    //         // const isPastDue = calculateDueDate(frequency, dueDate)
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [showAddShare])
 
     return (
         <ModalForm<Share>
             form={form}
-            title={
-                <>
-                    <Typography.Title level={3}>
-                        {addData.name}
-                    </Typography.Title>
-                    Total Contribution:{' '}
-                    <Typography.Text style={{ fontWeight: 700, fontSize: 18 }}>
-                        {currency}
-                        {memberTotalShareAmount}
-                    </Typography.Text>
-                    <div>
-                        <Typography.Text
-                            style={{ fontWeight: 700, fontSize: 18 }}
-                        >
-                            {addData.frequency}
-                        </Typography.Text>
-                    </div>
-                </>
-            }
-            visible={addData.show}
+            // title={
+            //     <>
+            //         <Typography.Title level={3}>
+            //             {addData.name}
+            //         </Typography.Title>
+            //         Total Contribution:{' '}
+            //         <Typography.Text style={{ fontWeight: 700, fontSize: 18 }}>
+            //             {currency}
+            //             {memberTotalShareAmount}
+            //         </Typography.Text>
+            //         <div>
+            //             <Typography.Text
+            //                 style={{ fontWeight: 700, fontSize: 18 }}
+            //             >
+            //                 {addData.frequency}
+            //             </Typography.Text>
+            //         </div>
+            //     </>
+            // }
+            visible={showAddShare}
             autoFocusFirstInput
             modalProps={{
                 onCancel: handleCancel,
                 okText: 'Submit',
+                centered: true,
+                closable: false,
             }}
             submitTimeout={2000}
             onFinish={handleSubmit}
@@ -119,6 +143,28 @@ function AddShare() {
             }}
             // @ts-ignore
         >
+            <ProFormSelect
+                name={'memberId'}
+                options={filteredMembers}
+                label={'Member Name'}
+                showSearch
+                placeholder={"Please enter member's name"}
+                rules={[
+                    {
+                        required: true,
+                        type: 'string',
+                        message:
+                            'Member not found. Select a member in the list.',
+                    },
+                ]}
+                fieldProps={{
+                    onKeyUp: (event) => {
+                        if (event.key === 'Enter') {
+                            form.submit()
+                        }
+                    },
+                }}
+            />
             <ProForm.Group>
                 <ProFormDigit
                     rules={[

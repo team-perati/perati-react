@@ -1,9 +1,12 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { MemberService } from '../../../domain/usecases/member.usecase'
 import { Member } from '../../../domain/entities/Member'
-import { MemberLocalImplementation } from '../../../data/repositories/member.localImp'
-import { memberStateInitialValues } from '../../pages/Member/UpdateMember'
-interface ApplyLoanData extends Member {
+import { MemberLocalImplementation } from '../../../data/repositories/team/member.localImp'
+import {
+    TeamMember,
+    teamMemberInitialState,
+} from '../../../domain/entities/Team'
+interface ApplyLoanData extends TeamMember {
     show: boolean
     memberId: string
 }
@@ -15,7 +18,11 @@ interface InitState {
 const initialState: InitState = {
     members: [],
     applyLoanData: {
-        ...memberStateInitialValues,
+        ...teamMemberInitialState,
+        role: 'viewer',
+        status: 'pending',
+        isRemoved: false,
+        dateAccepted: 0,
         show: false,
         memberId: '',
     },

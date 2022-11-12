@@ -14,7 +14,7 @@ import {
 import { shallowEqual } from 'react-redux'
 import {
     deleteShare,
-    getMemberShare,
+    getAllMemberShare,
     updateSharesState,
 } from '../../../redux/shares/shares.slice'
 import { memberStateInitialValues } from '../UpdateMember'
@@ -22,11 +22,10 @@ import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 import UpdateShare from './UpdateShare'
-import { getMember, getMembers } from '../../../redux/members/members.slice'
 
 function MemberSharesBreakdown() {
     const dispatch = useAppDispatch()
-    const [shares, setShares] = useState<Share[]>([])
+    const shares = useAppSelector((state) => state.shares.shares, shallowEqual)
     const [form] = Form.useForm()
     const [toEditShare, setToEditShare] = useState<any>({
         show: false,
@@ -41,18 +40,20 @@ function MemberSharesBreakdown() {
         }),
         shallowEqual
     )
-    const handleGetUserShares = () => {
-        const memberShares = getMemberShare(addData.id).filter(
-            (share: Share) => {
-                const yearOfShare = moment.unix(share.creation).format('YYYY')
-                if (yearOfShare === currentYear) return true
+    // const handleGetUserShares = async () => {
 
-                return false
-            }
-        )
-        setShares(memberShares)
-        dispatch(getMembers())
-    }
+    //     // const memberShares = await getMemberShare()
+    //     // console.log(memberShares)
+    //     // setShares(
+    //     //     memberShares.filter((share: Share) => {
+    //     //         const yearOfShare = moment.unix(share.creation).format('YYYY')
+    //     //         if (yearOfShare === currentYear) return true
+
+    //     //         return false
+    //     //     })
+    //     // )
+    //     // dispatch(getMembers())
+    // }
     const handleCancel = () => {
         dispatch(
             updateSharesState({
@@ -66,19 +67,18 @@ function MemberSharesBreakdown() {
         form.resetFields()
     }
     const handleEditShare = async (share: Share) => {
-        const memberData = getMember(share.memberId)
         setToEditShare({
             ...share,
-            memberName: memberData.name,
+            memberName: addData.displayName,
             show: true,
         })
     }
 
     const handleDeleteShare = (share: Share) => {
-        dispatch(deleteShare(share.id))
+        dispatch(deleteShare(share))
         // if (resp) {
         message.success('Share successfully deleted.')
-        handleGetUserShares()
+        // handleGetUserShares()
         // } else {
         //     message.error(
         //         "We can't find it, so we can't delete it. Please do a refresh and try again. "
@@ -94,12 +94,17 @@ function MemberSharesBreakdown() {
 
     const handleSuccess = () => {
         // dispatch(getMembers())
-        handleGetUserShares()
+        // handleGetUserShares()
     }
 
     useEffect(() => {
         if (addData.showUserSharesBreakdown) {
-            handleGetUserShares()
+            dispatch(
+                getAllMemberShare({
+                    memberId: addData.id,
+                    partnerCode: addData.activeTeam as string,
+                })
+            )
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [addData.showUserSharesBreakdown])
@@ -118,7 +123,7 @@ function MemberSharesBreakdown() {
             title={
                 <>
                     <Typography.Title level={3}>
-                        {addData.name}
+                        {addData.displayName}
                     </Typography.Title>
                     <Typography.Text type={'secondary'}>
                         Share History

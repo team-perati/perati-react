@@ -88,9 +88,9 @@ function YearSelection() {
                             >
                                 <Col>
                                     <Dropdown
-                                        visible={visible}
+                                        open={visible}
                                         trigger={['hover']}
-                                        onVisibleChange={(vis) => {
+                                        onOpenChange={(vis) => {
                                             setVisible(vis)
                                         }}
                                         overlay={

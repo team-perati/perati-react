@@ -1,33 +1,40 @@
-import { ShareRepository } from '../repositories/share.repository'
-import { Share } from '../entities/Share'
+import { ShareFirebaseRepository } from '../repositories/share.repository'
+import { CalculateShare, Share } from '../entities/Share'
 
 export class ShareService {
-    shareRepo: ShareRepository
+    shareRepo: ShareFirebaseRepository
 
-    constructor(ir: ShareRepository) {
+    constructor(ir: ShareFirebaseRepository) {
         this.shareRepo = ir
     }
 
-    AddShare(payload: Share): Share {
-        return this.shareRepo.AddShare(payload)
+    async AddShare(payload: Omit<Share, 'id'>) {
+        return await this.shareRepo.AddShare(payload)
     }
 
-    GetMemberShares(payload: string): Share[] {
-        return this.shareRepo.GetMemberShares(payload)
+    async GetMemberShares(payload: { memberId: string; partnerCode: string }) {
+        return await this.shareRepo.GetMemberShares(payload)
     }
 
-    DeleteShare(id: string): string | undefined {
-        return this.shareRepo.DeleteShare(id)
+    async DeleteShare(
+        payload: CalculateShare & {
+            id: string
+        }
+    ) {
+        return await this.shareRepo.DeleteShare(payload)
     }
 
-    GetShare(id: string): Share {
-        return this.shareRepo.GetShare(id)
+    async GetShare(id: string) {
+        return await this.shareRepo.GetShare(id)
     }
 
-    UpdateShare(payload: Share): Share | undefined {
-        return this.shareRepo.UpdateShare(payload)
+    async UpdateShare(payload: Share, prevShare: CalculateShare) {
+        return await this.shareRepo.UpdateShare(payload, prevShare)
     }
-    GetAllMemberShare(): Share[] {
-        return this.shareRepo.GetAllMemberShare()
+    async GetAllMemberShare(payload: {
+        memberId: string
+        partnerCode: string
+    }) {
+        return await this.shareRepo.GetAllMemberShare(payload)
     }
 }

@@ -103,6 +103,7 @@ const AddLoan = () => {
                           pendingInterest: 0,
                           currentInterest: interestToPay,
                           loanPenalty: datum.loanPenalty,
+                          isRemoved: false,
                       },
                   ]
                 : [],
@@ -115,7 +116,7 @@ const AddLoan = () => {
             monthlyPayment,
             // id: randomId(10),
             compound: compoundInterest,
-            title: datum.title,
+            title: datum.title || applyLoanData.displayName,
             totalInterestPaid: withInitialLoanPayment ? interestToPay : 0,
             totalPrincipalPaid: 0,
             remainingBalance: datum.amount,
@@ -125,8 +126,7 @@ const AddLoan = () => {
             partnerCode: currentUser.activeTeam,
             isRemoved: false,
         }
-        // console.log(payload)
-        // return
+
         dispatch(addLoan(payload))
 
         // if (loansReport) {
@@ -343,51 +343,43 @@ const AddLoan = () => {
                                 : 0,
                     }}
                 >
-                    {applyLoanData.memberId !== 'default' && (
-                        <>
-                            <Steps
-                                style={{
-                                    padding: 0,
+                    <>
+                        <Steps
+                            style={{
+                                padding: 0,
+                            }}
+                            current={1}
+                            type={'navigation'}
+                        >
+                            <Steps.Step
+                                status={'finish'}
+                                title={'Select a member'}
+                                description={
+                                    <Typography.Text
+                                        type={'secondary'}
+                                        style={{
+                                            fontSize: 12,
+                                        }}
+                                    >
+                                        {applyLoanData.displayName}
+                                    </Typography.Text>
+                                }
+                                wrapperStyle={{
+                                    paddingBottom: 0,
                                 }}
-                                current={1}
-                                type={'navigation'}
-                            >
-                                <Steps.Step
-                                    status={'finish'}
-                                    title={'Select a member'}
-                                    description={
-                                        <Typography.Text
-                                            type={'secondary'}
-                                            style={{
-                                                fontSize: 12,
-                                            }}
-                                        >
-                                            {applyLoanData.name}
-                                        </Typography.Text>
-                                    }
-                                    wrapperStyle={{
-                                        paddingBottom: 0,
-                                    }}
-                                />
-                                <Steps.Step
-                                    icon={<SolutionOutlined />}
-                                    status={'process'}
-                                    title={'Fill in details'}
-                                />
-                            </Steps>
-                            <Divider />
-                        </>
-                    )}
+                            />
+                            <Steps.Step
+                                icon={<SolutionOutlined />}
+                                status={'process'}
+                                title={'Fill in details'}
+                            />
+                        </Steps>
+                        <Divider />
+                    </>
                     <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                type: 'string',
-                                message: 'This field is required',
-                            },
-                        ]}
+                        placeholder={applyLoanData.displayName}
                         name="title"
-                        label="Loan title"
+                        label="Title"
                     />
 
                     <Row wrap={false} gutter={[12, 12]}>
@@ -402,7 +394,7 @@ const AddLoan = () => {
                                 ]}
                                 width="sm"
                                 name="amount"
-                                label="Loan Amount"
+                                label="Amount"
                                 placeholder="360.50"
                             />
                         </Col>

@@ -1,9 +1,9 @@
-import { MemberRepository } from '../../domain/repositories/member.repository'
-import { Member } from '../../domain/entities/Member'
+import { MemberRepository } from '../../../domain/repositories/member.repository'
+import { Member } from '../../../domain/entities/Member'
 import moment from 'moment'
-import { Loan } from '../../domain/entities/Loan'
-import { Share } from '../../domain/entities/Share'
-import { getWeight } from '../../app/pages/Reports/MembersReceivableReport/helper'
+import { Loan } from '../../../domain/entities/Loan'
+import { Share } from '../../../domain/entities/Share'
+import { getWeight } from '../../../app/pages/Reports/MembersReceivableReport/helper'
 
 export class MemberLocalImplementation implements MemberRepository {
     setStorage(key: string, data: any) {

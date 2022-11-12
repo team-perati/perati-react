@@ -1,8 +1,8 @@
-import { SystemRepository } from '../../domain/repositories/system.repository'
+import { SystemRepository } from '../../../domain/repositories/system.repository'
 import { MemberLocalImplementation } from './member.localImp'
 import moment from 'moment'
-import { Member } from '../../domain/entities/Member'
-import { initialSystemState } from '../../app/redux/system.slice'
+import { Member } from '../../../domain/entities/Member'
+import { initialSystemState } from '../../../app/redux/system.slice'
 
 export class SystemLocalImplementation
     extends MemberLocalImplementation
@@ -71,6 +71,7 @@ export class SystemLocalImplementation
                         Annual: 0,
                     },
                 },
+                isRemoved: false,
             }
             const resp = this.AddMember(memberData)
             if (resp) {

@@ -84,6 +84,7 @@ function NewExpense() {
             modified: moment().unix(),
             modifiedBy: email,
             id: randomId(10),
+            isRemoved: false,
         }
         const yearOfRelease = moment.unix(payload.releaseDate).format('YYYY')
         const monthOfRelease = moment.unix(payload.releaseDate).format('MMMM')

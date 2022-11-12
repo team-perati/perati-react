@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { SystemSettings } from '../../domain/entities/SystemSettings'
 import { SystemService } from '../../domain/usecases/system.usecase'
-import { SystemLocalImplementation } from '../../data/repositories/system.local'
+import { SystemLocalImplementation } from '../../data/repositories/team/system.local'
 import moment from 'moment'
 
 export const initialSystemState: SystemSettings = {

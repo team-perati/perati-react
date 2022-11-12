@@ -52,6 +52,7 @@ export const memberStateInitialValues: Member = {
             Annual: 0,
         },
     },
+    isRemoved: false,
 }
 function UpdateMember() {
     const dispatch = useAppDispatch()

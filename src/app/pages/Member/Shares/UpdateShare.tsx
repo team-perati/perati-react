@@ -47,7 +47,12 @@ function UpdateShare({
             modifiedBy: user.email,
         }
 
-        dispatch(updateShare(payload))
+        dispatch(
+            updateShare({
+                payload,
+                prevShare: data,
+            })
+        )
         message.success(`Contribution successfully updated`)
         onSuccess()
         handleCancel()

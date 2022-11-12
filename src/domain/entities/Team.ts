@@ -27,12 +27,7 @@ type TeamMemberStatus = success | pending | rejected
 interface TeamMate
     extends Omit<
         Member,
-        | 'email'
-        | 'firstName'
-        | 'accountNumber'
-        | 'phoneNumber'
-        | 'tags'
-        | 'name'
+        'email' | 'accountNumber' | 'phoneNumber' | 'tags' | 'name'
     > {
     id: string
     role: TeamRole
@@ -50,15 +45,8 @@ export interface TeamPermission {
     dateAccepted: number
 }
 
-const {
-    email,
-    firstName,
-    accountNumber,
-    phoneNumber,
-    tags,
-    name,
-    ...restOfMemberState
-} = memberStateInitialValues
+const { email, accountNumber, phoneNumber, tags, name, ...restOfMemberState } =
+    memberStateInitialValues
 export const teamMemberInitialState = restOfMemberState
 
 const { notice, ...restOfTeamState } = initialSystemState

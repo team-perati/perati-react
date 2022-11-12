@@ -3,13 +3,14 @@ import { useAppDispatch, useAppSelector } from '../../../../store'
 // import { getMembers } from '../../../../redux/members/members.slice'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-components'
 import { shallowEqual } from 'react-redux'
-import { Divider, Form, Steps } from 'antd'
+import { Divider, Form, message, Steps } from 'antd'
 import { SolutionOutlined, UserOutlined } from '@ant-design/icons'
 import { getTeamMembers } from '../../../../redux/team/team.action'
+import { TeamMember } from '../../../../../domain/entities/Team'
 
 interface SelectMemberProp {
     onCancel: () => void
-    handleSuccess: (prop: any) => void
+    handleSuccess: (prop: TeamMember) => void
 }
 
 function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
@@ -33,7 +34,14 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
     >([])
 
     const onSubmit = async (data: any) => {
-        handleSuccess(data.selectedMember)
+        const member = members.find(
+            (member) => member.id === data.selectedMember
+        )
+        if (!member) {
+            message.error('No member found')
+            return
+        }
+        handleSuccess(member)
         onCancel()
     }
 

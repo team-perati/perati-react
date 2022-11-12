@@ -13,7 +13,6 @@ import moment from 'moment'
 import { Divider, Form, message, Spin } from 'antd'
 import { Loan } from '../../../../../domain/entities/Loan'
 import {
-    getAllMemberLoans,
     getLoan,
     initialLoansState,
     updateLoan,
@@ -75,6 +74,7 @@ function UpdateLoan({
                           pendingInterest: 0,
                           currentInterest: interestToPay,
                           loanPenalty: loanData.loanPenalty,
+                          isRemoved: false,
                       },
                   ]
         const payload: Partial<Loan> & {
