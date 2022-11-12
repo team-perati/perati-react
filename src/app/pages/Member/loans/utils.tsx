@@ -187,28 +187,28 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
             )
         },
     },
-    {
-        title: 'Interest Rate',
-        dataIndex: 'interest',
-        sorter: {
-            compare: (a: any, b: any) => b.interest - a.interest,
-        },
+    // {
+    //     title: 'Interest Rate',
+    //     dataIndex: 'interest',
+    //     sorter: {
+    //         compare: (a: any, b: any) => b.interest - a.interest,
+    //     },
 
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={text}
-                    suffix={<Typography.Text>%</Typography.Text>}
-                    prefixCls={'₱'}
-                />
-            )
-        },
-    },
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 value={text}
+    //                 suffix={<Typography.Text>%</Typography.Text>}
+    //                 prefixCls={'₱'}
+    //             />
+    //         )
+    //     },
+    // },
     {
         title: 'Interest Paid',
         dataIndex: 'totalInterestPaid',

@@ -141,7 +141,7 @@ const MyTeam = () => {
                 borderRadius: 10,
             }}
         >
-            <Row align="middle">
+            <Row align="middle" justify="space-between" gutter={[24, 24]}>
                 <Col>
                     <Typography.Title
                         style={{
@@ -157,11 +157,10 @@ const MyTeam = () => {
                         </Typography.Text>
                     </div>
                 </Col>
-                <Col flex={1}>
+                <Col>
                     <AddTeammateButton />
                 </Col>
             </Row>
-            <br />
             <br />
             <Card
                 bodyStyle={{

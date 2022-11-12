@@ -1,4 +1,4 @@
-import { Team, TeamMember, TeamPermission } from '../entities/Team'
+import { Team, TeamMember } from '../entities/Team'
 import { TeamRepository } from '../repositories/team.repository'
 
 export class TeamService {
@@ -7,40 +7,34 @@ export class TeamService {
     constructor(ir: TeamRepository) {
         this.teamRepo = ir
     }
-    async createTeam(payload: Team): Promise<any> {
+    async createTeam(payload: Team) {
         return await this.teamRepo.createTeam(payload)
     }
 
-    async getMyTeams(payload: string[]): Promise<Team[]> {
+    async getMyTeams(payload: string[]) {
         return await this.teamRepo.getMyTeams(payload)
     }
 
-    getMyTeam(teamId: string, callback: (payload: Team) => void): () => void {
+    getMyTeam(teamId: string, callback: (payload: Team) => void) {
         return this.teamRepo.getMyTeam(teamId, callback)
     }
 
-    async getTeamMembers(partnerCode: string): Promise<TeamMember[]> {
+    async getTeamMembers(partnerCode: string) {
         return await this.teamRepo.getTeamMembers(partnerCode)
     }
 
     async getTeamMemberPermission(payload: {
         partnerCode: string
         memberId: string
-    }): Promise<TeamPermission> {
+    }) {
         return await this.teamRepo.getTeamMemberPermission(payload)
     }
 
-    async addTeamMember(
-        payload: TeamMember,
-        partnerCode: string
-    ): Promise<boolean> {
+    async addTeamMember(payload: TeamMember, partnerCode: string) {
         return await this.teamRepo.addTeamMember(payload, partnerCode)
     }
 
-    async removeTeamMember(
-        memberId: string,
-        partnerCode: string
-    ): Promise<boolean> {
+    async removeTeamMember(memberId: string, partnerCode: string) {
         return await this.teamRepo.removeTeamMember(memberId, partnerCode)
     }
 
@@ -49,15 +43,19 @@ export class TeamService {
             id: string
             partnerCode: string
         }
-    ): Promise<boolean> {
+    ) {
         return await this.teamRepo.updateTeamMember(payload)
+    }
+
+    async getTeamMember(payload: { partnerCode: string; memberId: string }) {
+        return await this.teamRepo.getTeamMember(payload)
     }
 
     async updateTeam(
         payload: Partial<Team> & {
             id: string
         }
-    ): Promise<boolean> {
+    ) {
         return await this.teamRepo.updateTeam(payload)
     }
 }

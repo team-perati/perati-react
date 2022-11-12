@@ -19,12 +19,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/receivable',
         icon: <TransactionOutlined style={iconStyle} />,
     },
-    // {
-    //     name: 'Members',
-    //     icon: <TeamOutlined style={iconStyle} />,
-    //     key: 'members',
-    //     path: '/members',
-    // },
+    {
+        name: 'General Ledger',
+        icon: <TeamOutlined style={iconStyle} />,
+        key: 'members',
+        path: '/members',
+    },
     {
         name: 'Shares',
         icon: <MdCardMembership style={iconStyle} />,

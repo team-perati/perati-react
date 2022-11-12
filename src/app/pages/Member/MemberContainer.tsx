@@ -6,13 +6,13 @@ import MemberSharesBreakdown from './Shares/MemberSharesBreakdown'
 // import ApplyLoan from './loans/ApplyLoan'
 import ViewLoanPayments from './loans/ViewLoanPayments'
 
-function SharesContainer() {
+function MembersContainer() {
     return (
         <div className="page-layout">
             <Row>
                 <Col span={24}>
                     <MemberSharesBreakdown />
-                    <AddShare />
+                    {/* <AddShare /> */}
                     {/* <ApplyLoan /> */}
                     <ViewLoanPayments />
                     <Row>
@@ -27,4 +27,4 @@ function SharesContainer() {
     )
 }
 
-export default SharesContainer
+export default MembersContainer

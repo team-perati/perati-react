@@ -12,6 +12,7 @@ export interface Member extends Actions {
     totalShare: number
     totalLoan: number
     totalIncomeContribution: number
+    totalRemainingBalance: number
     accountNumber: string
     phoneNumber?: string
     email?: string
@@ -28,6 +29,12 @@ export interface Member extends Actions {
         }
     }
     memberLoan: {
+        [key: string]: {
+            [key: string]: number
+            Annual: number
+        }
+    }
+    memberLoanRemainingBalance: {
         [key: string]: {
             [key: string]: number
             Annual: number

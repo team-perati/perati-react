@@ -27,6 +27,7 @@ function MemberSharesBreakdown() {
     const dispatch = useAppDispatch()
     const shares = useAppSelector((state) => state.shares.shares, shallowEqual)
     const [form] = Form.useForm()
+    const [loading, setLoading] = useState(false)
     const [toEditShare, setToEditShare] = useState<any>({
         show: false,
     })
@@ -74,10 +75,12 @@ function MemberSharesBreakdown() {
         })
     }
 
-    const handleDeleteShare = (share: Share) => {
-        dispatch(deleteShare(share))
+    const handleDeleteShare = async (share: Share) => {
+        setLoading(true)
+        await dispatch(deleteShare(share))
         // if (resp) {
         message.success('Share successfully deleted.')
+        setLoading(false)
         // handleGetUserShares()
         // } else {
         //     message.error(
@@ -117,6 +120,7 @@ function MemberSharesBreakdown() {
                 onCancel: handleCancel,
                 maskClosable: true,
                 closable: true,
+                centered: true,
             }}
             submitter={false}
             width={400}
@@ -143,7 +147,7 @@ function MemberSharesBreakdown() {
                     // const dte = new Date(share.creation)
                     const newDate = moment
                         .unix(share.creation)
-                        .format('MMMM D, YYYY')
+                        .format('MMM D, YYYY')
                     return (
                         <Timeline.Item
                             key={share.memberId}
@@ -178,6 +182,12 @@ function MemberSharesBreakdown() {
                                                                 ),
                                                             autoFocusButton:
                                                                 'cancel',
+                                                            okButtonProps: {
+                                                                loading,
+                                                            },
+                                                            cancelButtonProps: {
+                                                                loading,
+                                                            },
                                                         })
                                                     }}
                                                 />

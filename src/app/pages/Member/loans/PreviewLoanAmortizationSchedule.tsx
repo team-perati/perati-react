@@ -95,6 +95,7 @@ PreviewLoanAmortizationScheduleProps) {
             visible
             modalProps={{
                 onCancel: handleClose,
+                centered: true,
             }}
             submitter={false}
         >

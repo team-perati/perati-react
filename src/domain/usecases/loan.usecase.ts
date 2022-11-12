@@ -64,12 +64,8 @@ export class LoanService {
         // }
     }
 
-    async UpdateLoan(
-        payload: Partial<Loan> & {
-            id: string
-        }
-    ) {
-        return await this.LoanRepo.UpdateLoan(payload)
+    async UpdateLoan(payload: Loan, prevLoan: Loan) {
+        return await this.LoanRepo.UpdateLoan(payload, prevLoan)
     }
     async GetAllMemberLoan(partnerCode: string) {
         return await this.LoanRepo.GetAllMemberLoan(partnerCode)
@@ -86,8 +82,12 @@ export class LoanService {
         // })
     }
 
-    // AddLoanPayment(id: string, payload: LoanPayment): Loan | undefined {
-    //     return this.LoanRepo.AddLoanPayment(id, payload)
+    // async AddLoanPayment(
+    //     id: string,
+    //     partnerCode: string,
+    //     payload: LoanPayment
+    // ) {
+    //     return await this.LoanRepo.AddLoanPayment(id, partnerCode, payload)
     // }
 
     // RemovePayment(loanId: string, paymentId: string): Loan | undefined {

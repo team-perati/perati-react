@@ -85,6 +85,7 @@ function UpdateShare({
             modalProps={{
                 onCancel: handleCancel,
                 okText: 'Submit',
+                centered: true,
             }}
             submitTimeout={2000}
             onFinish={handleSubmit}

@@ -46,6 +46,7 @@ export class SystemLocalImplementation
                 totalShare: 0,
                 totalLoan: 0,
                 totalIncomeContribution: 0,
+                totalRemainingBalance: 0,
                 accountNumber: '',
                 weightedMemberShare: {
                     [moment().format('YYYY')]: {
@@ -66,6 +67,12 @@ export class SystemLocalImplementation
                     },
                 },
                 incomeContribution: {
+                    [moment().format('YYYY')]: {
+                        [moment().format('MMMM')]: 0,
+                        Annual: 0,
+                    },
+                },
+                memberLoanRemainingBalance: {
                     [moment().format('YYYY')]: {
                         [moment().format('MMMM')]: 0,
                         Annual: 0,

@@ -3,6 +3,7 @@
 import { message } from 'antd'
 import {
     addDoc,
+    arrayUnion,
     collection,
     doc,
     getDoc,
@@ -108,7 +109,7 @@ export class LoanFirebaseImplementation
         await Promise.all(promises)
     }
 
-    async calculateMemberLoan(payload: Loan, remove?: true) {
+    async calculateMemberLoan(payload: Loan, remove?: boolean) {
         const monthOfLoan = moment.unix(payload.creation).format('MMMM')
         const yearOfLoan = moment.unix(payload.creation).format('YYYY')
         const { partnerCode, amount, remainingBalance } = payload
@@ -125,6 +126,26 @@ export class LoanFirebaseImplementation
             remainingBalanceVal
         )
         await this.calculateMemberLoanIncome(payload, remove)
+
+        const memberRef = doc(
+            db,
+            'team',
+            payload.partnerCode,
+            'members',
+            payload.memberId
+        )
+        await updateDoc(memberRef, {
+            modified: moment().unix(),
+            modifiedBy: auth?.currentUser?.uid,
+            [`memberLoan.${yearOfLoan}.${monthOfLoan}`]: amountVal,
+            [`memberLoan.${yearOfLoan}.Annual`]: amountVal,
+            [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                remainingBalanceVal,
+            [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]:
+                remainingBalanceVal,
+            totalLoan: amountVal,
+            totalRemainingBalance: remainingBalanceVal,
+        })
         // if (!remove) {
 
         //     newMember =
@@ -377,18 +398,21 @@ export class LoanFirebaseImplementation
         // }
         // return undefined
     }
-    async UpdateLoan(
-        payload: Partial<Loan> & {
-            id: string
-        }
-    ) {
+    async UpdateLoan(payload: Loan, prevLoan: Loan) {
         // payload = firebaseAdd(payload)
         try {
             const { id, ...rest } = payload
-            await updateDoc(doc(db, LOANS_REPOSITORY, id), {
+            if (
+                prevLoan.amount !== payload.amount ||
+                prevLoan.interest !== payload.interest
+            ) {
+                await this.calculateMemberLoan(prevLoan, true)
+                await this.calculateMemberLoan(payload)
+            }
+            await updateDoc(doc(db, LOANS_REPOSITORY, id as string), {
+                ...rest,
                 modified: moment().unix(),
                 modifiedBy: auth?.currentUser?.uid,
-                ...rest,
             })
             return payload
         } catch (err) {
@@ -454,69 +478,68 @@ export class LoanFirebaseImplementation
         return data
     }
 
-    // AddLoanPayment(loanId: string, payload: LoanPayment) {
-    //     const key = LOANS_REPOSITORY
-    //     const loans: Loan[] = this.getStorage(key)
-    //     if (loans) {
-    //         const idx = loans.findIndex((loan: Loan) => loan.id === loanId)
-    //         if (loans[idx]) {
-    //             const loanData = loans[idx]
+    // async AddLoanPayment(
+    //     loanId: string,
+    //     partnerCode: string,
+    //     payload: LoanPayment
+    // ) {
+    //     try {
+    //         const ref = doc(db, 'loans', loanId)
+    //         let newPendingInterest = 0
 
-    //             loanData.payments.push(payload)
-
-    //             let newPendingInterest = 0
-
-    //             const totalInterest = payload.currentInterest
-    //             const totalInterestPayment = payload.interest
-    //             if (totalInterest) {
-    //                 if (payload.pendingInterest < totalInterestPayment) {
-    //                     newPendingInterest =
-    //                         payload.pendingInterest -
-    //                         payload.paidPendingInterest
-    //                 } else {
-    //                     newPendingInterest =
-    //                         totalInterest - totalInterestPayment
-    //                 }
+    //         const totalInterest = payload.currentInterest
+    //         const totalInterestPayment = payload.interest
+    //         if (totalInterest) {
+    //             if (payload.pendingInterest < totalInterestPayment) {
+    //                 newPendingInterest =
+    //                     payload.pendingInterest - payload.paidPendingInterest
+    //             } else {
+    //                 newPendingInterest = totalInterest - totalInterestPayment
     //             }
-
-    //             loanData.totalInterestPaid +=
-    //                 payload.interest - payload.paidPendingInterest
-    //             loanData.totalPrincipalPaid += payload.principal
-    //             loanData.remainingBalance -= payload.principal
-    //             loanData.pendingInterest = parseFloat(
-    //                 newPendingInterest.toFixed(2)
-    //             )
-    //             if (payload.modifiedBy === 'system') {
-    //                 const yearOfPayment = moment
-    //                     .unix(payload.creation)
-    //                     .format('YYYY')
-    //                 this.addUnpaidInterestToSystem(
-    //                     yearOfPayment,
-    //                     payload.interest
-    //                 )
-    //                 loanData.due = moment
-    //                     .unix(payload.due)
-    //                     .add(1, 'month')
-    //                     .unix()
-    //                 loanData.pendingInterest += payload.interest
-    //             }
-
-    //             loans[idx] = loanData
-    //             this.setStorage(key, loans)
-    //             this.addIncomeToMember(loanData, payload)
-
-    //             const yearOfPayment = moment
-    //                 .unix(payload.creation)
-    //                 .format('YYYY')
-    //             this.addUnpaidInterestToSystem(
-    //                 yearOfPayment,
-    //                 payload.paidPendingInterest,
-    //                 true
-    //             )
-    //             return loanData
     //         }
+    //         const yearOfPayment = moment.unix(payload.creation).format('YYYY')
+    //         const monthOfPayment = moment.unix(payload.creation).format('MMMM')
+    //         let pendingInterest = parseFloat(newPendingInterest.toFixed(2))
+    //         let due = payload.due
+    //         if (payload.modifiedBy === 'system') {
+    //             pendingInterest += payload.interest
+    //             due = moment.unix(payload.due).add(1, 'month').unix()
+    //             await this.addUnpaidInterestToSystem(
+    //                 partnerCode,
+    //                 yearOfPayment,
+    //                 monthOfPayment,
+    //                 payload.interest
+    //             )
+    //         }
+    //         const interestPaid = payload.interest - payload.paidPendingInterest
+    //         await updateDoc(ref, {
+    //             totalInterestPaid: increment(interestPaid),
+    //             totalPrincipalPaid: increment(payload.principal),
+    //             remainingBalance: increment(-payload.principal),
+    //             pendingInterest: increment(pendingInterest),
+    //             payments: arrayUnion(payload),
+    //             due,
+    //         })
+    //         return payload
+    //     } catch (err) {
+    //         message.error(getErrorMessage(err))
+    //         return false
     //     }
-    //     return undefined
+    //     // if (payload.modifiedBy === 'system') {
+    //     //     loanData.due = moment.unix(payload.due).add(1, 'month').unix()
+    //     //     loanData.pendingInterest += payload.interest
+    //     // }
+
+    //     // loans[idx] = loanData
+    //     // this.setStorage(key, loans)
+    //     // this.addIncomeToMember(loanData, payload)
+
+    //     // const yearOfPayment = moment.unix(payload.creation).format('YYYY')
+    //     // this.addUnpaidInterestToSystem(
+    //     //     yearOfPayment,
+    //     //     payload.paidPendingInterest,
+    //     //     true
+    //     // )
     // }
 
     // UpdateLoanPayment(

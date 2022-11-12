@@ -5,6 +5,10 @@ export interface TeamRepository {
     getMyTeam(teamId: string, callback: (payload: Team) => void): () => void
     getMyTeams: (payload: string[]) => Promise<Team[]>
     getTeamMembers: (partnerCode: string) => Promise<TeamMember[]>
+    getTeamMember: (payload: {
+        partnerCode: string
+        memberId: string
+    }) => Promise<TeamMember | undefined>
     addTeamMember(payload: TeamMember, partnerCode: string): Promise<boolean>
     removeTeamMember(memberId: string, partnerCode: string): Promise<boolean>
     updateTeamMember(

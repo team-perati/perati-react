@@ -7,12 +7,18 @@ import { ProLayout } from '@ant-design/pro-components'
 import logo from '../../assets/mainicon1280x654.png'
 
 import { protectedRoutes } from './index'
-import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
+import {
+    LeftOutlined,
+    LogoutOutlined,
+    RightOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
 import { isLoggedIn, logout } from '../redux/auth/auth.slice'
 import {
     Avatar,
     Col,
     Dropdown,
+    Grid,
     Layout,
     Menu,
     Modal,
@@ -30,17 +36,19 @@ import ProtectedHeaderTitle from './components/ProtectedHeaderTitle'
 import { getMyTeams, getTeamMemberPermission } from '../redux/team/team.action'
 
 function ProtectedRoute() {
-    const { isLoggedInUser, user, loans, activeTeam } = useAppSelector(
+    const { isLoggedInUser, user, loans, activeTeam, styles } = useAppSelector(
         (state) => ({
             user: state.auth.user,
             isLoggedInUser: state.auth.isLoggedIn,
             loans: state.loans.loans,
             activeTeam: state.auth.user.activeTeam,
+            styles: state.styles,
         }),
         shallowEqual
     )
     const [, setOpenKeys] = useState(['reports'])
-    // const [collapsed, setCollapsed] = useState(false)
+    const { xs } = Grid.useBreakpoint()
+    const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const dispatch = useAppDispatch()
@@ -50,7 +58,7 @@ function ProtectedRoute() {
         } else {
             setOpenKeys(['reports'])
         }
-        // setCollapsed(collapsed)
+        setCollapsed(collapsed)
     }
 
     const handleLogout = () => {
@@ -151,6 +159,14 @@ function ProtectedRoute() {
         })
     }
 
+    const handleNavigate = (path: string) => {
+        if (location.pathname.includes(path) && path !== '/') return
+        navigate(`/teams/${activeTeam}${path}`)
+        if (xs) {
+            handleCloseKeys(true)
+        }
+    }
+
     useEffect(() => {
         handleLoanPenalties()
         const time = setTimeout(() => {
@@ -204,6 +220,49 @@ function ProtectedRoute() {
                         lineHeight: 0,
                     },
                 }}
+                collapsedButtonRender={() => {
+                    return (
+                        <div
+                            style={{
+                                bottom: 0,
+                                height: 45,
+                                width: '100%',
+                                // zIndex: 9999,
+                                backgroundColor: '#fff',
+                                borderRight: '1px solid #efefef',
+                                border: xs ? '1px solid #efefef' : undefined,
+                            }}
+                        >
+                            <Row
+                                justify="center"
+                                align="middle"
+                                style={{
+                                    borderRight: '1px solid #efefef',
+                                    height: '100%',
+                                }}
+                            >
+                                <Col onClick={() => setCollapsed(!collapsed)}>
+                                    {collapsed ? (
+                                        <RightOutlined
+                                            style={{
+                                                color: styles.primary,
+                                                fontSize: 24,
+                                            }}
+                                        />
+                                    ) : (
+                                        <LeftOutlined
+                                            style={{
+                                                color: styles.primary,
+                                                fontSize: 24,
+                                            }}
+                                        />
+                                    )}
+                                </Col>
+                            </Row>
+                        </div>
+                    )
+                }}
+                collapsed={collapsed}
                 menuDataRender={() => {
                     const routes = [...protectedRoutes]
                     if (user.type === 'staff') {
@@ -238,13 +297,11 @@ function ProtectedRoute() {
                 }}
                 menuItemRender={(item: any, dom: ReactNode) => {
                     return (
-                        <Typography.Link
-                            onClick={() =>
-                                navigate(`/teams/${activeTeam}${item.path}`)
-                            }
+                        <Typography.Text
+                            onClick={() => handleNavigate(item.path)}
                         >
                             {dom}
-                        </Typography.Link>
+                        </Typography.Text>
                     )
                     // if (collapsed) {
                     //     item.onClick = () => handleNavigate(item)
@@ -303,13 +360,7 @@ function ProtectedRoute() {
                     margin: 0,
                     padding: 0,
                 }}
-                logo={
-                    <img
-                        src={logo}
-                        style={{ height: 28, width: 'auto' }}
-                        alt=""
-                    />
-                }
+                logo={<img src={logo} style={{ height: 28 }} alt="" />}
                 headerTitleRender={(logoNode: any, _title: any, props: any) => (
                     <ProtectedHeaderTitle />
                 )}

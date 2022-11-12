@@ -10,7 +10,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../../../store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import { Divider, Form, message, Spin } from 'antd'
+import { Col, Divider, Form, message, Row, Spin } from 'antd'
 import { Loan } from '../../../../../domain/entities/Loan'
 import {
     getLoan,
@@ -51,6 +51,7 @@ function UpdateLoan({
     })
 
     const handleSubmit = async (datum: any) => {
+        setLoading(true)
         const creationDate = moment(datum.startDate).unix()
         const interestRate = datum.interest / 100
         const interestToPay = interestRate * datum.amount
@@ -77,7 +78,7 @@ function UpdateLoan({
                           isRemoved: false,
                       },
                   ]
-        const payload: Partial<Loan> & {
+        const payload: Loan & {
             id: string
         } = {
             // ...loanData,
@@ -99,10 +100,26 @@ function UpdateLoan({
                     ? loanData.totalInterestPaid
                     : interestToPay,
             id: loanData.id as string,
+            memberId: loanData.memberId,
+            termYears: loanData.termYears,
+            termMonths: loanData.termMonths,
+            payback: loanData.payback,
+            monthlyPayment: loanData.monthlyPayment,
+            compound: loanData.compound,
+            totalPrincipalPaid: loanData.totalPrincipalPaid,
+            pendingInterest: loanData.pendingInterest,
+            partnerCode: loanData.partnerCode,
+            isRemoved: loanData.isRemoved,
         }
-        dispatch(updateLoan(payload))
+        await dispatch(
+            updateLoan({
+                loan: payload,
+                prevLoan: loanData,
+            })
+        )
         // if (resp) {
         message.success(`Contribution successfully updated`)
+        setLoading(false)
         // handleonSuccessEditPaymentSuccess()
         onSuccess()
         handleCancel()
@@ -123,6 +140,7 @@ function UpdateLoan({
     // }
 
     useEffect(() => {
+        if (!id) return
         setLoading(true)
         const getLoanData = async () => {
             const loan = await getLoan(id)
@@ -239,6 +257,7 @@ function UpdateLoan({
             modalProps={{
                 onCancel: handleCancel,
                 okText: 'Update',
+                centered: true,
             }}
             submitTimeout={2000}
             onFinish={handleSubmit}
@@ -259,62 +278,61 @@ function UpdateLoan({
                 },
             }}
         >
-            <ProForm.Group>
-                <ProFormText
-                    rules={[
-                        {
-                            required: true,
-                            type: 'string',
-                            message: 'This field is required',
-                        },
-                    ]}
-                    name="title"
-                    label="Loan title"
-                    width={464}
-                />
-            </ProForm.Group>
-            <ProForm.Group>
-                <ProFormDigit
-                    rules={[
-                        {
-                            required: true,
-                            type: 'number',
-                            message: 'This field is required',
-                        },
-                    ]}
-                    width="sm"
-                    name="amount"
-                    label="Loan Amount"
-                    placeholder="360.50"
-                    disabled={loanData.payments.length > 1}
-                />
-
-                <ProFormDigit
-                    name={'interest'}
-                    label={'Interest %'}
-                    width={'sm'}
-                    max={100}
-                    min={1}
-                    disabled={
-                        uniformLoanInterest || loanData.payments.length > 1
-                    }
-                    rules={[
-                        {
-                            required: true,
-                            type: 'number',
-                            message: 'This field is required',
-                        },
-                    ]}
-                />
-                {/*<ProFormDatePicker*/}
-                {/*    name={'creation'}*/}
-                {/*    initialValue={Date.now()}*/}
-                {/*    label={'Date added'}*/}
-                {/*    width={'sm'}*/}
-                {/*    // @ts-ignore*/}
-                {/*    format={'MMM D, YYYY'}*/}
-                {/*/>*/}
-            </ProForm.Group>
+            <ProFormText
+                rules={[
+                    {
+                        required: true,
+                        type: 'string',
+                        message: 'This field is required',
+                    },
+                ]}
+                name="title"
+                label="Loan title"
+                style={{ width: '100%' }}
+            />
+            <Row wrap={false} gutter={[12, 0]}>
+                <Col>
+                    <ProFormDigit
+                        rules={[
+                            {
+                                required: true,
+                                type: 'number',
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name="amount"
+                        label="Loan Amount"
+                        placeholder="360.50"
+                        disabled={loanData.payments.length > 1}
+                    />
+                </Col>
+                <Col>
+                    <ProFormDigit
+                        name={'interest'}
+                        label={'Interest %'}
+                        max={100}
+                        min={1}
+                        disabled={
+                            uniformLoanInterest || loanData.payments.length > 1
+                        }
+                        rules={[
+                            {
+                                required: true,
+                                type: 'number',
+                                message: 'This field is required',
+                            },
+                        ]}
+                    />
+                </Col>
+            </Row>
+            {/*<ProFormDatePicker*/}
+            {/*    name={'creation'}*/}
+            {/*    initialValue={Date.now()}*/}
+            {/*    label={'Date added'}*/}
+            {/*    width={'sm'}*/}
+            {/*    // @ts-ignore*/}
+            {/*    format={'MMM D, YYYY'}*/}
+            {/*/>*/}
 
             <ProForm.Group>
                 <ProFormDatePicker

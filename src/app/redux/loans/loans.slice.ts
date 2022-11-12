@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Loan } from '../../../domain/entities/Loan'
+import { CalculateLoan, Loan, LoanPayment } from '../../../domain/entities/Loan'
 import { LoanService } from '../../../domain/usecases/loan.usecase'
 import { LoanFirebaseImplementation } from '../../../data/repositories/loan/loan.firebase'
 import { UpdateLoanProp } from '../../../domain/repositories/loan.repository'
@@ -68,21 +68,26 @@ export const getLoan = async (payload: string) => {
 //
 export const updateLoan = createAsyncThunk(
     'loans/updateLoan',
-    async (
-        payload: Partial<Loan> & {
-            id: string
-        }
-    ) => {
+    async (payload: { loan: Loan; prevLoan: Loan }) => {
         const loanService = new LoanService(repo)
-        return await loanService.UpdateLoan(payload)
+        const { loan, prevLoan } = payload
+        return await loanService.UpdateLoan(loan, prevLoan)
     }
 )
 
 // export const payLoan = createAsyncThunk(
 //     'loans/payLoan',
-//     (payload: { loanId: string; payment: LoanPayment }): Loan | undefined => {
+//     async (payload: {
+//         loanId: string
+//         partnerCode: string
+//         payment: LoanPayment
+//     }) => {
 //         const loanService = new LoanService(repo)
-//         return loanService.AddLoanPayment(payload.loanId, payload.payment)
+//         return await loanService.AddLoanPayment(
+//             payload.loanId,
+//             payload.partnerCode,
+//             payload.payment
+//         )
 //     }
 // )
 
@@ -251,20 +256,19 @@ export const loansSlice = createSlice({
         //     }
         // })
         // builder.addCase(payLoan.fulfilled, (state, action) => {
-        //     if (action.payload) {
-        //         const idx = state.loans.findIndex(
-        //             (loan) => loan.id === action.payload?.id
-        //         )
-        //         if (idx >= 0) {
-        //             state.loans[idx] = action.payload
-        //         }
+        //     if (!action.payload) return
+        //     const idx = state.loans.findIndex(
+        //         (loan) => loan.id === action.payload.id
+        //     )
+        //     if (idx >= 0) {
+        //         state.loans[idx] = action.payload
+        //     }
 
-        //         const memberloansIdx = state.memberLoans.findIndex(
-        //             (loan) => loan.id === action.payload?.id
-        //         )
-        //         if (memberloansIdx >= 0) {
-        //             state.memberLoans[memberloansIdx] = action.payload
-        //         }
+        //     const memberloansIdx = state.memberLoans.findIndex(
+        //         (loan) => loan.id === action.payload.id
+        //     )
+        //     if (memberloansIdx >= 0) {
+        //         state.memberLoans[memberloansIdx] = action.payload
         //     }
         // })
     },

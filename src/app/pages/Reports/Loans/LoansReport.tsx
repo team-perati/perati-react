@@ -1,8 +1,8 @@
 import { ProCard } from '@ant-design/pro-components'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Loan } from '../../../../domain/entities/Loan'
 import { getAllMemberLoans } from '../../../redux/loans/loans.slice'
-import { Statistic, Tooltip } from 'antd'
+import { Col, Grid, Row, Statistic, Tooltip } from 'antd'
 import LoanTable from './components/LoanTable'
 import ViewLoanPayments from '../../Member/loans/ViewLoanPayments'
 import { useAppDispatch, useAppSelector } from '../../../store'
@@ -12,13 +12,13 @@ import { shallowEqual } from 'react-redux'
 // import { getSystemConfig } from '../../../redux/system.slice'
 import moment from 'moment'
 import YearSelection from '../MembersReceivableReport/components/YearSelection'
+// import { getTeamMembers } from '../../../redux/team/team.action'
 
 export interface MemberLoan extends Loan {
     name: string
     remainingBalance: number
 }
 
-const { Divider } = ProCard
 function LoansReport() {
     const { loans, systemData, activeTeam, currentYear } = useAppSelector(
         (state) => ({
@@ -44,6 +44,8 @@ function LoansReport() {
         })
     const [cashInHand, setCashInHand] = useState(0)
     const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
+    const { xs } = Grid.useBreakpoint()
+
     const dispatch = useAppDispatch()
 
     useEffect(() => {
@@ -135,7 +137,9 @@ function LoansReport() {
     }, [systemData, currentYear])
 
     useEffect(() => {
+        if (!activeTeam) return
         dispatch(getAllMemberLoans(activeTeam))
+        // dispatch(getTeamMembers(activeTeam))
         // dispatch(getSystemConfig())
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
@@ -145,109 +149,152 @@ function LoansReport() {
             <ViewLoanPayments />
 
             <YearSelection />
-            <ProCard.Group bordered>
-                <ProCard
-                    hoverable
-                    style={{
-                        cursor: 'default',
-                    }}
-                >
-                    <Tooltip
-                        placement={'rightTop'}
-                        title={
-                            <table cellPadding={'5px 10px'}>
-                                <tbody>
-                                    <tr>
-                                        <td>income</td>
-                                        <td align={'right'}>
-                                            <Statistic
-                                                value={currentData.totalIncome.toFixed(
-                                                    2
-                                                )}
-                                                prefix={'₱'}
-                                                prefixCls={'₱'}
-                                                precision={2}
-                                            />
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>contributions</td>
-                                        <td align={'right'}>
-                                            <Statistic
-                                                value={currentData.totalShares.toFixed(
-                                                    2
-                                                )}
-                                                prefix={'₱'}
-                                                prefixCls={'₱'}
-                                            />
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>remaining balance</td>
-                                        <td align={'right'}>
-                                            <Statistic
-                                                value={currentData.totalRemainingBalance.toFixed(
-                                                    2
-                                                )}
-                                                prefix={'₱'}
-                                                prefixCls={'₱'}
-                                                precision={2}
-                                            />
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>unpaid interest</td>
-                                        <td align={'right'}>
-                                            <Statistic
-                                                value={currentData.totalUnpaidInterest.toFixed(
-                                                    2
-                                                )}
-                                                prefix={'₱'}
-                                                prefixCls={'₱'}
-                                                precision={2}
-                                            />
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        }
+            <Row justify={xs ? 'start' : 'space-evenly'}>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bordered
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Tooltip
+                            placement={'rightTop'}
+                            title={
+                                <table cellPadding={'5px 10px'}>
+                                    <tbody>
+                                        <tr>
+                                            <td>income</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalIncome.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                    precision={2}
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>contributions</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalShares.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>remaining balance</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalRemainingBalance.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                    precision={2}
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>unpaid interest</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalUnpaidInterest.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                    precision={2}
+                                                />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            }
+                        >
+                            <Statistic
+                                title="Cash in Hand"
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                value={cashInHand.toFixed(2)}
+                                prefix="₱"
+                                precision={2}
+                            />
+                        </Tooltip>
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{ borderRadius: 0, height: '100%' }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
                     >
                         <Statistic
-                            title="Cash in Hand"
-                            value={cashInHand.toFixed(2)}
+                            title="Interest Paid"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={interestPaidPerUser}
                             prefix="₱"
                             precision={2}
                         />
-                    </Tooltip>
-                </ProCard>
-                <Divider type={'vertical'} />
-                <ProCard>
-                    <Statistic
-                        title="Interest Paid"
-                        value={interestPaidPerUser}
-                        prefix="₱"
-                        precision={2}
-                    />
-                </ProCard>
-                <Divider type={'vertical'} />
-                <ProCard>
-                    <Statistic
-                        title="Principal Paid"
-                        value={currentData.totalPrincipalPaid}
-                        prefix="₱"
-                        precision={2}
-                    />
-                </ProCard>
-                <Divider type={'vertical'} />
-                <ProCard>
-                    <Statistic
-                        title="Loan Amount"
-                        value={loanAmount}
-                        prefix="₱"
-                        precision={2}
-                    />
-                </ProCard>
-            </ProCard.Group>
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{ borderRadius: 0, height: '100%' }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Principal Paid"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={currentData.totalPrincipalPaid}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{ borderRadius: 0, height: '100%' }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Loan Amount"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={loanAmount}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+            </Row>
+
+            {/* </ProCard.Group> */}
 
             <LoanTable dataSource={filteredLoans} />
         </div>

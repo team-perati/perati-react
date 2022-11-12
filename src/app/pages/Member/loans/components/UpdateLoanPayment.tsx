@@ -299,6 +299,7 @@ function UpdateLoanPayment({
                 modalProps={{
                     onCancel: handleCancel,
                     okText: 'Update',
+                    centered: true,
                 }}
                 submitTimeout={2000}
                 onFinish={handleSubmit}

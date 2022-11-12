@@ -6,14 +6,23 @@ import {
     ProFormDigit,
 } from '@ant-design/pro-components'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
-import { Col, Divider, Form, message, Row, Statistic, Typography } from 'antd'
+import {
+    Col,
+    Divider,
+    Form,
+    Grid,
+    message,
+    Row,
+    Statistic,
+    Typography,
+} from 'antd'
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-// import { payLoan } from '../../../../redux/loans/loans.slice'
 import { calculateInterest } from '../loanHelper'
 import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
+// import { payLoan } from '../../../../redux/loans/loans.slice'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -54,6 +63,7 @@ function PayLoan({
         }),
         shallowEqual
     )
+    const { xs } = Grid.useBreakpoint()
     const [previousPayment, setPreviousPayment] = useState<LoanPayment>({
         beginningBalance: 0,
         interest: 0,
@@ -159,7 +169,8 @@ function PayLoan({
         }
         // dispatch(
         //     payLoan({
-        //         loanId: memberLoanData.id,
+        //         loanId: memberLoanData.id as string,
+        //         partnerCode: memberLoanData.partnerCode,
         //         payment: payload,
         //     })
         // )
@@ -241,6 +252,7 @@ function PayLoan({
                 modalProps={{
                     onCancel: handleCancel,
                     okText: 'Submit',
+                    centered: true,
                 }}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') {
@@ -264,8 +276,8 @@ function PayLoan({
                 }}
                 // submitter={false}
             >
-                <Row wrap={false}>
-                    <Col span={8}>
+                <Row>
+                    <Col xs={24} sm={12} md={8}>
                         <table cellPadding={'5px 10px'}>
                             <tbody>
                                 <tr>
@@ -394,17 +406,27 @@ function PayLoan({
                         {/*    </Col>*/}
                         {/*</Row>*/}
                     </Col>
-                    <div style={{ height: '200px' }}>
-                        <Divider type={'vertical'} style={{ height: '100%' }} />
-                    </div>
-                    <Col flex={'auto'}>
-                        <div style={{ marginLeft: 20 }}>
-                            <Typography.Title level={2}>
+
+                    <Col xs={24} md={1}>
+                        {!xs ? (
+                            <Divider
+                                type={'vertical'}
+                                style={{ height: '100%' }}
+                            />
+                        ) : (
+                            <Divider
+                                type={'horizontal'}
+                                style={{ height: '100%', width: '100%' }}
+                            />
+                        )}
+                    </Col>
+                    <Col xs={24} sm={12}>
+                        <div style={{ marginLeft: xs ? 0 : 20 }}>
+                            <Typography.Title level={xs ? 3 : 2}>
                                 {memberLoanData.title}
                             </Typography.Title>
                         </div>
-                        <Divider />
-                        <div style={{ marginLeft: 20 }}>
+                        <div style={{ marginLeft: xs ? 0 : 20 }}>
                             {memberLoanData.loanPenalty ? (
                                 <ProFormDigit
                                     rules={[

@@ -23,11 +23,7 @@ export type UpdateLoanProp = Partial<Loan> & {
 
 export interface LoanFirebaseRepository {
     AddLoan(payload: Loan): Promise<Loan | false>
-    UpdateLoan(
-        payload: Partial<Loan> & {
-            id: string
-        }
-    ): Promise<UpdateLoanProp | false>
+    UpdateLoan(payload: Loan, prevLoan: Loan): Promise<Loan | false>
     GetMemberLoans(payload: {
         memberId: string
         partnerCode: string
@@ -35,8 +31,12 @@ export interface LoanFirebaseRepository {
     GetAllMemberLoan(partnerCode: string): Promise<Loan[]>
     RemoveLoan(id: string): Promise<string | false>
     GetLoan(id: string): Promise<Loan>
-    calculateMemberLoan(payload: Loan, remove?: true): Promise<boolean>
-    // AddLoanPayment(id: string, payload: LoanPayment): Promise<boolean>
+    calculateMemberLoan(payload: Loan, remove?: boolean): Promise<boolean>
+    // AddLoanPayment(
+    //     id: string,
+    //     partnerCode: string,
+    //     payload: LoanPayment
+    // ): Promise<LoanPayment | false>
     // UpdateLoanPayment(
     //     id: string,
     //     payload: LoanPayment,

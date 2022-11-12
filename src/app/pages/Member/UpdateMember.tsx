@@ -25,6 +25,7 @@ export const memberStateInitialValues: Member = {
     totalShare: 0,
     totalLoan: 0,
     totalIncomeContribution: 0,
+    totalRemainingBalance: 0,
     email: '',
     phoneNumber: '',
     accountNumber: '',
@@ -47,6 +48,12 @@ export const memberStateInitialValues: Member = {
         },
     },
     incomeContribution: {
+        [moment().format('YYYY')]: {
+            [moment().format('MMMM')]: 0,
+            Annual: 0,
+        },
+    },
+    memberLoanRemainingBalance: {
         [moment().format('YYYY')]: {
             [moment().format('MMMM')]: 0,
             Annual: 0,

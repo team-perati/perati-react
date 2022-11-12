@@ -92,3 +92,14 @@ export const paymentMapping = {
     weekly: 4 * 12,
     monthly: 12,
 }
+
+export type CalculateLoan = {
+    creation: number
+    amount: number
+    remainingBalance: number
+    partnerCode: string
+    payments: Loan['payments']
+    memberId: string
+} & {
+    id: string
+}

@@ -28,13 +28,13 @@ function AddShare() {
     >([])
     const [form] = Form.useForm()
 
+    const [loading, setLoading] = useState(false)
     const { showAddShare, activeTeam, user, styles, members } = useAppSelector(
         (state) => ({
             showAddShare: state.shares.addData.show,
             members: state.team.currentTeamMembers,
             activeTeam: state.auth.user.activeTeam,
             user: state.auth.user,
-            currency: state.systemConfig.currency,
             styles: state.styles,
             // dueDate: 'sat',
             // frequency: 'weekly'
@@ -43,6 +43,7 @@ function AddShare() {
     )
 
     const handleSubmit = async (data: Share) => {
+        setLoading(true)
         const payload: Omit<Share, 'id'> = {
             memberId: data.memberId,
             amount: data.amount,
@@ -52,8 +53,9 @@ function AddShare() {
             partnerCode: activeTeam,
             isRemoved: false,
         }
-        dispatch(addShare(payload))
-        message.success(`Share of '${payload.amount}' successfully purchased`)
+        await dispatch(addShare(payload))
+        message.success(`Share of successfully added`)
+        setLoading(false)
         handleCancel()
         // dispatch(getMembers())
     }
@@ -77,7 +79,6 @@ function AddShare() {
             value: string
         }[] = []
         members.forEach((member) => {
-            if (member.id === 'default') return
             newMembers.push({
                 label: member.displayName as string,
                 value: member.id,
@@ -139,6 +140,7 @@ function AddShare() {
                         backgroundColor: styles.primary,
                         color: 'white',
                     },
+                    loading,
                 },
             }}
             // @ts-ignore

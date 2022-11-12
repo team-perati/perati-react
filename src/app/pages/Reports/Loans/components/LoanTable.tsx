@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react'
 import { memberLoansColumn } from '../../../Member/loans/utils'
-import { Button, Col, Dropdown, Input, Menu, Modal, Row, Tooltip } from 'antd'
+import {
+    Button,
+    Col,
+    Dropdown,
+    Grid,
+    Input,
+    Menu,
+    message,
+    Modal,
+    Row,
+    Tooltip,
+} from 'antd'
 import {
     CreditCardFilled,
     DeleteOutlined,
@@ -9,15 +20,11 @@ import {
     HistoryOutlined,
     PlusOutlined,
 } from '@ant-design/icons'
-import {
-    getMember,
-    updateMemberState,
-} from '../../../../redux/members/members.slice'
+import { updateMemberState } from '../../../../redux/members/members.slice'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 import { Loan } from '../../../../../domain/entities/Loan'
 import {
     deleteLoan,
-    getMemberLoans,
     updateLoanState,
 } from '../../../../redux/loans/loans.slice'
 import UpdateLoan from '../../../Member/loans/components/UpdateLoan'
@@ -47,6 +54,9 @@ LoanTableProps) => {
     const [toSearch, setToSearch] = useState('')
     const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<any>(dataSource)
+    const [loading, setLoading] = useState(false)
+    const { xs } = Grid.useBreakpoint()
+
     const [updateLoanData, setData] = useState<any>({
         show: false,
     })
@@ -81,23 +91,39 @@ LoanTableProps) => {
     // }
 
     const handleEditLoan = async (loan: Loan) => {
-        const memberData = getMember(loan.memberId)
+        // const memberData = getMember(loan.memberId)
+        // const member = await getTeamMember({
+        //     partnerCode: loan.partnerCode,
+        //     memberId: loan.memberId,
+        // })
+        // if (!member) {
+        //     message.error('Cant find member.')
+        //     return
+        // }
         setData({
             ...loan,
-            memberName: memberData.name,
+            // memberName: member.displayName,
             show: true,
         })
     }
     const handlePayLoan = async (loan: Loan) => {
-        const member = getMember(loan.memberId)
+        // const member = members.find((member) => member.id === loan.memberId)
+
+        // if (!member) {
+        //     message.error('Cant find member.')
+        //     return
+        // }
         setPayLoanData({
             ...loan,
-            name: member.name,
+            name: loan.title,
             show: true,
         })
     }
     const handleDeleteLoan = async (loan: Loan) => {
+        setLoading(true)
         await dispatch(deleteLoan(loan.id as string))
+        setLoading(false)
+        message.success('Successfully deleted loan')
         // getSystemData()
     }
     const handleClosePayLoan = () => {
@@ -112,7 +138,7 @@ LoanTableProps) => {
     }
 
     const handleUpdateSuccess = () => {
-        dispatch(getMemberLoans(updateLoanData.memberId))
+        // dispatch(getMemberLoans(updateLoanData.memberId))
         // getSystemData()
     }
 
@@ -149,8 +175,12 @@ LoanTableProps) => {
     }
 
     const handleClickView = (row: Loan) => {
-        const member = getMember(row.memberId)
-        if (!member) return
+        // const member = members.find((member) => member.id === row.memberId)
+
+        // if (!member) {
+        //     message.error('Cant find member.')
+        //     return
+        // }
         dispatch(
             updateLoanState({
                 name: 'memberLoanData',
@@ -158,7 +188,7 @@ LoanTableProps) => {
                     ...row,
                     memberId: row.memberId,
                     id: row.id,
-                    name: member.name,
+                    // name: row.displayName,
                     showLoanStatus: true,
                 },
             })
@@ -255,26 +285,132 @@ LoanTableProps) => {
                     handleSuccess={handleFinishMemberSelection}
                 />
             )}
+            {xs && <br />}
+            {xs && (
+                <Row align={'middle'} gutter={[4, 0]} wrap={false}>
+                    <Col>
+                        <Button
+                            shape={'round'}
+                            style={{
+                                backgroundColor: styles.primary,
+                                color: 'white',
+                            }}
+                            onClick={() => handleShowMemberSelection()}
+                        >
+                            <PlusOutlined /> Loan
+                        </Button>
+                    </Col>
+                    <Col>
+                        <Input
+                            value={toSearch}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            allowClear
+                            placeholder={'Search title'}
+                        />
+                    </Col>
+                </Row>
+            )}
+            {xs && <br />}
 
-            <Table
-                pagination={{
-                    pageSize: 25,
-                }}
-                dataSource={filteredMembers}
-                columns={[
-                    ...cols,
-                    {
-                        title: 'Actions',
-                        key: 'option',
-                        valueType: 'option',
-                        align: 'center',
-                        render: (_, row, _index) => {
-                            if (row.remainingBalance === 0) {
+            <div style={{ overflow: 'auto' }}>
+                <Table
+                    pagination={{
+                        pageSize: 25,
+                    }}
+                    dataSource={filteredMembers}
+                    columns={[
+                        ...cols,
+                        {
+                            title: 'Actions',
+                            key: 'option',
+                            valueType: 'option',
+                            align: 'center',
+                            render: (_, row, _index) => {
+                                if (row.remainingBalance === 0) {
+                                    return [
+                                        <Tooltip
+                                            title={
+                                                'View Payment Logs for this Loan'
+                                            }
+                                            key={'eduiit-je'}
+                                        >
+                                            <Button
+                                                type="link"
+                                                onClick={() =>
+                                                    handleClickView(row)
+                                                }
+                                            >
+                                                <HistoryOutlined
+                                                    style={{
+                                                        fontSize: 16,
+                                                    }}
+                                                />
+                                            </Button>
+                                        </Tooltip>,
+
+                                        <Tooltip
+                                            title={'Update loan details'}
+                                            key={'edit-loan'}
+                                        >
+                                            <Button
+                                                type="link"
+                                                onClick={() =>
+                                                    handleEditLoan(row)
+                                                }
+                                            >
+                                                <EditOutlined
+                                                    style={{
+                                                        fontSize: 16,
+                                                    }}
+                                                />
+                                            </Button>
+                                        </Tooltip>,
+                                        <Tooltip
+                                            title={'Delete Loan'}
+                                            key={'delete-loan'}
+                                        >
+                                            <DeleteOutlined
+                                                style={{
+                                                    color: 'red',
+                                                    fontSize: 16,
+                                                }}
+                                                onClick={() => {
+                                                    const title =
+                                                        'Are you sure to delete this loan?'
+
+                                                    Modal.confirm({
+                                                        centered: true,
+                                                        title,
+                                                        onOk: () =>
+                                                            handleDeleteLoan(
+                                                                row
+                                                            ),
+                                                        autoFocusButton:
+                                                            'cancel',
+                                                    })
+                                                }}
+                                            />
+                                        </Tooltip>,
+                                    ]
+                                }
                                 return [
                                     <Tooltip
-                                        title={
-                                            'View Payment Logs for this Loan'
-                                        }
+                                        title={'Pay Loan'}
+                                        key={'pay-loan'}
+                                    >
+                                        <Button
+                                            type="link"
+                                            onClick={() => handlePayLoan(row)}
+                                        >
+                                            <CreditCardFilled
+                                                style={{
+                                                    fontSize: 16,
+                                                }}
+                                            />
+                                        </Button>
+                                    </Tooltip>,
+                                    <Tooltip
+                                        title={'Payment History'}
                                         key={'eduiit-je'}
                                     >
                                         <Button
@@ -290,7 +426,7 @@ LoanTableProps) => {
                                     </Tooltip>,
 
                                     <Tooltip
-                                        title={'Update loan details'}
+                                        title={'Update Loan'}
                                         key={'edit-loan'}
                                     >
                                         <Button
@@ -306,12 +442,13 @@ LoanTableProps) => {
                                     </Tooltip>,
                                     <Tooltip
                                         title={'Delete Loan'}
-                                        key={'delete-loan'}
+                                        key={'delete-loan-confirm'}
+                                        placement={'topLeft'}
                                     >
                                         <DeleteOutlined
                                             style={{
-                                                color: 'red',
                                                 fontSize: 16,
+                                                color: 'red',
                                             }}
                                             onClick={() => {
                                                 const title =
@@ -323,94 +460,33 @@ LoanTableProps) => {
                                                     onOk: () =>
                                                         handleDeleteLoan(row),
                                                     autoFocusButton: 'cancel',
+                                                    okButtonProps: {
+                                                        loading,
+                                                    },
+                                                    cancelButtonProps: {
+                                                        loading,
+                                                    },
                                                 })
                                             }}
                                         />
                                     </Tooltip>,
                                 ]
-                            }
-                            return [
-                                <Tooltip title={'Pay Loan'} key={'pay-loan'}>
-                                    <Button
-                                        type="link"
-                                        onClick={() => handlePayLoan(row)}
-                                    >
-                                        <CreditCardFilled
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    </Button>
-                                </Tooltip>,
-                                <Tooltip
-                                    title={'Payment History'}
-                                    key={'eduiit-je'}
-                                >
-                                    <Button
-                                        type="link"
-                                        onClick={() => handleClickView(row)}
-                                    >
-                                        <HistoryOutlined
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    </Button>
-                                </Tooltip>,
-
-                                <Tooltip
-                                    title={'Update Loan'}
-                                    key={'edit-loan'}
-                                >
-                                    <Button
-                                        type="link"
-                                        onClick={() => handleEditLoan(row)}
-                                    >
-                                        <EditOutlined
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    </Button>
-                                </Tooltip>,
-                                <Tooltip
-                                    title={'Delete Loan'}
-                                    key={'delete-loan-confirm'}
-                                    placement={'topLeft'}
-                                >
-                                    <DeleteOutlined
-                                        style={{ fontSize: 16, color: 'red' }}
-                                        onClick={() => {
-                                            const title =
-                                                'Are you sure to delete this loan?'
-
-                                            Modal.confirm({
-                                                centered: true,
-                                                title,
-                                                onOk: () =>
-                                                    handleDeleteLoan(row),
-                                                autoFocusButton: 'cancel',
-                                            })
-                                        }}
-                                    />
-                                </Tooltip>,
-                            ]
+                            },
                         },
-                    },
-                ]}
-                search={false}
-                options={{
-                    setting: false,
-                    density: false,
-                    reload: false,
-                }}
-                headerTitle={
-                    headerTitle ? (
-                        headerTitle
-                    ) : (
-                        <Row align={'middle'} gutter={[12, 12]}>
-                            <Col>
-                                {/* <Dropdown
+                    ]}
+                    search={false}
+                    options={{
+                        setting: false,
+                        density: false,
+                        reload: false,
+                    }}
+                    headerTitle={
+                        headerTitle ? (
+                            headerTitle
+                        ) : xs ? null : (
+                            <Row align={'middle'} gutter={[12, 12]}>
+                                <Col>
+                                    {/* <Dropdown
                                     overlay={
                                         <Menu onClick={handleNewLoan}>
                                             <Menu.Item key={'non-member-loan'}>
@@ -422,81 +498,86 @@ LoanTableProps) => {
                                         </Menu>
                                     }
                                 > */}
-                                <Button
-                                    size={'large'}
-                                    shape={'round'}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                    onClick={() => handleShowMemberSelection()}
-                                >
-                                    <PlusOutlined /> Loan
-                                </Button>
-                                {/* </Dropdown> */}
-                            </Col>
-                            <Col>
-                                <Row>
-                                    <Col>
-                                        <Input
-                                            size={'large'}
-                                            value={toSearch}
-                                            onChange={(e) =>
-                                                handleSearch(e.target.value)
-                                            }
-                                            style={{
-                                                width: 400,
-                                            }}
-                                            allowClear
-                                            placeholder={'Please enter'}
-                                            addonBefore={<>Search title</>}
-                                        />
-                                    </Col>
-                                    <Col>
-                                        <Dropdown
-                                            trigger={['hover']}
-                                            overlay={
-                                                <Menu
-                                                    color={'black'}
-                                                    activeKey={activeFilter}
-                                                    onClick={(info: any) =>
-                                                        setActiveFilter(
-                                                            info.key
-                                                        )
-                                                    }
-                                                >
-                                                    <Menu.Item key={'all'}>
-                                                        All Loans
-                                                    </Menu.Item>
-                                                    <Menu.Item
-                                                        key={'non-member'}
-                                                    >
-                                                        Non-member Loans
-                                                    </Menu.Item>
-                                                    <Menu.Item key={'member'}>
-                                                        Member-only Loans
-                                                    </Menu.Item>
-                                                </Menu>
-                                            }
-                                        >
-                                            <Button
+                                    <Button
+                                        size={'large'}
+                                        shape={'round'}
+                                        style={{
+                                            backgroundColor: styles.primary,
+                                            color: 'white',
+                                        }}
+                                        onClick={() =>
+                                            handleShowMemberSelection()
+                                        }
+                                    >
+                                        <PlusOutlined /> Loan
+                                    </Button>
+                                    {/* </Dropdown> */}
+                                </Col>
+                                <Col>
+                                    <Row>
+                                        <Col>
+                                            <Input
                                                 size={'large'}
+                                                value={toSearch}
+                                                onChange={(e) =>
+                                                    handleSearch(e.target.value)
+                                                }
                                                 style={{
-                                                    backgroundColor:
-                                                        styles.primary,
-                                                    color: 'white',
+                                                    width: 400,
                                                 }}
+                                                allowClear
+                                                placeholder={'Please enter'}
+                                                addonBefore={<>Search title</>}
+                                            />
+                                        </Col>
+                                        <Col>
+                                            <Dropdown
+                                                trigger={['hover']}
+                                                overlay={
+                                                    <Menu
+                                                        color={'black'}
+                                                        activeKey={activeFilter}
+                                                        onClick={(info: any) =>
+                                                            setActiveFilter(
+                                                                info.key
+                                                            )
+                                                        }
+                                                    >
+                                                        <Menu.Item key={'all'}>
+                                                            All Loans
+                                                        </Menu.Item>
+                                                        <Menu.Item
+                                                            key={'non-member'}
+                                                        >
+                                                            Non-member Loans
+                                                        </Menu.Item>
+                                                        <Menu.Item
+                                                            key={'member'}
+                                                        >
+                                                            Member-only Loans
+                                                        </Menu.Item>
+                                                    </Menu>
+                                                }
                                             >
-                                                <FilterOutlined />
-                                            </Button>
-                                        </Dropdown>
-                                    </Col>
-                                </Row>
-                            </Col>
-                        </Row>
-                    )
-                }
-            />
+                                                <Button
+                                                    size={'large'}
+                                                    style={{
+                                                        backgroundColor:
+                                                            styles.primary,
+                                                        color: 'white',
+                                                    }}
+                                                >
+                                                    <FilterOutlined />
+                                                </Button>
+                                            </Dropdown>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        )
+                    }
+                />
+            </div>
         </>
     )
 }

@@ -4,6 +4,7 @@ import {
     Col,
     Divider,
     Form,
+    Grid,
     message,
     Row,
     Steps,
@@ -28,7 +29,6 @@ import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
 import { randomId } from '../../utils'
 import { calculateMonthlyPayment } from './loanHelper'
 import { SolutionOutlined } from '@ant-design/icons'
-import { getSystemConfig } from '../../../redux/system.slice'
 
 const AddLoan = () => {
     const [previewAmortization, setPreviewAmortization] = useState<{
@@ -38,7 +38,7 @@ const AddLoan = () => {
         show: false,
     })
     const dispatch = useAppDispatch()
-
+    const [loading, setLoading] = useState(false)
     const [monthlyPayment, setMonthlyPayment] = useState(0)
     const [, setDisableSelectPayback] = useState(true)
     const {
@@ -74,8 +74,10 @@ const AddLoan = () => {
     })
 
     const [form] = Form.useForm()
+    const { xs } = Grid.useBreakpoint()
 
     const handleSubmit = async (datum: any) => {
+        setLoading(true)
         const creationDate =
             currentUser.type !== 'staff'
                 ? moment(datum.startDate).unix()
@@ -127,7 +129,8 @@ const AddLoan = () => {
             isRemoved: false,
         }
 
-        dispatch(addLoan(payload))
+        await dispatch(addLoan(payload))
+        setLoading(false)
 
         // if (loansReport) {
         //     dispatch(getAllMemberLoans())
@@ -136,7 +139,7 @@ const AddLoan = () => {
         // }
         message.success('Loan successfully submitted.')
 
-        dispatch(getSystemConfig())
+        // dispatch(getSystemConfig())
         handleCancel()
     }
     // const handlePreviewLoanPayment = async () => {
@@ -295,6 +298,8 @@ const AddLoan = () => {
                 modalProps={{
                     onCancel: handleCancel,
                     okText: 'Submit',
+                    centered: true,
+                    closable: !xs,
                 }}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') {
@@ -310,12 +315,15 @@ const AddLoan = () => {
                             backgroundColor: styles.primary,
                             color: 'white',
                         },
+                        loading,
                     },
                     render: (_props, defaultDoms) => {
                         if (applyLoanData.memberId !== 'default') {
                             return [
                                 defaultDoms[0],
                                 <Button
+                                    loading={loading}
+                                    key={'back-to-member'}
                                     type={'primary'}
                                     onClick={handleBackToMemberSelection}
                                 >
@@ -337,10 +345,7 @@ const AddLoan = () => {
             >
                 <div
                     style={{
-                        padding:
-                            applyLoanData.memberId !== 'default'
-                                ? '24px 24px 0 24px'
-                                : 0,
+                        padding: xs ? 0 : '24px 24px 0 24px',
                     }}
                 >
                     <>
@@ -349,7 +354,9 @@ const AddLoan = () => {
                                 padding: 0,
                             }}
                             current={1}
-                            type={'navigation'}
+                            type={xs ? 'default' : 'navigation'}
+                            progressDot={xs}
+                            size={xs ? 'small' : 'default'}
                         >
                             <Steps.Step
                                 status={'finish'}
@@ -374,7 +381,11 @@ const AddLoan = () => {
                                 title={'Fill in details'}
                             />
                         </Steps>
-                        <Divider />
+                        <Divider
+                            style={{
+                                margin: xs ? '0 0 14px' : undefined,
+                            }}
+                        />
                     </>
                     <ProFormText
                         placeholder={applyLoanData.displayName}
@@ -382,8 +393,8 @@ const AddLoan = () => {
                         label="Title"
                     />
 
-                    <Row wrap={false} gutter={[12, 12]}>
-                        <Col>
+                    <Row wrap={false} gutter={[12, 0]}>
+                        <Col span={12}>
                             <ProFormDigit
                                 rules={[
                                     {
@@ -392,17 +403,15 @@ const AddLoan = () => {
                                         message: 'This field is required',
                                     },
                                 ]}
-                                width="sm"
                                 name="amount"
                                 label="Amount"
                                 placeholder="360.50"
                             />
                         </Col>
-                        <Col>
+                        <Col span={12}>
                             <ProFormDigit
                                 name={'interest'}
                                 label={'Interest %'}
-                                width={'sm'}
                                 max={100}
                                 min={1}
                                 disabled={uniformLoanInterest}
@@ -419,28 +428,31 @@ const AddLoan = () => {
                     {/*        </Typography.Text>*/}
                     {/*    }*/}
                     {/*>*/}
-                    <ProForm.Group>
-                        {currentUser.type !== 'staff' && (
-                            <ProFormDatePicker
-                                name={'startDate'}
-                                label={'Application Date'}
-                                fieldProps={{
-                                    format: 'MMMM DD, YYYY',
+                    <Row wrap={false} gutter={[12, 0]}>
+                        <Col span={12}>
+                            {currentUser.type !== 'staff' && (
+                                <ProFormDatePicker
+                                    name={'startDate'}
+                                    label={'Application Date'}
+                                    fieldProps={{
+                                        format: 'DD-MM-YYYY',
+                                    }}
+                                />
+                            )}
+                        </Col>
+                        <Col span={12}>
+                            <ProFormSwitch
+                                formItemProps={{
+                                    labelAlign: 'left',
                                 }}
-                                width={216}
+                                proFieldProps={{}}
+                                name={'loanPenalty'}
+                                label={'Monthly Dues'}
+                                checkedChildren={'Enabled'}
+                                unCheckedChildren={'Disabled'}
                             />
-                        )}
-                        <ProFormSwitch
-                            formItemProps={{
-                                labelAlign: 'left',
-                            }}
-                            proFieldProps={{}}
-                            name={'loanPenalty'}
-                            label={'Monthly Dues'}
-                            checkedChildren={'Enabled'}
-                            unCheckedChildren={'Disabled'}
-                        />
-                    </ProForm.Group>
+                        </Col>
+                    </Row>
                     {/*    <ProFormDigit*/}
                     {/*        name={'termMonths'}*/}
                     {/*        max={12}*/}

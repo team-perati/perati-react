@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 // import { getMembers } from '../../../../redux/members/members.slice'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-components'
 import { shallowEqual } from 'react-redux'
-import { Divider, Form, message, Steps } from 'antd'
+import { Divider, Form, Grid, message, Steps } from 'antd'
 import { SolutionOutlined, UserOutlined } from '@ant-design/icons'
 import { getTeamMembers } from '../../../../redux/team/team.action'
 import { TeamMember } from '../../../../../domain/entities/Team'
@@ -22,7 +22,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
         }),
         shallowEqual
     )
-
+    const { xs } = Grid.useBreakpoint()
     const dispatch = useAppDispatch()
     const [form] = Form.useForm()
 
@@ -63,6 +63,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
 
     useEffect(() => {
         // dispatch(getMembers())
+        if (!activeTeam) return
         dispatch(getTeamMembers(activeTeam))
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
@@ -75,6 +76,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             modalProps={{
                 onCancel: () => onCancel(),
                 okText: 'Next',
+                centered: true,
             }}
             submitter={{
                 submitButtonProps: {
@@ -89,15 +91,17 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
         >
             <div
                 style={{
-                    padding: '24px 24px 0 24px',
+                    padding: xs ? undefined : '24px 24px 0 24px',
                 }}
             >
                 <Steps
                     current={0}
-                    type={'navigation'}
                     style={{
                         padding: 0,
                     }}
+                    type={xs ? 'default' : 'navigation'}
+                    progressDot={xs}
+                    size={xs ? 'small' : 'default'}
                 >
                     <Steps.Step
                         icon={<UserOutlined />}
@@ -110,7 +114,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                         title={'Fill in details'}
                     />
                 </Steps>
-                <Divider />
+                {!xs && <Divider />}
                 <ProFormSelect
                     name={'selectedMember'}
                     options={filteredMembers}

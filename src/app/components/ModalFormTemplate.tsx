@@ -20,6 +20,8 @@ function NewExpense() {
                 modalProps={{
                     onCancel: handleCancel,
                     okText: 'Submit',
+
+                    centered: true,
                 }}
                 onFinish={handleSubmit}
                 onValuesChange={handleFieldChange}

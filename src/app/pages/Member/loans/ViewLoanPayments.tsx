@@ -62,6 +62,7 @@ function ViewLoanPayments() {
             modalProps={{
                 onCancel: handleCancel,
                 okText: 'Submit',
+                centered: true,
             }}
             submitTimeout={2000}
             submitter={false}

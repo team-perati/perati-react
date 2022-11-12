@@ -173,6 +173,7 @@ function UpdateExpense({
             modalProps={{
                 onCancel: onCancel,
                 okText: 'Update',
+                centered: true,
             }}
             onFinish={handleSubmit}
             initialValues={{
