@@ -99,7 +99,7 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         ) => {
             return (
                 <Statistic
-                    value={text * 100}
+                    value={(text * 100).toFixed(1)}
                     suffix={<Typography.Text>%</Typography.Text>}
                     prefixCls={'%'}
                 />
@@ -107,7 +107,7 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         },
     },
     {
-        title: 'Profit',
+        title: 'Gain',
         key: 'dividendByWeightedShare',
         dataIndex: 'dividendByWeightedShare',
         sorter: (a: any, b: any) =>

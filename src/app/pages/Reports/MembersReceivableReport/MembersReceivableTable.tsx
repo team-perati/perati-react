@@ -1,5 +1,5 @@
 import './index.css'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CSVLink } from 'react-csv'
 import { Button, Col, Grid, Input, Row } from 'antd'
 import { FileExcelOutlined } from '@ant-design/icons'
@@ -57,7 +57,7 @@ const Menu = ({ data, columns }: { data: Member[]; columns: any[] }) => {
                         backgroundColor: styles.primary,
                         color: 'white',
                     }}
-                    shape={'round'}
+                    size="large"
                 >
                     Export to Excel
                 </Button>
