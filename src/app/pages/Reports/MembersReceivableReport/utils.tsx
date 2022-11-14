@@ -4,6 +4,11 @@ import { Statistic, Typography } from 'antd'
 import React from 'react'
 export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
     {
+        title: 'Name',
+        dataIndex: 'name',
+        order: 3,
+    },
+    {
         title: 'Net',
         key: 'net',
         dataIndex: 'net',
@@ -33,11 +38,6 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
                 />
             )
         },
-    },
-    {
-        title: 'Name',
-        dataIndex: 'name',
-        order: 3,
     },
     // {
     //     title: 'Contribution',

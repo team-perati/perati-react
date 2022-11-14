@@ -1,22 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { memberLoansColumn } from '../../../Member/loans/utils'
-import {
-    Button,
-    Col,
-    Dropdown,
-    Grid,
-    Input,
-    Menu,
-    message,
-    Modal,
-    Row,
-    Tooltip,
-} from 'antd'
+import { Button, Col, Grid, Input, message, Modal, Row, Tooltip } from 'antd'
 import {
     CreditCardFilled,
     DeleteOutlined,
     EditOutlined,
-    FilterOutlined,
     HistoryOutlined,
     PlusOutlined,
 } from '@ant-design/icons'
@@ -52,7 +40,7 @@ const LoanTable = ({
 }: // onUpdateLoanSuccess,
 LoanTableProps) => {
     const [toSearch, setToSearch] = useState('')
-    const [activeFilter, setActiveFilter] = useState('all')
+    // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<any>(dataSource)
     const [loading, setLoading] = useState(false)
     const { xs } = Grid.useBreakpoint()
@@ -247,21 +235,21 @@ LoanTableProps) => {
         }
     }, [dataSource, toSearch])
 
-    useEffect(() => {
-        if (activeFilter === 'non-member') {
-            setFilteredMembers(
-                dataSource.filter((data) => data.memberId === 'default')
-            )
-        }
-        if (activeFilter === 'member') {
-            setFilteredMembers(
-                dataSource.filter((data) => data.memberId !== 'default')
-            )
-        }
-        if (activeFilter === 'all') {
-            setFilteredMembers(dataSource)
-        }
-    }, [activeFilter, dataSource])
+    // useEffect(() => {
+    //     if (activeFilter === 'non-member') {
+    //         setFilteredMembers(
+    //             dataSource.filter((data) => data.memberId === 'default')
+    //         )
+    //     }
+    //     if (activeFilter === 'member') {
+    //         setFilteredMembers(
+    //             dataSource.filter((data) => data.memberId !== 'default')
+    //         )
+    //     }
+    //     if (activeFilter === 'all') {
+    //         setFilteredMembers(dataSource)
+    //     }
+    // }, [activeFilter, dataSource])
     return (
         <>
             {updateLoanData.show && (
@@ -513,23 +501,24 @@ LoanTableProps) => {
                                     </Button>
                                     {/* </Dropdown> */}
                                 </Col>
+
                                 <Col>
+                                    <Input
+                                        size={'large'}
+                                        value={toSearch}
+                                        onChange={(e) =>
+                                            handleSearch(e.target.value)
+                                        }
+                                        style={{
+                                            width: 400,
+                                        }}
+                                        allowClear
+                                        placeholder={'Please type here'}
+                                        addonBefore={<>Search title</>}
+                                    />
+                                </Col>
+                                {/* <Col>
                                     <Row>
-                                        <Col>
-                                            <Input
-                                                size={'large'}
-                                                value={toSearch}
-                                                onChange={(e) =>
-                                                    handleSearch(e.target.value)
-                                                }
-                                                style={{
-                                                    width: 400,
-                                                }}
-                                                allowClear
-                                                placeholder={'Please enter'}
-                                                addonBefore={<>Search title</>}
-                                            />
-                                        </Col>
                                         <Col>
                                             <Dropdown
                                                 trigger={['hover']}
@@ -572,7 +561,7 @@ LoanTableProps) => {
                                             </Dropdown>
                                         </Col>
                                     </Row>
-                                </Col>
+                                </Col> */}
                             </Row>
                         )
                     }

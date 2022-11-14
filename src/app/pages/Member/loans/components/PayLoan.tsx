@@ -20,9 +20,9 @@ import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 import { calculateInterest } from '../loanHelper'
-import { randomId } from '../../../utils'
+// import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
-// import { payLoan } from '../../../../redux/loans/loans.slice'
+import { payLoan } from '../../../../redux/loans/loans.slice'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -41,6 +41,7 @@ function PayLoan({
 }: PayLoanProp) {
     const [previewAmortization, setPreviewAmortization] = useState(false)
     const [paymentDate, setPaymentDate] = useState(moment().unix())
+    const [loading, setLoading] = useState(false)
     // const handlePreviewAmortization = () => {
     //     setPreviewAmortization(true)
     // }
@@ -127,6 +128,7 @@ function PayLoan({
         })
     }
     const handleSubmit = async (data: any) => {
+        setLoading(true)
         const beginningLoanBalance = memberLoanData.remainingBalance
         let totalInterest = interest + memberLoanData.pendingInterest
         totalInterest = totalInterest || Math.fround(totalInterestPayment)
@@ -159,7 +161,7 @@ function PayLoan({
             creation: creationDate,
             modified: moment().unix(),
             modifiedBy: currentUser.email,
-            id: randomId(10),
+            // id: randomId(10),
             paidPendingInterest: parseFloat(paidPendingInterest.toFixed(2)),
             due: memberLoanData.due,
             pendingInterest: memberLoanData.pendingInterest,
@@ -167,16 +169,21 @@ function PayLoan({
             loanPenalty: memberLoanData.loanPenalty,
             isRemoved: false,
         }
-        // dispatch(
-        //     payLoan({
-        //         loanId: memberLoanData.id as string,
-        //         partnerCode: memberLoanData.partnerCode,
-        //         payment: payload,
-        //     })
-        // )
+        await dispatch(
+            payLoan({
+                loan: {
+                    id: memberLoanData.id as string,
+                    memberId: memberLoanData.memberId,
+                    partnerCode: memberLoanData.partnerCode,
+                    creation: memberLoanData.creation,
+                },
+                payment: payload,
+            })
+        )
         // if (resp) {
         message.success('Payment successfully recorded.')
 
+        setLoading(false)
         // let due = memberLoanData.due
         // if (!memberLoanData.loanPenalty) {
         // due = moment.unix(memberLoanData.due).add(1, 'month').unix()
@@ -253,6 +260,12 @@ function PayLoan({
                     onCancel: handleCancel,
                     okText: 'Submit',
                     centered: true,
+                    okButtonProps: {
+                        loading,
+                    },
+                    cancelButtonProps: {
+                        loading,
+                    },
                 }}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') {

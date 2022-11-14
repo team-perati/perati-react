@@ -27,10 +27,10 @@ import {
 } from 'antd'
 import { getSystemConfig } from '../redux/system.slice'
 // import { payLoan } from '../redux/loans/loans.slice'
-import { Loan, LoanPayment } from '../../domain/entities/Loan'
-import moment from 'moment'
-import { randomId } from '../pages/utils'
-import { isDue } from '../pages/Member/loans/loanHelper'
+// import { Loan, LoanPayment } from '../../domain/entities/Loan'
+// import moment from 'moment'
+// import { randomId } from '../pages/utils'
+// import { isDue } from '../pages/Member/loans/loanHelper'
 import CreateTeamModal from '../pages/My/MyTeam/CreateTeamModal'
 import ProtectedHeaderTitle from './components/ProtectedHeaderTitle'
 import { getMyTeams, getTeamMemberPermission } from '../redux/team/team.action'
@@ -116,48 +116,48 @@ function ProtectedRoute() {
     //     a.click()
     // }
 
-    const handleLoanPenalties = () => {
-        loans.forEach((ln: Loan) => {
-            if (!ln.loanPenalty) return
-            if (!isDue(ln.due)) return
-            const loan = {
-                ...ln,
-            }
-            if (loan.payback === 'monthly') {
-                // while (isDue(date)) {
-                const latestPay = loan.payments[loan.payments.length - 1]
-                if (latestPay) {
-                    // const newDue = moment.unix(loan.due).add(1, 'month').unix()
-                    const interestRate = loan.interest / 100
-                    const penalty = interestRate * latestPay.endingBalance
-                    const newPay: LoanPayment = {
-                        endingBalance: latestPay.endingBalance,
-                        beginningBalance: latestPay.endingBalance,
-                        principal: 0,
-                        interest: penalty,
-                        amountPaid: 0,
-                        creation: loan.due,
-                        modified: moment().unix(),
-                        modifiedBy: 'system',
-                        id: randomId(10),
-                        paidPendingInterest: 0,
-                        due: loan.due,
-                        pendingInterest: loan.pendingInterest,
-                        currentInterest: loan.pendingInterest + penalty,
-                        loanPenalty: loan.loanPenalty,
-                        isRemoved: false,
-                    }
+    // const handleLoanPenalties = () => {
+    //     loans.forEach((ln: Loan) => {
+    //         if (!ln.loanPenalty) return
+    //         if (!isDue(ln.due)) return
+    //         const loan = {
+    //             ...ln,
+    //         }
+    //         if (loan.payback === 'monthly') {
+    //             // while (isDue(date)) {
+    //             const latestPay = loan.payments[loan.payments.length - 1]
+    //             if (latestPay) {
+    //                 // const newDue = moment.unix(loan.due).add(1, 'month').unix()
+    //                 const interestRate = loan.interest / 100
+    //                 const penalty = interestRate * latestPay.endingBalance
+    //                 const newPay: LoanPayment = {
+    //                     endingBalance: latestPay.endingBalance,
+    //                     beginningBalance: latestPay.endingBalance,
+    //                     principal: 0,
+    //                     interest: penalty,
+    //                     amountPaid: 0,
+    //                     creation: loan.due,
+    //                     modified: moment().unix(),
+    //                     modifiedBy: 'system',
+    //                     id: randomId(10),
+    //                     paidPendingInterest: 0,
+    //                     due: loan.due,
+    //                     pendingInterest: loan.pendingInterest,
+    //                     currentInterest: loan.pendingInterest + penalty,
+    //                     loanPenalty: loan.loanPenalty,
+    //                     isRemoved: false,
+    //                 }
 
-                    // dispatch(
-                    //     payLoan({
-                    //         loanId: loan.id,
-                    //         payment: newPay,
-                    //     })
-                    // )
-                }
-            }
-        })
-    }
+    //                 // dispatch(
+    //                 //     payLoan({
+    //                 //         loanId: loan.id,
+    //                 //         payment: newPay,
+    //                 //     })
+    //                 // )
+    //             }
+    //         }
+    //     })
+    // }
 
     const handleNavigate = (path: string) => {
         if (location.pathname.includes(path) && path !== '/') return
@@ -168,7 +168,7 @@ function ProtectedRoute() {
     }
 
     useEffect(() => {
-        handleLoanPenalties()
+        // handleLoanPenalties()
         const time = setTimeout(() => {
             dispatch(getSystemConfig())
         }, 1000)
@@ -180,8 +180,9 @@ function ProtectedRoute() {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
         dispatch(isLoggedIn()).then((resp: any) => {
+            const search = location.search || ''
             if (resp.error && resp.error.message === 'Rejected') {
-                navigate('/')
+                navigate(`/${search}`)
             }
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps

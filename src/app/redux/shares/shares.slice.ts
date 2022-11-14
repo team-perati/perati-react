@@ -52,13 +52,13 @@ export const getAllMemberShare = createAsyncThunk(
     }
 )
 
-export const getMemberShare = async (payload: {
-    memberId: string
-    partnerCode: string
-}) => {
-    const shareService = new ShareService(localImpl)
-    return await shareService.GetMemberShares(payload)
-}
+export const getTeamShares = createAsyncThunk(
+    'shares/getAllMemberShare',
+    async (partnerCode: string) => {
+        const shareService = new ShareService(localImpl)
+        return await shareService.getTeamShares(partnerCode)
+    }
+)
 
 export const getShare = async (shareId: string) => {
     const shareService = new ShareService(localImpl)

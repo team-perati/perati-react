@@ -51,6 +51,18 @@ export const getTeamMemberPermission = createAsyncThunk(
     }
 )
 
+export const updateTeam = createAsyncThunk(
+    'team/updateTeam',
+    async (
+        payload: Partial<Team> & {
+            id: string
+        }
+    ) => {
+        const teamService = new TeamService(localImpl)
+        return await teamService.updateTeam(payload)
+    }
+)
+
 export const addTeamMember = async (
     payload: TeamMember,
     partnerCode: string
@@ -78,6 +90,14 @@ export const updateTeamMember = async (
 }
 
 export const getTeamMember = async (payload: {
+    partnerCode: string
+    memberId: string
+}) => {
+    const teamService = new TeamService(localImpl)
+    return await teamService.getTeamMember(payload)
+}
+
+export const addTeamExpense = async (payload: {
     partnerCode: string
     memberId: string
 }) => {

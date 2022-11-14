@@ -1,4 +1,4 @@
-import { Loan, LoanPayment } from '../entities/Loan'
+import { Loan, LoanPayment, LoanPaymentProps } from '../entities/Loan'
 import { LoanFirebaseRepository } from '../repositories/loan.repository'
 // import moment from "moment";
 
@@ -50,6 +50,10 @@ export class LoanService {
         return await this.LoanRepo.RemoveLoan(id)
     }
 
+    async getLoanPayments(loanId: string) {
+        return await this.LoanRepo.getLoanPayments(loanId)
+    }
+
     async GetLoan(id: string) {
         return await this.LoanRepo.GetLoan(id)
         // if (!loan) return
@@ -82,17 +86,24 @@ export class LoanService {
         // })
     }
 
-    // async AddLoanPayment(
-    //     id: string,
-    //     partnerCode: string,
-    //     payload: LoanPayment
-    // ) {
-    //     return await this.LoanRepo.AddLoanPayment(id, partnerCode, payload)
-    // }
+    async AddLoanPayment(
+        loan: LoanPaymentProps & {
+            id: string
+        },
+        payload: LoanPayment
+    ) {
+        return await this.LoanRepo.AddLoanPayment(loan, payload)
+    }
 
-    // RemovePayment(loanId: string, paymentId: string): Loan | undefined {
-    //     return this.LoanRepo.RemovePayment(loanId, paymentId)
-    // }
+    async RemovePayment(
+        loan: LoanPaymentProps & {
+            id: string
+        },
+        payment: LoanPayment
+        // prevPayment: LoanPayment
+    ) {
+        return await this.LoanRepo.RemovePayment(loan, payment)
+    }
 
     // UpdateLoanPayment(
     //     id: string,

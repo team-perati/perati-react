@@ -3,7 +3,7 @@ import { Form, message } from 'antd'
 import {
     ModalForm,
     ProForm,
-    ProFormDatePicker,
+    ProFormDateTimePicker,
     ProFormDigit,
     ProFormSelect,
 } from '@ant-design/pro-components'
@@ -16,6 +16,7 @@ import {
 } from '../../../redux/shares/shares.slice'
 import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
+import { getTeamMembers } from '../../../redux/team/team.action'
 
 function AddShare() {
     const dispatch = useAppDispatch()
@@ -87,6 +88,12 @@ function AddShare() {
 
         setFilteredMembers(newMembers)
     }, [members])
+
+    useEffect(() => {
+        if (!activeTeam) return
+        dispatch(getTeamMembers(activeTeam))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
     // useEffect(() => {
     //     if (showAddShare) {
     //         const shares = getMemberShare(addData.id)
@@ -100,6 +107,7 @@ function AddShare() {
 
     return (
         <ModalForm<Share>
+            title={'Add share'}
             form={form}
             // title={
             //     <>
@@ -148,15 +156,23 @@ function AddShare() {
             <ProFormSelect
                 name={'memberId'}
                 options={filteredMembers}
-                label={'Member Name'}
+                label={'Name of member'}
                 showSearch
                 placeholder={"Please enter member's name"}
                 rules={[
                     {
                         required: true,
                         type: 'string',
-                        message:
-                            'Member not found. Select a member in the list.',
+                        message: (
+                            <div>
+                                Name can't be blank.
+                                <div>
+                                    Select a member in the list, or invite a
+                                    member in your team.
+                                </div>
+                                <br />
+                            </div>
+                        ),
                     },
                 ]}
                 fieldProps={{
@@ -188,12 +204,12 @@ function AddShare() {
                         },
                     }}
                 />
-                <ProFormDatePicker
+                <ProFormDateTimePicker
                     name={'creation'}
                     label={'Date added'}
                     width={'sm'}
                     // @ts-ignore
-                    format={'MMM D, YYYY'}
+                    format={'MMMM D, YYYY'}
                     rules={[
                         {
                             required: true,

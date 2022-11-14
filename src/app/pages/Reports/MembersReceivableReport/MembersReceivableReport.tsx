@@ -1,6 +1,6 @@
 import './index.css'
 import React, { useEffect, useState } from 'react'
-import { Statistic } from 'antd'
+import { Col, Grid, Row, Statistic } from 'antd'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 // import { Member } from '../../../../domain/entities/Member'
 import MembersReceivableTable from './MembersReceivableTable'
@@ -9,16 +9,12 @@ import { shallowEqual } from 'react-redux'
 import { ProCard } from '@ant-design/pro-components'
 import { keyValueDates } from './utils'
 // import moment from 'moment'
-import {
-    Expense,
-    SystemSettings,
-} from '../../../../domain/entities/SystemSettings'
+import { Expense } from '../../../../domain/entities/SystemSettings'
 // import YearSelection from './components/YearSelection'
-import { Member } from '../../../../domain/entities/Member'
 import YearSelection from './components/YearSelection'
 import { getTeamMembers } from '../../../redux/team/team.action'
+import { Team, TeamMember } from '../../../../domain/entities/Team'
 
-const { Divider } = ProCard
 export const maintenancePercentage = 0.1
 interface MonthObjProp {
     sharesArray: any
@@ -67,7 +63,6 @@ function MemberReceivableReport() {
         // loans,
         // loansReady,
         // sharesReady,
-        membersReady,
         shareDividendFrequency,
         deductionFrequency,
         deductionFormula,
@@ -76,24 +71,23 @@ function MemberReceivableReport() {
         activeTeam,
     } = useAppSelector(
         (state) => ({
-            members: state.members.members.filter(
-                (member) => member.id !== 'default'
-            ),
-            expenses: state.systemConfig.expenses,
-            loans: state.loans.loans,
-            loansReady: state.loans.ready,
-            sharesReady: state.shares.ready,
-            membersReady: state.members.ready,
+            members: state.team.currentTeamMembers,
+            // expenses: state.systemConfig.expenses,
+            // loans: state.loans.loans,
+            // loansReady: state.loans.ready,
+            // sharesReady: state.shares.ready,
+            // membersReady: state.members.ready,
             shareDividendFrequency: state.systemConfig.shareDividendFrequency,
             deductionFrequency: state.systemConfig.deductionFrequency,
             deductionFormula: state.systemConfig.deductionFormula,
-            systemData: state.systemConfig,
+            systemData: state.team.selectedTeamData,
             currentYear: state.systemConfig.currentYear,
             activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
     // const [currentYear, setCurrentYear] = useState(moment().format('YYYY'))
+    const { xs } = Grid.useBreakpoint()
     const [currentMonth] = useState(12)
     // const [totalIncome, setTotalIncome] = useState(0)
     // const [values, setValues] = useState<MonthsObjProp>(obj)
@@ -127,7 +121,7 @@ function MemberReceivableReport() {
     // }
 
     useEffect(() => {
-        if (!membersReady) return
+        // if (!membersReady) return
         const annualData: MemberReceivableReportSummary = {
             totalExpenses: 0,
             totalShares: 0,
@@ -138,7 +132,7 @@ function MemberReceivableReport() {
             totalPrincipalPaid: 0,
             overallLoan: 0,
         }
-        const sysData: SystemSettings = systemData
+        const sysData: Team = systemData
         if (
             sysData.memberShares[currentYear] &&
             sysData.memberShares[currentYear]['Annual']
@@ -208,7 +202,7 @@ function MemberReceivableReport() {
         // )
         setCurrentData(annualData)
         const memberPayable: MemberReceivable[] = []
-        members.forEach((member: Member) => {
+        members.forEach((member: TeamMember) => {
             if (!member.weightedMemberShare[currentYear]) {
                 return
             }
@@ -248,7 +242,7 @@ function MemberReceivableReport() {
             )
             memberPayable.push({
                 id: member.id,
-                name: member.name,
+                name: member.displayName as string,
                 weightedContributions: annualWeightedAverage,
                 contributions: member.memberShare[currentYear]['Annual'],
                 percentage,
@@ -264,7 +258,7 @@ function MemberReceivableReport() {
         })
         setMembersReceivableBreakdown(memberPayable)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [membersReady, currentYear, deductionFrequency, deductionFormula])
+    }, [members, currentYear, deductionFrequency, deductionFormula])
     // console.log(totalIncome)
     // useEffect(() => {
     //     if (!sharesReady && !loansReady) return
@@ -647,47 +641,107 @@ function MemberReceivableReport() {
     return (
         <div className="page-layout">
             <YearSelection />
-            <ProCard.Group direction={'row'} bordered>
-                <ProCard>
-                    <Statistic
-                        title="Income"
-                        value={currentData.totalIncome}
-                        prefix="+₱"
-                        precision={2}
-                        valueStyle={{ color: '#3f8600' }}
-                    />
-                </ProCard>
-                <Divider type={'vertical'} />
-
-                <ProCard>
-                    <Statistic
-                        title="Contribution"
-                        value={currentData.totalShares}
-                        prefix="₱"
-                        precision={2}
-                    />
-                </ProCard>
-                <Divider type={'vertical'} />
-                <ProCard>
-                    <Statistic
-                        title="Weighted Contribution"
-                        value={currentData.totalWeightedShares}
-                        prefix="₱"
-                        precision={2}
-                    />
-                </ProCard>
-                <Divider type={'vertical'} />
-                <ProCard>
-                    <Statistic
-                        title="Expenses"
-                        value={currentData.totalExpenses}
-                        valueStyle={{ color: '#cf1322' }}
-                        prefix="-₱"
-                        precision={2}
-                    />
-                </ProCard>
-            </ProCard.Group>
-
+            <Row justify={xs ? 'start' : 'space-evenly'}>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bordered
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Income"
+                            value={currentData.totalIncome}
+                            prefix="+₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                                color: '#3f8600',
+                            }}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bordered
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Contribution"
+                            value={currentData.totalShares}
+                            prefix="₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bordered
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Weighted Contribution"
+                            value={currentData.totalWeightedShares}
+                            prefix="₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bordered
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Expenses"
+                            value={currentData.totalExpenses}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                                color: '#cf1322',
+                            }}
+                            prefix="-₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+            </Row>
+            <br />
             <MembersReceivableTable
                 currentMonth={keyValueDates[currentMonth].label}
                 data={membersReceivableBreakdown}

@@ -1,6 +1,6 @@
 import '../index.css'
 import React, { useState } from 'react'
-import { Button, Col, Dropdown, Row, Typography } from 'antd'
+import { Button, Col, Dropdown, Grid, Row, Typography } from 'antd'
 import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 import { ProFormDatePicker } from '@ant-design/pro-components'
@@ -27,6 +27,7 @@ const iconStyle: React.CSSProperties = {
 // }
 function YearSelection() {
     const dispatch = useAppDispatch()
+    const { xs } = Grid.useBreakpoint()
     const { styles, currentYear } = useAppSelector(
         (state) => ({
             styles: state.styles,
@@ -59,7 +60,7 @@ function YearSelection() {
             justify={'center'}
             style={{
                 background: styles.primary,
-                marginBottom: 16,
+                marginBottom: xs ? 0 : 16,
             }}
         >
             <Col>

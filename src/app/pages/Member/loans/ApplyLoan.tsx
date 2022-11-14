@@ -12,7 +12,6 @@ import {
 } from 'antd'
 import {
     ModalForm,
-    ProForm,
     ProFormDatePicker,
     ProFormDigit,
     ProFormSwitch,
@@ -26,7 +25,6 @@ import { Loan, LoanProps } from '../../../../domain/entities/Loan'
 import moment from 'moment'
 import { addLoan, updateLoanState } from '../../../redux/loans/loans.slice'
 import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
-import { randomId } from '../../utils'
 import { calculateMonthlyPayment } from './loanHelper'
 import { SolutionOutlined } from '@ant-design/icons'
 
@@ -80,7 +78,7 @@ const AddLoan = () => {
         setLoading(true)
         const creationDate =
             currentUser.type !== 'staff'
-                ? moment(datum.startDate).unix()
+                ? moment(datum.startDate, 'DD-MM-YYYY').unix()
                 : moment().unix()
         const interestRate = datum.interest / 100
         const interestToPay = interestRate * datum.amount
@@ -96,7 +94,7 @@ const AddLoan = () => {
                           principal: 0,
                           endingBalance: datum.amount,
                           amountPaid: interestToPay,
-                          id: randomId(10),
+                          //   id: randomId(10),
                           creation: creationDate,
                           modified: moment().unix(),
                           modifiedBy: 'automated',
@@ -428,6 +426,28 @@ const AddLoan = () => {
                     {/*        </Typography.Text>*/}
                     {/*    }*/}
                     {/*>*/}
+                    {/* <ProForm.Group direction="horizontal">
+                        {currentUser.type !== 'staff' && (
+                            <ProFormDatePicker
+                                name={'startDate'}
+                                label={'Application Date'}
+                                fieldProps={{
+                                    format: 'MMMM DD, YYYY',
+                                }}
+                                width={216}
+                            />
+                        )}
+                        <ProFormSwitch
+                            formItemProps={{
+                                labelAlign: 'left',
+                            }}
+                            proFieldProps={{}}
+                            name={'loanPenalty'}
+                            label={'Monthly Dues'}
+                            checkedChildren={'Enabled'}
+                            unCheckedChildren={'Disabled'}
+                        />
+                    </ProForm.Group> */}
                     <Row wrap={false} gutter={[12, 0]}>
                         <Col span={12}>
                             {currentUser.type !== 'staff' && (

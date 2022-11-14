@@ -51,7 +51,8 @@ const PublicRoute = () => {
     }, [errMessage])
     useEffect(() => {
         if (!loggedIn) {
-            navigate('/login')
+            const search = location.search || ''
+            navigate(`/login${search}`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn])

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Col, message, Row, Switch } from 'antd'
 import {
     FooterDescription,
@@ -9,13 +9,15 @@ import {
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import { updateSystemConfig } from '../../../redux/system.slice'
+import { updateTeam } from '../../../redux/team/team.action'
 
 function LoanPenalty() {
     const dispatch = useAppDispatch()
-    const { user, loanPenalty } = useAppSelector(
+    const { loanPenalty, currentTeamPermission, activeTeam } = useAppSelector(
         (state) => ({
-            user: state.auth.user,
-            loanPenalty: state.systemConfig.loanPenalty,
+            loanPenalty: state.team.selectedTeamData.loanPenalty,
+            currentTeamPermission: state.team.currentTeamPermission,
+            activeTeam: state.auth.user.activeTeam,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
         shallowEqual
@@ -23,10 +25,16 @@ function LoanPenalty() {
 
     const [value, setValue] = useState(loanPenalty)
 
-    const handleSwitchLoanPenalty = (val: boolean) => {
+    const handleSwitchLoanPenalty = async (val: boolean) => {
+        await dispatch(
+            updateTeam({
+                loanPenalty: val,
+                id: activeTeam,
+            })
+        )
+
         dispatch(
             updateSystemConfig({
-                loanPenalty: val,
                 notice: {
                     type: 'info',
                     description:
@@ -76,7 +84,12 @@ function LoanPenalty() {
                         <Row>
                             <Col span={24}>
                                 <Switch
-                                    disabled={user.type !== 'superadmin'}
+                                    disabled={
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
+                                    }
                                     checked={value}
                                     checkedChildren={'Enabled'}
                                     unCheckedChildren={'Disabled'}

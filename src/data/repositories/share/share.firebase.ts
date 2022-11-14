@@ -2,6 +2,7 @@ import { message } from 'antd'
 import {
     addDoc,
     collection,
+    deleteDoc,
     doc,
     getDoc,
     getDocs,
@@ -64,12 +65,10 @@ export class ShareFirebaseImplementation
             return false
         }
     }
-    async GetMemberShares(payload: { memberId: string; partnerCode: string }) {
-        const { memberId, partnerCode } = payload
+    async getTeamShares(partnerCode: string) {
         const ref = collection(db, SHARES_REPOSITORY)
         const q = query(
             ref,
-            where('memberId', '==', memberId),
             where('partnerCode', '==', partnerCode),
             where('isRemoved', '==', false)
         )
@@ -103,12 +102,14 @@ export class ShareFirebaseImplementation
         // }
         // return undefined
         const { id } = payload
-        await updateDoc(doc(db, SHARES_REPOSITORY, id), {
-            isRemoved: true,
-            modified: moment().unix(),
-            modifiedBy: auth.currentUser?.uid,
-        })
+        const ref = doc(db, SHARES_REPOSITORY, id)
+        // await updateDoc(doc(db, SHARES_REPOSITORY, id), {
+        //     isRemoved: true,
+        //     modified: moment().unix(),
+        //     modifiedBy: auth.currentUser?.uid,
+        // })
         await this.calculateMemberShare(payload, true)
+        await deleteDoc(ref)
         return id
     }
     async UpdateShare(payload: Share, prevShare: CalculateShare) {

@@ -1,10 +1,10 @@
 import { Col, Row } from 'antd'
 import MemberList from './MemberList'
 import { Outlet } from 'react-router-dom'
-import AddShare from './Shares/AddShare'
+// import AddShare from './Shares/AddShare'
 import MemberSharesBreakdown from './Shares/MemberSharesBreakdown'
 // import ApplyLoan from './loans/ApplyLoan'
-import ViewLoanPayments from './loans/ViewLoanPayments'
+// import ViewLoanPayments from './loans/ViewLoanPayments'
 
 function MembersContainer() {
     return (
@@ -14,7 +14,7 @@ function MembersContainer() {
                     <MemberSharesBreakdown />
                     {/* <AddShare /> */}
                     {/* <ApplyLoan /> */}
-                    <ViewLoanPayments />
+                    {/* <ViewLoanPayments /> */}
                     <Row>
                         <Col span={24}>
                             <MemberList />

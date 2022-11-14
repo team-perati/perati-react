@@ -4,22 +4,29 @@ import { SettingsDescription, SettingsTitle } from './template'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import { updateSystemConfig } from '../../../redux/system.slice'
+import { updateTeam } from '../../../redux/team/team.action'
 
 function DeductionCalculation() {
     const dispatch = useAppDispatch()
 
-    const { user, deductionFrequency, deductionFormula, styles } =
-        useAppSelector(
-            (state) => ({
-                user: state.auth.user,
-                deductionFrequency: state.systemConfig.deductionFrequency,
-                deductionFormula: state.systemConfig.deductionFormula,
-                uniformLoanInterest: state.systemConfig.uniformLoanInterest,
-                notice: state.systemConfig.notice,
-                styles: state.styles,
-            }),
-            shallowEqual
-        )
+    const {
+        currentTeamPermission,
+        deductionFrequency,
+        deductionFormula,
+        styles,
+        activeTeam,
+    } = useAppSelector(
+        (state) => ({
+            deductionFrequency: state.team.selectedTeamData.deductionFrequency,
+            deductionFormula: state.team.selectedTeamData.deductionFormula,
+            uniformLoanInterest:
+                state.team.selectedTeamData.uniformLoanInterest,
+            styles: state.styles,
+            currentTeamPermission: state.team.currentTeamPermission,
+            activeTeam: state.auth.user.activeTeam,
+        }),
+        shallowEqual
+    )
     const [value, setValue] = useState({
         deductionFrequency,
         deductionFormula,
@@ -34,9 +41,14 @@ function DeductionCalculation() {
 
     const handleSaveDeductionFreq = () => {
         dispatch(
-            updateSystemConfig({
+            updateTeam({
                 deductionFrequency: value.deductionFrequency,
                 deductionFormula: value.deductionFormula,
+                id: activeTeam,
+            })
+        )
+        dispatch(
+            updateSystemConfig({
                 notice: {
                     type: 'info',
                     description:
@@ -71,7 +83,10 @@ function DeductionCalculation() {
                                     <Col span={24}>
                                         <Select
                                             disabled={
-                                                user.type !== 'superadmin'
+                                                currentTeamPermission.role ===
+                                                    'viewer' ||
+                                                currentTeamPermission.status !==
+                                                    'accepted'
                                             }
                                             value={value.deductionFormula}
                                             style={{
@@ -113,7 +128,10 @@ function DeductionCalculation() {
                                         <Select
                                             value={value.deductionFrequency}
                                             disabled={
-                                                user.type !== 'superadmin'
+                                                currentTeamPermission.role ===
+                                                    'viewer' ||
+                                                currentTeamPermission.status !==
+                                                    'accepted'
                                             }
                                             style={{
                                                 width: 200,
@@ -163,7 +181,8 @@ function DeductionCalculation() {
                         {/*</Row>*/}
                     </Col>
                     <Col>
-                        {user.type !== 'superadmin' ||
+                        {currentTeamPermission.role === 'viewer' ||
+                        currentTeamPermission.status !== 'accepted' ||
                         value.deductionFrequency === deductionFrequency ? (
                             <Button disabled>Save</Button>
                         ) : (

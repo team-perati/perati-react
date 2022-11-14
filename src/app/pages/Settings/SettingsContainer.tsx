@@ -16,6 +16,7 @@ function SettingsContainer() {
         }),
         shallowEqual
     )
+
     const dispatch = useAppDispatch()
     // const form: React.MutableRefObject<ProFormInstance<any>> =
     //     useRef<ProFormInstance<any>>()
@@ -51,14 +52,14 @@ function SettingsContainer() {
             )}
             {notice.show && <br />}
             <LoanInterest />
+            <br />
+            <LoanPenalty />
             {/*<br />*/}
             {/*<LoanCompound />*/}
             {/*<br />*/}
             {/*<DividendCalculation />*/}
             <br />
             <DeductionCalculation />
-            <br />
-            <LoanPenalty />
         </div>
     )
 }

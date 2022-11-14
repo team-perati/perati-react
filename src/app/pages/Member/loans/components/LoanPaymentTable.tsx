@@ -1,35 +1,27 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { loanPayments } from '../utils'
-import { Button, message, Modal, Tooltip } from 'antd'
+import { Button, Modal, Tooltip } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import UpdateLoanPayment, { MemberLoanData } from './UpdateLoanPayment'
-import // getAllMemberLoans,
-// removeLoanPayment,
-'../../../../redux/loans/loans.slice'
-import { useAppDispatch, useAppSelector } from '../../../../store'
+import { useAppDispatch } from '../../../../store'
 import Table from '../../../../components/Table'
-import { getSystemConfig } from '../../../../redux/system.slice'
-import { shallowEqual } from 'react-redux'
+import { removeLoanPayment } from '../../../../redux/loans/loans.slice'
 
 function LoanPaymentTable({
     data,
     loanData,
     handleCancel,
-    onSuccess,
+    onRemove,
 }: {
     data: LoanPayment[]
     loanData: Loan
     handleCancel: () => void
-    onSuccess: () => void
+    onRemove: (id: string) => void
 }) {
     const dispatch = useAppDispatch()
-    const activeTeam = useAppSelector(
-        (state) => state.auth.user.activeTeam,
-        shallowEqual
-    )
     const newPayments = [...data]
-    const [payments, setPayments] = useState(data)
+
     const prevPayment = newPayments.pop()
     const newData: MemberLoanData = {
         ...loanData,
@@ -41,31 +33,25 @@ function LoanPaymentTable({
         show: false,
     })
 
-    const getSystemData = () => {
-        dispatch(getSystemConfig())
-    }
     const handleEditLoanPayment = (row: LoanPayment) => {
         setPayLoanData({
             ...row,
             show: true,
         })
     }
-    const handleDeleteLoanPayment = (row: LoanPayment) => {
-        // dispatch(
-        //     removeLoanPayment({
-        //         loanId: loanData.id,
-        //         paymentId: row.id,
-        //     })
-        // )
-        const payments = [...loanData.payments]
-        const idx = payments.findIndex((payment) => payment.id === row.id)
-        if (idx >= 0) {
-            payments.splice(idx, 1)
-            setPayments(payments)
-            message.success('Successfully removed loan payment')
-            getSystemData()
-        }
-        // }
+    const handleDeleteLoanPayment = async (row: LoanPayment) => {
+        await dispatch(
+            removeLoanPayment({
+                loan: {
+                    id: loanData.id as string,
+                    partnerCode: loanData.partnerCode,
+                    creation: loanData.creation,
+                    memberId: loanData.memberId,
+                },
+                payment: row,
+            })
+        )
+        onRemove(row.id as string)
     }
     const handleCloseEditLoan = () => {
         setPayLoanData({
@@ -75,13 +61,9 @@ function LoanPaymentTable({
 
     const handlePaySuccess = () => {
         // dispatch(getAllMemberLoans(activeTeam))
-        onSuccess()
+        // onSuccess()
         handleCancel()
     }
-
-    useEffect(() => {
-        setPayments(data)
-    }, [data])
 
     return (
         <>
@@ -93,7 +75,7 @@ function LoanPaymentTable({
                 />
             )}
             <Table
-                dataSource={payments}
+                dataSource={data}
                 columns={[
                     ...loanPayments,
                     {
@@ -104,8 +86,7 @@ function LoanPaymentTable({
                         render: (_, row, idx) => {
                             if (
                                 row.modifiedBy === 'system' ||
-                                row.modifiedBy === 'automated' ||
-                                idx !== data.length - 1
+                                row.modifiedBy === 'automated'
                             )
                                 return null
                             //     return [

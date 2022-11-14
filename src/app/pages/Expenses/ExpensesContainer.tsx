@@ -2,7 +2,16 @@ import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { ProCard } from '@ant-design/pro-components'
-import { Button, Col, message, Modal, Row, Statistic, Tooltip } from 'antd'
+import {
+    Button,
+    Col,
+    Grid,
+    message,
+    Modal,
+    Row,
+    Statistic,
+    Tooltip,
+} from 'antd'
 import {
     DeleteOutlined,
     DollarCircleFilled,
@@ -111,6 +120,7 @@ function ExpensesContainer() {
     useEffect(() => {
         // dispatch(getSystemConfig())
     }, [])
+    const { xs } = Grid.useBreakpoint()
 
     return (
         <div className="page-layout">
@@ -123,22 +133,27 @@ function ExpensesContainer() {
                 />
             )}
             <YearSelection />
+            {xs && <br />}
             <ProCard.Group direction={'row'}>
                 <ProCard
                     hoverable
                     bordered
-                    style={{ cursor: 'pointer' }}
+                    style={{
+                        maxHeight: 100,
+                        cursor: 'pointer',
+                    }}
                     bodyStyle={{
+                        maxHeight: 100,
                         padding: 16,
                     }}
                     onClick={handleNewExpense}
-                    colSpan={'200px'}
+                    colSpan={xs ? 100 : '200px'}
                 >
                     <Row justify={'center'} align={'middle'}>
                         <Col>
                             <DollarCircleFilled
                                 style={{
-                                    fontSize: 28,
+                                    fontSize: xs ? 16 : 28,
                                     color: styles.primary,
                                 }}
                             />
@@ -149,7 +164,7 @@ function ExpensesContainer() {
                             <Button
                                 style={{
                                     color: styles.primary,
-                                    fontSize: 24,
+                                    fontSize: xs ? 16 : 20,
                                     padding: 0,
                                 }}
                                 type={'text'}
@@ -162,68 +177,86 @@ function ExpensesContainer() {
                 </ProCard>
                 <ProCard.Divider type={'vertical'} />
                 <ProCard
-                    colSpan={'200px'}
+                    colSpan={xs ? 100 : '200px'}
                     bordered
-                    style={{ maxHeight: 100, cursor: 'unset' }}
+                    style={{
+                        maxHeight: 100,
+                        cursor: 'unset',
+                        textAlign: 'center',
+                    }}
+                    bodyStyle={{
+                        padding: 16,
+                        maxHeight: 100,
+                    }}
                 >
                     <Statistic
                         title="Total Expenses"
                         value={yearlyExpenses}
                         prefix="₱"
                         precision={2}
+                        valueStyle={{
+                            fontSize: xs ? 16 : undefined,
+                        }}
                     />
                 </ProCard>
             </ProCard.Group>
             <div style={{ height: '20px' }} />
-            <Table
-                dataSource={yearlyExpense}
-                columns={[
-                    ...expensesColumns,
-                    {
-                        title: 'Actions',
-                        key: 'option',
-                        valueType: 'option',
-                        render: (_, row, _index) => {
-                            return [
-                                <Tooltip
-                                    title={'Update expense details'}
-                                    key={'eduiit-je'}
-                                >
-                                    <Button
-                                        type="link"
-                                        onClick={() => handleEditExpense(row)}
-                                    >
-                                        <EditOutlined />
-                                    </Button>
-                                </Tooltip>,
 
-                                <Tooltip
-                                    title={'Delete expense'}
-                                    key={'delete-expense'}
-                                    placement={'top'}
-                                >
-                                    <DeleteOutlined
-                                        onClick={() => {
-                                            Modal.confirm({
-                                                onOk: () =>
-                                                    handleDeleteExpense(row),
-                                                title: 'Delete expense',
-                                                centered: true,
-                                                autoFocusButton: 'cancel',
-                                            })
-                                        }}
-                                        style={{
-                                            color: 'red',
-                                            cursor: 'pointer',
-                                        }}
-                                    />
-                                </Tooltip>,
-                            ]
+            <div style={{ overflow: 'auto' }}>
+                <Table
+                    dataSource={yearlyExpense}
+                    columns={[
+                        ...expensesColumns,
+                        {
+                            title: 'Actions',
+                            key: 'option',
+                            valueType: 'option',
+                            render: (_, row, _index) => {
+                                return [
+                                    <Tooltip
+                                        title={'Update expense details'}
+                                        key={'eduiit-je'}
+                                    >
+                                        <Button
+                                            type="link"
+                                            onClick={() =>
+                                                handleEditExpense(row)
+                                            }
+                                        >
+                                            <EditOutlined />
+                                        </Button>
+                                    </Tooltip>,
+
+                                    <Tooltip
+                                        title={'Delete expense'}
+                                        key={'delete-expense'}
+                                        placement={'top'}
+                                    >
+                                        <DeleteOutlined
+                                            onClick={() => {
+                                                Modal.confirm({
+                                                    onOk: () =>
+                                                        handleDeleteExpense(
+                                                            row
+                                                        ),
+                                                    title: 'Delete expense',
+                                                    centered: true,
+                                                    autoFocusButton: 'cancel',
+                                                })
+                                            }}
+                                            style={{
+                                                color: 'red',
+                                                cursor: 'pointer',
+                                            }}
+                                        />
+                                    </Tooltip>,
+                                ]
+                            },
                         },
-                    },
-                ]}
-                toolBarRender={false}
-            />
+                    ]}
+                    toolBarRender={false}
+                />
+            </div>
         </div>
     )
 }

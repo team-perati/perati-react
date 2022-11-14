@@ -1,4 +1,4 @@
-import { Loan, LoanPayment } from '../entities/Loan'
+import { Loan, LoanPayment, LoanPaymentProps } from '../entities/Loan'
 
 export interface LoanRepository {
     AddLoan(payload: Loan): Loan
@@ -32,18 +32,44 @@ export interface LoanFirebaseRepository {
     RemoveLoan(id: string): Promise<string | false>
     GetLoan(id: string): Promise<Loan>
     calculateMemberLoan(payload: Loan, remove?: boolean): Promise<boolean>
-    // AddLoanPayment(
-    //     id: string,
-    //     partnerCode: string,
-    //     payload: LoanPayment
-    // ): Promise<LoanPayment | false>
+    AddLoanPayment(
+        loan: LoanPaymentProps & {
+            id: string
+        },
+        payload: LoanPayment
+    ): Promise<
+        | {
+              totalInterestPaid: number
+              totalPrincipalPaid: number
+              remainingBalance: number
+              pendingInterest: number
+              id: string
+          }
+        | false
+    >
     // UpdateLoanPayment(
     //     id: string,
     //     payload: LoanPayment,
     //     newPendingInterest: number
     // ): Promise<boolean>
 
-    // RemovePayment(loanId: string, paymentId: string): Promise<boolean>
+    RemovePayment(
+        loan: LoanPaymentProps & {
+            id: string
+        },
+        payment: LoanPayment
+        // prevPayment: LoanPayment
+    ): Promise<
+        | {
+              totalInterestPaid: number
+              totalPrincipalPaid: number
+              remainingBalance: number
+              pendingInterest: number
+              id: string
+          }
+        | false
+    >
+    getLoanPayments(loanId: string): Promise<LoanPayment[]>
     // addIncomeToMember(
     //     loan: Loan,
     //     payload: LoanPayment,

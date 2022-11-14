@@ -1,7 +1,7 @@
 import './index.css'
 import React, { useEffect, useState } from 'react'
 import { CSVLink } from 'react-csv'
-import { Button, Input } from 'antd'
+import { Button, Col, Grid, Input, Row } from 'antd'
 import { FileExcelOutlined } from '@ant-design/icons'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 import { Member } from '../../../../domain/entities/Member'
@@ -13,8 +13,9 @@ import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import Table from '../../../components/Table'
 
-const Menu = (data: Member[], columns: any[]) => {
+const Menu = ({ data, columns }: { data: Member[]; columns: any[] }) => {
     const styles = useAppSelector((state) => state.styles, shallowEqual)
+    const { xs } = Grid.useBreakpoint()
     const [headers, setHeaders] = useState<any>([])
     useEffect(() => {
         if (!data.length) return
@@ -40,16 +41,27 @@ const Menu = (data: Member[], columns: any[]) => {
             data={data}
             headers={headers}
         >
-            <Button
-                icon={<FileExcelOutlined style={{ fontSize: 18 }} />}
-                style={{
-                    backgroundColor: styles.primary,
-                    color: 'white',
-                }}
-                shape={'round'}
-            >
-                Export to Excel
-            </Button>
+            {xs ? (
+                <Button
+                    icon={<FileExcelOutlined style={{ fontSize: 18 }} />}
+                    style={{
+                        backgroundColor: styles.primary,
+                        color: 'white',
+                    }}
+                    size="large"
+                ></Button>
+            ) : (
+                <Button
+                    icon={<FileExcelOutlined style={{ fontSize: 18 }} />}
+                    style={{
+                        backgroundColor: styles.primary,
+                        color: 'white',
+                    }}
+                    shape={'round'}
+                >
+                    Export to Excel
+                </Button>
+            )}
         </CSVLink>
         // <Menu>
         //     <Menu.Item
@@ -91,6 +103,7 @@ const MembersReceivableTable = ({
     currentMonth: string
     shareDividendFrequency: DividendFrequency
 }) => {
+    const { xs } = Grid.useBreakpoint()
     const [filteredMembers, setFilteredMembers] = useState<any>([])
     const [toSearch, setToSearch] = useState('')
     const handleSearch = (e: string) => {
@@ -119,34 +132,42 @@ const MembersReceivableTable = ({
     }, [data, toSearch])
 
     return (
-        <Table
-            dataSource={filteredMembers}
-            columns={annualDividendColumns}
-            columnsState={{
-                persistenceType: 'localStorage',
-                persistenceKey: shareDividendFrequency,
-            }}
-            headerTitle={
-                <Input
-                    value={toSearch}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    style={{
-                        width: 400,
+        <div>
+            <Row wrap={false}>
+                <Col>
+                    <Input
+                        value={toSearch}
+                        onChange={(e) => handleSearch(e.target.value)}
+                        allowClear
+                        placeholder={'Please enter'}
+                        addonBefore={xs ? null : <>Search name</>}
+                        size="large"
+                    />
+                </Col>
+
+                <Col>
+                    <Menu
+                        data={filteredMembers}
+                        columns={
+                            currentMonth === 'Annual'
+                                ? annualDividendColumns
+                                : membersReceivableColumns
+                        }
+                    />
+                </Col>
+            </Row>
+            <div style={{ overflow: 'auto' }}>
+                <Table
+                    dataSource={filteredMembers}
+                    columns={annualDividendColumns}
+                    columnsState={{
+                        persistenceType: 'localStorage',
+                        persistenceKey: shareDividendFrequency,
                     }}
-                    allowClear
-                    placeholder={'Please enter'}
-                    addonBefore={<>Search name</>}
+                    toolBarRender={false}
                 />
-            }
-            toolBarRender={() => [
-                Menu(
-                    filteredMembers,
-                    currentMonth === 'Annual'
-                        ? annualDividendColumns
-                        : membersReceivableColumns
-                ),
-            ]}
-        />
+            </div>
+        </div>
     )
 }
 

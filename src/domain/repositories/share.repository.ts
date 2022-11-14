@@ -15,10 +15,6 @@ export interface ShareFirebaseRepository {
         payload: Share,
         prevShare: CalculateShare
     ): Promise<Share | undefined>
-    GetMemberShares(payload: {
-        memberId: string
-        partnerCode: string
-    }): Promise<Share[]>
     GetAllMemberShare(payload: {
         memberId: string
         partnerCode: string
@@ -33,4 +29,6 @@ export interface ShareFirebaseRepository {
         payload: CalculateShare,
         remove?: boolean
     ): Promise<boolean>
+
+    getTeamShares(partnerCode: string): Promise<Share[]>
 }

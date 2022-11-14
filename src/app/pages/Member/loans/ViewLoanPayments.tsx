@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ModalForm } from '@ant-design/pro-components'
 import {
-    getLoan,
+    getLoanPayments,
     initialLoansState,
     updateLoanState,
     ViewLoan,
@@ -9,7 +9,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import { Loan } from '../../../../domain/entities/Loan'
-import { Form, Typography } from 'antd'
+import { Form, message, Typography } from 'antd'
 import LoanPaymentTable from './components/LoanPaymentTable'
 
 function ViewLoanPayments() {
@@ -32,14 +32,23 @@ function ViewLoanPayments() {
         )
     }
 
-    const handleEditPaymentSuccess = () => {}
-
+    // const handleEditPaymentSuccess = () => {}
+    const removePayment = (id: string) => {
+        const payments = [...table]
+        const idx = payments.findIndex((payment) => payment.id === id)
+        if (idx >= 0) {
+            payments.splice(idx, 1)
+            setTable(payments)
+            message.success('Successfully removed loan payment')
+            // getSystemData()
+        }
+    }
     useEffect(() => {
         const getLoanData = async () => {
             if (!memberLoanData.showLoanStatus || !memberLoanData.id) return
-            const data = await getLoan(memberLoanData.id)
-            if (data && data.payments) {
-                setTable(data.payments)
+            const data = await getLoanPayments(memberLoanData.id)
+            if (data) {
+                setTable(data)
             } else {
                 setTable([])
             }
@@ -95,7 +104,7 @@ function ViewLoanPayments() {
                 loanData={memberLoanData}
                 data={table}
                 handleCancel={handleCancel}
-                onSuccess={handleEditPaymentSuccess}
+                onRemove={removePayment}
             />
         </ModalForm>
     )

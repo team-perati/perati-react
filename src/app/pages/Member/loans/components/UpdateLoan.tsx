@@ -118,7 +118,7 @@ function UpdateLoan({
             })
         )
         // if (resp) {
-        message.success(`Contribution successfully updated`)
+        message.success(`Successfully updated loan.`)
         setLoading(false)
         // handleonSuccessEditPaymentSuccess()
         onSuccess()

@@ -1,21 +1,8 @@
 import './memberListContainer.css'
 import { useEffect, useState } from 'react'
+import { Button, Col, Input, Row, Statistic, Typography } from 'antd'
 import {
-    Button,
-    Col,
-    Divider,
-    Dropdown,
-    // Dropdown,
-    Input,
-    Menu,
-    // Menu,
-    Row,
-    Statistic,
-    Typography,
-} from 'antd'
-import {
-    FilterOutlined,
-    PlusOutlined,
+    SearchOutlined,
     // MoreOutlined,
 } from '@ant-design/icons'
 import { useAppDispatch, useAppSelector } from '../../store'
@@ -24,27 +11,26 @@ import { updateSharesState } from '../../redux/shares/shares.slice'
 import Table from '../../components/Table'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
 // import { ProCard } from '@ant-design/pro-components'
-import InviteMember from './InviteMember'
 import { TeamMember } from '../../../domain/entities/Team'
 import { getTeamMembers } from '../../redux/team/team.action'
 
 const MemberList = () => {
     const dispatch = useAppDispatch()
     const [toSearch, setToSearch] = useState('')
+    const [searchValue, setSearchValue] = useState('')
     // const navigate = useNavigate()
-    const { members, styles, currentYear, activeTeam } = useAppSelector(
+    const { members, currentYear, activeTeam } = useAppSelector(
         (state) => ({
             activeTeam: state.auth.user.activeTeam,
             members: state.team.currentTeamMembers,
-            styles: state.styles,
             currentYear: state.systemConfig.currentYear,
         }),
         shallowEqual
     )
-    const [activeFilter, setActiveFilter] = useState('all')
+    // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<TeamMember[]>([])
     const [defaultMember, setDefaultMember] = useState<TeamMember[]>([])
-    const [showInviteMember, setShowInviteMember] = useState(false)
+    // const [showInviteMember, setShowInviteMember] = useState(false)
 
     // const [currentData, setCurrentData] =
     //     useState<MemberReceivableReportSummary>({
@@ -66,21 +52,6 @@ const MemberList = () => {
     // const handleShowInviteMember = () => {
     //     setShowInviteMember(true)
     // }
-
-    const handleCloseInviteMember = () => {
-        setShowInviteMember(false)
-    }
-
-    const handleShowAddShare = () => {
-        dispatch(
-            updateSharesState({
-                name: 'addData',
-                value: {
-                    show: true,
-                },
-            })
-        )
-    }
 
     const handleViewUserShare = (row: TeamMember) => {
         dispatch(
@@ -210,28 +181,28 @@ const MemberList = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
-    useEffect(() => {
-        if (activeFilter === 'non-member') {
-            setFilteredMembers(
-                members.filter((data: TeamMember) => data.id === 'default')
-            )
-        }
-        if (activeFilter === 'member') {
-            setFilteredMembers(
-                members.filter((data: TeamMember) => data.id !== 'default')
-            )
-        }
-        if (activeFilter === 'all') {
-            setFilteredMembers(members)
-        }
-    }, [activeFilter, members])
+    // useEffect(() => {
+    //     if (activeFilter === 'non-member') {
+    //         setFilteredMembers(
+    //             members.filter((data: TeamMember) => data.id === 'default')
+    //         )
+    //     }
+    //     if (activeFilter === 'member') {
+    //         setFilteredMembers(
+    //             members.filter((data: TeamMember) => data.id !== 'default')
+    //         )
+    //     }
+    //     if (activeFilter === 'all') {
+    //         setFilteredMembers(members)
+    //     }
+    // }, [activeFilter, members])
     return (
         <div>
             <YearSelection />
-            <InviteMember
+            {/* <InviteMember
                 visible={showInviteMember}
                 onCancel={handleCloseInviteMember}
-            />
+            /> */}
             {/*<Card*/}
             {/*    bordered={false}*/}
             {/*    style={{ padding: 0 }}*/}
@@ -263,12 +234,44 @@ const MemberList = () => {
             {/*        </Col>*/}
             {/*    </Row>*/}
             {/*</Card>*/}
-            {/*<br />*/}
-            <Divider
+            <br />
+
+            {/* <Divider
                 style={{
-                    marginTop: 0,
+                    margin: '0 0 10px',
                 }}
-            />
+            /> */}
+            <Row gutter={[12, 12]}>
+                <Col>
+                    <Input
+                        size={'large'}
+                        onChange={(e) => {
+                            if (!e.target.value) {
+                                handleSearch('')
+                            }
+                            setSearchValue(e.target.value)
+                        }}
+                        style={{
+                            maxWidth: 400,
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                                handleSearch(searchValue)
+                            }
+                        }}
+                        allowClear
+                        placeholder={'Search by name'}
+                        addonBefore={
+                            <Button
+                                onClick={() => handleSearch(searchValue)}
+                                icon={<SearchOutlined />}
+                                type="link"
+                            />
+                        }
+                    />
+                </Col>
+            </Row>
+
             <div style={{ overflow: 'auto' }}>
                 <Table
                     dataSource={filteredMembers}

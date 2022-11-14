@@ -80,7 +80,7 @@ export interface LoanPayment extends Actions {
     principal: number
     endingBalance: number
     amountPaid: number
-    id: string
+    id?: string
     paidPendingInterest: number
     due: number
     pendingInterest: number
@@ -103,3 +103,8 @@ export type CalculateLoan = {
 } & {
     id: string
 }
+
+export type LoanPaymentProps = Pick<
+    Loan,
+    'creation' | 'memberId' | 'partnerCode'
+>

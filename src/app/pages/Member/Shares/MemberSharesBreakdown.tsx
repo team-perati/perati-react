@@ -32,11 +32,16 @@ function MemberSharesBreakdown() {
         show: false,
     })
 
-    const { addData, currency, styles, currentYear } = useAppSelector(
+    const {
+        addData,
+        currency,
+        styles,
+        // currentYear
+    } = useAppSelector(
         (state) => ({
             addData: state.shares.addData,
             currency: state.systemConfig.currency,
-            currentYear: state.systemConfig.currentYear,
+            // currentYear: state.systemConfig.currentYear,
             styles: state.styles,
         }),
         shallowEqual

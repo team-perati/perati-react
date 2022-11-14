@@ -23,7 +23,7 @@ function UpdateShare({
 }: {
     data: UpdateShareProp
     onClose: () => void
-    onSuccess: () => void
+    onSuccess?: () => void
 }) {
     const dispatch = useAppDispatch()
     const [form] = Form.useForm()
@@ -54,7 +54,7 @@ function UpdateShare({
             })
         )
         message.success(`Contribution successfully updated`)
-        onSuccess()
+        onSuccess && onSuccess()
         handleCancel()
     }
 

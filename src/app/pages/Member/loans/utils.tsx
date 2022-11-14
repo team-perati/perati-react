@@ -284,6 +284,9 @@ export const loanPayments: ProColumns<any>[] = [
         title: 'Payment Date',
         dataIndex: 'creation',
         defaultSortOrder: 'descend',
+        sorter: {
+            compare: (a: any, b: any) => b.modified - a.modified,
+        },
         renderText: (
             text: any
             // record: MemberReceivable,
@@ -297,6 +300,7 @@ export const loanPayments: ProColumns<any>[] = [
     {
         title: 'Payment',
         dataIndex: 'amountPaid',
+        defaultSortOrder: 'ascend',
         renderText: (
             text: any
             // record: MemberReceivable,

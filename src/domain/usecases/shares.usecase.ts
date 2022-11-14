@@ -12,8 +12,8 @@ export class ShareService {
         return await this.shareRepo.AddShare(payload)
     }
 
-    async GetMemberShares(payload: { memberId: string; partnerCode: string }) {
-        return await this.shareRepo.GetMemberShares(payload)
+    async getTeamShares(partnerCode: string) {
+        return await this.shareRepo.getTeamShares(partnerCode)
     }
 
     async DeleteShare(

@@ -1,5 +1,9 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { CalculateLoan, Loan, LoanPayment } from '../../../domain/entities/Loan'
+import {
+    Loan,
+    LoanPayment,
+    LoanPaymentProps,
+} from '../../../domain/entities/Loan'
 import { LoanService } from '../../../domain/usecases/loan.usecase'
 import { LoanFirebaseImplementation } from '../../../data/repositories/loan/loan.firebase'
 import { UpdateLoanProp } from '../../../domain/repositories/loan.repository'
@@ -65,6 +69,11 @@ export const getLoan = async (payload: string) => {
     const loanService = new LoanService(repo)
     return await loanService.GetLoan(payload)
 }
+
+export const getLoanPayments = async (loanId: string) => {
+    const loanService = new LoanService(repo)
+    return await loanService.getLoanPayments(loanId)
+}
 //
 export const updateLoan = createAsyncThunk(
     'loans/updateLoan',
@@ -75,21 +84,18 @@ export const updateLoan = createAsyncThunk(
     }
 )
 
-// export const payLoan = createAsyncThunk(
-//     'loans/payLoan',
-//     async (payload: {
-//         loanId: string
-//         partnerCode: string
-//         payment: LoanPayment
-//     }) => {
-//         const loanService = new LoanService(repo)
-//         return await loanService.AddLoanPayment(
-//             payload.loanId,
-//             payload.partnerCode,
-//             payload.payment
-//         )
-//     }
-// )
+export const payLoan = createAsyncThunk(
+    'loans/payLoan',
+    async (payload: {
+        loan: LoanPaymentProps & {
+            id: string
+        }
+        payment: LoanPayment
+    }) => {
+        const loanService = new LoanService(repo)
+        return await loanService.AddLoanPayment(payload.loan, payload.payment)
+    }
+)
 
 // export const updateLoan = createAsyncThunk(
 //     'loans/updateLoan',
@@ -115,13 +121,23 @@ export const updateLoan = createAsyncThunk(
 //     }
 // )
 
-// export const removeLoanPayment = createAsyncThunk(
-//     'loans/removeLoanPayment',
-//     (payload: { loanId: string; paymentId: string }): Loan | undefined => {
-//         const loanService = new LoanService(repo)
-//         return loanService.RemovePayment(payload.loanId, payload.paymentId)
-//     }
-// )
+export const removeLoanPayment = createAsyncThunk(
+    'loans/removeLoanPayment',
+    async (payload: {
+        loan: LoanPaymentProps & {
+            id: string
+        }
+        payment: LoanPayment
+        // prevPayment: LoanPayment
+    }) => {
+        const loanService = new LoanService(repo)
+        return await loanService.RemovePayment(
+            payload.loan,
+            payload.payment
+            // payload.prevPayment
+        )
+    }
+)
 
 export const deleteLoan = createAsyncThunk(
     'loans/deleteLoan',
@@ -238,39 +254,70 @@ export const loansSlice = createSlice({
         //         }
         //     }
         // })
-        // builder.addCase(removeLoanPayment.fulfilled, (state, action) => {
-        //     if (action.payload) {
-        //         const idx = state.loans.findIndex(
-        //             (loan) => loan.id === action.payload?.id
-        //         )
-        //         if (idx >= 0) {
-        //             state.loans[idx] = action.payload
-        //         }
+        builder.addCase(removeLoanPayment.fulfilled, (state, action) => {
+            if (!action.payload) return
 
-        //         const memberloansIdx = state.memberLoans.findIndex(
-        //             (loan) => loan.id === action.payload?.id
-        //         )
-        //         if (memberloansIdx >= 0) {
-        //             state.memberLoans[memberloansIdx] = action.payload
-        //         }
-        //     }
-        // })
-        // builder.addCase(payLoan.fulfilled, (state, action) => {
-        //     if (!action.payload) return
-        //     const idx = state.loans.findIndex(
-        //         (loan) => loan.id === action.payload.id
-        //     )
-        //     if (idx >= 0) {
-        //         state.loans[idx] = action.payload
-        //     }
+            const payload: {
+                totalInterestPaid: number
+                totalPrincipalPaid: number
+                remainingBalance: number
+                pendingInterest: number
+                id: string
+            } = action.payload
+            const idx = state.loans.findIndex((loan) => loan.id === payload.id)
+            if (idx >= 0) {
+                const { id, ...rest } = action.payload
+                state.loans[idx] = {
+                    ...state.loans[idx],
+                    totalInterestPaid:
+                        state.loans[idx].totalInterestPaid +
+                        rest.totalInterestPaid,
+                    totalPrincipalPaid:
+                        state.loans[idx].totalPrincipalPaid +
+                        rest.totalPrincipalPaid,
+                    remainingBalance:
+                        state.loans[idx].remainingBalance +
+                        rest.remainingBalance,
+                    pendingInterest:
+                        state.loans[idx].pendingInterest + rest.pendingInterest,
+                }
+            }
 
-        //     const memberloansIdx = state.memberLoans.findIndex(
-        //         (loan) => loan.id === action.payload.id
-        //     )
-        //     if (memberloansIdx >= 0) {
-        //         state.memberLoans[memberloansIdx] = action.payload
-        //     }
-        // })
+            // const memberloansIdx = state.memberLoans.findIndex(
+            //     (loan) => loan.id === action.payload?.id
+            // )
+            // if (memberloansIdx >= 0) {
+            //     state.memberLoans[memberloansIdx] = action.payload
+            // }
+        })
+        builder.addCase(payLoan.fulfilled, (state, action) => {
+            if (!action.payload) return
+            const payload: {
+                totalInterestPaid: number
+                totalPrincipalPaid: number
+                remainingBalance: number
+                pendingInterest: number
+                id: string
+            } = action.payload
+            const idx = state.loans.findIndex((loan) => loan.id === payload.id)
+            if (idx >= 0) {
+                const { id, ...rest } = action.payload
+                state.loans[idx] = {
+                    ...state.loans[idx],
+                    totalInterestPaid:
+                        state.loans[idx].totalInterestPaid +
+                        rest.totalInterestPaid,
+                    totalPrincipalPaid:
+                        state.loans[idx].totalPrincipalPaid +
+                        rest.totalPrincipalPaid,
+                    remainingBalance:
+                        state.loans[idx].remainingBalance +
+                        rest.remainingBalance,
+                    pendingInterest:
+                        state.loans[idx].pendingInterest + rest.pendingInterest,
+                }
+            }
+        })
     },
 })
 

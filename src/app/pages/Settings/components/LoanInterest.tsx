@@ -9,26 +9,33 @@ import {
     SettingsFooterDescription,
     SettingsTitle,
 } from './template'
+import { updateTeam } from '../../../redux/team/team.action'
 
 function LoanInterest() {
     const dispatch = useAppDispatch()
 
-    const { user, loanInterestRate, styles, uniformLoanInterest } =
-        useAppSelector(
-            (state) => ({
-                user: state.auth.user,
-                loanInterestRate: state.systemConfig.loanInterestRate,
-                uniformLoanInterest: state.systemConfig.uniformLoanInterest,
-                styles: state.styles,
-            }),
-            shallowEqual
-        )
+    const {
+        activeTeam,
+        loanInterestRate,
+        styles,
+        uniformLoanInterest,
+        currentTeamPermission,
+    } = useAppSelector(
+        (state) => ({
+            loanInterestRate: state.team.selectedTeamData.loanInterestRate,
+            uniformLoanInterest:
+                state.team.selectedTeamData.uniformLoanInterest,
+            styles: state.styles,
+            currentTeamPermission: state.team.currentTeamPermission,
+            activeTeam: state.auth.user.activeTeam,
+        }),
+        shallowEqual
+    )
 
     const [value, setValue] = useState(0)
     const handleSaveLoanInterest = () => {
         dispatch(
             updateSystemConfig({
-                loanInterestRate: value,
                 notice: {
                     type: 'info',
                     description:
@@ -46,6 +53,13 @@ function LoanInterest() {
     }
 
     const handleToggleUniformLoanInterest = (val: boolean) => {
+        dispatch(
+            updateTeam({
+                uniformLoanInterest: val,
+                id: activeTeam,
+            })
+        )
+
         dispatch(
             updateSystemConfig({
                 uniformLoanInterest: val,
@@ -74,7 +88,10 @@ function LoanInterest() {
                             Default interest to be used for loan applications
                         </SettingsDescription>
                         <Input
-                            disabled={user.type !== 'superadmin'}
+                            disabled={
+                                currentTeamPermission.role === 'viewer' ||
+                                currentTeamPermission.status !== 'accepted'
+                            }
                             size={'large'}
                             style={{
                                 width: 200,
@@ -95,7 +112,10 @@ function LoanInterest() {
                             <Switch
                                 checked={uniformLoanInterest}
                                 onChange={handleToggleUniformLoanInterest}
-                                disabled={user.type !== 'superadmin'}
+                                disabled={
+                                    currentTeamPermission.role === 'viewer' ||
+                                    currentTeamPermission.status !== 'accepted'
+                                }
                             />
                         </SettingsFooterDescription>
                     </Col>
@@ -113,8 +133,8 @@ function LoanInterest() {
                         </Row>
                     </Col>
                     <Col>
-                        {user.type !== 'superadmin' ||
-                        value === loanInterestRate ? (
+                        {currentTeamPermission.role === 'viewer' ||
+                        currentTeamPermission.status !== 'accepted' ? (
                             <Button disabled>Save</Button>
                         ) : (
                             <Button
