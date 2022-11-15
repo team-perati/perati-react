@@ -143,14 +143,14 @@ export class LoanFirebaseImplementation
         await updateDoc(memberRef, {
             modified: moment().unix(),
             modifiedBy: auth?.currentUser?.uid,
-            [`memberLoan.${yearOfLoan}.${monthOfLoan}`]: amountVal,
-            [`memberLoan.${yearOfLoan}.Annual`]: amountVal,
+            [`memberLoan.${yearOfLoan}.${monthOfLoan}`]: increment(amountVal),
+            [`memberLoan.${yearOfLoan}.Annual`]: increment(amountVal),
             [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
-                remainingBalanceVal,
+                increment(remainingBalanceVal),
             [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]:
-                remainingBalanceVal,
-            totalLoan: amountVal,
-            totalRemainingBalance: remainingBalanceVal,
+                increment(remainingBalanceVal),
+            totalLoan: increment(amountVal),
+            totalRemainingBalance: increment(remainingBalanceVal),
         })
         // if (!remove) {
 
@@ -322,7 +322,7 @@ export class LoanFirebaseImplementation
             await this.calculateMemberLoan(noPayment)
             if (payload.payments[0]) {
                 const payment = payload.payments[0]
-                await this.addIncomeToMember(payload, payment, true)
+                await this.calculateMemberLoanIncome(payload)
                 await addDoc(
                     collection(
                         db,
@@ -374,11 +374,11 @@ export class LoanFirebaseImplementation
         try {
             const loan = await this.GetLoan(id)
             await this.calculateMemberLoan(loan, true)
-            await updateDoc(doc(db, LOANS_REPOSITORY, id), {
-                isRemoved: true,
-                modified: moment().unix(),
-                modifiedBy: auth.currentUser?.uid,
-            })
+            // await updateDoc(doc(db, LOANS_REPOSITORY, id), {
+            //     isRemoved: true,
+            //     modified: moment().unix(),
+            //     modifiedBy: auth.currentUser?.uid,
+            // })
 
             const monthOfLoan = moment.unix(loan.creation).format('MMMM')
             const yearOfLoan = moment.unix(loan.creation).format('YYYY')
@@ -395,6 +395,7 @@ export class LoanFirebaseImplementation
                 monthOfLoan,
                 -loan.totalPrincipalPaid
             )
+            await deleteDoc(doc(db, LOANS_REPOSITORY, id))
             return id
         } catch (err) {
             message.error(getErrorMessage(err))
@@ -468,11 +469,13 @@ export class LoanFirebaseImplementation
     //     }
     // }
     async GetLoan(id: string) {
-        const snap = await getDoc(doc(db, LOANS_REPOSITORY, id))
+        const loansRef = doc(db, LOANS_REPOSITORY, id)
+        const snap = await getDoc(loansRef)
         const data = snap.data()
-
+        const payments = await this.getLoanPayments(id)
         return {
             ...data,
+            payments,
             id,
         } as Loan
         // const key = LOANS_REPOSITORY
