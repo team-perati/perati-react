@@ -18,8 +18,8 @@ export class AuthService {
         return await this.authRepo.Register(payload)
     }
 
-    async isLoggedIn(): Promise<false | User> {
-        return await this.authRepo.isLoggedIn()
+    async isLoggedIn(callback?: (resp?: any) => void) {
+        return await this.authRepo.isLoggedIn(callback)
     }
 
     async updateUser(payload: Partial<User>, uid: string): Promise<boolean> {

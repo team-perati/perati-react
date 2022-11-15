@@ -1,4 +1,3 @@
-import React, { useEffect } from 'react'
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 // import { Switch } from 'react-router'
 import PublicRoute from './routes/PublicRoute'
@@ -14,8 +13,8 @@ import LoansReport from './pages/Reports/Loans/LoansReport'
 import ViewMemberLoans from './pages/Member/loans/ViewMemberLoans'
 import SettingsContainer from './pages/Settings/SettingsContainer'
 import ExpensesContainer from './pages/Expenses/ExpensesContainer'
-import { isLoggedIn } from './redux/auth/auth.slice'
-import { useAppDispatch } from './store'
+// import { isLoggedIn } from './redux/auth/auth.slice'
+// import { useAppDispatch } from './store'
 import UserRegister from './pages/Register/Registeration'
 import MyTeam from './pages/My/MyTeam'
 import PageNotFound from './routes/components/PageNotFound'
@@ -23,11 +22,11 @@ import Invite from './pages/Invite/Invite'
 import SharesContainer from './pages/Shares/SharesContainer'
 
 const RouteManager = () => {
-    const dispatch = useAppDispatch()
-    useEffect(() => {
-        dispatch(isLoggedIn())
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    // const dispatch = useAppDispatch()
+    // useEffect(() => {
+    //     dispatch(isLoggedIn())
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [])
     const router = createBrowserRouter([
         {
             path: '*',

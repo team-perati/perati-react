@@ -40,38 +40,37 @@ const Invite = () => {
     }
 
     useEffect(() => {
-        dispatch(isLoggedIn()).then((resp: any) => {
+        isLoggedIn((resp) => {
             const inviteCode = params.teamId as string
+            if (!inviteCode || !resp) return
 
-            if (resp.type.includes('rejected')) {
+            if (inviteCode) {
                 const href = `/register${location.search}&partnerCode=${inviteCode}`
                 navigate(href)
                 return
             }
 
-            if (resp.type.includes('fulfilled')) {
-                const user = resp.payload
-                if (user.myTeams.includes(inviteCode)) {
-                    message.info('You are already in this team.', 10)
-                    if (user.activeTeam !== inviteCode) {
-                        dispatch(
-                            updateUser({
-                                id: user.id as string,
-                                activeTeam: inviteCode,
-                            })
-                        )
-                    }
-                    navigate(`/teams/${inviteCode}`, {
-                        replace: true,
-                    })
-                    return
+            const user = resp
+            if (user.myTeams.includes(inviteCode)) {
+                message.info('You are already in this team.', 10)
+                if (user.activeTeam !== inviteCode) {
+                    dispatch(
+                        updateUser({
+                            id: user.id as string,
+                            activeTeam: inviteCode,
+                        })
+                    )
                 }
-
-                addMemberToTeam(user, inviteCode)
+                navigate(`/teams/${inviteCode}`, {
+                    replace: true,
+                })
+                return
             }
+
+            addMemberToTeam(user, inviteCode)
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [params])
 
     return (
         <div

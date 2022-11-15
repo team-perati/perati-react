@@ -50,15 +50,16 @@ export class AuthFirebaseImplementation implements AuthRepository {
         //     return user
         // }
         const auth = currentAuth(app)
-        try {
-            const resp = await signInWithEmailAndPassword(auth, email, password)
-            const user = await this.getUser(resp.user.uid)
-            return user
-        } catch (err) {
-            // eslint-disable-next-line no-console
-            console.log(err)
-            throw err
-        }
+        await signInWithEmailAndPassword(auth, email, password)
+        return undefined
+        // try {
+        //     const user = await this.getUser(resp.user.uid)
+        //     return user
+        // } catch (err) {
+        //     // eslint-disable-next-line no-console
+        //     console.log(err)
+        //     throw err
+        // }
         // .then((userCredential) => {
         //     // Signed in
         //     const user = userCredential.user;
@@ -69,7 +70,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
         //     const errorMessage = error.message;
         // });
     }
-    async isLoggedIn(): Promise<false | User> {
+    async isLoggedIn(callback?: (resp?: User) => void): Promise<void> {
         return new Promise((res, rej) => {
             auth.onAuthStateChanged(
                 async function (user) {
@@ -91,17 +92,15 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             id: docSnap.id,
                             activeTeam: docData.activeTeam || '',
                         }
-                        res(payload)
+                        res()
+                        callback && callback(payload)
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
-                    } else {
-                        rej(false)
-                        // No user is signed in.
-                        // This always redirects back to the login screen.
                     }
                 },
                 () => {
-                    rej(false)
+                    rej()
+                    callback && callback(undefined)
                 }
             )
         })

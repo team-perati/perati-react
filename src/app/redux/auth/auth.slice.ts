@@ -45,12 +45,10 @@ export const register = (payload: User) => {
     return authService.Register(payload)
 }
 
-export const isLoggedIn = createAsyncThunk('auth/isLoggedIn', async () => {
+export const isLoggedIn = async (callback?: (resp?: User) => void) => {
     const authService = new AuthService(localImpl)
-    const resp = await authService.isLoggedIn()
-    return resp
-})
-
+    return await authService.isLoggedIn(callback)
+}
 export const updateUser = createAsyncThunk(
     'auth/updateUser',
     async (
@@ -71,6 +69,13 @@ export const authSlice = createSlice({
     reducers: {
         clearErr: (state) => {
             state.errMessage = ''
+        },
+        setAuthState: (state, action) => {
+            state = {
+                ...state,
+                ...action.payload,
+            }
+            return state
         },
     },
     extraReducers: (builder) => {
@@ -98,17 +103,25 @@ export const authSlice = createSlice({
             state.errMessage = ''
             state.loading = true
         })
-        builder.addCase(isLoggedIn.fulfilled, (state, action) => {
-            state.user = action.payload ? action.payload : initialState.user
-            state.isLoggedIn = true
-        })
-        builder.addCase(isLoggedIn.rejected, (state) => {
-            state.user = initialState.user
-            state.isLoggedIn = false
-        })
+        // builder.addCase(isLoggedIn.fulfilled, (state, action) => {
+        //     console.log(action)
+        //     state.user = action.payload ? action.payload : initialState.user
+        //     state.isLoggedIn = true
+        // })
+        // builder.addCase(isLoggedIn.rejected, (state) => {
+        //     state.user = initialState.user
+        //     state.isLoggedIn = false
+        // })
         builder.addCase(logout.pending, (state) => {
             state.user = initialState.user
             state.isLoggedIn = false
+            state.loading = true
+        })
+
+        builder.addCase(logout.fulfilled, (state) => {
+            state.user = initialState.user
+            state.isLoggedIn = false
+            state.loading = false
         })
 
         builder.addCase(updateUser.fulfilled, (state, action) => {
@@ -120,4 +133,4 @@ export const authSlice = createSlice({
     },
 })
 
-export const { clearErr } = authSlice.actions
+export const { clearErr, setAuthState } = authSlice.actions

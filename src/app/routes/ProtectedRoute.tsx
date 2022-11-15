@@ -13,7 +13,7 @@ import {
     RightOutlined,
     UserOutlined,
 } from '@ant-design/icons'
-import { isLoggedIn, logout } from '../redux/auth/auth.slice'
+import { isLoggedIn, logout, setAuthState } from '../redux/auth/auth.slice'
 import {
     Avatar,
     Col,
@@ -25,7 +25,6 @@ import {
     Row,
     Typography,
 } from 'antd'
-import { getSystemConfig } from '../redux/system.slice'
 // import { payLoan } from '../redux/loans/loans.slice'
 // import { Loan, LoanPayment } from '../../domain/entities/Loan'
 // import moment from 'moment'
@@ -36,28 +35,27 @@ import ProtectedHeaderTitle from './components/ProtectedHeaderTitle'
 import { getMyTeams, getTeamMemberPermission } from '../redux/team/team.action'
 
 function ProtectedRoute() {
-    const { isLoggedInUser, user, loans, activeTeam, styles } = useAppSelector(
+    const { isLoggedInUser, user, activeTeam, styles } = useAppSelector(
         (state) => ({
             user: state.auth.user,
             isLoggedInUser: state.auth.isLoggedIn,
-            loans: state.loans.loans,
             activeTeam: state.auth.user.activeTeam,
             styles: state.styles,
         }),
         shallowEqual
     )
-    const [, setOpenKeys] = useState(['reports'])
+    // const [, setOpenKeys] = useState(['reports'])
     const { xs } = Grid.useBreakpoint()
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const dispatch = useAppDispatch()
     const handleCloseKeys = (collapsed: boolean) => {
-        if (collapsed) {
-            setOpenKeys([''])
-        } else {
-            setOpenKeys(['reports'])
-        }
+        // if (collapsed) {
+        //     setOpenKeys([''])
+        // } else {
+        //     setOpenKeys(['reports'])
+        // }
         setCollapsed(collapsed)
     }
 
@@ -167,26 +165,37 @@ function ProtectedRoute() {
         }
     }
 
-    useEffect(() => {
-        // handleLoanPenalties()
-        const time = setTimeout(() => {
-            dispatch(getSystemConfig())
-        }, 1000)
-        return () => clearTimeout(time)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [loans])
+    // useEffect(() => {
+    //     // handleLoanPenalties()
+    //     const time = setTimeout(() => {
+    //         dispatch(getSystemConfig())
+    //     }, 1000)
+    //     return () => clearTimeout(time)
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [loans])
 
     useEffect(() => {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
-        dispatch(isLoggedIn()).then((resp: any) => {
+        if (isLoggedInUser) return
+        isLoggedIn(async (callback) => {
             const search = location.search || ''
-            if (resp.error && resp.error.message === 'Rejected') {
+            if (!callback) {
                 navigate(`/${search}`)
+                return
             }
+            await dispatch(
+                setAuthState({
+                    user: callback,
+                    isLoggedIn: true,
+                })
+            )
+            // navigate(`/teams/${callback.activeTeam}`, {
+            //     replace: true,
+            // })
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [isLoggedInUser])
 
     useEffect(() => {
         if (!isLoggedInUser) return
@@ -207,7 +216,27 @@ function ProtectedRoute() {
                 height: '100vh',
             }}
         >
+            {!collapsed && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        zIndex: 1001,
+                    }}
+                    onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        setCollapsed(true)
+                    }}
+                />
+            )}
             <ProLayout
+                style={{
+                    zIndex: 1002,
+                }}
                 id={'protectedRouteLayout'}
                 // pathname={location.pathname}
                 title="protectedRouteLayout"
@@ -229,6 +258,7 @@ function ProtectedRoute() {
                                 height: 45,
                                 width: '100%',
                                 // zIndex: 9999,
+
                                 backgroundColor: '#fff',
                                 borderRight: '1px solid #efefef',
                                 border: xs ? '1px solid #efefef' : undefined,
@@ -365,6 +395,17 @@ function ProtectedRoute() {
                 headerTitleRender={(logoNode: any, _title: any, props: any) => (
                     <ProtectedHeaderTitle />
                 )}
+                menuRender={(props, dom) => {
+                    return (
+                        <div
+                            style={{
+                                zIndex: 9999999,
+                            }}
+                        >
+                            {dom}
+                        </div>
+                    )
+                }}
                 rightContentRender={() => (
                     <Row gutter={[12, 12]}>
                         <Col>

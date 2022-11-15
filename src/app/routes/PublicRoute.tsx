@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Layout, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
-import { isLoggedIn } from '../redux/auth/auth.slice'
+import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
 
 const PublicRoute = () => {
     const dispatch = useAppDispatch()
@@ -19,7 +19,18 @@ const PublicRoute = () => {
     const navigate = useNavigate()
     const location = useLocation()
     useEffect(() => {
-        dispatch(isLoggedIn())
+        isLoggedIn(async (callback) => {
+            if (!callback) return
+            await dispatch(
+                setAuthState({
+                    user: callback,
+                    isLoggedIn: true,
+                })
+            )
+            navigate(`/teams/${callback.activeTeam}`, {
+                // replace: true,
+            })
+        })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
