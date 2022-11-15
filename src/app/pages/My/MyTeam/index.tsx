@@ -81,6 +81,7 @@ const MyTeam = () => {
         {
             title: 'Team Member',
             dataIndex: 'displayName',
+            width: '50%',
             render: (text: string, row: any) => {
                 return (
                     <Row align="middle" gutter={[12, 0]}>
@@ -121,6 +122,7 @@ const MyTeam = () => {
         {
             title: 'Role',
             dataIndex: 'role',
+            width: '50%',
             render: (text: string, data: TeamMember) => {
                 return (
                     <TeamRole

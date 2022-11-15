@@ -24,6 +24,7 @@ import {
     Avatar,
     Button,
     Col,
+    Divider,
     Dropdown,
     Grid,
     Layout,
@@ -94,7 +95,7 @@ function ProtectedRoute() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, activeTeam, user.id])
-    // const [, setOpenKeys] = useState(['reports'])
+    const [currentPage, setCurrentPage] = useState('My Team')
     const { xs } = Grid.useBreakpoint()
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
@@ -120,7 +121,9 @@ function ProtectedRoute() {
         })
     }
 
-    const handleNavigate = (path: string) => {
+    const handleNavigate = (item: any) => {
+        const { path } = item
+        setCurrentPage(item.name)
         if (location.pathname.includes(path) && path !== '/') return
         navigate(`/teams/${activeTeam}${path}`)
         if (xs) {
@@ -309,7 +312,7 @@ function ProtectedRoute() {
             <ProLayout
                 id={'protectedRouteLayout'}
                 // pathname={location.pathname}
-                title="protectedRouteLayout"
+                title={currentPage}
                 layout="mix"
                 location={{
                     pathname: location.pathname,
@@ -398,9 +401,7 @@ function ProtectedRoute() {
                 }}
                 menuItemRender={(item: any, dom: ReactNode) => {
                     return (
-                        <Typography.Text
-                            onClick={() => handleNavigate(item.path)}
-                        >
+                        <Typography.Text onClick={() => handleNavigate(item)}>
                             {dom}
                         </Typography.Text>
                     )
@@ -414,77 +415,136 @@ function ProtectedRoute() {
                 headerTitleRender={(logoNode: any, _title: any, props: any) => (
                     <ProtectedHeaderTitle />
                 )}
-                headerContentRender={() =>
-                    xs && <TeamHeader sizeLevel={5} withAvatar={false} />
-                }
+                // headerContentRender={() =>
+                //     xs && <TeamHeader sizeLevel={5} withAvatar={false} />
+                // }
                 // menuRender={(props, dom) => {
                 //     console.log(props)
                 //     return <div>{dom}</div>
                 // }}
+                menuExtraRender={() => {
+                    return xs ? (
+                        <Row justify="center">
+                            <div style={{ padding: '10px 0' }}>
+                                {xs && <TeamHeader sizeLevel={5} />}
+                            </div>
+                            <Divider
+                                style={{ marginTop: 0, marginBottom: 6 }}
+                            />
+                        </Row>
+                    ) : null
+                }}
                 rightContentRender={() => (
-                    <Row gutter={[12, 12]}>
-                        {!xs && (
-                            <Col>
-                                Hello,{' '}
-                                <Typography.Text
-                                    style={{ fontWeight: 'bolder' }}
-                                >
-                                    {user.email}!
-                                </Typography.Text>
-                            </Col>
-                        )}
-                        <Col>
-                            <Dropdown
-                                trigger={['click']}
-                                overlay={
-                                    <Menu>
-                                        <Menu.Item
-                                            icon={<LogoutOutlined />}
-                                            onClick={() => {
-                                                handleLogout()
-                                                // const title =
-                                                //     'Are you sure you want to logout?'
+                    <Dropdown
+                        trigger={['click']}
+                        overlay={
+                            <Menu>
+                                <Menu.Item
+                                    icon={<LogoutOutlined />}
+                                    onClick={() => {
+                                        handleLogout()
+                                        // const title =
+                                        //     'Are you sure you want to logout?'
 
-                                                // Modal.confirm({
-                                                //     title,
-                                                //     okText: 'Yes',
-                                                //     onOk: () => handleLogout(),
-                                                //     cancelText: 'Cancel',
-                                                //     autoFocusButton: 'cancel',
-                                                //     centered: true,
-                                                //     okButtonProps: {
-                                                //         style: {
-                                                //             backgroundColor:
-                                                //                 styles.primary,
-                                                //         },
-                                                //     },
-                                                //     cancelButtonProps: {
-                                                //         type: 'default',
-                                                //     },
-                                                //     bodyStyle: {
-                                                //         padding: xs
-                                                //             ? '32px 12px'
-                                                //             : undefined,
-                                                //     },
-                                                // })
-                                            }}
-                                        >
-                                            Logout
-                                        </Menu.Item>
-                                    </Menu>
-                                }
-                            >
-                                <Avatar
-                                    shape="square"
-                                    size="small"
-                                    icon={<UserOutlined />}
-                                    style={{
-                                        cursor: 'pointer',
+                                        // Modal.confirm({
+                                        //     title,
+                                        //     okText: 'Yes',
+                                        //     onOk: () => handleLogout(),
+                                        //     cancelText: 'Cancel',
+                                        //     autoFocusButton: 'cancel',
+                                        //     centered: true,
+                                        //     okButtonProps: {
+                                        //         style: {
+                                        //             backgroundColor:
+                                        //                 styles.primary,
+                                        //         },
+                                        //     },
+                                        //     cancelButtonProps: {
+                                        //         type: 'default',
+                                        //     },
+                                        //     bodyStyle: {
+                                        //         padding: xs
+                                        //             ? '32px 12px'
+                                        //             : undefined,
+                                        //     },
+                                        // })
                                     }}
-                                />
-                            </Dropdown>
-                        </Col>
-                    </Row>
+                                >
+                                    Logout
+                                </Menu.Item>
+                            </Menu>
+                        }
+                    >
+                        <Avatar
+                            icon={<UserOutlined />}
+                            style={{
+                                cursor: 'pointer',
+                            }}
+                        />
+                    </Dropdown>
+                    // <Row gutter={[12, 0]}>
+                    //     {!xs && (
+                    //         <Col>
+                    //             Hello,{' '}
+                    //             <Typography.Text
+                    //                 style={{ fontWeight: 'bolder' }}
+                    //             >
+                    //                 {user.email}!
+                    //             </Typography.Text>
+                    //         </Col>
+                    //     )}
+                    //     <Col>
+                    //         <Dropdown
+                    //             trigger={['click']}
+                    //             overlay={
+                    //                 <Menu>
+                    //                     <Menu.Item
+                    //                         icon={<LogoutOutlined />}
+                    //                         onClick={() => {
+                    //                             handleLogout()
+                    //                             // const title =
+                    //                             //     'Are you sure you want to logout?'
+
+                    //                             // Modal.confirm({
+                    //                             //     title,
+                    //                             //     okText: 'Yes',
+                    //                             //     onOk: () => handleLogout(),
+                    //                             //     cancelText: 'Cancel',
+                    //                             //     autoFocusButton: 'cancel',
+                    //                             //     centered: true,
+                    //                             //     okButtonProps: {
+                    //                             //         style: {
+                    //                             //             backgroundColor:
+                    //                             //                 styles.primary,
+                    //                             //         },
+                    //                             //     },
+                    //                             //     cancelButtonProps: {
+                    //                             //         type: 'default',
+                    //                             //     },
+                    //                             //     bodyStyle: {
+                    //                             //         padding: xs
+                    //                             //             ? '32px 12px'
+                    //                             //             : undefined,
+                    //                             //     },
+                    //                             // })
+                    //                         }}
+                    //                     >
+                    //                         Logout
+                    //                     </Menu.Item>
+                    //                 </Menu>
+                    //             }
+                    //         >
+                    //             <Avatar
+                    //                 shape="square"
+                    //                 size="small"
+                    //                 icon={<UserOutlined />}
+                    //                 style={{
+                    //                     cursor: 'pointer',
+                    //                 }}
+                    //             />
+                    //         </Dropdown>
+                    //     </Col>
+                    // </Row>
                 )}
                 breadcrumbRender={false}
             >

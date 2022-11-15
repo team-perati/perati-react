@@ -199,48 +199,7 @@ const MemberList = () => {
     return (
         <div>
             <YearSelection />
-            {/* <InviteMember
-                visible={showInviteMember}
-                onCancel={handleCloseInviteMember}
-            /> */}
-            {/*<Card*/}
-            {/*    bordered={false}*/}
-            {/*    style={{ padding: 0 }}*/}
-            {/*    bodyStyle={{ padding: 0 }}*/}
-            {/*>*/}
-            {/*    <Row align={'stretch'}>*/}
-            {/*        <Col>*/}
-            {/*            <ProCard bordered>*/}
-            {/*                <Statistic*/}
-            {/*                    title="Contribution"*/}
-            {/*                    value={currentData.totalShares}*/}
-            {/*                    prefix="₱"*/}
-            {/*                    precision={2}*/}
-            {/*                />*/}
-            {/*            </ProCard>*/}
-            {/*        </Col>*/}
-            {/*        <Col>*/}
-            {/*            <Divider type={'vertical'} style={{ height: '100%' }} />*/}
-            {/*        </Col>*/}
-            {/*        <Col>*/}
-            {/*            <ProCard bordered>*/}
-            {/*                <Statistic*/}
-            {/*                    title="Weighted Contribution"*/}
-            {/*                    value={currentData.totalWeightedShares}*/}
-            {/*                    prefix="₱"*/}
-            {/*                    precision={2}*/}
-            {/*                />*/}
-            {/*            </ProCard>*/}
-            {/*        </Col>*/}
-            {/*    </Row>*/}
-            {/*</Card>*/}
             <br />
-
-            {/* <Divider
-                style={{
-                    margin: '0 0 10px',
-                }}
-            /> */}
             <Row gutter={[12, 12]}>
                 <Col>
                     <Input
@@ -275,80 +234,7 @@ const MemberList = () => {
             <div style={{ overflow: 'auto' }}>
                 <Table
                     dataSource={filteredMembers}
-                    // style={{
-                    //     marginTop: -20,
-                    // }}
                     toolBarRender={false}
-                    // headerTitle={
-                    //     <Row gutter={[12, 12]}>
-                    //         <Col>
-                    //             {/* <Link to={`/teams/${activeTeam}/members/add`}> */}
-                    //             <Button
-                    //                 size={'large'}
-                    //                 shape={'round'}
-                    //                 onClick={() => handleShowAddShare()}
-                    //                 style={{
-                    //                     backgroundColor: styles.primary,
-                    //                     color: 'white',
-                    //                 }}
-                    //             >
-                    //                 <PlusOutlined /> Share
-                    //             </Button>
-                    //             {/* </Link> */}
-                    //         </Col>
-                    //         <Row>
-                    //             <Col>
-                    //                 <Input
-                    //                     size={'large'}
-                    //                     value={toSearch}
-                    //                     onChange={(e) =>
-                    //                         handleSearch(e.target.value)
-                    //                     }
-                    //                     style={{
-                    //                         maxWidth: 400,
-                    //                     }}
-                    //                     allowClear
-                    //                     placeholder={'Please enter'}
-                    //                     addonBefore={<>Search name</>}
-                    //                 />
-                    //             </Col>
-                    //             <Col>
-                    //                 <Dropdown
-                    //                     trigger={['hover']}
-                    //                     overlay={
-                    //                         <Menu
-                    //                             color={'black'}
-                    //                             activeKey={activeFilter}
-                    //                             onClick={(info) =>
-                    //                                 setActiveFilter(info.key)
-                    //                             }
-                    //                         >
-                    //                             <Menu.Item key={'all'}>
-                    //                                 All
-                    //                             </Menu.Item>
-                    //                             <Menu.Item key={'non-member'}>
-                    //                                 Non-member
-                    //                             </Menu.Item>
-                    //                             <Menu.Item key={'member'}>
-                    //                                 Member-only
-                    //                             </Menu.Item>
-                    //                         </Menu>
-                    //                     }
-                    //                 >
-                    //                     <Button
-                    //                         size={'large'}
-                    //                         style={{
-                    //                             backgroundColor: styles.primary,
-                    //                             color: 'white',
-                    //                         }}
-                    //                     >
-                    //                         <FilterOutlined />
-                    //                     </Button>
-                    //                 </Dropdown>
-                    //             </Col>
-                    //         </Row>
-                    //     </Row>
-                    // }
                     columnEmptyText={''}
                     columns={[
                         {
@@ -357,24 +243,20 @@ const MemberList = () => {
                             width: '30%',
                             render: (_el, row: TeamMember) => {
                                 return (
-                                    <Row>
-                                        <Col span={24}>
-                                            <div
-                                                style={{
-                                                    textTransform: 'capitalize',
-                                                }}
-                                            >
-                                                <Typography.Text
-                                                    style={{
-                                                        fontWeight: 500,
-                                                        fontSize: 14,
-                                                    }}
-                                                >
-                                                    {row.displayName}
-                                                </Typography.Text>
-                                            </div>
-                                        </Col>
-                                    </Row>
+                                    <div
+                                        style={{
+                                            textTransform: 'capitalize',
+                                        }}
+                                    >
+                                        <Typography.Text
+                                            style={{
+                                                fontWeight: 500,
+                                                fontSize: 14,
+                                            }}
+                                        >
+                                            {row.displayName}
+                                        </Typography.Text>
+                                    </div>
                                 )
                             },
                         },
@@ -382,7 +264,6 @@ const MemberList = () => {
                         {
                             dataIndex: 'totalContribution',
                             title: 'Contribution',
-                            width: '20%',
                             sorter: {
                                 compare: (a: any, b: any) =>
                                     b.totalContribution - a.totalContribution,
@@ -408,7 +289,6 @@ const MemberList = () => {
                         {
                             dataIndex: 'totalWeightedContribution',
                             title: 'Weighted Contribution',
-                            width: '20%',
                             sorter: {
                                 compare: (a: any, b: any) =>
                                     b.totalWeightedContribution -
@@ -435,7 +315,6 @@ const MemberList = () => {
                         {
                             dataIndex: 'totalLoanContribution',
                             title: 'Loan',
-                            width: '20%',
                             sorter: {
                                 compare: (a: any, b: any) =>
                                     b.totalLoanContribution -
@@ -466,7 +345,6 @@ const MemberList = () => {
                             valueType: 'option',
                             align: 'center',
 
-                            width: '10%',
                             render: (_text, row: TeamMember) => {
                                 if (row.id === 'default') return []
                                 return [

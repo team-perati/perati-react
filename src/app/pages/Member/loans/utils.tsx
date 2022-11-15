@@ -119,8 +119,9 @@ export const amortizationTableColumn: ProColumns<any>[] = [
 ]
 export const memberLoansColumn: ProColumns<Loan>[] = [
     {
-        title: 'Remaining Balance',
+        title: 'Balance',
         dataIndex: 'remainingBalance',
+        width: 150,
 
         sorter: {
             compare: (a: any, b: any) =>
@@ -147,12 +148,13 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
     {
         dataIndex: 'title',
         title: 'Title',
-        width: 125,
+        width: 200,
     },
     {
-        title: 'Application Date',
+        title: 'Date',
         dataIndex: 'creation',
         defaultSortOrder: 'ascend',
+        width: 150,
         sorter: {
             compare: (a: any, b: any) => b.creation - a.creation,
         },
@@ -232,32 +234,32 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
             )
         },
     },
-    {
-        title: 'Principal Paid',
-        dataIndex: 'totalPrincipalPaid',
-        sorter: {
-            compare: (a: any, b: any) =>
-                b.totalPrincipalPaid - a.totalPrincipalPaid,
-        },
+    // {
+    //     title: 'Principal Paid',
+    //     dataIndex: 'totalPrincipalPaid',
+    //     sorter: {
+    //         compare: (a: any, b: any) =>
+    //             b.totalPrincipalPaid - a.totalPrincipalPaid,
+    //     },
 
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                text && (
-                    <Statistic
-                        value={text}
-                        prefix={<Typography.Text>₱</Typography.Text>}
-                        prefixCls={'₱'}
-                        precision={2}
-                    />
-                )
-            )
-        },
-    },
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             text && (
+    //                 <Statistic
+    //                     value={text}
+    //                     prefix={<Typography.Text>₱</Typography.Text>}
+    //                     prefixCls={'₱'}
+    //                     precision={2}
+    //                 />
+    //             )
+    //         )
+    //     },
+    // },
     // {
     //     title: 'First Payment Date',
     //     dataIndex: 'startDate',

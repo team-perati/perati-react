@@ -71,6 +71,7 @@ const SharesContainer = () => {
         shares,
         styles,
         // currentYear,
+        currentTeamPermission,
         activeTeam,
         members,
     } = useAppSelector(
@@ -79,6 +80,7 @@ const SharesContainer = () => {
             shares: state.shares.shares,
             members: state.team.currentTeamMembers,
             styles: state.styles,
+            currentTeamPermission: state.team.currentTeamPermission,
             // currentYear: state.systemConfig.currentYear,
         }),
         shallowEqual
@@ -128,26 +130,30 @@ const SharesContainer = () => {
             )}
             <AddShare />
             <YearSelection />
-            <br />
-            <Row gutter={[12, 12]}>
-                <Col>
-                    {/* <Link to={`/teams/${activeTeam}/members/add`}> */}
-                    <Button
-                        size={'large'}
-                        shape={'round'}
-                        onClick={() => handleShowAddShare()}
-                        style={{
-                            backgroundColor: styles.primary,
-                            color: 'white',
-                        }}
-                    >
-                        <PlusOutlined />
-                        Add Share
-                    </Button>
-                    {/* </Link> */}
-                </Col>
-            </Row>
-            <br />
+            {currentTeamPermission.role !== 'viewer' && (
+                <>
+                    <br />
+                    <Row gutter={[12, 12]}>
+                        <Col>
+                            {/* <Link to={`/teams/${activeTeam}/members/add`}> */}
+                            <Button
+                                size={'large'}
+                                shape={'round'}
+                                onClick={() => handleShowAddShare()}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                <PlusOutlined />
+                                Add Share
+                            </Button>
+                            {/* </Link> */}
+                        </Col>
+                    </Row>
+                    <br />
+                </>
+            )}
             <div style={{ overflow: 'auto' }}>
                 <Table
                     dataSource={shares}
@@ -157,6 +163,8 @@ const SharesContainer = () => {
                             title: 'Actions',
                             key: 'option',
                             valueType: 'option',
+                            hideInTable:
+                                currentTeamPermission.role === 'viewer',
                             render: (_, row, idx) => {
                                 return [
                                     <Tooltip
