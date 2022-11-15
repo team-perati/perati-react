@@ -17,7 +17,6 @@ import ExpensesContainer from './pages/Expenses/ExpensesContainer'
 // import { useAppDispatch } from './store'
 import UserRegister from './pages/Register/Registeration'
 import MyTeam from './pages/My/MyTeam'
-import PageNotFound from './routes/components/PageNotFound'
 import Invite from './pages/Invite/Invite'
 import SharesContainer from './pages/Shares/SharesContainer'
 import OnboardTeam from './pages/My/OnboardTeam'
@@ -38,7 +37,6 @@ const RouteManager = () => {
                     element: <UserRegister />,
                 },
                 {
-                    index: true,
                     path: 'login',
                     element: <Login />,
                 },
@@ -49,10 +47,6 @@ const RouteManager = () => {
                 {
                     path: 'invite/:teamId',
                     element: <Invite />,
-                },
-                {
-                    path: '*',
-                    element: <PageNotFound />,
                 },
             ],
         },
