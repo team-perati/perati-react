@@ -36,6 +36,42 @@
     font-size: 28px;
 }
 
+.next-primary .introjs-nextbutton {
+    color: #fff;
+    border-color: #1890ff;
+    background: #1890ff;
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 12%);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 5%);
+}
+
+.next-primary .introjs-nextbutton:hover {
+    color: #fff;
+    border-color: #1890ff;
+    background: #1890ff;
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 12%);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 5%);
+}
+
+.next-primary .introjs-nextbutton:focus {
+    color: #fff;
+    border-color: #1890ff;
+    background: #1890ff;
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 12%);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 5%);
+}
+
+.next-primary .introjs-tooltipbuttons {
+    background-color: #f1f1f1;
+    padding: 10px 0;
+    display: flex;
+    justify-content: flex-end;
+    column-gap: 10px;
+}
+
+.next-primary .introjs-tooltiptext {
+    padding: 20px 20px 0px;
+}
+
 @media only screen and (max-width: 500px) {
     .primary-text {
         font-size: 14px !important;

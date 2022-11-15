@@ -97,7 +97,12 @@ export const TeamHeader = ({
         setName(currentTeam.name)
     }, [currentTeam.name])
     return (
-        <Row align="middle" gutter={[6, 0]} wrap={false}>
+        <Row
+            className="onboard-step-1"
+            align="middle"
+            gutter={[6, 0]}
+            wrap={false}
+        >
             <Col className="team-header-container">
                 <Row
                     align="middle"

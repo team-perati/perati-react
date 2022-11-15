@@ -21,6 +21,7 @@ const initialState: InitState = {
         emailVerified: false,
         myTeams: [],
         activeTeam: '',
+        dontShowWelcomeMessage: false,
     },
     errMessage: '',
 }
@@ -34,9 +35,9 @@ export const login = createAsyncThunk('auth/login', (payload: LoginProp) => {
 
 export const logout = createAsyncThunk(
     'auth/logout',
-    (callback: () => void) => {
+    async (callback?: () => void) => {
         const authService = new AuthService(localImpl)
-        return authService.Logout(callback)
+        return await authService.Logout(callback)
     }
 )
 
@@ -57,8 +58,8 @@ export const updateUser = createAsyncThunk(
         }
     ) => {
         const authService = new AuthService(localImpl)
-        const resp = await authService.updateUser(payload, payload.id)
         const { id, ...rest } = payload
+        const resp = await authService.updateUser(rest, payload.id)
         if (resp) return rest
     }
 )

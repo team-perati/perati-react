@@ -18,15 +18,11 @@ const PageNotFound = () => {
     const dispatch = useAppDispatch()
     const goToHome = () => {
         if (isLoggedIn) return navigate(`/teams/${activeTeam}`)
-        navigate('login')
+        navigate('/login')
     }
 
     const handleLogout = () => {
-        dispatch(
-            logout(() => {
-                navigate('/login')
-            })
-        )
+        dispatch(logout())
     }
     return (
         <div
@@ -93,7 +89,7 @@ const PageNotFound = () => {
                         padding: 24,
                     }}
                 >
-                    <Row justify="center" gutter={[0, 0]}>
+                    <Row justify="center" gutter={[24, 0]}>
                         <Col lg={10} md={6}>
                             <img src={logo} alt="" width="100%" height="auto" />
                         </Col>

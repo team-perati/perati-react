@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button, Col, Form, Input, message, Row, Typography } from 'antd'
 // import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../store'
-import { clearErr, login } from '../../redux/auth/auth.slice'
+import { clearErr, login, setAuthState } from '../../redux/auth/auth.slice'
 import { shallowEqual } from 'react-redux'
 // @ts-ignore
 import logo from '../../../assets/mainicon1280x654.png'
@@ -56,6 +56,14 @@ function Login() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [errMessage])
+    useEffect(() => {
+        dispatch(
+            setAuthState({
+                loading: false,
+            })
+        )
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     return (
         <div

@@ -12,7 +12,9 @@ const PublicRoute = () => {
             loggedIn: state.auth.isLoggedIn,
             user: state.auth.user,
             errMessage: state.auth.errMessage,
-            activeTeam: state.auth.user.activeTeam,
+            activeTeam:
+                state.auth.user.activeTeam ||
+                state.auth.user.myTeams[state.auth.user.myTeams.length - 1],
         }),
         shallowEqual
     )
@@ -27,9 +29,9 @@ const PublicRoute = () => {
                     isLoggedIn: true,
                 })
             )
-            navigate(`/teams/${callback.activeTeam}`, {
-                // replace: true,
-            })
+            // navigate(`/teams/${callback.activeTeam}`, {
+            //     // replace: true,
+            // })
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
@@ -44,14 +46,20 @@ const PublicRoute = () => {
                 invitedBy = searchParams.get('invitedBy')
 
             if (invitedBy && partnerCode) {
-                navigate(`/invite/${partnerCode}`, {
+                navigate(`/invite/${partnerCode}${search}`, {
                     replace: true,
                 })
                 return
             }
-            navigate(`/teams/${activeTeam}${search}`, {
-                replace: true,
-            })
+            if (activeTeam) {
+                navigate(`/teams/${activeTeam}${search}`, {
+                    replace: true,
+                })
+                return
+            }
+            setTimeout(() => {
+                navigate(`/team/${user.id}/onboard${search}`)
+            }, 1000)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user])
@@ -60,13 +68,13 @@ const PublicRoute = () => {
             message.error(errMessage)
         }
     }, [errMessage])
-    useEffect(() => {
-        if (!loggedIn) {
-            const search = location.search || ''
-            navigate(`/login${search}`)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [loggedIn])
+    // useEffect(() => {
+    //     if (!loggedIn) {
+    //         const search = location.search || ''
+    //         navigate(`/login${search}`)
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [loggedIn])
     return (
         <Layout
             style={{

@@ -26,7 +26,7 @@ export class AuthService {
         return await this.authRepo.updateUser(payload, uid)
     }
 
-    async Logout(callback: () => void): Promise<void> {
+    async Logout(callback?: () => void): Promise<void> {
         return await this.authRepo.Logout(callback)
     }
 

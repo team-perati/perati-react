@@ -7,8 +7,9 @@ import {
 } from 'firebase/auth'
 import { app, auth, currentAuth, db } from '../../../app/boot'
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
-import { firebaseAdd } from '../default'
+import { firebaseAdd, getErrorMessage } from '../default'
 import { USERS_REPOSITORY } from '../constants'
+import { message } from 'antd'
 export class AuthFirebaseImplementation implements AuthRepository {
     async getUser(id: string): Promise<undefined | User> {
         const docData = (await getDoc(doc(db, USERS_REPOSITORY, id))).data()
@@ -21,6 +22,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
             type: docData.type,
             myTeams: docData.myTeams || [],
             activeTeam: docData.activeTeam || '',
+            dontShowWelcomeMessage: docData.dontShowWelcomeMessage || false,
         }
         return payload
     }
@@ -91,6 +93,8 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             myTeams: docData.myTeams || [],
                             id: docSnap.id,
                             activeTeam: docData.activeTeam || '',
+                            dontShowWelcomeMessage:
+                                docData.dontShowWelcomeMessage || false,
                         }
                         res()
                         callback && callback(payload)
@@ -164,6 +168,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
             await updateDoc(doc(db, USERS_REPOSITORY, uid), payload)
             return true
         } catch (err) {
+            message.error(getErrorMessage(err))
             return false
         }
     }

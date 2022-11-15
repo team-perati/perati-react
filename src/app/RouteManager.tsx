@@ -20,6 +20,7 @@ import MyTeam from './pages/My/MyTeam'
 import PageNotFound from './routes/components/PageNotFound'
 import Invite from './pages/Invite/Invite'
 import SharesContainer from './pages/Shares/SharesContainer'
+import OnboardTeam from './pages/My/OnboardTeam'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -28,14 +29,6 @@ const RouteManager = () => {
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [])
     const router = createBrowserRouter([
-        {
-            path: '*',
-            element: <PageNotFound />,
-        },
-        {
-            path: '/invite/:teamId',
-            element: <Invite />,
-        },
         {
             path: '/',
             element: <PublicRoute />,
@@ -48,6 +41,18 @@ const RouteManager = () => {
                     index: true,
                     path: 'login',
                     element: <Login />,
+                },
+                {
+                    path: 'team/:userId/onboard',
+                    element: <OnboardTeam />,
+                },
+                {
+                    path: 'invite/:teamId',
+                    element: <Invite />,
+                },
+                {
+                    path: '*',
+                    element: <PageNotFound />,
                 },
             ],
         },

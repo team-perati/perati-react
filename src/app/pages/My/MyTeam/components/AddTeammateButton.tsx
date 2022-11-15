@@ -28,7 +28,7 @@ const AddTeammateButton = () => {
     }, [user])
 
     return (
-        <>
+        <div className="onboard-step-2">
             <Row justify="end" gutter={[12, 12]}>
                 <Col>
                     <div
@@ -60,7 +60,7 @@ const AddTeammateButton = () => {
                     </Typography.Text>
                 </Col>
             </Row>
-        </>
+        </div>
     )
 }
 export default AddTeammateButton

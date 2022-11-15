@@ -8,14 +8,21 @@ import logo from '../../assets/mainicon1280x654.png'
 
 import { protectedRoutes } from './index'
 import {
+    CloseOutlined,
     LeftOutlined,
     LogoutOutlined,
     RightOutlined,
     UserOutlined,
 } from '@ant-design/icons'
-import { isLoggedIn, logout, setAuthState } from '../redux/auth/auth.slice'
+import {
+    isLoggedIn,
+    logout,
+    setAuthState,
+    updateUser,
+} from '../redux/auth/auth.slice'
 import {
     Avatar,
+    Button,
     Col,
     Dropdown,
     Grid,
@@ -40,7 +47,32 @@ import {
     getTeamMemberPermission,
 } from '../redux/team/team.action'
 import { updateTeamState } from '../redux/team/team.slice'
+import { Steps } from 'intro.js-react'
 
+const steps = [
+    {
+        element: '.onboard-step-1',
+        title: `Your teams`,
+        intro: `Here is your current active team. Also, ou can select which team to activate by clicking the switch button.`,
+        // position: 'center',
+        // tooltipClass: 'next-primary',
+    },
+    {
+        element: '.ant-layout-sider-children',
+        title: `Side Panel`,
+        intro: `Here you can easily navigate Shares, Team Settings, and other pages.`,
+        // position: 'center',
+        // tooltipClass: 'next-primary',
+    },
+    {
+        element: '.onboard-step-2',
+
+        title: `Invite URL`,
+        intro: `The Invite URL will be used by your members to join the team. Copy this and let them paste it to any browser of their choice.`,
+        // position: 'left',
+        // tooltipClass: 'next-primary',
+    },
+]
 function ProtectedRoute() {
     const { isLoggedInUser, user, activeTeam, styles } = useAppSelector(
         (state) => ({
@@ -51,6 +83,17 @@ function ProtectedRoute() {
         }),
         shallowEqual
     )
+    const [welcomeOnboarding, setWelcomeOnboarding] = useState(false)
+    const [startOnboarding, setStartOnboarding] = useState(false)
+
+    useEffect(() => {
+        const search = location.search || ''
+        if (isLoggedInUser && user.id && !activeTeam) {
+            navigate(`/team/${user.id}/onboard${search}`)
+            return
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLoggedInUser, activeTeam, user.id])
     // const [, setOpenKeys] = useState(['reports'])
     const { xs } = Grid.useBreakpoint()
     const [collapsed, setCollapsed] = useState(false)
@@ -68,12 +111,13 @@ function ProtectedRoute() {
         if (collapsed) return
     }
 
-    const handleLogout = () => {
-        dispatch(
-            logout(() => {
-                navigate('/login')
-            })
-        )
+    const handleLogout = async () => {
+        await dispatch(logout())
+        // navigate(`/login${search}`)
+
+        navigate(`/login`, {
+            replace: true,
+        })
     }
 
     const handleNavigate = (path: string) => {
@@ -83,7 +127,23 @@ function ProtectedRoute() {
             handleCloseKeys(true)
         }
     }
+    const handleExitOnboarding = (exitNumber: number) => {}
 
+    const handleStartOnboarding = () => {
+        setStartOnboarding(true)
+        setWelcomeOnboarding(false)
+    }
+
+    const handleCloseWelcomeMessage = () => {
+        dispatch(
+            updateUser({
+                dontShowWelcomeMessage: true,
+                id: user.id as string,
+            })
+        )
+        setWelcomeOnboarding(false)
+        setStartOnboarding(false)
+    }
     // useEffect(() => {
     //     // handleLoanPenalties()
     //     const time = setTimeout(() => {
@@ -93,14 +153,23 @@ function ProtectedRoute() {
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [loans])
 
+    const handleWelcomeCancel = () => {
+        setWelcomeOnboarding(false)
+        dispatch(
+            updateUser({
+                dontShowWelcomeMessage: true,
+                id: user.id as string,
+            })
+        )
+    }
+
     useEffect(() => {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
-        if (isLoggedInUser) return
         isLoggedIn(async (callback) => {
             const search = location.search || ''
             if (!callback) {
-                navigate(`/${search}`)
+                navigate(`/login${search}`)
                 return
             }
             await dispatch(
@@ -109,12 +178,17 @@ function ProtectedRoute() {
                     isLoggedIn: true,
                 })
             )
+            if (!callback.dontShowWelcomeMessage) {
+                setWelcomeOnboarding(true)
+                setStartOnboarding(false)
+                return
+            }
             // navigate(`/teams/${callback.activeTeam}`, {
             //     replace: true,
             // })
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser])
+    }, [])
 
     useEffect(() => {
         if (!isLoggedInUser) return
@@ -133,6 +207,7 @@ function ProtectedRoute() {
                     selectedTeamData: data,
                 })
             )
+            // setStartOnboarding(true)
         })
         // }
         // getTeamData()
@@ -170,6 +245,71 @@ function ProtectedRoute() {
                 height: '100vh',
             }}
         >
+            <Modal
+                width={700}
+                visible={welcomeOnboarding}
+                onCancel={handleWelcomeCancel}
+                centered
+                footer={null}
+                closeIcon={
+                    <CloseOutlined
+                        style={{
+                            color: '#007BFF',
+                            fontWeight: 'bold',
+                            fontSize: 18,
+                        }}
+                    />
+                }
+            >
+                <div
+                    style={{
+                        textAlign: 'center',
+                        padding: xs ? '45px 0 12px' : '45px 0 12px',
+                    }}
+                >
+                    <Typography.Title>Welcome</Typography.Title>
+                    <Typography.Paragraph
+                        style={{
+                            fontSize: 'larger',
+                        }}
+                    >
+                        {`We'd love to show you around. It'll be fast, promise. You'll see where useful features are, explore our guide or jump right into your dashboard.`}
+                    </Typography.Paragraph>
+                    <br />
+
+                    <Button
+                        size="large"
+                        shape={'round'}
+                        style={{
+                            marginBottom: 14,
+                            backgroundColor: styles.primary,
+                            color: '#fff',
+                        }}
+                        onClick={handleStartOnboarding}
+                    >
+                        Let&apos;s get started
+                    </Button>
+                    <br />
+                    <Button type="link" onClick={handleCloseWelcomeMessage}>
+                        I don&apos;t need help
+                    </Button>
+                </div>
+            </Modal>
+            {/* <Hints hints={hints} enabled={startOnboarding} /> */}
+            <Steps
+                steps={steps}
+                initialStep={0}
+                enabled={startOnboarding}
+                onExit={handleExitOnboarding}
+                onComplete={handleCloseWelcomeMessage}
+                options={{
+                    showStepNumbers: true,
+                    keyboardNavigation: true,
+                    showBullets: false,
+                    buttonClass: 'ant-btn',
+                    stepNumbersOfLabel: '/',
+                }}
+            />
             <ProLayout
                 id={'protectedRouteLayout'}
                 // pathname={location.pathname}
@@ -305,18 +445,32 @@ function ProtectedRoute() {
                                         <Menu.Item
                                             icon={<LogoutOutlined />}
                                             onClick={() => {
-                                                const title =
-                                                    'Are you sure you want to logout?'
+                                                handleLogout()
+                                                // const title =
+                                                //     'Are you sure you want to logout?'
 
-                                                Modal.confirm({
-                                                    title,
-                                                    okText: 'Yes, I am sure.',
-                                                    onOk: () => handleLogout(),
-                                                    cancelText:
-                                                        'No. Maybe later.',
-                                                    autoFocusButton: 'cancel',
-                                                    centered: true,
-                                                })
+                                                // Modal.confirm({
+                                                //     title,
+                                                //     okText: 'Yes',
+                                                //     onOk: () => handleLogout(),
+                                                //     cancelText: 'Cancel',
+                                                //     autoFocusButton: 'cancel',
+                                                //     centered: true,
+                                                //     okButtonProps: {
+                                                //         style: {
+                                                //             backgroundColor:
+                                                //                 styles.primary,
+                                                //         },
+                                                //     },
+                                                //     cancelButtonProps: {
+                                                //         type: 'default',
+                                                //     },
+                                                //     bodyStyle: {
+                                                //         padding: xs
+                                                //             ? '32px 12px'
+                                                //             : undefined,
+                                                //     },
+                                                // })
                                             }}
                                         >
                                             Logout

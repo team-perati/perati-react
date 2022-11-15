@@ -1,3 +1,4 @@
+import 'intro.js/introjs.css'
 import './index.css'
 import { Card, Col, Row, Table, Typography } from 'antd'
 import { UserOutlined } from '@ant-design/icons'

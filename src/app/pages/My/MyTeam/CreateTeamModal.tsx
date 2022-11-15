@@ -14,7 +14,10 @@ import {
     teamMemberInitialState,
 } from '../../../../domain/entities/Team'
 
-const CreateTeamModal = () => {
+interface CreateTeamModalProps {
+    onBoard?: boolean
+}
+const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
     const { showCreateModal, user } = useAppSelector(
         (state) => ({
             showCreateModal: state.team.showCreateModal,
@@ -81,9 +84,12 @@ const CreateTeamModal = () => {
         // dispatch(updateUs)
         message.success('Successfully created team. Switching...')
         setLoading(false)
-        navigate(`/teams/${teamPayload.partnerCode}`, {
-            replace: true,
-        })
+        navigate(
+            `/teams/${teamPayload.partnerCode}?onBoard=${onBoard || false}`,
+            {
+                replace: true,
+            }
+        )
         closeTeamModal()
     }
     useEffect(() => {
@@ -122,40 +128,33 @@ const CreateTeamModal = () => {
                         className="ant-modal-content"
                         style={{ boxShadow: 'none', padding: 0 }}
                     >
-                        <Typography.Title
-                            level={2}
-                            style={{ textAlign: 'center', marginBottom: 24 }}
-                        >
-                            Create Team
-                        </Typography.Title>
+                        <div style={{ padding: '0 24px' }}>
+                            <Typography.Title level={2}>
+                                Create Team
+                                <p
+                                    style={{
+                                        marginBottom: 0,
+                                        fontSize: '0.9rem',
+                                        lineHeight: '1.25rem',
+                                        fontWeight: 400,
+                                    }}
+                                >
+                                    Collaborate with your members and take
+                                    advantage of online cooperative.
+                                </p>
+                            </Typography.Title>
+                        </div>
 
                         <div
                             style={{
                                 backgroundColor: '#fafafa',
-                                padding: 24,
+                                padding: '12px 24px',
                                 zIndex: 9999,
                             }}
                         >
-                            <p
-                                style={{
-                                    marginBottom: 0,
-                                    fontSize: '1rem',
-                                    lineHeight: '1.25rem',
-                                }}
-                            >
-                                Collaborate with your members and take advantage
-                                of online cooperative.
-                            </p>
-                            <p
-                                style={{
-                                    marginBottom: 0,
-                                    fontSize: '1rem',
-                                    lineHeight: '1.25rem',
-                                }}
-                            >
+                            <Typography.Title level={4} style={{}}>
                                 To get started, name your new team:
-                            </p>
-                            <br />
+                            </Typography.Title>
                             <Typography.Paragraph
                                 style={{
                                     fontSize: 12,

@@ -8,6 +8,7 @@ export interface User {
     myTeams: string[]
     id?: string
     activeTeam: string
+    dontShowWelcomeMessage: boolean
 }
 
 export interface LoginProp {

@@ -53,6 +53,7 @@ function UserRegister() {
             displayName: '',
             myTeams: [],
             activeTeam: '',
+            dontShowWelcomeMessage: false,
         })
 
         if (resp.status === 'auth/email-already-in-use') {

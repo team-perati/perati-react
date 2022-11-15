@@ -4,7 +4,6 @@ import {
     TeamOutlined,
     TransactionOutlined,
     SettingOutlined,
-    DollarOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaHandHoldingUsd } from 'react-icons/fa'
@@ -38,12 +37,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <FaHandHoldingUsd style={iconStyle} />,
     },
 
-    {
-        name: 'Expenses',
-        icon: <DollarOutlined style={iconStyle} />,
-        key: 'expenses',
-        path: '/expenses',
-    },
+    // {
+    //     name: 'Expenses',
+    //     icon: <DollarOutlined style={iconStyle} />,
+    //     key: 'expenses',
+    //     path: '/expenses',
+    // },
 
     {
         name: 'Team Settings',

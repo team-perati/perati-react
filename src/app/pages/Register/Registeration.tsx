@@ -60,6 +60,7 @@ function UserRegister() {
                 data.displayName.firstName + ' ' + data.displayName.lastName,
             myTeams,
             activeTeam: team,
+            dontShowWelcomeMessage: false,
         })
 
         setIsLoading(false)
@@ -92,7 +93,7 @@ function UserRegister() {
                 },
                 team
             )
-            navigate(`/teams/${team}`)
+            navigate(`/team/${resp.user.id}/onboarding`)
         }
         form.resetFields()
         setLogin(true)
