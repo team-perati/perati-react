@@ -97,14 +97,10 @@ export const TeamHeader = ({
         setName(currentTeam.name)
     }, [currentTeam.name])
     return (
-        <Row
-            className="onboard-step-1"
-            align="middle"
-            gutter={[6, 0]}
-            wrap={false}
-        >
-            <Col className="team-header-container">
+        <Row align="middle" wrap={false}>
+            <Col>
                 <Row
+                    className="onboard-step-1"
                     align="middle"
                     gutter={[6, 0]}
                     style={{ cursor: 'pointer', userSelect: 'none' }}
@@ -147,53 +143,96 @@ export const TeamHeader = ({
                         )}
                         {/* </div> */}
                     </Col>
-                </Row>
-            </Col>
-            <Col>
-                <Dropdown
-                    trigger={['click']}
-                    placement="bottom"
-                    overlay={
-                        <div
-                            style={{
-                                padding: '16px 16px 10px',
-                                backgroundColor: 'white',
-                                border: '1px solid #eaeaea',
-                                borderRadius: 5,
-                            }}
-                        >
-                            <Typography.Paragraph
-                                type={'secondary'}
-                                style={{ marginBottom: 0 }}
-                            >
-                                Teams
-                            </Typography.Paragraph>
-                            <Menu
-                                style={{
-                                    width: 280,
-                                    boxShadow: 'none',
-                                }}
-                                activeKey={currentTeam.partnerCode}
-                            >
-                                {myTeams.map((team) => {
-                                    return (
+                    <Col>
+                        <Dropdown
+                            trigger={['click']}
+                            placement="bottom"
+                            overlay={
+                                <div
+                                    style={{
+                                        padding: '16px 16px 10px',
+                                        backgroundColor: 'white',
+                                        border: '1px solid #eaeaea',
+                                        borderRadius: 5,
+                                    }}
+                                >
+                                    <Typography.Paragraph
+                                        type={'secondary'}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Teams
+                                    </Typography.Paragraph>
+                                    <Menu
+                                        style={{
+                                            width: 280,
+                                            boxShadow: 'none',
+                                        }}
+                                        activeKey={currentTeam.partnerCode}
+                                    >
+                                        {myTeams.map((team) => {
+                                            return (
+                                                <Menu.Item
+                                                    key={team.partnerCode}
+                                                    onClick={() =>
+                                                        handleSelectTeam(team)
+                                                    }
+                                                >
+                                                    <Row
+                                                        style={{
+                                                            borderRadius: 5,
+                                                        }}
+                                                        align="middle"
+                                                    >
+                                                        <Col>
+                                                            <Avatar
+                                                                size={26}
+                                                                style={{
+                                                                    background: `linear-gradient(rgba(${team.avatar}, 1), rgba(${team.avatar}, 0.5))`,
+                                                                }}
+                                                            />
+                                                        </Col>
+                                                        <Col>
+                                                            <span
+                                                                style={{
+                                                                    marginLeft: 8,
+                                                                    color: '#333',
+                                                                    fontSize: 16,
+                                                                }}
+                                                            >
+                                                                {team.name}
+                                                            </span>
+                                                        </Col>
+                                                        {team.partnerCode ===
+                                                        currentTeam.partnerCode ? (
+                                                            <Col flex={1}>
+                                                                <Row justify="end">
+                                                                    <Col>
+                                                                        <CheckOutlined />
+                                                                    </Col>
+                                                                </Row>
+                                                            </Col>
+                                                        ) : null}
+                                                    </Row>
+                                                </Menu.Item>
+                                            )
+                                        })}
+                                        <Divider
+                                            style={{ margin: '14px 0 10px' }}
+                                        />
                                         <Menu.Item
-                                            key={team.partnerCode}
-                                            onClick={() =>
-                                                handleSelectTeam(team)
-                                            }
+                                            key="create-team"
+                                            onClick={toggleCreateTeamModal}
                                         >
                                             <Row
                                                 style={{
                                                     borderRadius: 5,
                                                 }}
-                                                align="middle"
                                             >
                                                 <Col>
-                                                    <Avatar
-                                                        size={26}
+                                                    <PlusCircleFilled
                                                         style={{
-                                                            background: `linear-gradient(rgba(${team.avatar}, 1), rgba(${team.avatar}, 0.5))`,
+                                                            fontSize: 24,
+                                                            color: styles.primary,
                                                         }}
                                                     />
                                                 </Col>
@@ -205,81 +244,40 @@ export const TeamHeader = ({
                                                             fontSize: 16,
                                                         }}
                                                     >
-                                                        {team.name}
+                                                        Create a team
                                                     </span>
                                                 </Col>
-                                                {team.partnerCode ===
-                                                currentTeam.partnerCode ? (
-                                                    <Col flex={1}>
-                                                        <Row justify="end">
-                                                            <Col>
-                                                                <CheckOutlined />
-                                                            </Col>
-                                                        </Row>
-                                                    </Col>
-                                                ) : null}
                                             </Row>
                                         </Menu.Item>
-                                    )
-                                })}
-                                <Divider style={{ margin: '14px 0 10px' }} />
-                                <Menu.Item
-                                    key="create-team"
-                                    onClick={toggleCreateTeamModal}
-                                >
-                                    <Row
-                                        style={{
-                                            borderRadius: 5,
-                                        }}
-                                    >
-                                        <Col>
-                                            <PlusCircleFilled
+                                    </Menu>
+                                </div>
+                            }
+                        >
+                            <div className="switch-teams">
+                                <Row align={'top'}>
+                                    <Col span={24}>
+                                        <Row>
+                                            <UpOutlined
                                                 style={{
-                                                    fontSize: 24,
-                                                    color: styles.primary,
+                                                    fontSize: 12,
+                                                    fontWeight: 500,
                                                 }}
                                             />
-                                        </Col>
-                                        <Col>
-                                            <span
+                                        </Row>
+                                        <Row>
+                                            <DownOutlined
                                                 style={{
-                                                    marginLeft: 8,
-                                                    color: '#333',
-                                                    fontSize: 16,
+                                                    fontSize: 12,
+                                                    fontWeight: 500,
                                                 }}
-                                            >
-                                                Create a team
-                                            </span>
-                                        </Col>
-                                    </Row>
-                                </Menu.Item>
-                            </Menu>
-                        </div>
-                    }
-                >
-                    <div className="switch-teams">
-                        <Row align={'top'}>
-                            <Col span={24}>
-                                <Row>
-                                    <UpOutlined
-                                        style={{
-                                            fontSize: 12,
-                                            fontWeight: 500,
-                                        }}
-                                    />
+                                            />
+                                        </Row>
+                                    </Col>
                                 </Row>
-                                <Row>
-                                    <DownOutlined
-                                        style={{
-                                            fontSize: 12,
-                                            fontWeight: 500,
-                                        }}
-                                    />
-                                </Row>
-                            </Col>
-                        </Row>
-                    </div>
-                </Dropdown>
+                            </div>
+                        </Dropdown>
+                    </Col>
+                </Row>
             </Col>
         </Row>
     )
