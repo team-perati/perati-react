@@ -126,7 +126,6 @@ const AddLoan = () => {
             partnerCode: currentUser.activeTeam,
             isRemoved: false,
         }
-
         await dispatch(addLoan(payload))
         setLoading(false)
 

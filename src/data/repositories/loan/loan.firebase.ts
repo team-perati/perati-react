@@ -311,7 +311,7 @@ export class LoanFirebaseImplementation
         try {
             const noPayment: any = {
                 ...payload,
-                payments: undefined,
+                payments: [],
             }
             const resp = await addDoc(
                 collection(db, LOANS_REPOSITORY),
