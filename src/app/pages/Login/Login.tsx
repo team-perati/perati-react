@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Col, Form, Input, message, Row, Typography } from 'antd'
+import {
+    Button,
+    Col,
+    Divider,
+    Form,
+    Input,
+    message,
+    Row,
+    Typography,
+} from 'antd'
 // import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { clearErr, login, setAuthState } from '../../redux/auth/auth.slice'
@@ -157,16 +166,26 @@ function Login() {
                     </Form.Item>
                     {/*{errMessage !== null && showAuthError ? <Alert message={errMessage}></Alert> : null}*/}
                 </Form>
+                <Divider>
+                    <Typography.Text type="secondary">
+                        You don't have an account?{' '}
+                    </Typography.Text>
+                </Divider>
 
-                <Typography.Text type="secondary">
-                    Don't have an account?{' '}
-                    <Typography.Link
-                        style={{ fontWeight: 500 }}
-                        onClick={() => navigate(`/register${location.search}`)}
-                    >
-                        Register now!
-                    </Typography.Link>
-                </Typography.Text>
+                <Button
+                    size="large"
+                    block
+                    loading={isLoading}
+                    onClick={() => navigate(`/register${location.search}`)}
+                    shape={'round'}
+                    style={{
+                        fontWeight: 'bold',
+                        color: styles.secondary,
+                        backgroundColor: styles.backgroundSecondary,
+                    }}
+                >
+                    REGISTER
+                </Button>
                 {/* <Button
                     disabled={isLoading}
                     shape={'round'}
