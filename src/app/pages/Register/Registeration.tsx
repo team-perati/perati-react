@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Col, Form, Input, message, Row, Typography } from 'antd'
+import {
+    Button,
+    Card,
+    Col,
+    Form,
+    Grid,
+    Input,
+    message,
+    Row,
+    Typography,
+} from 'antd'
 import { register } from '../../redux/auth/auth.slice'
 import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
@@ -20,6 +30,7 @@ function UserRegister() {
     const [login, setLogin] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const location = useLocation()
+    const { xs } = Grid.useBreakpoint()
     const [values, setValues] = useState<any>({
         email: '',
         password: '',
@@ -143,12 +154,13 @@ function UserRegister() {
         >
             <Card
                 style={{
-                    width: '500px',
-                    padding: '25px',
                     paddingTop: 0,
                     boxShadow: '0 20px 40px rgb(57 76 96 / 15%)',
                 }}
                 bordered
+                bodyStyle={{
+                    padding: xs ? 12 : '25px',
+                }}
             >
                 <div
                     style={{
@@ -244,6 +256,15 @@ function UserRegister() {
                         <Input
                             size="large"
                             placeholder={'user@example.com'}
+                            autoComplete="off"
+                            autoCorrect="off"
+                            autoCapitalize="off"
+                            spellCheck={false}
+                            onInput={(e: any) =>
+                                (e.target.value = e.target.value
+                                    .toLowerCase()
+                                    .trim())
+                            }
                             // onChange={(event) => setEmail(event.currentTarget.value)}
                         />
                     </Form.Item>
@@ -268,7 +289,10 @@ function UserRegister() {
                             className="changeB"
                             size="large"
                             minLength={6}
-
+                            autoComplete="off"
+                            autoCorrect="off"
+                            autoCapitalize="off"
+                            spellCheck={false}
                             // onChange={(event) => setPassword(event.currentTarget.value)}
                             // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
@@ -293,7 +317,10 @@ function UserRegister() {
                             className="changeBa"
                             size="large"
                             minLength={6}
-
+                            autoComplete="off"
+                            autoCorrect="off"
+                            autoCapitalize="off"
+                            spellCheck={false}
                             // onChange={(event) => setPassword(event.currentTarget.value)}
                             // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
@@ -321,6 +348,7 @@ function UserRegister() {
                 </Form>
 
                 <Typography.Link
+                    style={{ fontWeight: 500 }}
                     onClick={() => navigate(`/login${location.search}`)}
                 >
                     {login ? 'Login now!' : 'Already have an account?'}

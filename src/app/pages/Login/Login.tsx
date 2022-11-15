@@ -150,14 +150,15 @@ function Login() {
                     {/*{errMessage !== null && showAuthError ? <Alert message={errMessage}></Alert> : null}*/}
                 </Form>
 
-                <Typography.Title level={5}>
+                <Typography.Text type="secondary">
                     Don't have an account?{' '}
                     <Typography.Link
+                        style={{ fontWeight: 500 }}
                         onClick={() => navigate(`/register${location.search}`)}
                     >
                         Register now!
                     </Typography.Link>
-                </Typography.Title>
+                </Typography.Text>
                 {/* <Button
                     disabled={isLoading}
                     shape={'round'}
