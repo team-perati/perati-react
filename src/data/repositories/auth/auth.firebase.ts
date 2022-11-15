@@ -22,7 +22,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
             type: docData.type,
             myTeams: docData.myTeams || [],
             activeTeam: docData.activeTeam || '',
-            dontShowWelcomeMessage: docData.dontShowWelcomeMessage || false,
+            dontShowWelcomeMessage: docData.dontShowWelcomeMessage,
         }
         return payload
     }
@@ -94,13 +94,14 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             id: docSnap.id,
                             activeTeam: docData.activeTeam || '',
                             dontShowWelcomeMessage:
-                                docData.dontShowWelcomeMessage || false,
+                                docData.dontShowWelcomeMessage,
                         }
                         res()
                         callback && callback(payload)
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
                     }
+                    callback && callback(undefined)
                 },
                 () => {
                     rej()

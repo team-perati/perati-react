@@ -53,7 +53,7 @@ const steps = [
     {
         element: '.onboard-step-1',
         title: `Your teams`,
-        intro: `Here is your current active team. Also, ou can select which team to activate by clicking the switch button.`,
+        intro: `Here is your current active team. Also, you can select which team to activate by clicking the switch button.`,
         // position: 'center',
         // tooltipClass: 'next-primary',
     },
@@ -155,21 +155,14 @@ function ProtectedRoute() {
 
     const handleWelcomeCancel = () => {
         setWelcomeOnboarding(false)
-        dispatch(
-            updateUser({
-                dontShowWelcomeMessage: true,
-                id: user.id as string,
-            })
-        )
     }
 
     useEffect(() => {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
         isLoggedIn(async (callback) => {
-            const search = location.search || ''
             if (!callback) {
-                navigate(`/login${search}`)
+                // navigate(`/login${search}`)
                 return
             }
             await dispatch(
@@ -178,17 +171,20 @@ function ProtectedRoute() {
                     isLoggedIn: true,
                 })
             )
-            if (!callback.dontShowWelcomeMessage) {
-                setWelcomeOnboarding(true)
-                setStartOnboarding(false)
-                return
-            }
             // navigate(`/teams/${callback.activeTeam}`, {
             //     replace: true,
             // })
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
+
+    useEffect(() => {
+        if (!isLoggedInUser) return
+        if (!user.dontShowWelcomeMessage) {
+            setWelcomeOnboarding(true)
+            setStartOnboarding(false)
+        }
+    }, [isLoggedInUser, user.dontShowWelcomeMessage])
 
     useEffect(() => {
         if (!isLoggedInUser) return
@@ -247,7 +243,7 @@ function ProtectedRoute() {
         >
             <Modal
                 width={700}
-                visible={welcomeOnboarding}
+                open={welcomeOnboarding}
                 onCancel={handleWelcomeCancel}
                 centered
                 footer={null}
