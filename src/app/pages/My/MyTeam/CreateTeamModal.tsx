@@ -22,6 +22,7 @@ const CreateTeamModal = () => {
         }),
         shallowEqual
     )
+    const [loading, setLoading] = useState(false)
     const [name, setName] = useState('')
     const [isValid, setIsValid] = useState(false)
     const dispatch = useAppDispatch()
@@ -44,6 +45,7 @@ const CreateTeamModal = () => {
         setName(newStr || name || '')
     }
     const handleCreateTeam = async () => {
+        setLoading(true)
         const sluggifiedName = name.toLowerCase().split(' ').join('-')
         const randomIdx = Math.floor(Math.random() * rainbowColors.length)
         const teamPayload: Team = {
@@ -78,6 +80,7 @@ const CreateTeamModal = () => {
         )
         // dispatch(updateUs)
         message.success('Successfully created team. Switching...')
+        setLoading(false)
         navigate(`/teams/${teamPayload.partnerCode}`, {
             replace: true,
         })
@@ -193,6 +196,7 @@ const CreateTeamModal = () => {
                             <Row>
                                 <Col span={12}>
                                     <Button
+                                        loading={loading}
                                         block
                                         style={{
                                             border: 'none',
@@ -206,6 +210,7 @@ const CreateTeamModal = () => {
                                 </Col>
                                 <Col span={12}>
                                     <Button
+                                        loading={loading}
                                         onClick={handleCreateTeam}
                                         disabled={!isValid}
                                         block
