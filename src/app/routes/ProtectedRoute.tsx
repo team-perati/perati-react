@@ -31,8 +31,15 @@ import {
 // import { randomId } from '../pages/utils'
 // import { isDue } from '../pages/Member/loans/loanHelper'
 import CreateTeamModal from '../pages/My/MyTeam/CreateTeamModal'
-import ProtectedHeaderTitle from './components/ProtectedHeaderTitle'
-import { getMyTeams, getTeamMemberPermission } from '../redux/team/team.action'
+import ProtectedHeaderTitle, {
+    TeamHeader,
+} from './components/ProtectedHeaderTitle'
+import {
+    getMyTeam,
+    getMyTeams,
+    getTeamMemberPermission,
+} from '../redux/team/team.action'
+import { updateTeamState } from '../redux/team/team.slice'
 
 function ProtectedRoute() {
     const { isLoggedInUser, user, activeTeam, styles } = useAppSelector(
@@ -57,6 +64,8 @@ function ProtectedRoute() {
         //     setOpenKeys(['reports'])
         // }
         setCollapsed(collapsed)
+
+        if (collapsed) return
     }
 
     const handleLogout = () => {
@@ -66,96 +75,6 @@ function ProtectedRoute() {
             })
         )
     }
-
-    // const handleNavigate = (item: any) => {
-    //     if (item.key === 'logout') {
-    //         handleLogout()
-    //         return
-    //     }
-    //     navigate(`/teams/${activeTeam}${item.path}`)
-    // }
-
-    // const handleChange = (info: any) => {
-    //     const reader = new FileReader()
-    //     reader.onload = (event) => {
-    //         const res: any = event?.target?.result
-
-    //         const resp = window.confirm(
-    //             'This will replace all the data inside the system! Hope you know what you are doing!'
-    //         )
-    //         if (!resp) {
-    //             info.fileList = []
-    //             return
-    //         }
-    //         const response = importData(res)
-    //         if (response === 'data-exists') {
-    //             message.error(
-    //                 'There is an existing data available in storage. Please remove, then import again.',
-    //                 10
-    //             )
-    //             return
-    //         }
-    //         message.success(
-    //             'Successfully imported data. Please do a quick refresh.',
-    //             10
-    //         )
-    //     } // desired file content
-    //     reader.readAsText(info.fileList[0].originFileObj)
-    // }
-
-    // const handleConfirm = () => {
-    //     const data = exportData()
-    //     const a = document.createElement('a')
-    //     const file = new Blob([JSON.stringify(data)], {
-    //         type: 'text/plain;charset=utf-8',
-    //     })
-    //     a.href = URL.createObjectURL(file)
-    //     a.download = 'hello.txt'
-    //     a.click()
-    // }
-
-    // const handleLoanPenalties = () => {
-    //     loans.forEach((ln: Loan) => {
-    //         if (!ln.loanPenalty) return
-    //         if (!isDue(ln.due)) return
-    //         const loan = {
-    //             ...ln,
-    //         }
-    //         if (loan.payback === 'monthly') {
-    //             // while (isDue(date)) {
-    //             const latestPay = loan.payments[loan.payments.length - 1]
-    //             if (latestPay) {
-    //                 // const newDue = moment.unix(loan.due).add(1, 'month').unix()
-    //                 const interestRate = loan.interest / 100
-    //                 const penalty = interestRate * latestPay.endingBalance
-    //                 const newPay: LoanPayment = {
-    //                     endingBalance: latestPay.endingBalance,
-    //                     beginningBalance: latestPay.endingBalance,
-    //                     principal: 0,
-    //                     interest: penalty,
-    //                     amountPaid: 0,
-    //                     creation: loan.due,
-    //                     modified: moment().unix(),
-    //                     modifiedBy: 'system',
-    //                     id: randomId(10),
-    //                     paidPendingInterest: 0,
-    //                     due: loan.due,
-    //                     pendingInterest: loan.pendingInterest,
-    //                     currentInterest: loan.pendingInterest + penalty,
-    //                     loanPenalty: loan.loanPenalty,
-    //                     isRemoved: false,
-    //                 }
-
-    //                 // dispatch(
-    //                 //     payLoan({
-    //                 //         loanId: loan.id,
-    //                 //         payment: newPay,
-    //                 //     })
-    //                 // )
-    //             }
-    //         }
-    //     })
-    // }
 
     const handleNavigate = (path: string) => {
         if (location.pathname.includes(path) && path !== '/') return
@@ -207,8 +126,43 @@ function ProtectedRoute() {
                 memberId: user.id as string,
             })
         )
+
+        const resp = getMyTeam(activeTeam, (data) => {
+            dispatch(
+                updateTeamState({
+                    selectedTeamData: data,
+                })
+            )
+        })
+        // }
+        // getTeamData()
+        // }
+
+        return () => resp()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, user.myTeams])
+
+    useEffect(() => {
+        // if (xs && !collapsed) {
+        if (collapsed) return
+        if (!xs) return
+
+        setTimeout(() => {
+            const el = document.getElementsByClassName('ant-drawer-mask')
+            if (el[0]) {
+                const mask = el[0]
+                mask.addEventListener(
+                    'click',
+                    () => {
+                        setCollapsed(true)
+                    },
+                    false
+                )
+            }
+        }, 500)
+        // }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [collapsed, xs])
 
     return (
         <div
@@ -216,27 +170,7 @@ function ProtectedRoute() {
                 height: '100vh',
             }}
         >
-            {!collapsed && (
-                <div
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        zIndex: 1001,
-                    }}
-                    onClick={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        setCollapsed(true)
-                    }}
-                />
-            )}
             <ProLayout
-                style={{
-                    zIndex: 1002,
-                }}
                 id={'protectedRouteLayout'}
                 // pathname={location.pathname}
                 title="protectedRouteLayout"
@@ -257,7 +191,7 @@ function ProtectedRoute() {
                                 bottom: 0,
                                 height: 45,
                                 width: '100%',
-                                // zIndex: 9999,
+                                zIndex: 9999,
 
                                 backgroundColor: '#fff',
                                 borderRight: '1px solid #efefef',
@@ -334,57 +268,6 @@ function ProtectedRoute() {
                             {dom}
                         </Typography.Text>
                     )
-                    // if (collapsed) {
-                    //     item.onClick = () => handleNavigate(item)
-                    //     // return item.icon
-                    //     return null
-                    // }
-                    // if (item.key === 'import') {
-                    //     return (
-                    //         <Upload
-                    //             customRequest={() => null}
-                    //             onChange={handleChange}
-                    //             showUploadList={false}
-                    //         >
-                    //             <span
-                    //                 style={{
-                    //                     fontSize: 16,
-                    //                     color: 'white',
-                    //                     opacity: 0.8,
-                    //                 }}
-                    //             >
-                    //                 {dom}
-                    //             </span>
-                    //         </Upload>
-                    //     )
-                    // }
-
-                    // if (item.key === 'export') {
-                    //     return (
-                    //         <Menu.Item
-                    //             onClick={handleConfirm}
-                    //             icon={item.icon}
-                    //             style={{ padding: 0 }}
-                    //         >
-                    //             {item.name}
-                    //         </Menu.Item>
-                    //     )
-                    // }
-
-                    // return (
-                    //     <Menu.Item
-                    //         onClick={() => handleNavigate(item)}
-                    //         icon={item.icon}
-                    //         style={{
-                    //             padding: 0,
-                    //             backgroundColor: 'transparent',
-                    //             borderBottom: '1px solid #efefef',
-                    //             borderRadius: 0,
-                    //         }}
-                    //     >
-                    //         {item.name}
-                    //     </Menu.Item>
-                    // )
                 }}
                 onCollapse={handleCloseKeys}
                 contentStyle={{
@@ -395,25 +278,25 @@ function ProtectedRoute() {
                 headerTitleRender={(logoNode: any, _title: any, props: any) => (
                     <ProtectedHeaderTitle />
                 )}
-                menuRender={(props, dom) => {
-                    return (
-                        <div
-                            style={{
-                                zIndex: 9999999,
-                            }}
-                        >
-                            {dom}
-                        </div>
-                    )
-                }}
+                headerContentRender={() =>
+                    xs && <TeamHeader sizeLevel={5} withAvatar={false} />
+                }
+                // menuRender={(props, dom) => {
+                //     console.log(props)
+                //     return <div>{dom}</div>
+                // }}
                 rightContentRender={() => (
                     <Row gutter={[12, 12]}>
-                        <Col>
-                            Hello,{' '}
-                            <Typography.Text style={{ fontWeight: 'bolder' }}>
-                                {user.email}!
-                            </Typography.Text>
-                        </Col>
+                        {!xs && (
+                            <Col>
+                                Hello,{' '}
+                                <Typography.Text
+                                    style={{ fontWeight: 'bolder' }}
+                                >
+                                    {user.email}!
+                                </Typography.Text>
+                            </Col>
+                        )}
                         <Col>
                             <Dropdown
                                 trigger={['click']}

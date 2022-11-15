@@ -173,12 +173,7 @@ function UserRegister() {
                     {inviter && (
                         <Row justify="center">
                             <Col>
-                                <TeamHeader
-                                    id={inviter.id as string}
-                                    avatar={inviter.avatar}
-                                    name={inviter.name}
-                                    sizeLevel={1}
-                                />
+                                <TeamHeader sizeLevel={1} />
                             </Col>
                         </Row>
                     )}

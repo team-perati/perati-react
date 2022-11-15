@@ -1,12 +1,13 @@
 import { LinkOutlined } from '@ant-design/icons'
 import { Col, Row, Typography } from 'antd'
+import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../../store'
 
 const AddTeammateButton = () => {
-    const { currentTeam, user } = useAppSelector(
+    const [partnerCode, setPartnerCode] = useState('')
+    const { user } = useAppSelector(
         (state) => ({
-            currentTeam: state.team.selectedTeamData,
             user: state.auth.user,
         }),
         shallowEqual
@@ -20,6 +21,12 @@ const AddTeammateButton = () => {
     // const handleCloseModal = () => {
     //     setShowModal(false)
     // }
+    useEffect(() => {
+        if (!user || !user.activeTeam) return
+        setPartnerCode(user.activeTeam)
+        return () => {}
+    }, [user])
+
     return (
         <>
             <Row justify="end" gutter={[12, 12]}>
@@ -46,10 +53,10 @@ const AddTeammateButton = () => {
                         copyable={{
                             text:
                                 window.location.host +
-                                `/invite/${currentTeam.partnerCode}?invitedBy=${user.id}`,
+                                `/invite/${partnerCode}?invitedBy=${user.id}`,
                         }}
                     >
-                        /{currentTeam.partnerCode}
+                        /{partnerCode}
                     </Typography.Text>
                 </Col>
             </Row>
