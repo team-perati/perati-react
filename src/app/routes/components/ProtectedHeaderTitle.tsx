@@ -26,8 +26,9 @@ import { useEffect, useState } from 'react'
 import { TitleProps } from 'antd/lib/typography/Title'
 
 interface TeamHeaderProps {
-    sizeLevel?: TitleProps['level']
+    sizeLevel: TitleProps['level']
     withAvatar?: boolean
+    withSwitch?: boolean
 }
 
 const sizeMapping: {
@@ -37,17 +38,30 @@ const sizeMapping: {
     }
 } = {
     '1': {
-        avatarSize: 45,
+        avatarSize: 40,
         fontSize: 32,
+    },
+    '2': {
+        avatarSize: 40,
+        fontSize: 28,
+    },
+    '3': {
+        avatarSize: 35,
+        fontSize: 24,
+    },
+    '4': {
+        avatarSize: 30,
+        fontSize: 20,
     },
     '5': {
         avatarSize: 25,
-        fontSize: 22,
+        fontSize: 16,
     },
 }
 export const TeamHeader = ({
     sizeLevel,
     withAvatar = true,
+    withSwitch = true,
 }: TeamHeaderProps) => {
     const dispatch = useAppDispatch()
     const [name, setName] = useState('')
@@ -96,6 +110,7 @@ export const TeamHeader = ({
         if (!currentTeam.name) return
         setName(currentTeam.name)
     }, [currentTeam.name])
+    console.log(currentTeam.name)
     return (
         <Row align="middle" wrap={false}>
             <Col>
@@ -143,140 +158,146 @@ export const TeamHeader = ({
                         )}
                         {/* </div> */}
                     </Col>
-                    <Col>
-                        <Dropdown
-                            trigger={['click']}
-                            placement="bottom"
-                            overlay={
-                                <div
-                                    style={{
-                                        padding: '16px 16px 10px',
-                                        backgroundColor: 'white',
-                                        border: '1px solid #eaeaea',
-                                        borderRadius: 5,
-                                    }}
-                                >
-                                    <Typography.Paragraph
-                                        type={'secondary'}
-                                        style={{ marginBottom: 0 }}
-                                    >
-                                        Teams
-                                    </Typography.Paragraph>
-                                    <Menu
+                    {withSwitch && (
+                        <Col>
+                            <Dropdown
+                                trigger={['click']}
+                                placement="bottom"
+                                overlay={
+                                    <div
                                         style={{
-                                            width: 280,
-                                            boxShadow: 'none',
+                                            padding: '16px 16px 10px',
+                                            backgroundColor: 'white',
+                                            border: '1px solid #eaeaea',
+                                            borderRadius: 5,
                                         }}
-                                        activeKey={currentTeam.partnerCode}
                                     >
-                                        {myTeams.map((team) => {
-                                            return (
-                                                <Menu.Item
-                                                    key={team.partnerCode}
-                                                    onClick={() =>
-                                                        handleSelectTeam(team)
-                                                    }
-                                                >
-                                                    <Row
-                                                        style={{
-                                                            borderRadius: 5,
-                                                        }}
-                                                        align="middle"
-                                                    >
-                                                        <Col>
-                                                            <Avatar
-                                                                size={26}
-                                                                style={{
-                                                                    background: `linear-gradient(rgba(${team.avatar}, 1), rgba(${team.avatar}, 0.5))`,
-                                                                }}
-                                                            />
-                                                        </Col>
-                                                        <Col>
-                                                            <span
-                                                                style={{
-                                                                    marginLeft: 8,
-                                                                    color: '#333',
-                                                                    fontSize: 16,
-                                                                }}
-                                                            >
-                                                                {team.name}
-                                                            </span>
-                                                        </Col>
-                                                        {team.partnerCode ===
-                                                        currentTeam.partnerCode ? (
-                                                            <Col flex={1}>
-                                                                <Row justify="end">
-                                                                    <Col>
-                                                                        <CheckOutlined />
-                                                                    </Col>
-                                                                </Row>
-                                                            </Col>
-                                                        ) : null}
-                                                    </Row>
-                                                </Menu.Item>
-                                            )
-                                        })}
-                                        <Divider
-                                            style={{ margin: '14px 0 10px' }}
-                                        />
-                                        <Menu.Item
-                                            key="create-team"
-                                            onClick={toggleCreateTeamModal}
+                                        <Typography.Paragraph
+                                            type={'secondary'}
+                                            style={{ marginBottom: 0 }}
                                         >
-                                            <Row
-                                                style={{
-                                                    borderRadius: 5,
-                                                }}
-                                            >
-                                                <Col>
-                                                    <PlusCircleFilled
-                                                        style={{
-                                                            fontSize: 24,
-                                                            color: styles.primary,
-                                                        }}
-                                                    />
-                                                </Col>
-                                                <Col>
-                                                    <span
-                                                        style={{
-                                                            marginLeft: 8,
-                                                            color: '#333',
-                                                            fontSize: 16,
-                                                        }}
+                                            Teams
+                                        </Typography.Paragraph>
+                                        <Menu
+                                            style={{
+                                                width: 280,
+                                                boxShadow: 'none',
+                                            }}
+                                            activeKey={currentTeam.partnerCode}
+                                        >
+                                            {myTeams.map((team) => {
+                                                return (
+                                                    <Menu.Item
+                                                        key={team.partnerCode}
+                                                        onClick={() =>
+                                                            handleSelectTeam(
+                                                                team
+                                                            )
+                                                        }
                                                     >
-                                                        Create a team
-                                                    </span>
-                                                </Col>
+                                                        <Row
+                                                            style={{
+                                                                borderRadius: 5,
+                                                            }}
+                                                            align="middle"
+                                                        >
+                                                            <Col>
+                                                                <Avatar
+                                                                    size={26}
+                                                                    style={{
+                                                                        background: `linear-gradient(rgba(${team.avatar}, 1), rgba(${team.avatar}, 0.5))`,
+                                                                    }}
+                                                                />
+                                                            </Col>
+                                                            <Col>
+                                                                <span
+                                                                    style={{
+                                                                        marginLeft: 8,
+                                                                        color: '#333',
+                                                                        fontSize: 16,
+                                                                    }}
+                                                                >
+                                                                    {team.name}
+                                                                </span>
+                                                            </Col>
+                                                            {team.partnerCode ===
+                                                            currentTeam.partnerCode ? (
+                                                                <Col flex={1}>
+                                                                    <Row justify="end">
+                                                                        <Col>
+                                                                            <CheckOutlined />
+                                                                        </Col>
+                                                                    </Row>
+                                                                </Col>
+                                                            ) : null}
+                                                        </Row>
+                                                    </Menu.Item>
+                                                )
+                                            })}
+                                            <Divider
+                                                style={{
+                                                    margin: '14px 0 10px',
+                                                }}
+                                            />
+                                            <Menu.Item
+                                                key="create-team"
+                                                onClick={toggleCreateTeamModal}
+                                            >
+                                                <Row
+                                                    style={{
+                                                        borderRadius: 5,
+                                                    }}
+                                                >
+                                                    <Col>
+                                                        <PlusCircleFilled
+                                                            style={{
+                                                                fontSize: 24,
+                                                                color: styles.primary,
+                                                            }}
+                                                        />
+                                                    </Col>
+                                                    <Col>
+                                                        <span
+                                                            style={{
+                                                                marginLeft: 8,
+                                                                color: '#333',
+                                                                fontSize: 16,
+                                                            }}
+                                                        >
+                                                            Create a team
+                                                        </span>
+                                                    </Col>
+                                                </Row>
+                                            </Menu.Item>
+                                        </Menu>
+                                    </div>
+                                }
+                            >
+                                <div className="switch-teams">
+                                    <Row align={'top'}>
+                                        <Col span={24}>
+                                            <Row>
+                                                <UpOutlined
+                                                    style={{
+                                                        fontSize: 12,
+                                                        fontWeight: 500,
+                                                    }}
+                                                />
                                             </Row>
-                                        </Menu.Item>
-                                    </Menu>
+                                            <Row>
+                                                <DownOutlined
+                                                    style={{
+                                                        fontSize: 12,
+                                                        fontWeight: 500,
+                                                    }}
+                                                />
+                                            </Row>
+                                        </Col>
+                                    </Row>
                                 </div>
-                            }
-                        >
-                            <div className="switch-teams">
-                                <Row align={'top'}>
-                                    <Col span={24}>
-                                        <Row>
-                                            <UpOutlined
-                                                style={{
-                                                    fontSize: 12,
-                                                    fontWeight: 500,
-                                                }}
-                                            />
-                                        </Row>
-                                        <Row>
-                                            <DownOutlined
-                                                style={{
-                                                    fontSize: 12,
-                                                    fontWeight: 500,
-                                                }}
-                                            />
-                                        </Row>
-                                    </Col>
-                                </Row>
-                            </div>
-                        </Dropdown>
-                    </Col>
+                            </Dropdown>
+                        </Col>
+                    )}
                 </Row>
             </Col>
         </Row>
@@ -319,7 +340,7 @@ const ProtectedHeaderTitle = () => {
                 </div>
             </Col>
             <Col>
-                <TeamHeader />
+                <TeamHeader sizeLevel={5} />
             </Col>
             {/* )} */}
         </Row>

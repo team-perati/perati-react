@@ -42,13 +42,16 @@ const Invite = () => {
     useEffect(() => {
         isLoggedIn((resp) => {
             const inviteCode = params.teamId as string
-            if (!inviteCode || !resp) return
+            if (!inviteCode) return
 
             if (inviteCode) {
                 const href = `/register${location.search}&partnerCode=${inviteCode}`
-                navigate(href)
+                navigate(href, {
+                    replace: true,
+                })
                 return
             }
+            if (!resp) return
 
             const user = resp
             if (user.myTeams.includes(inviteCode)) {
@@ -70,7 +73,7 @@ const Invite = () => {
             addMemberToTeam(user, inviteCode)
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [params])
+    }, [])
 
     return (
         <div

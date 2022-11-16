@@ -16,8 +16,9 @@ import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { addTeamMember, getTeam } from '../../redux/team/team.action'
 import { Team, teamMemberInitialState } from '../../../domain/entities/Team'
-import { TeamHeader } from '../../routes/components/ProtectedHeaderTitle'
+// import { TeamHeader } from '../../routes/components/ProtectedHeaderTitle'
 import moment from 'moment'
+// import { updateTeamState } from '../../redux/team/team.slice'
 
 function UserRegister() {
     const { errMessage, styles } = useAppSelector(
@@ -38,6 +39,7 @@ function UserRegister() {
     })
     const [inviter, setInviter] = useState<Team | undefined>(undefined)
     const navigate = useNavigate()
+    // const dispatch = useAppDispatch()
     const handleFinish = async (data: any) => {
         if (data.password !== data.verifyPassword) {
             setValues({
@@ -93,6 +95,10 @@ function UserRegister() {
                 },
                 team
             )
+            navigate(`/teams/${inviter.id}`)
+            return
+        }
+        if (resp.user) {
             navigate(`/team/${resp.user.id}/onboarding`)
         }
         form.resetFields()
@@ -171,27 +177,54 @@ function UserRegister() {
                         // width: '100%',
                     }}
                 >
-                    {inviter && (
+                    {inviter ? (
                         <Row justify="center">
                             <Col>
-                                <TeamHeader sizeLevel={1} />
+                                <Typography.Title
+                                    style={{
+                                        textAlign: 'center',
+                                        marginBottom: 0,
+                                    }}
+                                    level={xs ? 4 : 3}
+                                >
+                                    You are invited!
+                                </Typography.Title>
+                                <Typography.Paragraph
+                                    style={{
+                                        textAlign: 'center',
+                                        marginTop: 6,
+                                        marginBottom: 6,
+                                        fontSize: 18,
+                                    }}
+                                >
+                                    Join{' '}
+                                    <Typography.Text
+                                        style={{
+                                            fontSize: 20,
+                                            fontWeight: 500,
+                                        }}
+                                    >
+                                        {inviter.name}
+                                    </Typography.Text>{' '}
+                                    now
+                                </Typography.Paragraph>
+                            </Col>
+                        </Row>
+                    ) : (
+                        <Row justify="center">
+                            <Col>
+                                <Typography.Title
+                                    level={3}
+                                    style={{
+                                        color: '#132438',
+                                        // fontWeight: 'bolder',
+                                    }}
+                                >
+                                    Registration
+                                </Typography.Title>
                             </Col>
                         </Row>
                     )}
-                    {inviter && <br />}
-                    <Row justify="center">
-                        <Col>
-                            <Typography.Title
-                                level={3}
-                                style={{
-                                    color: '#132438',
-                                    // fontWeight: 'bolder',
-                                }}
-                            >
-                                Registration
-                            </Typography.Title>
-                        </Col>
-                    </Row>
                 </div>
                 <Form
                     form={form}
