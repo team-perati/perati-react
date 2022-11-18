@@ -15,11 +15,12 @@
 # https://docs.gitlab.com/ee/development/cicd/templates.html
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
+image: gcr.io/kahero-8dfde/firebase
 
 stages: # List of stages for jobs, and their order of execution
     - deploy
 
-deploy-staging:
+deploy-main:
     stage: deploy
     environment: production
     script:
