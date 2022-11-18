@@ -21,7 +21,6 @@ stages: # List of stages for jobs, and their order of execution
 
 deploy-main:
     stage: deploy
-    environment: production
     before_script:
         - npm install -g firebase-tools
         - firebase use perati-a2725 --token $FIREBASE_TOKEN
