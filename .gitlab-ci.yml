@@ -31,6 +31,7 @@ deploy-main:
             - main
     when: manual
     allow_failure: false
-
+    env:
+        CI: ''
     script:
         - firebase deploy -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --only hosting:perati --non-interactive --token $FIREBASE_TOKEN
