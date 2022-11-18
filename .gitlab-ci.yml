@@ -23,6 +23,7 @@ deploy-main:
     stage: deploy
     environment: production
     script:
+        - npm install yarn
         - yarn install
         - yarn build
         - firebase use perati-a2725 --token $FIREBASE_TOKEN
