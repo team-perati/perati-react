@@ -29,7 +29,6 @@ deploy-main:
     only:
         refs:
             - main
-    when: manual
     allow_failure: false
     env:
         CI: ''
