@@ -4,7 +4,6 @@ import { Card, Col, Row, Table, Typography } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
 import AddTeammateButton from './components/AddTeammateButton'
 import { useAppDispatch, useAppSelector } from '../../../store'
-import { useEffect } from 'react'
 import {
     getTeamMembers,
     removeTeamMember,
@@ -16,13 +15,14 @@ import { TeamMember } from '../../../../domain/entities/Team'
 import TeamRole from './components/TeamRole'
 import { updateTeamState } from '../../../redux/team/team.slice'
 import moment from 'moment'
+import { useEffect } from 'react'
 
 const MyTeam = () => {
-    const { currentTeamMembers, activeTeam } = useAppSelector(
+    const { currentTeamMembers, currentYear, activeTeam } = useAppSelector(
         (state) => ({
-            errMessage: state.auth.errMessage,
             currentTeamMembers: state.team.currentTeamMembers,
             activeTeam: state.auth.user.activeTeam,
+            currentYear: state.systemConfig.currentYear,
         }),
         shallowEqual
     )
@@ -73,7 +73,14 @@ const MyTeam = () => {
     useEffect(() => {
         if (!params) return
         if (!params.teamId) return
-        dispatch(getTeamMembers(params.teamId))
+
+        dispatch(
+            getTeamMembers({
+                activeTeam: params.teamId,
+                currentYear,
+                pageName: 'My Team',
+            })
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [params.teamId])
 

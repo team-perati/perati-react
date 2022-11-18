@@ -4,7 +4,7 @@ export interface TeamRepository {
     createTeam: (payload: Team) => Promise<any>
     getMyTeam(teamId: string, callback: (payload: Team) => void): () => void
     getMyTeams: (payload: string[]) => Promise<Team[]>
-    getTeamMembers: (partnerCode: string) => Promise<TeamMember[]>
+    getTeamMembers: (partnerCode: string, payload: any) => Promise<TeamMember[]>
     getTeamMember: (payload: {
         partnerCode: string
         memberId: string
@@ -22,11 +22,13 @@ export interface TeamRepository {
             id: string
         }
     ): Promise<boolean>
-    getTeamMemberPermission(payload: {
-        partnerCode: string
-        memberId: string
-    }): Promise<TeamPermission>
-
+    getTeamMemberPermission(
+        payload: {
+            partnerCode: string
+            memberId: string
+        },
+        callback: (permission: TeamPermission) => void
+    ): () => void
     addLoanToTeam(
         yearOfLoan: string,
         monthOfLoan: string,

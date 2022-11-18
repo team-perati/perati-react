@@ -42,12 +42,6 @@ import CreateTeamModal from '../pages/My/MyTeam/CreateTeamModal'
 import ProtectedHeaderTitle, {
     TeamHeader,
 } from './components/ProtectedHeaderTitle'
-import {
-    getMyTeam,
-    getMyTeams,
-    getTeamMemberPermission,
-} from '../redux/team/team.action'
-import { updateTeamState } from '../redux/team/team.slice'
 import { Steps } from 'intro.js-react'
 
 const steps = [
@@ -147,14 +141,6 @@ function ProtectedRoute() {
         setWelcomeOnboarding(false)
         setStartOnboarding(false)
     }
-    // useEffect(() => {
-    //     // handleLoanPenalties()
-    //     const time = setTimeout(() => {
-    //         dispatch(getSystemConfig())
-    //     }, 1000)
-    //     return () => clearTimeout(time)
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [loans])
 
     const handleWelcomeCancel = () => {
         setWelcomeOnboarding(false)
@@ -188,33 +174,6 @@ function ProtectedRoute() {
             setStartOnboarding(false)
         }
     }, [isLoggedInUser, user.dontShowWelcomeMessage])
-
-    useEffect(() => {
-        if (!isLoggedInUser) return
-
-        dispatch(getMyTeams(user.myTeams))
-        dispatch(
-            getTeamMemberPermission({
-                partnerCode: user.activeTeam,
-                memberId: user.id as string,
-            })
-        )
-
-        const resp = getMyTeam(activeTeam, (data) => {
-            dispatch(
-                updateTeamState({
-                    selectedTeamData: data,
-                })
-            )
-            // setStartOnboarding(true)
-        })
-        // }
-        // getTeamData()
-        // }
-
-        return () => resp()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, user.myTeams])
 
     useEffect(() => {
         // if (xs && !collapsed) {

@@ -7,6 +7,7 @@ import { Divider, Form, Grid, message, Steps } from 'antd'
 import { SolutionOutlined, UserOutlined } from '@ant-design/icons'
 import { getTeamMembers } from '../../../../redux/team/team.action'
 import { TeamMember } from '../../../../../domain/entities/Team'
+import { useLocation } from 'react-router-dom'
 
 interface SelectMemberProp {
     onCancel: () => void
@@ -14,9 +15,10 @@ interface SelectMemberProp {
 }
 
 function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
-    const { members, styles, activeTeam } = useAppSelector(
+    const { members, styles, currentYear, activeTeam } = useAppSelector(
         (state) => ({
             members: state.team.currentTeamMembers,
+            currentYear: state.systemConfig.currentYear,
             styles: state.styles,
             activeTeam: state.auth.user.activeTeam,
         }),
@@ -61,12 +63,18 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
         setFilteredMembers(newMembers)
     }, [members])
 
+    const location = useLocation()
     useEffect(() => {
-        // dispatch(getMembers())
         if (!activeTeam) return
-        dispatch(getTeamMembers(activeTeam))
+        dispatch(
+            getTeamMembers({
+                activeTeam,
+                currentYear,
+                pageName: 'Member Selection',
+            })
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    }, [activeTeam, currentYear, location.pathname])
 
     return (
         <ModalForm

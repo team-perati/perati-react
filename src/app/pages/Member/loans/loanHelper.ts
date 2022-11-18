@@ -38,13 +38,22 @@ export const calculateInterest = (
     if (daysElapsed <= 0) {
         return 0
     }
+    const months = daysElapsed / 30
     let interestPay = 0
     const interestRate = interest / 100
     if (compound === 'fix') {
-        interestPay = interestRate * amount
+        interestPay = interestRate * amount * months
     }
     if (compound === 'continuous') {
-        interestPay = remainingBalance * interestRate
+        let balance = remainingBalance
+        let days = daysElapsed
+        while (days > 30) {
+            const interest = balance * interestRate
+            balance += interest
+            interestPay += interest
+            days -= 30
+        }
+        // interestPay = interest
     }
     return interestPay || 0
 }

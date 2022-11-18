@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { loanPayments } from '../utils'
 import { Button, Modal, Tooltip } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
@@ -20,24 +20,14 @@ function LoanPaymentTable({
     onRemove: (id: string) => void
 }) {
     const dispatch = useAppDispatch()
-    const newPayments = [...data]
+    // const [prevPayment, setPrevPayments] = useState(undefined)
+    const [loan, setLoan] = useState<MemberLoanData | undefined>()
+    // const prevPayment = newPayments.pop()
 
-    const prevPayment = newPayments.pop()
-    const newData: MemberLoanData = {
-        ...loanData,
-        payments: newPayments,
-        prevPayment: prevPayment as LoanPayment,
-        name: '',
-    }
-    const [payLoanData, setPayLoanData] = useState<any>({
-        show: false,
-    })
+    const [showPayLoan, setShowPayLoanData] = useState(false)
 
     const handleEditLoanPayment = (row: LoanPayment) => {
-        setPayLoanData({
-            ...row,
-            show: true,
-        })
+        setShowPayLoanData(true)
     }
     const handleDeleteLoanPayment = async (row: LoanPayment) => {
         await dispatch(
@@ -54,9 +44,7 @@ function LoanPaymentTable({
         onRemove(row.id as string)
     }
     const handleCloseEditLoan = () => {
-        setPayLoanData({
-            show: false,
-        })
+        setShowPayLoanData(false)
     }
 
     const handlePaySuccess = () => {
@@ -65,11 +53,25 @@ function LoanPaymentTable({
         handleCancel()
     }
 
+    useEffect(() => {
+        if (!data) return
+        if (!showPayLoan) return
+
+        const newPayments = [...data]
+        const prevPayment = newPayments.pop()
+        const newData: MemberLoanData = {
+            ...loanData,
+            payments: newPayments,
+            prevPayment: prevPayment as LoanPayment,
+            name: '',
+        }
+        setLoan(newData)
+    }, [data, loanData, showPayLoan])
     return (
         <>
-            {payLoanData.show && (
+            {showPayLoan && loan && (
                 <UpdateLoanPayment
-                    data={newData}
+                    data={loan}
                     onCancel={handleCloseEditLoan}
                     handleSuccess={handlePaySuccess}
                 />
@@ -82,7 +84,6 @@ function LoanPaymentTable({
                         title: 'Actions',
                         key: 'option',
                         valueType: 'option',
-                        hideInTable: data.length === 1,
                         render: (_, row, idx) => {
                             if (
                                 row.modifiedBy === 'system' ||

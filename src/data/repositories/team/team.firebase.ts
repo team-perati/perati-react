@@ -51,9 +51,23 @@ export class TeamFirebaseImplementation implements TeamRepository {
         })
     }
 
-    async getTeamMembers(partnerCode: string): Promise<TeamMember[]> {
+    async getTeamMembers(
+        partnerCode: string,
+        payload: any
+    ): Promise<TeamMember[]> {
         const ref = collection(db, TEAM_REPOSITORY, partnerCode, 'members')
-        const q = query(ref, where('isRemoved', '==', false))
+        let q = query(ref, where('isRemoved', '==', false))
+        // const year = moment()
+        //     .set('year', parseInt(payload.currentYear))
+        //     .startOf('year')
+
+        if (payload.pageName === 'Receivable') {
+            q = query(
+                ref,
+                where('isRemoved', '==', false),
+                where('totalShare', '>', 0)
+            )
+        }
         const snap = await getDocs(q)
         const data: any = snap.docs.map(async (docSnap) => {
             const userSnap = await getDoc(doc(db, 'users', docSnap.id))
@@ -63,12 +77,16 @@ export class TeamFirebaseImplementation implements TeamRepository {
                 id: docSnap.id,
             }
         })
-        return await Promise.all(data)
+        const promises = await Promise.all(data)
+        return promises
     }
-    async getTeamMemberPermission(payload: {
-        partnerCode: string
-        memberId: string
-    }): Promise<TeamPermission> {
+    getTeamMemberPermission(
+        payload: {
+            partnerCode: string
+            memberId: string
+        },
+        callback: (permission: TeamPermission) => void
+    ): () => void {
         const ref = doc(
             db,
             TEAM_REPOSITORY,
@@ -79,10 +97,13 @@ export class TeamFirebaseImplementation implements TeamRepository {
         // const q = query(ref, where('isRemoved', '==', false))
         // const snap = await getDocs(q)
         // const data: any = snap.docs.map(async (docSnap) => {
-        const userSnap = await getDoc(ref)
-        return {
-            ...userSnap.data(),
-        } as TeamPermission
+        return onSnapshot(ref, (doc) => {
+            const data = doc.data() as TeamPermission
+            callback &&
+                callback({
+                    ...data,
+                })
+        })
         // })
         // return await Promise.all(data)
     }

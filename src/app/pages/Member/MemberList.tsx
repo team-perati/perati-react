@@ -12,14 +12,13 @@ import Table from '../../components/Table'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
 // import { ProCard } from '@ant-design/pro-components'
 import { TeamMember } from '../../../domain/entities/Team'
-import { getTeamMembers } from '../../redux/team/team.action'
 
 const MemberList = () => {
     const dispatch = useAppDispatch()
     const [toSearch, setToSearch] = useState('')
     const [searchValue, setSearchValue] = useState('')
     // const navigate = useNavigate()
-    const { members, currentYear, activeTeam } = useAppSelector(
+    const { members, currentYear } = useAppSelector(
         (state) => ({
             activeTeam: state.auth.user.activeTeam,
             members: state.team.currentTeamMembers,
@@ -174,12 +173,6 @@ const MemberList = () => {
                 }))
         )
     }, [members, currentYear])
-
-    useEffect(() => {
-        if (!activeTeam) return
-        dispatch(getTeamMembers(activeTeam))
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
 
     // useEffect(() => {
     //     if (activeFilter === 'non-member') {

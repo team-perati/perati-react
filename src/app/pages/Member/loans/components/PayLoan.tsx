@@ -19,10 +19,10 @@ import {
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-import { calculateInterest } from '../loanHelper'
+import { calculateDaysElapsed, calculateInterest } from '../loanHelper'
 // import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
-import { payLoan } from '../../../../redux/loans/loans.slice'
+import { getLoan, payLoan } from '../../../../redux/loans/loans.slice'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -34,14 +34,11 @@ interface PayLoanProp {
     handleSuccess: () => void
 }
 
-function PayLoan({
-    data: memberLoanData,
-    onCancel: handleCancel,
-    handleSuccess,
-}: PayLoanProp) {
+function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
     const [previewAmortization, setPreviewAmortization] = useState(false)
     const [paymentDate, setPaymentDate] = useState(moment().unix())
     const [loading, setLoading] = useState(false)
+    const [memberLoanData, setMemberLoanData] = useState<MemberLoanData>(data)
     // const handlePreviewAmortization = () => {
     //     setPreviewAmortization(true)
     // }
@@ -65,23 +62,23 @@ function PayLoan({
         shallowEqual
     )
     const { xs } = Grid.useBreakpoint()
-    const [previousPayment, setPreviousPayment] = useState<LoanPayment>({
-        beginningBalance: 0,
-        interest: 0,
-        principal: 0,
-        endingBalance: 0,
-        creation: 0,
-        modified: 0,
-        modifiedBy: '',
-        amountPaid: 0,
-        id: '',
-        paidPendingInterest: 0,
-        due: 0,
-        pendingInterest: 0,
-        currentInterest: 0,
-        loanPenalty: true,
-        isRemoved: false,
-    })
+    // const [previousPayment, setPreviousPayment] = useState<LoanPayment>({
+    //     beginningBalance: 0,
+    //     interest: 0,
+    //     principal: 0,
+    //     endingBalance: 0,
+    //     creation: 0,
+    //     modified: 0,
+    //     modifiedBy: '',
+    //     amountPaid: 0,
+    //     id: '',
+    //     paidPendingInterest: 0,
+    //     due: 0,
+    //     pendingInterest: 0,
+    //     currentInterest: 0,
+    //     loanPenalty: true,
+    //     isRemoved: false,
+    // })
 
     const dispatch = useAppDispatch()
     const handleFieldChange = (field: any) => {
@@ -129,32 +126,37 @@ function PayLoan({
     }
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const beginningLoanBalance = memberLoanData.remainingBalance
-        let totalInterest = interest + memberLoanData.pendingInterest
-        totalInterest = totalInterest || Math.fround(totalInterestPayment)
+        const beginningLoanBalance = parseFloat(
+            memberLoanData.remainingBalance.toFixed(2)
+        )
+        const interestPaid = parseFloat(totalInterestPayment.toFixed(2))
+        const principalPaid = parseFloat(totalPrincipalPayment.toFixed(2))
+        let totalInterest = parseFloat(
+            (interest + memberLoanData.pendingInterest).toFixed(2)
+        )
+        totalInterest = totalInterest || interestPaid
+        totalInterest = parseFloat(totalInterest.toFixed(2))
         const creationDate =
             currentUser.type !== 'staff'
                 ? moment(data.startDate).unix()
                 : moment().unix()
-        const principalPayment = Math.fround(totalPrincipalPayment)
-        const endingBalance = Math.fround(
-            beginningLoanBalance - principalPayment
-        )
+        const principalPayment = principalPaid
+        const endingBalance = beginningLoanBalance - principalPayment
         let paidPendingInterest = 0
         if (totalInterest) {
-            if (memberLoanData.pendingInterest < totalInterestPayment) {
+            if (memberLoanData.pendingInterest <= interestPaid) {
                 paidPendingInterest =
-                    totalInterestPayment - memberLoanData.pendingInterest
+                    interestPaid - memberLoanData.pendingInterest
                 paidPendingInterest = totalInterest - paidPendingInterest
             } else {
-                paidPendingInterest = totalInterestPayment
+                paidPendingInterest = interestPaid
             }
         }
         const amountToPay =
-            data.amount || Math.round(principalPayment + totalInterestPayment)
+            data.amount || Math.round(principalPayment + interestPaid)
         const payload: LoanPayment = {
             beginningBalance: beginningLoanBalance,
-            interest: Math.fround(totalInterestPayment),
+            interest: interestPaid,
             principal: principalPayment,
             endingBalance,
             amountPaid: amountToPay,
@@ -169,6 +171,16 @@ function PayLoan({
             loanPenalty: memberLoanData.loanPenalty,
             isRemoved: false,
         }
+
+        const daysElapsed = calculateDaysElapsed(
+            memberLoanData.due,
+            creationDate
+        )
+        const numberOfMonths = parseInt((daysElapsed / 30).toFixed())
+        payload.due = moment
+            .unix(payload.due)
+            .add(numberOfMonths + 1, 'month')
+            .unix()
         await dispatch(
             payLoan({
                 loan: {
@@ -234,22 +246,34 @@ function PayLoan({
 
         setInterest(interest)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [paymentDate, values.amount, memberLoanData.loanPenalty])
+    }, [paymentDate, values.amount, memberLoanData])
+
+    // useEffect(() => {
+    //     if (memberLoanData.payments.length) {
+    //         setPreviousPayment(
+    //             memberLoanData.payments[memberLoanData.payments.length - 1]
+    //         )
+    //     } else {
+    //         setPreviousPayment({
+    //             ...previousPayment,
+    //             beginningBalance: memberLoanData.amount,
+    //             endingBalance: memberLoanData.amount,
+    //         })
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [memberLoanData])
 
     useEffect(() => {
-        if (memberLoanData.payments.length) {
-            setPreviousPayment(
-                memberLoanData.payments[memberLoanData.payments.length - 1]
-            )
-        } else {
-            setPreviousPayment({
-                ...previousPayment,
-                beginningBalance: memberLoanData.amount,
-                endingBalance: memberLoanData.amount,
+        const getData = async () => {
+            const loan = await getLoan(memberLoanData.id as string)
+            setMemberLoanData({
+                ...memberLoanData,
+                ...loan,
             })
         }
+        getData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [memberLoanData.id])
     return (
         <>
             <ModalForm<Loan>

@@ -105,21 +105,25 @@ export const payLoan = createAsyncThunk(
 //     }
 // )
 
-// export const updateLoanPayment = createAsyncThunk(
-//     'loans/updateLoanPayment',
-//     (payload: {
-//         loanId: string
-//         payment: LoanPayment
-//         newPendingInterest: number
-//     }): Loan | undefined => {
-//         const loanService = new LoanService(repo)
-//         return loanService.UpdateLoanPayment(
-//             payload.loanId,
-//             payload.payment,
-//             payload.newPendingInterest
-//         )
-//     }
-// )
+export const updateLoanPayment = createAsyncThunk(
+    'loans/updateLoanPayment',
+    async (payload: {
+        previousPayment: LoanPayment
+        payment: LoanPayment
+        loan: LoanPaymentProps & {
+            id: string
+        }
+        newPendingInterest: number
+    }) => {
+        const loanService = new LoanService(repo)
+        return await loanService.UpdateLoanPayment(
+            payload.previousPayment,
+            payload.payment,
+            payload.loan,
+            payload.newPendingInterest
+        )
+    }
+)
 
 export const removeLoanPayment = createAsyncThunk(
     'loans/removeLoanPayment',
@@ -293,10 +297,6 @@ export const loansSlice = createSlice({
         builder.addCase(payLoan.fulfilled, (state, action) => {
             if (!action.payload) return
             const payload: {
-                totalInterestPaid: number
-                totalPrincipalPaid: number
-                remainingBalance: number
-                pendingInterest: number
                 id: string
             } = action.payload
             const idx = state.loans.findIndex((loan) => loan.id === payload.id)

@@ -105,11 +105,19 @@ export class LoanService {
         return await this.LoanRepo.RemovePayment(loan, payment)
     }
 
-    // UpdateLoanPayment(
-    //     id: string,
-    //     payload: LoanPayment,
-    //     newPendingInterest: number
-    // ): Loan | undefined {
-    //     return this.LoanRepo.UpdateLoanPayment(id, payload, newPendingInterest)
-    // }
+    async UpdateLoanPayment(
+        previousPayment: LoanPayment,
+        payment: LoanPayment,
+        loanProp: LoanPaymentProps & {
+            id: string
+        },
+        newPendingInterest: number
+    ) {
+        return await this.LoanRepo.UpdateLoanPayment(
+            previousPayment,
+            payment,
+            loanProp,
+            newPendingInterest
+        )
+    }
 }

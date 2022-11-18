@@ -621,10 +621,15 @@ function MemberReceivableReport() {
 
     useEffect(() => {
         if (!activeTeam) return
-        dispatch(getTeamMembers(activeTeam))
-        // dispatch(getAllMemberLoans(activeTeam))
+        dispatch(
+            getTeamMembers({
+                activeTeam,
+                currentYear,
+                pageName: 'Receivable',
+            })
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    }, [activeTeam, currentYear])
 
     // useEffect(() => {
     //     const obj: any = {}

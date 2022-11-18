@@ -10,7 +10,7 @@ import { Col, Divider, Form, message, Row, Statistic, Typography } from 'antd'
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-// import { updateLoanPayment } from '../../../../redux/loans/loans.slice'
+import { updateLoanPayment } from '../../../../redux/loans/loans.slice'
 import { calculateInterest } from '../loanHelper'
 import { shallowEqual } from 'react-redux'
 
@@ -32,7 +32,7 @@ function UpdateLoanPayment({
 }: PayLoanProp) {
     const dispatch = useAppDispatch()
     const [previewAmortization, setPreviewAmortization] = useState(false)
-
+    const [loading, setLoading] = useState(false)
     // const handlePreviewAmortization = () => {
     //     setPreviewAmortization(true)
     // }
@@ -163,6 +163,7 @@ function UpdateLoanPayment({
     }
 
     const handleSubmit = async (data: any) => {
+        setLoading(true)
         let amountToPay = previousPayment.loanPenalty
             ? data.amount
             : data.interest + data.principal
@@ -218,13 +219,20 @@ function UpdateLoanPayment({
             isRemoved: false,
         }
 
-        // dispatch(
-        //     updateLoanPayment({
-        //         loanId: memberLoanData.id,
-        //         payment: payload,
-        //         newPendingInterest,
-        //     })
-        // )
+        await dispatch(
+            updateLoanPayment({
+                previousPayment: previousPayment,
+                payment: payload,
+                loan: {
+                    creation: memberLoanData.creation,
+                    memberId: memberLoanData.memberId,
+                    partnerCode: memberLoanData.partnerCode,
+                    id: memberLoanData.id as string,
+                },
+                newPendingInterest,
+            })
+        )
+        setLoading(false)
         // const newPayments = [...memberLoanData.payments, payload]
         // // console.log(
         // //     payload,
@@ -317,6 +325,7 @@ function UpdateLoanPayment({
                             backgroundColor: styles.primary,
                             color: 'white',
                         },
+                        loading,
                     },
                 }}
             >

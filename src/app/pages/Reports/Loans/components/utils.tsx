@@ -1,6 +1,5 @@
 import moment from 'moment'
 import { ProColumns } from '@ant-design/pro-components'
-import { getAllMemberLoans } from '../../../../redux/loans/loans.slice'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import { MemberLoan } from '../LoansReport'
 import { Statistic, Typography } from 'antd'

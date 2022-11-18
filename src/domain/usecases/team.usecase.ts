@@ -1,4 +1,4 @@
-import { Team, TeamMember } from '../entities/Team'
+import { Team, TeamMember, TeamPermission } from '../entities/Team'
 import { TeamRepository } from '../repositories/team.repository'
 
 export class TeamService {
@@ -19,15 +19,18 @@ export class TeamService {
         return this.teamRepo.getMyTeam(teamId, callback)
     }
 
-    async getTeamMembers(partnerCode: string) {
-        return await this.teamRepo.getTeamMembers(partnerCode)
+    async getTeamMembers(partnerCode: string, payload: any) {
+        return await this.teamRepo.getTeamMembers(partnerCode, payload)
     }
 
-    async getTeamMemberPermission(payload: {
-        partnerCode: string
-        memberId: string
-    }) {
-        return await this.teamRepo.getTeamMemberPermission(payload)
+    getTeamMemberPermission(
+        payload: {
+            partnerCode: string
+            memberId: string
+        },
+        callback: (permission: TeamPermission) => void
+    ) {
+        return this.teamRepo.getTeamMemberPermission(payload, callback)
     }
 
     async addTeamMember(payload: TeamMember, partnerCode: string) {

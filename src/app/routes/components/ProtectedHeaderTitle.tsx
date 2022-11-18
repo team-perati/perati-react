@@ -18,12 +18,17 @@ import {
     Grid,
 } from 'antd'
 import { shallowEqual } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import logo from '../../../assets/mainicon1280x654.png'
 import { updateUser } from '../../../app/redux/auth/auth.slice'
 import { Team } from '../../../domain/entities/Team'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { TitleProps } from 'antd/lib/typography/Title'
+import {
+    getMyTeam,
+    getMyTeams,
+    getTeamMemberPermission,
+} from '../../redux/team/team.action'
 
 interface TeamHeaderProps {
     sizeLevel: TitleProps['level']
@@ -64,24 +69,36 @@ export const TeamHeader = ({
     withSwitch = true,
 }: TeamHeaderProps) => {
     const dispatch = useAppDispatch()
-    const [name, setName] = useState('')
-    const { currentTeam, styles, userId, myTeams, loggedIn, id } =
-        useAppSelector(
-            (state) => ({
-                currentTeam: state.team.selectedTeamData,
-                loggedIn: state.auth.isLoggedIn,
-                id: state.auth.user.activeTeam,
-                myTeams: state.team.myTeams,
-                styles: state.styles,
-                userId: state.auth.user.id,
-                activeTeam: state.auth.user.activeTeam,
-            }),
-            shallowEqual
-        )
+    const {
+        currentTeam,
+        activeTeam,
+        name,
+        styles,
+        userId,
+        myTeams,
+        loggedIn,
+        id,
+        userMyTeams,
+    } = useAppSelector(
+        (state) => ({
+            currentTeam: state.team.selectedTeamData,
+            name: state.team.selectedTeamData.name,
+            loggedIn: state.auth.isLoggedIn,
+            id: state.auth.user.activeTeam,
+            myTeams: state.team.myTeams,
+            userMyTeams: state.auth.user.myTeams,
+            styles: state.styles,
+            userId: state.auth.user.id,
+            activeTeam: state.auth.user.activeTeam,
+        }),
+        shallowEqual
+    )
 
     const navigate = useNavigate()
+    const location = useLocation()
     const handleClickTeamHome = () => {
         if (!loggedIn) return
+        if (!xs) return
         navigate(`/teams/${id}`)
     }
     const { xs } = Grid.useBreakpoint()
@@ -95,22 +112,61 @@ export const TeamHeader = ({
     }
 
     const handleSelectTeam = async (team: Team) => {
+        const numberOfSlashes = location.pathname.match(/\//g)
+        if (!numberOfSlashes) return
+        const slashes = numberOfSlashes.length
+        const lastSlashIdx = location.pathname.lastIndexOf('/')
+        let routeName = 'My Team'
+        if (slashes >= 3) {
+            routeName = location.pathname.slice(
+                lastSlashIdx + 1,
+                location.pathname.length
+            )
+        }
+
         dispatch(
             updateUser({
                 id: userId as string,
                 activeTeam: team.partnerCode,
             })
         )
-        navigate(`/teams/${team.partnerCode}`, {
+        navigate(`/teams/${team.partnerCode}/${routeName}`, {
             replace: true,
         })
     }
 
     useEffect(() => {
-        if (!currentTeam.name) return
-        setName(currentTeam.name)
-    }, [currentTeam.name])
-    console.log(currentTeam.name)
+        if (!activeTeam || !userId) return
+
+        dispatch(getMyTeams(userMyTeams))
+        const resp = getTeamMemberPermission(
+            {
+                partnerCode: activeTeam,
+                memberId: userId as string,
+            },
+            (data) => {
+                dispatch(
+                    updateTeamState({
+                        currentTeamPermission: data,
+                    })
+                )
+            }
+        )
+
+        const resp1 = getMyTeam(activeTeam, (data) => {
+            dispatch(
+                updateTeamState({
+                    selectedTeamData: data,
+                })
+            )
+        })
+        return () => {
+            resp()
+            resp1()
+        }
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam, userId, userMyTeams])
     return (
         <Row align="middle" wrap={false}>
             <Col>

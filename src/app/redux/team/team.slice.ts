@@ -3,7 +3,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import { initialSystemState } from '../system.slice'
 import {
     getMyTeams,
-    getTeamMemberPermission,
+    // getTeamMemberPermission,
     getTeamMembers,
 } from './team.action'
 
@@ -67,9 +67,9 @@ export const teamSlice = createSlice({
             state.currentTeamMembers = action.payload
         })
 
-        builder.addCase(getTeamMemberPermission.fulfilled, (state, action) => {
-            state.currentTeamPermission = action.payload
-        })
+        // builder.addCase(getTeamMemberPermission.fulfilled, (state, action) => {
+        //     state.currentTeamPermission = action.payload
+        // })
     },
 })
 

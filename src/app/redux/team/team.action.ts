@@ -34,22 +34,27 @@ export const getMyTeam = (
 
 export const getTeamMembers = createAsyncThunk(
     'team/getTeamMembers',
-    async (partnerCode: string): Promise<TeamMember[]> => {
+    async (payload: {
+        activeTeam: string
+        currentYear: string
+        pageName: string
+    }) => {
         const teamService = new TeamService(localImpl)
-        return await teamService.getTeamMembers(partnerCode)
+        const { activeTeam, ...rest } = payload
+        return await teamService.getTeamMembers(activeTeam, rest)
     }
 )
 
-export const getTeamMemberPermission = createAsyncThunk(
-    'team/getTeamMemberPermission',
-    async (payload: {
+export const getTeamMemberPermission = (
+    payload: {
         partnerCode: string
         memberId: string
-    }): Promise<TeamPermission> => {
-        const teamService = new TeamService(localImpl)
-        return await teamService.getTeamMemberPermission(payload)
-    }
-)
+    },
+    callback: (permission: TeamPermission) => void
+) => {
+    const teamService = new TeamService(localImpl)
+    return teamService.getTeamMemberPermission(payload, callback)
+}
 
 export const updateTeam = createAsyncThunk(
     'team/updateTeam',

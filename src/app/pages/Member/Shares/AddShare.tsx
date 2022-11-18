@@ -16,7 +16,6 @@ import {
 } from '../../../redux/shares/shares.slice'
 import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
-import { getTeamMembers } from '../../../redux/team/team.action'
 
 function AddShare() {
     const dispatch = useAppDispatch()
@@ -89,11 +88,11 @@ function AddShare() {
         setFilteredMembers(newMembers)
     }, [members])
 
-    useEffect(() => {
-        if (!activeTeam) return
-        dispatch(getTeamMembers(activeTeam))
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    // useEffect(() => {
+    //     if (!activeTeam) return
+    //     dispatch(getTeamMembers(activeTeam))
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [activeTeam])
     // useEffect(() => {
     //     if (showAddShare) {
     //         const shares = getMemberShare(addData.id)

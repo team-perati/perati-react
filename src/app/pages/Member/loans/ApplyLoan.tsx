@@ -21,11 +21,15 @@ import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import { memberStateInitialValues } from '../UpdateMember'
 import { updateMemberState } from '../../../redux/members/members.slice'
-import { Loan, LoanProps } from '../../../../domain/entities/Loan'
+import { Loan, LoanPayment, LoanProps } from '../../../../domain/entities/Loan'
 import moment from 'moment'
-import { addLoan, updateLoanState } from '../../../redux/loans/loans.slice'
+import {
+    addLoan,
+    payLoan,
+    updateLoanState,
+} from '../../../redux/loans/loans.slice'
 import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
-import { calculateMonthlyPayment } from './loanHelper'
+import { calculateDaysElapsed, calculateMonthlyPayment } from './loanHelper'
 import { SolutionOutlined } from '@ant-design/icons'
 
 const AddLoan = () => {
@@ -74,6 +78,58 @@ const AddLoan = () => {
     const [form] = Form.useForm()
     const { xs } = Grid.useBreakpoint()
 
+    const handleLoanPenalties = async (ln: Loan) => {
+        let due = ln.due
+        if (!ln.loanPenalty) return
+
+        const daysElapsed = calculateDaysElapsed(due, moment().unix())
+        const numberOfMonths = parseInt((daysElapsed / 30).toFixed())
+        let n = 0
+        while (n <= numberOfMonths) {
+            const loan = {
+                ...ln,
+            }
+            if (loan.payback === 'monthly') {
+                // while (isDue(date)) {
+                const latestPay = loan.payments[loan.payments.length - 1]
+                if (latestPay) {
+                    const interestRate = loan.interest / 100
+                    const penalty = interestRate * latestPay.endingBalance
+                    const newPay: LoanPayment = {
+                        endingBalance: latestPay.endingBalance,
+                        beginningBalance: latestPay.endingBalance,
+                        principal: 0,
+                        interest: penalty,
+                        amountPaid: 0,
+                        creation: due,
+                        modified: moment().unix(),
+                        modifiedBy: 'system',
+                        paidPendingInterest: 0,
+                        due,
+                        pendingInterest: loan.pendingInterest,
+                        currentInterest: loan.pendingInterest + penalty,
+                        loanPenalty: loan.loanPenalty,
+                        isRemoved: false,
+                    }
+
+                    await dispatch(
+                        payLoan({
+                            loan: {
+                                id: loan.id as string,
+                                partnerCode: loan.partnerCode,
+                                memberId: loan.memberId,
+                                creation: loan.creation,
+                            },
+                            payment: newPay,
+                        })
+                    )
+                    due = moment.unix(due).add(1, 'month').unix()
+                }
+            }
+
+            n += 1
+        }
+    }
     const handleSubmit = async (datum: any) => {
         setLoading(true)
         const creationDate =
@@ -127,6 +183,7 @@ const AddLoan = () => {
             isRemoved: false,
         }
         await dispatch(addLoan(payload))
+        await handleLoanPenalties(payload)
         setLoading(false)
 
         // if (loansReport) {

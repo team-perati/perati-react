@@ -47,11 +47,14 @@ export interface LoanFirebaseRepository {
           }
         | false
     >
-    // UpdateLoanPayment(
-    //     id: string,
-    //     payload: LoanPayment,
-    //     newPendingInterest: number
-    // ): Promise<boolean>
+    UpdateLoanPayment(
+        previousPayment: LoanPayment,
+        payment: LoanPayment,
+        loanProp: LoanPaymentProps & {
+            id: string
+        },
+        newPendingInterest: number
+    ): Promise<boolean>
 
     RemovePayment(
         loan: LoanPaymentProps & {

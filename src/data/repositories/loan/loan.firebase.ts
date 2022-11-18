@@ -78,8 +78,8 @@ export class LoanFirebaseImplementation
 
             const income = remove ? -incomeVal : incomeVal
             const principalPayment = remove
-                ? principalPaymentVal
-                : -principalPaymentVal
+                ? -principalPaymentVal
+                : principalPaymentVal
 
             const monthOfPayment = moment.unix(payment.creation).format('MMMM')
             const yearOfPayment = moment.unix(payment.creation).format('YYYY')
@@ -308,41 +308,53 @@ export class LoanFirebaseImplementation
         //     console.log(err)
         // }
         // return payload
-        try {
-            const noPayment: any = {
-                ...payload,
-                payments: [],
-            }
-            const resp = await addDoc(
-                collection(db, LOANS_REPOSITORY),
-                noPayment
-            )
-            payload.id = resp.id
-
-            await this.calculateMemberLoan(noPayment)
-            if (payload.payments[0]) {
-                const payment = payload.payments[0]
-                await this.calculateMemberLoanIncome(payload)
-                await addDoc(
-                    collection(
-                        db,
-                        LOANS_REPOSITORY,
-                        resp.id,
-                        PAYMENTS_REPOSITORY
-                    ),
-                    payment
-                )
-                // const loanRef = doc(db, LOANS_REPOSITORY, resp.id)
-                // await updateDoc(loanRef, {
-                //     payments: arrayUnion(paymentResp.id),
-                // })
-            }
-            return payload
-        } catch (err) {
-            // eslint-disable-next-line no-console
-            message.error(getErrorMessage(err))
-            return false
+        // try {
+        const noPayment: any = {
+            ...payload,
+            payments: [],
         }
+        const resp = await addDoc(collection(db, LOANS_REPOSITORY), noPayment)
+        payload.id = resp.id
+
+        await this.calculateMemberLoan(noPayment)
+        if (payload.payments.length) {
+            const payment = payload.payments[0]
+
+            const incomeVal = payment.interest - payment.paidPendingInterest
+            const principalPaymentVal = payment.principal
+            const remove = false
+            const income = remove ? -incomeVal : incomeVal
+            const principalPayment = remove
+                ? -principalPaymentVal
+                : principalPaymentVal
+
+            const monthOfPayment = moment.unix(payment.creation).format('MMMM')
+            const yearOfPayment = moment.unix(payment.creation).format('YYYY')
+            await this.addIncomeToTeam(
+                payload.partnerCode,
+                yearOfPayment,
+                monthOfPayment,
+                income,
+                principalPayment,
+                -principalPayment
+            )
+
+            await this.addIncomeToMember(payload, payment, false, remove)
+            const paymentResp = await addDoc(
+                collection(db, LOANS_REPOSITORY, resp.id, PAYMENTS_REPOSITORY),
+                payment
+            )
+            const loanRef = doc(db, LOANS_REPOSITORY, resp.id)
+            await updateDoc(loanRef, {
+                payments: arrayUnion(paymentResp.id),
+            })
+        }
+        return payload
+        // } catch (err) {
+        //     // eslint-disable-next-line no-console
+        //     message.error(getErrorMessage(err))
+        //     return false
+        // }
     }
 
     async GetMemberLoans(payload: { memberId: string; partnerCode: string }) {
@@ -395,6 +407,19 @@ export class LoanFirebaseImplementation
                 monthOfLoan,
                 -loan.totalPrincipalPaid
             )
+            const promises = loan.payments.map(async (payment) => {
+                const paymentRef = doc(
+                    db,
+                    LOANS_REPOSITORY,
+                    id,
+                    PAYMENTS_REPOSITORY,
+                    payment.id as string
+                )
+
+                await deleteDoc(paymentRef)
+                return true
+            })
+            await Promise.all(promises)
             await deleteDoc(doc(db, LOANS_REPOSITORY, id))
             return id
         } catch (err) {
@@ -493,15 +518,18 @@ export class LoanFirebaseImplementation
             where('partnerCode', '==', partnerCode)
         )
         const snap = await getDocs(q)
-        const data = snap.docs.map((docSnap) => {
+        const promises = snap.docs.map(async (docSnap) => {
             // const userSnap = await getDoc(doc(db, 'users', docSnap.id))
+            const payments = await this.getLoanPayments(docSnap.id)
             return {
                 // ...userSnap.data(),
                 ...docSnap.data(),
+                payments,
                 id: docSnap.id,
             } as Loan
         })
-        return data
+
+        return await Promise.all(promises)
     }
 
     async AddLoanPayment(
@@ -545,7 +573,9 @@ export class LoanFirebaseImplementation
                 totalInterestPaid: increment(interestPaid),
                 totalPrincipalPaid: increment(payload.principal),
                 remainingBalance: increment(-payload.principal),
-                pendingInterest: increment(pendingInterest),
+                pendingInterest: pendingInterest
+                    ? increment(pendingInterest)
+                    : pendingInterest,
                 payments: arrayUnion(resp.id),
                 due,
             })
@@ -556,7 +586,8 @@ export class LoanFirebaseImplementation
                 loan.partnerCode,
                 yearOfPayment,
                 monthOfPayment,
-                payload.pendingInterest
+                payload.pendingInterest,
+                true
             )
             return {
                 totalInterestPaid: interestPaid,
@@ -586,66 +617,66 @@ export class LoanFirebaseImplementation
         // )
     }
 
-    // UpdateLoanPayment(
-    //     loanId: string,
-    //     payload: LoanPayment,
-    //     newPendingInterest: number
-    // ) {
-    //     const key = LOANS_REPOSITORY
-    //     const loans: Loan[] = this.getStorage(key)
-    //     if (loans) {
-    //         const idx = loans.findIndex((loan: Loan) => loan.id === loanId)
-    //         if (loans[idx]) {
-    //             const loan = loans[idx]
-    //             const payments = loan.payments
-    //             const paymentIdx = payments.findIndex(
-    //                 (payment) => payment.id === payload.id
-    //             )
-    //             if (payments[paymentIdx]) {
-    //                 const prevPayment = payments[paymentIdx]
-    //                 if (prevPayment.amountPaid !== payload.amountPaid) {
-    //                     this.addIncomeToMember(loans[idx], prevPayment, true)
-    //                     const yearOfPayment = moment
-    //                         .unix(prevPayment.creation)
-    //                         .format('YYYY')
-    //                     this.addUnpaidInterestToSystem(
-    //                         yearOfPayment,
-    //                         prevPayment.interest,
-    //                         true
-    //                     )
+    async UpdateLoanPayment(
+        previousPayment: LoanPayment,
+        payment: LoanPayment,
+        loanProp: LoanPaymentProps & {
+            id: string
+        },
+        newPendingInterest: number
+    ): Promise<boolean> {
+        const prevPayment = previousPayment
+        if (prevPayment.amountPaid !== payment.amountPaid) {
+            await this.addIncomeToMember(loanProp, prevPayment, true)
+            const yearOfPayment = moment
+                .unix(prevPayment.creation)
+                .format('YYYY')
+            const monthOfPayment = moment
+                .unix(prevPayment.creation)
+                .format('MMMM')
+            await this.addUnpaidInterestToSystem(
+                loanProp.partnerCode,
+                yearOfPayment,
+                monthOfPayment,
+                prevPayment.interest,
+                true
+            )
 
-    //                     const newPayment = {
-    //                         ...prevPayment,
-    //                         ...payload,
-    //                     }
-    //                     loans[idx].payments[paymentIdx] = newPayment
-    //                     loans[idx].pendingInterest = newPendingInterest
+            const newPayment = {
+                ...prevPayment,
+                // ...payment,
+            }
+            // payments[paymentIdx] = newPayment
+            // const pendingInterest = newPendingInterest
+            const interestPaid = payment.interest - prevPayment.interest
+            const principalPaid = payment.principal - prevPayment.principal
+            const remainingBalance = payment.principal + prevPayment.principal
 
-    //                     loans[idx].totalInterestPaid +=
-    //                         payload.interest - prevPayment.interest
-    //                     loans[idx].totalPrincipalPaid +=
-    //                         payload.principal - prevPayment.principal
-    //                     loans[idx].remainingBalance -=
-    //                         payload.principal + prevPayment.principal
+            await this.addIncomeToMember(loanProp, newPayment, true)
+            // const newYearOfPay = moment.unix(newPayment.creation).format('YYYY')
+            // const newMonthOfPay = moment
+            //     .unix(newPayment.creation)
+            //     .format('MMMM')
+            // await this.addUnpaidInterestToSystem(
+            //     loanProp.partnerCode,
+            //     newYearOfPay,
+            //     newMonthOfPay,
+            //     newPayment.interest
+            // )
 
-    //                     this.addIncomeToMember(loans[idx], newPayment)
-    //                     const newYearOfPay = moment
-    //                         .unix(newPayment.creation)
-    //                         .format('YYYY')
-    //                     this.addUnpaidInterestToSystem(
-    //                         newYearOfPay,
-    //                         newPayment.interest
-    //                     )
-    //                 }
+            await updateDoc(doc(db, LOANS_REPOSITORY, loanProp.id), {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                totalInterestPaid: increment(interestPaid),
+                totalPrincipalPaid: increment(principalPaid),
+                remainingBalance: increment(-remainingBalance),
+                pendingInterest: newPendingInterest,
+            })
+        }
 
-    //                 this.setStorage(key, loans)
-    //                 return loans[idx]
-    //             }
-    //         }
-    //     }
-
-    //     return undefined
-    // }
+        // this.setStorage(key, loans)
+        return true
+    }
 
     async RemovePayment(
         loan: LoanPaymentProps & {
@@ -686,7 +717,8 @@ export class LoanFirebaseImplementation
                     partnerCode,
                     yearOfPayment,
                     monthOfPay,
-                    payment.interest
+                    payment.interest,
+                    true
                 )
             }
             const totalPrincipalPaid = -payment.principal
