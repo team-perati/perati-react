@@ -67,8 +67,8 @@ const PublicRoute = () => {
 
     useEffect(() => {
         if (!loggedIn && location.pathname === '/') {
-            // const search = location.search || ''
-            // navigate(`/login${search}`)
+            const search = location.search || ''
+            navigate(`/login${search}`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn])
