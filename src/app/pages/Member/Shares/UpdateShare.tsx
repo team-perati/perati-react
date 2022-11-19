@@ -89,6 +89,9 @@ function UpdateShare({
                 onCancel: handleCancel,
                 okText: 'Submit',
                 centered: true,
+                okButtonProps: {
+                    loading,
+                },
             }}
             submitTimeout={2000}
             onFinish={handleSubmit}
@@ -103,7 +106,6 @@ function UpdateShare({
                         backgroundColor: styles.primary,
                         color: 'white',
                     },
-                    loading,
                 },
             }}
             // @ts-ignore
