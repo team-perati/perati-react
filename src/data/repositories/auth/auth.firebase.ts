@@ -23,6 +23,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
             myTeams: docData.myTeams || [],
             activeTeam: docData.activeTeam || '',
             dontShowWelcomeMessage: docData.dontShowWelcomeMessage,
+            id,
         }
         return payload
     }

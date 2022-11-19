@@ -197,7 +197,6 @@ function ProtectedRoute() {
         // dispatch(getSystemConfig())
         dispatch(
             isLoggedIn(async (callback) => {
-                console.log(callback)
                 if (!callback) {
                     navigate(`/login`)
                     return

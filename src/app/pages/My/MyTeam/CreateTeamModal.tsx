@@ -31,7 +31,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
     const closeTeamModal = (e?: any) => {
-        e?.stopPropagation()
+        if (onBoard && !e) return
         dispatch(
             updateTeamState({
                 showCreateModal: false,
@@ -60,7 +60,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         }
         await createTeam(teamPayload)
         const myTeams = user.myTeams || []
-        dispatch(
+        await dispatch(
             updateUser({
                 myTeams: [...myTeams, teamPayload.partnerCode],
                 id: user.id as string,
@@ -90,7 +90,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                 replace: true,
             }
         )
-        closeTeamModal()
+        closeTeamModal(true)
     }
     useEffect(() => {
         if (name && name.length >= 3) setIsValid(true)
@@ -102,7 +102,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             <div className="ant-modal-mask"></div>
             <div
                 className="ant-modal-wrap ant-modal-centered"
-                onClick={closeTeamModal}
+                onClick={() => closeTeamModal()}
             >
                 <div
                     className="ant-modal"
@@ -202,7 +202,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                                             height: 64,
                                             borderRadius: '0 0 0 10px',
                                         }}
-                                        onClick={closeTeamModal}
+                                        onClick={() => closeTeamModal()}
                                     >
                                         CANCEL
                                     </Button>

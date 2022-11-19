@@ -53,9 +53,7 @@ const PublicRoute = () => {
                 })
                 return
             }
-            // setTimeout(() => {
-            //     navigate(`/team/${user.id}/onboard${search}`)
-            // }, 1000)
+            navigate(`/team/${user.id}/onboard`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user])

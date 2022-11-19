@@ -31,7 +31,6 @@ function UserRegister() {
         }),
         shallowEqual
     )
-    const [login, setLogin] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const location = useLocation()
     const { xs } = Grid.useBreakpoint()
@@ -105,7 +104,6 @@ function UserRegister() {
             navigate(`/login`)
         }
         form.resetFields()
-        setLogin(true)
         // navigate('members')
     }
 
