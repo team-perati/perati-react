@@ -18,7 +18,7 @@ import {
     Grid,
 } from 'antd'
 import { shallowEqual } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import logo from '../../../assets/mainicon1280x654.png'
 import { updateUser } from '../../../app/redux/auth/auth.slice'
 import { Team } from '../../../domain/entities/Team'
@@ -29,6 +29,7 @@ import {
     getMyTeams,
     getTeamMemberPermission,
 } from '../../redux/team/team.action'
+import { getRouteName } from '../../pages/Reports/MembersReceivableReport/helper'
 
 interface TeamHeaderProps {
     sizeLevel: TitleProps['level']
@@ -95,7 +96,6 @@ export const TeamHeader = ({
     )
 
     const navigate = useNavigate()
-    const location = useLocation()
     const handleClickTeamHome = () => {
         if (!loggedIn) return
         if (!xs) return
@@ -112,17 +112,7 @@ export const TeamHeader = ({
     }
 
     const handleSelectTeam = async (team: Team) => {
-        const numberOfSlashes = location.pathname.match(/\//g)
-        if (!numberOfSlashes) return
-        const slashes = numberOfSlashes.length
-        const lastSlashIdx = location.pathname.lastIndexOf('/')
-        let routeName = 'My Team'
-        if (slashes >= 3) {
-            routeName = location.pathname.slice(
-                lastSlashIdx + 1,
-                location.pathname.length
-            )
-        }
+        const routeName = getRouteName()
 
         dispatch(
             updateUser({

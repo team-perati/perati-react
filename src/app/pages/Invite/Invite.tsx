@@ -46,7 +46,7 @@ const Invite = () => {
                 if (!inviteCode) return
 
                 if (!resp && inviteCode) {
-                    const href = `/login${location.search}&partnerCode=${inviteCode}`
+                    const href = `/register${location.search}&partnerCode=${inviteCode}`
                     navigate(href, {
                         replace: true,
                     })

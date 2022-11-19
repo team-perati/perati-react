@@ -14,7 +14,7 @@ const iconStyle = {
 export const protectedRoutes: Array<MenuDataItem> = [
     {
         name: 'Members Receivable',
-        key: 'memberReceivableReports',
+        key: 'receivable',
         path: '/receivable',
         icon: <TransactionOutlined style={iconStyle} />,
     },

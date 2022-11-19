@@ -16,6 +16,7 @@ import {
 } from '../../../redux/shares/shares.slice'
 import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
+import { getTeamMembers } from '../../../redux/team/team.action'
 
 function AddShare() {
     const dispatch = useAppDispatch()
@@ -29,18 +30,20 @@ function AddShare() {
     const [form] = Form.useForm()
 
     const [loading, setLoading] = useState(false)
-    const { showAddShare, activeTeam, user, styles, members } = useAppSelector(
-        (state) => ({
-            showAddShare: state.shares.addData.show,
-            members: state.team.currentTeamMembers,
-            activeTeam: state.auth.user.activeTeam,
-            user: state.auth.user,
-            styles: state.styles,
-            // dueDate: 'sat',
-            // frequency: 'weekly'
-        }),
-        shallowEqual
-    )
+    const { showAddShare, activeTeam, user, styles, members, currentYear } =
+        useAppSelector(
+            (state) => ({
+                showAddShare: state.shares.addData.show,
+                members: state.team.currentTeamMembers,
+                activeTeam: state.auth.user.activeTeam,
+                user: state.auth.user,
+                styles: state.styles,
+                currentYear: state.systemConfig.currentYear,
+                // dueDate: 'sat',
+                // frequency: 'weekly'
+            }),
+            shallowEqual
+        )
 
     const handleSubmit = async (data: Share) => {
         setLoading(true)
@@ -87,12 +90,17 @@ function AddShare() {
 
         setFilteredMembers(newMembers)
     }, [members])
-
-    // useEffect(() => {
-    //     if (!activeTeam) return
-    //     dispatch(getTeamMembers(activeTeam))
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [activeTeam])
+    useEffect(() => {
+        if (!activeTeam) return
+        dispatch(
+            getTeamMembers({
+                activeTeam,
+                currentYear,
+                pageName: 'share',
+            })
+        )
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam, currentYear])
     // useEffect(() => {
     //     if (showAddShare) {
     //         const shares = getMemberShare(addData.id)

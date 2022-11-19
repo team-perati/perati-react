@@ -49,6 +49,7 @@ import { uploadFile, UploadProp } from '../redux/cloud/cloud.action'
 import { UploadChangeParam, UploadFile } from 'antd/lib/upload'
 import { randomId } from '../pages/utils'
 import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
+import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
 
 const steps = [
     {
@@ -96,6 +97,7 @@ function ProtectedRoute() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, activeTeam, user.id])
     const [currentPage, setCurrentPage] = useState('My Team')
+    const [currentKey, setCurrentKey] = useState('my-team')
     const { xs } = Grid.useBreakpoint()
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
@@ -164,6 +166,7 @@ function ProtectedRoute() {
     const handleNavigate = (item: any) => {
         const { path } = item
         setCurrentPage(item.name)
+        setCurrentKey(item.key)
         if (location.pathname.includes(path) && path !== '/') return
         navigate(`/teams/${activeTeam}${path}`)
         if (xs) {
@@ -245,6 +248,14 @@ function ProtectedRoute() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [collapsed, xs])
 
+    useEffect(() => {
+        const path = getRouteName()
+        const routePath = protectedRoutes.find((route) => route.key === path)
+        let name = path
+        if (routePath) name = routePath.name || 'My Team'
+        setCurrentKey(path)
+        setCurrentPage(name)
+    }, [])
     return (
         <div
             style={{
@@ -321,6 +332,7 @@ function ProtectedRoute() {
                 // pathname={location.pathname}
                 title={currentPage}
                 layout="mix"
+                activeKey={currentKey}
                 location={{
                     pathname: location.pathname,
                 }}
@@ -329,6 +341,7 @@ function ProtectedRoute() {
                         fontWeight: 500,
                         lineHeight: 0,
                     },
+                    activeKey: currentKey,
                 }}
                 collapsedButtonRender={() => {
                     return (
@@ -478,31 +491,6 @@ function ProtectedRoute() {
                                     icon={<LogoutOutlined />}
                                     onClick={() => {
                                         handleLogout()
-                                        // const title =
-                                        //     'Are you sure you want to logout?'
-
-                                        // Modal.confirm({
-                                        //     title,
-                                        //     okText: 'Yes',
-                                        //     onOk: () => handleLogout(),
-                                        //     cancelText: 'Cancel',
-                                        //     autoFocusButton: 'cancel',
-                                        //     centered: true,
-                                        //     okButtonProps: {
-                                        //         style: {
-                                        //             backgroundColor:
-                                        //                 styles.primary,
-                                        //         },
-                                        //     },
-                                        //     cancelButtonProps: {
-                                        //         type: 'default',
-                                        //     },
-                                        //     bodyStyle: {
-                                        //         padding: xs
-                                        //             ? '32px 12px'
-                                        //             : undefined,
-                                        //     },
-                                        // })
                                     }}
                                 >
                                     Logout
@@ -517,69 +505,6 @@ function ProtectedRoute() {
                             }}
                         />
                     </Dropdown>
-                    // <Row gutter={[12, 0]}>
-                    //     {!xs && (
-                    //         <Col>
-                    //             Hello,{' '}
-                    //             <Typography.Text
-                    //                 style={{ fontWeight: 'bolder' }}
-                    //             >
-                    //                 {user.email}!
-                    //             </Typography.Text>
-                    //         </Col>
-                    //     )}
-                    //     <Col>
-                    //         <Dropdown
-                    //             trigger={['click']}
-                    //             overlay={
-                    //                 <Menu>
-                    //                     <Menu.Item
-                    //                         icon={<LogoutOutlined />}
-                    //                         onClick={() => {
-                    //                             handleLogout()
-                    //                             // const title =
-                    //                             //     'Are you sure you want to logout?'
-
-                    //                             // Modal.confirm({
-                    //                             //     title,
-                    //                             //     okText: 'Yes',
-                    //                             //     onOk: () => handleLogout(),
-                    //                             //     cancelText: 'Cancel',
-                    //                             //     autoFocusButton: 'cancel',
-                    //                             //     centered: true,
-                    //                             //     okButtonProps: {
-                    //                             //         style: {
-                    //                             //             backgroundColor:
-                    //                             //                 styles.primary,
-                    //                             //         },
-                    //                             //     },
-                    //                             //     cancelButtonProps: {
-                    //                             //         type: 'default',
-                    //                             //     },
-                    //                             //     bodyStyle: {
-                    //                             //         padding: xs
-                    //                             //             ? '32px 12px'
-                    //                             //             : undefined,
-                    //                             //     },
-                    //                             // })
-                    //                         }}
-                    //                     >
-                    //                         Logout
-                    //                     </Menu.Item>
-                    //                 </Menu>
-                    //             }
-                    //         >
-                    //             <Avatar
-                    //                 shape="square"
-                    //                 size="small"
-                    //                 icon={<UserOutlined />}
-                    //                 style={{
-                    //                     cursor: 'pointer',
-                    //                 }}
-                    //             />
-                    //         </Dropdown>
-                    //     </Col>
-                    // </Row>
                 )}
                 breadcrumbRender={false}
             >

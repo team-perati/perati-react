@@ -25,3 +25,19 @@ export const rainbowColors = [
     '75,0,130',
     '255,255,0',
 ]
+
+export const getRouteName = (): string => {
+    const numberOfSlashes = window.location.pathname.match(/\//g)
+    if (!numberOfSlashes) return 'My Team'
+    const slashes = numberOfSlashes.length
+    const lastSlashIdx = window.location.pathname.lastIndexOf('/')
+    let routeName = 'My Team'
+    if (slashes >= 3) {
+        routeName = window.location.pathname.slice(
+            lastSlashIdx + 1,
+            window.location.pathname.length
+        )
+    }
+
+    return routeName
+}

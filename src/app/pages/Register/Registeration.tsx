@@ -9,6 +9,7 @@ import {
     Input,
     message,
     Row,
+    Spin,
     Typography,
 } from 'antd'
 // @ts-ignore
@@ -32,6 +33,7 @@ function UserRegister() {
         shallowEqual
     )
     const [isLoading, setIsLoading] = useState(false)
+    const [inviterLoading, setInviterLoading] = useState(false)
     const location = useLocation()
     const { xs } = Grid.useBreakpoint()
     const [values, setValues] = useState<any>({
@@ -134,8 +136,10 @@ function UserRegister() {
             // invitedBy = searchParams.get('invitedBy')
 
             if (!partnerCode) return
+            setInviterLoading(true)
             const teamData = await getTeam(partnerCode)
             setInviter(teamData)
+            setInviterLoading(false)
         }
         getTeamData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -168,30 +172,36 @@ function UserRegister() {
                 bordered
             >
                 <Row justify="center" align="middle">
-                    <Col span={xs ? 10 : undefined}>
-                        <img
-                            src={logo}
-                            style={{
-                                height: xs ? 48 : 64,
-                            }}
-                            alt="perati-logo"
-                        />
-                    </Col>
-                    {inviter ? (
-                        <Col span={xs ? 14 : 12}>
-                            <Typography.Title
-                                style={{
-                                    textAlign: 'center',
-                                    marginBottom: 0,
-                                }}
-                                level={xs ? 4 : 3}
-                            >
-                                <Typography.Text style={{ fontSize: 17 }}>
-                                    You are invited to:{' '}
-                                </Typography.Text>
-                                {inviter.name}
-                            </Typography.Title>
-                            {/* <Typography.Paragraph
+                    {inviterLoading ? (
+                        <Spin />
+                    ) : (
+                        <>
+                            <Col span={xs ? 10 : undefined}>
+                                <img
+                                    src={logo}
+                                    style={{
+                                        height: xs ? 48 : 64,
+                                    }}
+                                    alt="perati-logo"
+                                />
+                            </Col>
+                            {inviter ? (
+                                <Col span={xs ? 14 : 12}>
+                                    <Typography.Title
+                                        style={{
+                                            textAlign: 'center',
+                                            marginBottom: 0,
+                                        }}
+                                        level={xs ? 4 : 3}
+                                    >
+                                        <Typography.Text
+                                            style={{ fontSize: 17 }}
+                                        >
+                                            You are invited to:{' '}
+                                        </Typography.Text>
+                                        {inviter.name}
+                                    </Typography.Title>
+                                    {/* <Typography.Paragraph
                                 style={{
                                     textAlign: 'center',
                                     marginTop: 6,
@@ -201,20 +211,22 @@ function UserRegister() {
                             >
                                 Join now
                             </Typography.Paragraph> */}
-                        </Col>
-                    ) : (
-                        <Col span={12}>
-                            <Typography.Title
-                                level={3}
-                                style={{
-                                    color: '#132438',
-                                    textAlign: 'center',
-                                    // fontWeight: 'bolder',
-                                }}
-                            >
-                                Sign Up
-                            </Typography.Title>
-                        </Col>
+                                </Col>
+                            ) : (
+                                <Col span={12}>
+                                    <Typography.Title
+                                        level={3}
+                                        style={{
+                                            color: '#132438',
+                                            textAlign: 'center',
+                                            // fontWeight: 'bolder',
+                                        }}
+                                    >
+                                        Sign Up
+                                    </Typography.Title>
+                                </Col>
+                            )}
+                        </>
                     )}
                 </Row>
                 <br />

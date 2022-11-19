@@ -63,6 +63,10 @@ export const teamSlice = createSlice({
             state.myTeams = action.payload
         })
 
+        builder.addCase(getTeamMembers.pending, (state) => {
+            state.currentTeamMembers = []
+        })
+
         builder.addCase(getTeamMembers.fulfilled, (state, action) => {
             state.currentTeamMembers = action.payload
         })

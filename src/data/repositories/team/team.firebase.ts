@@ -82,8 +82,8 @@ export class TeamFirebaseImplementation implements TeamRepository {
                     doc(db, 'users', memberData.memberId)
                 )
                 payload = {
-                    ...payload,
                     ...userSnap.data(),
+                    ...payload,
                 }
             }
             return payload
