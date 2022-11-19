@@ -4,6 +4,7 @@ import {
     Col,
     Divider,
     Form,
+    Grid,
     Input,
     message,
     Row,
@@ -17,6 +18,8 @@ import { shallowEqual } from 'react-redux'
 import logo from '../../../assets/mainicon1280x654.png'
 import { ProCard } from '@ant-design/pro-components'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Team } from '../../../domain/entities/Team'
+import { getTeam } from '../../redux/team/team.action'
 
 function Login() {
     const dispatch = useAppDispatch()
@@ -30,6 +33,9 @@ function Login() {
         }),
         shallowEqual
     )
+    const [inviter, setInviter] = useState<Team | undefined>(undefined)
+    const { xs } = Grid.useBreakpoint()
+
     const [values, setValues] = useState<any>({
         email: '',
         password: '',
@@ -43,8 +49,8 @@ function Login() {
         dispatch(clearErr())
         form.resetFields(['email', 'password'])
     }
-    const handleFinish = (data: any) => {
-        dispatch(login(data))
+    const handleFinish = async (data: any) => {
+        await dispatch(login(data))
         // navigate('members')
     }
 
@@ -74,36 +80,78 @@ function Login() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    useEffect(() => {
+        const getTeamData = async () => {
+            const queryParamsString = location.search.substring(1), // remove the "?" at the start
+                searchParams = new URLSearchParams(queryParamsString),
+                partnerCode = searchParams.get('partnerCode')
+            // invitedBy = searchParams.get('invitedBy')
+
+            if (!partnerCode) return
+            const teamData = await getTeam(partnerCode)
+            setInviter(teamData)
+        }
+        getTeamData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     return (
         <div
             style={{
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                padding: 20,
+                padding: xs ? undefined : 20,
                 height: '100%',
                 backgroundColor: 'white',
+                overflow: 'hidden',
             }}
         >
             <ProCard
                 bordered
                 style={{
-                    width: '450px',
+                    width: !xs ? 450 : '100%',
                     borderRadius: 5,
                     boxShadow: '0 20px 40px rgb(57 76 96 / 15%)',
                 }}
             >
                 <Row justify={'center'} align={'middle'}>
-                    <Col>
+                    <Col span={xs ? 10 : undefined}>
                         <img
                             src={logo}
                             style={{
-                                height: 64,
+                                height: xs ? 48 : 64,
                             }}
                             alt="perati-logo"
                         />
                     </Col>
+                    {inviter ? (
+                        <Col span={xs ? 14 : 12}>
+                            <Typography.Title
+                                style={{
+                                    textAlign: 'center',
+                                    marginBottom: 0,
+                                }}
+                                level={xs ? 4 : 3}
+                            >
+                                <Typography.Text style={{ fontSize: 17 }}>
+                                    You are invited to:{' '}
+                                </Typography.Text>
+                                {inviter.name}
+                            </Typography.Title>
+                            {/* <Typography.Paragraph
+                                style={{
+                                    textAlign: 'center',
+                                    marginTop: 6,
+                                    marginBottom: 6,
+                                    fontSize: 18,
+                                }}
+                            >
+                                Join now
+                            </Typography.Paragraph> */}
+                        </Col>
+                    ) : null}
                 </Row>
+                <br />
                 <Form
                     onFinish={handleFinish}
                     style={{ width: '100%', color: 'white' }}
@@ -186,6 +234,8 @@ function Login() {
                 >
                     REGISTER
                 </Button>
+                <br />
+                <br />
                 {/* <Button
                     disabled={isLoading}
                     shape={'round'}

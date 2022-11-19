@@ -195,21 +195,24 @@ function ProtectedRoute() {
     useEffect(() => {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
-        isLoggedIn(async (callback) => {
-            if (!callback) {
-                // navigate(`/login${search}`)
-                return
-            }
-            await dispatch(
-                setAuthState({
-                    user: callback,
-                    isLoggedIn: true,
-                })
-            )
-            // navigate(`/teams/${callback.activeTeam}`, {
-            //     replace: true,
-            // })
-        })
+        dispatch(
+            isLoggedIn(async (callback) => {
+                console.log(callback)
+                if (!callback) {
+                    navigate(`/login`)
+                    return
+                }
+                await dispatch(
+                    setAuthState({
+                        user: callback,
+                        isLoggedIn: true,
+                    })
+                )
+                // navigate(`/teams/${callback.activeTeam}`, {
+                //     replace: true,
+                // })
+            })
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

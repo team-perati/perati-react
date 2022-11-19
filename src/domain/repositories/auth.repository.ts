@@ -6,7 +6,7 @@ export interface AuthRepository {
         payload: User
     ): Promise<{ status: string; message: string; user?: User }>
     Logout(callback?: () => void): Promise<void>
-    isLoggedIn(callback?: (resp?: User) => void): Promise<void>
+    isLoggedIn(callback?: (resp?: User) => void): Promise<User>
     verifyCode(code: string): Promise<boolean>
     updateUser(payload: Partial<User>, uid: string): Promise<boolean>
 }

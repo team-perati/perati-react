@@ -3,6 +3,7 @@ import {
     Button,
     Card,
     Col,
+    Divider,
     Form,
     Grid,
     Input,
@@ -10,6 +11,8 @@ import {
     Row,
     Typography,
 } from 'antd'
+// @ts-ignore
+import logo from '../../../assets/mainicon1280x654.png'
 import { register } from '../../redux/auth/auth.slice'
 import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
@@ -99,7 +102,7 @@ function UserRegister() {
             return
         }
         if (resp.user) {
-            navigate(`/team/${resp.user.id}/onboarding`)
+            navigate(`/login`)
         }
         form.resetFields()
         setLogin(true)
@@ -153,9 +156,9 @@ function UserRegister() {
         <div
             style={{
                 display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: 20,
+                justifyContent: xs ? 'left' : 'center',
+                alignItems: xs ? 'normal' : 'center',
+                padding: xs ? undefined : 20,
                 height: '100%',
             }}
         >
@@ -165,67 +168,58 @@ function UserRegister() {
                     boxShadow: '0 20px 40px rgb(57 76 96 / 15%)',
                 }}
                 bordered
-                bodyStyle={{
-                    padding: xs ? 12 : '25px',
-                }}
             >
-                <div
-                    style={{
-                        marginBottom: '10px',
-                        // display: 'flex',
-                        // justifyContent: 'center',
-                        // width: '100%',
-                    }}
-                >
+                <Row justify="center" align="middle">
+                    <Col span={xs ? 10 : undefined}>
+                        <img
+                            src={logo}
+                            style={{
+                                height: xs ? 48 : 64,
+                            }}
+                            alt="perati-logo"
+                        />
+                    </Col>
                     {inviter ? (
-                        <Row justify="center">
-                            <Col>
-                                <Typography.Title
-                                    style={{
-                                        textAlign: 'center',
-                                        marginBottom: 0,
-                                    }}
-                                    level={xs ? 4 : 3}
-                                >
-                                    You are invited!
-                                </Typography.Title>
-                                <Typography.Paragraph
-                                    style={{
-                                        textAlign: 'center',
-                                        marginTop: 6,
-                                        marginBottom: 6,
-                                        fontSize: 18,
-                                    }}
-                                >
-                                    Join{' '}
-                                    <Typography.Text
-                                        style={{
-                                            fontSize: 20,
-                                            fontWeight: 500,
-                                        }}
-                                    >
-                                        {inviter.name}
-                                    </Typography.Text>{' '}
-                                    now
-                                </Typography.Paragraph>
-                            </Col>
-                        </Row>
+                        <Col span={xs ? 14 : 12}>
+                            <Typography.Title
+                                style={{
+                                    textAlign: 'center',
+                                    marginBottom: 0,
+                                }}
+                                level={xs ? 4 : 3}
+                            >
+                                <Typography.Text style={{ fontSize: 17 }}>
+                                    You are invited to:{' '}
+                                </Typography.Text>
+                                {inviter.name}
+                            </Typography.Title>
+                            {/* <Typography.Paragraph
+                                style={{
+                                    textAlign: 'center',
+                                    marginTop: 6,
+                                    marginBottom: 6,
+                                    fontSize: 18,
+                                }}
+                            >
+                                Join now
+                            </Typography.Paragraph> */}
+                        </Col>
                     ) : (
-                        <Row justify="center">
-                            <Col>
-                                <Typography.Title
-                                    level={3}
-                                    style={{
-                                        color: '#132438',
-                                        // fontWeight: 'bolder',
-                                    }}
-                                >
-                                    Registration
-                                </Typography.Title>
-                            </Col>
-                        </Row>
+                        <Col span={12}>
+                            <Typography.Title
+                                level={3}
+                                style={{
+                                    color: '#132438',
+                                    textAlign: 'center',
+                                    // fontWeight: 'bolder',
+                                }}
+                            >
+                                Sign Up
+                            </Typography.Title>
+                        </Col>
                     )}
-                </div>
+                </Row>
+                <br />
                 <Form
                     form={form}
                     onFinish={handleFinish}
@@ -248,7 +242,7 @@ function UserRegister() {
                                 <Input
                                     size="large"
                                     style={{ width: '50%' }}
-                                    placeholder="Juan"
+                                    placeholder="First Name"
                                 />
                             </Form.Item>
                             <Form.Item
@@ -264,7 +258,7 @@ function UserRegister() {
                                 <Input
                                     size="large"
                                     style={{ width: '50%' }}
-                                    placeholder="dela Cruz"
+                                    placeholder="Last Name"
                                 />
                             </Form.Item>
                         </Input.Group>
@@ -358,30 +352,42 @@ function UserRegister() {
                         <Button
                             htmlType="submit"
                             size="large"
+                            block
                             onClick={() => {
                                 form.validateFields()
                             }}
-                            block
                             loading={isLoading}
-                            // disabled={password.length > 1 && email.length > 1 ? false : true}
+                            shape={'round'}
                             style={{
                                 fontWeight: 'bold',
-                                width: '100%',
-                                color: 'whitesmoke',
+                                color: 'white',
                                 backgroundColor: styles.primary,
                             }}
                         >
-                            Submit
+                            SUBMIT
                         </Button>
                     </Form.Item>
                 </Form>
+                <Divider>
+                    <Typography.Text type="secondary">
+                        Already have an account?{' '}
+                    </Typography.Text>
+                </Divider>
 
-                <Typography.Link
-                    style={{ fontWeight: 500 }}
+                <Button
+                    size="large"
+                    block
+                    loading={isLoading}
                     onClick={() => navigate(`/login${location.search}`)}
+                    shape={'round'}
+                    style={{
+                        fontWeight: 'bold',
+                        color: styles.secondary,
+                        backgroundColor: styles.backgroundSecondary,
+                    }}
                 >
-                    {login ? 'Login now!' : 'Already have an account?'}
-                </Typography.Link>
+                    LOGIN
+                </Button>
             </Card>
         </div>
     )

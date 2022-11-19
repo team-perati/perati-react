@@ -1,12 +1,10 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Layout, message } from 'antd'
-import { useAppDispatch, useAppSelector } from '../store'
+import { useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
-import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
 
 const PublicRoute = () => {
-    const dispatch = useAppDispatch()
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({
             loggedIn: state.auth.isLoggedIn,
@@ -20,46 +18,44 @@ const PublicRoute = () => {
     )
     const navigate = useNavigate()
     const location = useLocation()
-    useEffect(() => {
-        isLoggedIn(async (callback) => {
-            if (!callback) return
-            await dispatch(
-                setAuthState({
-                    user: callback,
-                    isLoggedIn: true,
-                })
-            )
-            // navigate(`/teams/${callback.activeTeam}`, {
-            //     // replace: true,
-            // })
-        })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    // useEffect(() => {
+    //     dispatch(isLoggedIn(async (callback) => {
+    //         if (!callback) return
+    //         await dispatch(
+    //             setAuthState({
+    //                 user: callback,
+    //                 isLoggedIn: true,
+    //             })
+    //         )
+    //         // navigate(`/teams/${callback.activeTeam}`, {
+    //         //     replace: true,
+    //         // })
+    //     }))
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [])
 
     useEffect(() => {
         if (loggedIn) {
-            const search = location.search || ''
-
-            const queryParamsString = location.search.substring(1), // remove the "?" at the start
-                searchParams = new URLSearchParams(queryParamsString),
-                partnerCode = searchParams.get('partnerCode'),
-                invitedBy = searchParams.get('invitedBy')
-
-            if (invitedBy && partnerCode) {
-                navigate(`/invite/${partnerCode}${search}`, {
-                    replace: true,
-                })
-                return
-            }
+            // const search = location.search || ''
+            // const queryParamsString = location.search.substring(1), // remove the "?" at the start
+            //     searchParams = new URLSearchParams(queryParamsString),
+            //     partnerCode = searchParams.get('partnerCode'),
+            //     invitedBy = searchParams.get('invitedBy')
+            // if (invitedBy && partnerCode) {
+            //     navigate(`/invite/${partnerCode}${search}`, {
+            //         replace: true,
+            //     })
+            //     return
+            // }
             if (activeTeam) {
-                navigate(`/teams/${activeTeam}${search}`, {
+                navigate(`/teams/${activeTeam}`, {
                     replace: true,
                 })
                 return
             }
-            setTimeout(() => {
-                navigate(`/team/${user.id}/onboard${search}`)
-            }, 1000)
+            // setTimeout(() => {
+            //     navigate(`/team/${user.id}/onboard${search}`)
+            // }, 1000)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user])
@@ -71,8 +67,8 @@ const PublicRoute = () => {
 
     useEffect(() => {
         if (!loggedIn && location.pathname === '/') {
-            const search = location.search || ''
-            navigate(`/login${search}`)
+            // const search = location.search || ''
+            // navigate(`/login${search}`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn])

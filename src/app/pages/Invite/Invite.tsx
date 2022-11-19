@@ -40,38 +40,44 @@ const Invite = () => {
     }
 
     useEffect(() => {
-        isLoggedIn((resp) => {
-            const inviteCode = params.teamId as string
-            if (!inviteCode) return
+        dispatch(
+            isLoggedIn((resp) => {
+                const inviteCode = params.teamId as string
+                if (!inviteCode) return
 
-            if (inviteCode) {
-                const href = `/register${location.search}&partnerCode=${inviteCode}`
-                navigate(href, {
-                    replace: true,
-                })
-                return
-            }
-            if (!resp) return
-
-            const user = resp
-            if (user.myTeams.includes(inviteCode)) {
-                message.info('You are already in this team.', 10)
-                if (user.activeTeam !== inviteCode) {
-                    dispatch(
-                        updateUser({
-                            id: user.id as string,
-                            activeTeam: inviteCode,
-                        })
-                    )
+                if (!resp && inviteCode) {
+                    const href = `/login${location.search}&partnerCode=${inviteCode}`
+                    navigate(href, {
+                        replace: true,
+                    })
+                    return
                 }
-                navigate(`/teams/${inviteCode}`, {
-                    replace: true,
-                })
-                return
-            }
 
-            addMemberToTeam(user, inviteCode)
-        })
+                if (!resp) {
+                    navigate('/login')
+                    return
+                }
+
+                const user = resp
+                if (user.myTeams.includes(inviteCode)) {
+                    message.info('You are already in this team.', 10)
+                    if (user.activeTeam !== inviteCode) {
+                        dispatch(
+                            updateUser({
+                                id: user.id as string,
+                                activeTeam: inviteCode,
+                            })
+                        )
+                    }
+                    navigate(`/teams/${inviteCode}`, {
+                        replace: true,
+                    })
+                    return
+                }
+
+                addMemberToTeam(user, inviteCode)
+            })
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

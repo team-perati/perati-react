@@ -52,10 +52,12 @@ export class AuthFirebaseImplementation implements AuthRepository {
         //     return user
         // }
         const auth = currentAuth(app)
-        await signInWithEmailAndPassword(auth, email, password)
-        return undefined
+        const resp = await signInWithEmailAndPassword(auth, email, password)
+        localStorage.setItem('uid', resp.user.uid)
+        const user = await this.getUser(resp.user.uid)
+        return user
         // try {
-        //     const user = await this.getUser(resp.user.uid)
+        //
         //     return user
         // } catch (err) {
         //     // eslint-disable-next-line no-console
@@ -72,8 +74,12 @@ export class AuthFirebaseImplementation implements AuthRepository {
         //     const errorMessage = error.message;
         // });
     }
-    async isLoggedIn(callback?: (resp?: User) => void): Promise<void> {
-        return new Promise((res, rej) => {
+    async isLoggedIn(callback?: (resp?: User) => void): Promise<User> {
+        const uid = localStorage.getItem('uid')
+        if (!uid) {
+            callback && callback(undefined)
+        }
+        return await new Promise((res, rej) => {
             auth.onAuthStateChanged(
                 async function (user) {
                     if (user) {
@@ -96,16 +102,16 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             dontShowWelcomeMessage:
                                 docData.dontShowWelcomeMessage,
                         }
-                        res()
+                        res(payload)
                         callback && callback(payload)
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
                     }
-                    callback && callback(undefined)
+                    // callback && callback(undefined)
                 },
                 () => {
                     rej()
-                    callback && callback(undefined)
+                    // callback && callback(undefined)
                 }
             )
         })
@@ -156,6 +162,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
     }
     async Logout(callback: () => void) {
         await signOut(auth)
+        localStorage.removeItem('uid')
         callback()
     }
 

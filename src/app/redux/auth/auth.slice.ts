@@ -28,10 +28,13 @@ const initialState: InitState = {
 
 const localImpl = new AuthFirebaseImplementation()
 
-export const login = createAsyncThunk('auth/login', (payload: LoginProp) => {
-    const authService = new AuthService(localImpl)
-    return authService.Login(payload)
-})
+export const login = createAsyncThunk(
+    'auth/login',
+    async (payload: LoginProp) => {
+        const authService = new AuthService(localImpl)
+        return await authService.Login(payload)
+    }
+)
 
 export const logout = createAsyncThunk(
     'auth/logout',
@@ -41,15 +44,23 @@ export const logout = createAsyncThunk(
     }
 )
 
+export const isLoggedIn = createAsyncThunk(
+    'auth/isLoggedIn',
+    async (callback?: (resp?: User) => void) => {
+        const authService = new AuthService(localImpl)
+        return await authService.isLoggedIn(callback)
+    }
+)
+
 export const register = (payload: User) => {
     const authService = new AuthService(localImpl)
     return authService.Register(payload)
 }
 
-export const isLoggedIn = async (callback?: (resp?: User) => void) => {
-    const authService = new AuthService(localImpl)
-    return await authService.isLoggedIn(callback)
-}
+// export const isLoggedIn = async (callback?: (resp?: User) => void) => {
+//     const authService = new AuthService(localImpl)
+//     return await authService.isLoggedIn(callback)
+// }
 export const updateUser = createAsyncThunk(
     'auth/updateUser',
     async (
@@ -82,37 +93,45 @@ export const authSlice = createSlice({
     extraReducers: (builder) => {
         builder.addCase(login.fulfilled, (state, action) => {
             if (!action.payload) return
-            state.user =
-                typeof action.payload === 'string'
-                    ? initialState.user
-                    : action.payload
+            state.user = action.payload
 
             state.isLoggedIn = true
             state.errMessage =
                 typeof action.payload === 'string' ? action.payload : ''
             state.loading = false
         })
+
         builder.addCase(login.rejected, (state, action) => {
             state.user = initialState.user
             state.isLoggedIn = false
             state.errMessage = action.error.code || ''
             state.loading = false
         })
+
         builder.addCase(login.pending, (state) => {
             state.user = initialState.user
             state.isLoggedIn = false
             state.errMessage = ''
             state.loading = true
         })
-        // builder.addCase(isLoggedIn.fulfilled, (state, action) => {
-        //     console.log(action)
-        //     state.user = action.payload ? action.payload : initialState.user
-        //     state.isLoggedIn = true
-        // })
-        // builder.addCase(isLoggedIn.rejected, (state) => {
-        //     state.user = initialState.user
-        //     state.isLoggedIn = false
-        // })
+
+        builder.addCase(isLoggedIn.pending, (state) => {
+            state.loading = true
+            state.isLoggedIn = false
+        })
+
+        builder.addCase(isLoggedIn.fulfilled, (state, action) => {
+            state.user = action.payload ? action.payload : initialState.user
+            state.isLoggedIn = true
+            state.loading = false
+        })
+
+        builder.addCase(isLoggedIn.rejected, (state) => {
+            state.user = initialState.user
+            state.isLoggedIn = true
+            state.loading = false
+        })
+
         builder.addCase(logout.pending, (state) => {
             state.user = initialState.user
             state.isLoggedIn = false
