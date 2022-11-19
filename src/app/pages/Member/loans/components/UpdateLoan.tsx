@@ -10,7 +10,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../../../store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import { Col, Divider, Form, message, Row, Spin } from 'antd'
+import { Col, Divider, Form, message, Modal, Row, Skeleton } from 'antd'
 import { Loan } from '../../../../../domain/entities/Loan'
 import {
     getLoan,
@@ -35,6 +35,7 @@ function UpdateLoan({
     const [form] = Form.useForm()
     const dispatch = useAppDispatch()
     const [loading, setLoading] = useState(true)
+    const [submitLoading, setSubmitLoading] = useState(true)
     // const [, setMonthlyPayment] = useState(0)
 
     const { currentUser, uniformLoanInterest, styles } = useAppSelector(
@@ -51,7 +52,7 @@ function UpdateLoan({
     })
 
     const handleSubmit = async (datum: any) => {
-        setLoading(true)
+        setSubmitLoading(true)
         const creationDate = moment(datum.startDate).unix()
         const interestRate = datum.interest / 100
         const interestToPay = interestRate * datum.amount
@@ -119,7 +120,7 @@ function UpdateLoan({
         )
         // if (resp) {
         message.success(`Successfully updated loan.`)
-        setLoading(false)
+        setSubmitLoading(false)
         // handleonSuccessEditPaymentSuccess()
         onSuccess()
         handleCancel()
@@ -244,9 +245,10 @@ function UpdateLoan({
     //     // setNumberOfPayments(monthsToPay)
     // }, [])
     return loading ? (
-        <ModalForm>
-            <Spin />
-        </ModalForm>
+        <Modal open centered footer={false} closable={false} confirmLoading>
+            <Skeleton />
+            <Skeleton />
+        </Modal>
     ) : (
         <ModalForm<Loan>
             width={540}
@@ -258,6 +260,9 @@ function UpdateLoan({
                 onCancel: handleCancel,
                 okText: 'Update',
                 centered: true,
+                okButtonProps: {
+                    loading: submitLoading,
+                },
             }}
             submitTimeout={2000}
             onFinish={handleSubmit}

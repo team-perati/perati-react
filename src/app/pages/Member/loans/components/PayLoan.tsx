@@ -309,6 +309,7 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
                             backgroundColor: styles.primary,
                             color: 'white',
                         },
+                        loading,
                     },
                 }}
                 // submitter={false}

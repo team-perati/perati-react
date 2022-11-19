@@ -174,8 +174,6 @@ LoanTableProps) => {
                 name: 'memberLoanData',
                 value: {
                     ...row,
-                    memberId: row.memberId,
-                    id: row.id,
                     // name: row.displayName,
                     showLoanStatus: true,
                 },
@@ -374,6 +372,9 @@ LoanTableProps) => {
                                                             ),
                                                         autoFocusButton:
                                                             'cancel',
+                                                        okButtonProps: {
+                                                            loading,
+                                                        },
                                                     })
                                                 }}
                                             />

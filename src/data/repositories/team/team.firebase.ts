@@ -104,18 +104,31 @@ export class TeamFirebaseImplementation implements TeamRepository {
         },
         callback: (permission: TeamPermission) => void
     ): () => void {
-        const ref = doc(
+        const ref = collection(
             db,
             TEAM_REPOSITORY,
             payload.partnerCode,
-            'members',
-            payload.memberId
+            'members'
         )
-        // const q = query(ref, where('isRemoved', '==', false))
+        const q = query(
+            ref,
+            where('isRemoved', '==', false),
+            where('memberId', '==', payload.memberId)
+        )
         // const snap = await getDocs(q)
         // const data: any = snap.docs.map(async (docSnap) => {
-        return onSnapshot(ref, (doc) => {
-            const data = doc.data() as TeamPermission
+        return onSnapshot(q, (doc) => {
+            if (doc.empty) {
+                callback &&
+                    callback({
+                        role: 'viewer',
+                        status: 'pending',
+                        isRemoved: false,
+                        dateAccepted: 0,
+                    })
+                return
+            }
+            const data = doc.docs[0].data() as TeamPermission
             callback &&
                 callback({
                     ...data,
@@ -199,7 +212,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
 
         return {
             ...snap.data(),
-            id: memberId,
+            id: snap.id,
         } as TeamMember
     }
     async addRemainingBalanceToSystem(

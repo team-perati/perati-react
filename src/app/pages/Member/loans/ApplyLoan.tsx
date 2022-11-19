@@ -139,7 +139,7 @@ const AddLoan = () => {
         const interestRate = datum.interest / 100
         const interestToPay = interestRate * datum.amount
         const payload: Loan = {
-            memberId: applyLoanData.memberId,
+            memberId: applyLoanData.id,
             creation: creationDate,
             modified: moment().unix(),
             payments: withInitialLoanPayment

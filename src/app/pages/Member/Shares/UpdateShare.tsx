@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Form, message, Typography } from 'antd'
 import {
     ModalForm,
@@ -27,6 +27,7 @@ function UpdateShare({
 }) {
     const dispatch = useAppDispatch()
     const [form] = Form.useForm()
+    const [loading, setLoading] = useState(true)
     // const [value, setValue] = useState({
     //
     // })
@@ -39,6 +40,7 @@ function UpdateShare({
     )
 
     const handleSubmit = async (dt: any) => {
+        setLoading(true)
         const payload: any = {
             ...data,
             amount: dt.amount,
@@ -47,7 +49,7 @@ function UpdateShare({
             modifiedBy: user.email,
         }
 
-        dispatch(
+        await dispatch(
             updateShare({
                 payload,
                 prevShare: data,
@@ -55,6 +57,7 @@ function UpdateShare({
         )
         message.success(`Contribution successfully updated`)
         onSuccess && onSuccess()
+        setLoading(false)
         handleCancel()
     }
 
@@ -100,6 +103,7 @@ function UpdateShare({
                         backgroundColor: styles.primary,
                         color: 'white',
                     },
+                    loading,
                 },
             }}
             // @ts-ignore
