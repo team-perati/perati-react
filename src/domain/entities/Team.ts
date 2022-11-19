@@ -29,7 +29,7 @@ interface TeamMate
         Member,
         'email' | 'accountNumber' | 'phoneNumber' | 'tags' | 'name'
     > {
-    id: string
+    memberId: string
     role: TeamRole
     status: TeamMemberStatus
     isRemoved: boolean

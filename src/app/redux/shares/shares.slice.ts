@@ -22,6 +22,7 @@ export const initialShareState: InitState = {
     showAddModal: false,
     addData: {
         ...teamMemberInitialState,
+        memberId: '',
         role: 'viewer',
         status: 'pending',
         isRemoved: false,

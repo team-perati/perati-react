@@ -12,6 +12,7 @@ import {
     where,
     increment,
     onSnapshot,
+    addDoc,
 } from 'firebase/firestore'
 import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
@@ -70,12 +71,22 @@ export class TeamFirebaseImplementation implements TeamRepository {
         }
         const snap = await getDocs(q)
         const data: any = snap.docs.map(async (docSnap) => {
-            const userSnap = await getDoc(doc(db, 'users', docSnap.id))
-            return {
-                ...userSnap.data(),
-                ...docSnap.data(),
+            const memberData = docSnap.data()
+
+            let payload = {
+                ...memberData,
                 id: docSnap.id,
             }
+            if (memberData.memberId) {
+                const userSnap = await getDoc(
+                    doc(db, 'users', memberData.memberId)
+                )
+                payload = {
+                    ...payload,
+                    ...userSnap.data(),
+                }
+            }
+            return payload
         })
         const promises = await Promise.all(data)
         return promises
@@ -112,8 +123,8 @@ export class TeamFirebaseImplementation implements TeamRepository {
         partnerCode: string
     ): Promise<boolean> {
         payload = firebaseAdd(payload)
-        await setDoc(
-            doc(db, TEAM_REPOSITORY, partnerCode, 'members', payload.id),
+        await addDoc(
+            collection(db, TEAM_REPOSITORY, partnerCode, 'members'),
             payload
         )
         return true

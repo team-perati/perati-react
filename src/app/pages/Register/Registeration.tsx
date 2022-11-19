@@ -84,7 +84,7 @@ function UserRegister() {
             await addTeamMember(
                 {
                     ...teamMemberInitialState,
-                    id: resp.user.id as string,
+                    memberId: resp.user.id as string,
                     role: 'viewer',
                     status: 'pending',
                     creation: moment().unix(),

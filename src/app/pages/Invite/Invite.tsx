@@ -29,7 +29,7 @@ const Invite = () => {
                 status: 'accepted',
                 role: 'owner',
                 dateAccepted: moment().unix(),
-                id: user.id as string,
+                memberId: user.id as string,
                 isRemoved: false,
                 creation: moment().unix(),
                 modified: moment().unix(),

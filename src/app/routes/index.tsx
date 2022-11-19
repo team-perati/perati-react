@@ -64,22 +64,10 @@ export const protectedRoutes: Array<MenuDataItem> = [
     //     path: '/register',
     // },
     {
-        name: 'Data',
+        name: 'Upload',
         icon: <DatabaseOutlined style={iconStyle} />,
         key: 'managedata',
-        path: '/export',
-        children: [
-            {
-                name: 'Export',
-                key: 'export',
-                path: '/export',
-            },
-            {
-                name: 'Import',
-                key: 'import',
-                path: '/import',
-            },
-        ],
+        path: '/',
     },
     // {
     //     name: 'Logout',

@@ -2,7 +2,7 @@ import { initializeApp } from 'firebase/app'
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
 import { getAuth } from 'firebase/auth'
 import { initializeFirestore } from 'firebase/firestore'
-
+import { getStorage } from 'firebase/storage'
 // Follow this pattern to import other Firebase services
 // import { } from 'firebase/<service>';
 
@@ -34,3 +34,4 @@ export const currentAuth = getAuth
 export const db = initializeFirestore(app, {
     ignoreUndefinedProperties: true,
 })
+export const storage = getStorage(app)

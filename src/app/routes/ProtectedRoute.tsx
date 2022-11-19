@@ -30,8 +30,10 @@ import {
     Layout,
     Menu,
     Modal,
+    notification,
     Row,
     Typography,
+    Upload,
 } from 'antd'
 // import { payLoan } from '../redux/loans/loans.slice'
 // import { Loan, LoanPayment } from '../../domain/entities/Loan'
@@ -43,6 +45,10 @@ import ProtectedHeaderTitle, {
     TeamHeader,
 } from './components/ProtectedHeaderTitle'
 import { Steps } from 'intro.js-react'
+import { uploadFile, UploadProp } from '../redux/cloud/cloud.action'
+import { UploadChangeParam, UploadFile } from 'antd/lib/upload'
+import { randomId } from '../pages/utils'
+import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 
 const steps = [
     {
@@ -113,6 +119,46 @@ function ProtectedRoute() {
         navigate(`/login`, {
             replace: true,
         })
+    }
+    const handleChange = async (info: UploadChangeParam<UploadFile<any>>) => {
+        if (info.file && info.file.type && !info.file.type.includes('text')) {
+            notification.error({
+                message: 'Text files only',
+            })
+            return
+        }
+
+        const uploadPayload: UploadProp = {
+            folderName: `import/${activeTeam}`,
+            fileName: `${info.file.name}?${randomId(15)}`,
+            file: info.file,
+            callback: (resp: { type: UploadTypeResponse; resp: any }) => {
+                if (resp.type === 'success') {
+                    notification.success({
+                        message:
+                            'Successfully uploaded file. Please wait while we import your data.',
+                        duration: 10,
+                    })
+                }
+            },
+        }
+        await uploadFile(uploadPayload)
+        // // @ts-ignore
+        // const file = new File([info.file], info.file.name, {
+        //     type: info.file.type,
+        // })
+
+        // const reader = new FileReader()
+        // reader.onload = async (e) => {
+        //     const res: any = e?.target?.result
+        //     if (!e.target) return
+        //     if (!e.target.result) return
+        //     const blob = new Blob([new Uint8Array(res)], {
+        //         type: file.type,
+        //     })
+
+        // }
+        // reader.readAsArrayBuffer(file)
     }
 
     const handleNavigate = (item: any) => {
@@ -359,6 +405,34 @@ function ProtectedRoute() {
                     return routes
                 }}
                 menuItemRender={(item: any, dom: ReactNode) => {
+                    if (item.key === 'managedata') {
+                        return (
+                            <Upload
+                                customRequest={() => null}
+                                onChange={handleChange}
+                                showUploadList={false}
+                                multiple={false}
+                                maxCount={1}
+                                iconRender={() => dom}
+                                accept=".txt"
+                            >
+                                <Button
+                                    style={{
+                                        position: 'absolute',
+                                        width: '100%',
+                                        top: 0,
+                                        left: 0,
+                                        backgroundColor: 'transparent',
+                                        border: 'none',
+                                        fontWeight: 500,
+                                    }}
+                                    type="text"
+                                >
+                                    {dom}
+                                </Button>
+                            </Upload>
+                        )
+                    }
                     return (
                         <Typography.Text onClick={() => handleNavigate(item)}>
                             {dom}
