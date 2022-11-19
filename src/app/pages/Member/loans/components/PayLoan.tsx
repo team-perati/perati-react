@@ -273,7 +273,7 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
         }
         getData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [memberLoanData.id])
+    }, [])
     return (
         <>
             <ModalForm<Loan>

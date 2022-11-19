@@ -22,7 +22,13 @@ import { TEAM_REPOSITORY } from '../constants'
 export class TeamFirebaseImplementation implements TeamRepository {
     async createTeam(payload: Team): Promise<any> {
         payload = firebaseAdd(payload)
-        await setDoc(doc(db, TEAM_REPOSITORY, payload.partnerCode), payload)
+        const ref = doc(db, TEAM_REPOSITORY, payload.partnerCode)
+        const docRef = await getDoc(ref)
+        if (docRef.exists()) {
+            return false
+        }
+
+        await setDoc(ref, payload)
         return true
     }
     async getMyTeams(payload: string[]): Promise<Team[]> {

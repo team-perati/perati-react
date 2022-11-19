@@ -37,11 +37,16 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                 showCreateModal: false,
             })
         )
+        setName('')
+        setLoading(false)
     }
 
     const handleNameChange = (val: string) => {
         if (!val) {
             setName('')
+            return
+        }
+        if (val.length > 20) {
             return
         }
         const newStr = val.match(/^[a-zA-Z ]*$/)?.join('')
@@ -58,7 +63,12 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             avatar: rainbowColors[randomIdx],
             ...teamInitialState,
         }
-        await createTeam(teamPayload)
+        const resp = await createTeam(teamPayload)
+        if (!resp) {
+            message.error('Team already exists. Use another name', 10)
+            setLoading(false)
+            return
+        }
         const myTeams = user.myTeams || []
         await dispatch(
             updateUser({
@@ -176,6 +186,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                                     handleNameChange(e.target.value)
                                 }
                                 value={name}
+                                status={isValid ? '' : 'error'}
                             />
                             <Typography.Paragraph
                                 type="secondary"

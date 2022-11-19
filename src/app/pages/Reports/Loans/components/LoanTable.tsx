@@ -199,7 +199,6 @@ LoanTableProps) => {
                 value: {
                     ...member,
                     show: true,
-                    memberId: member.id,
                 },
             })
         )

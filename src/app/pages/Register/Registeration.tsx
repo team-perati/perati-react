@@ -194,11 +194,15 @@ function UserRegister() {
                                         }}
                                         level={xs ? 4 : 3}
                                     >
-                                        <Typography.Text
-                                            style={{ fontSize: 17 }}
+                                        <Typography.Paragraph
+                                            style={{
+                                                fontSize: 17,
+                                                marginBottom: 0,
+                                                fontWeight: 'normal',
+                                            }}
                                         >
                                             You are invited to:{' '}
-                                        </Typography.Text>
+                                        </Typography.Paragraph>
                                         {inviter.name}
                                     </Typography.Title>
                                     {/* <Typography.Paragraph

@@ -141,9 +141,12 @@ export class AuthFirebaseImplementation implements AuthRepository {
             // }
             const userId = user.uid
             userRecord.id = userId
+
             await setDoc(doc(db, USERS_REPOSITORY, userId), userRecord)
             if (!payload.activeTeam) {
                 auth.signOut()
+            } else {
+                localStorage.setItem('uid', userId)
             }
 
             return {
