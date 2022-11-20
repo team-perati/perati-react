@@ -285,9 +285,9 @@ export const loanPayments: ProColumns<any>[] = [
     {
         title: 'Payment Date',
         dataIndex: 'creation',
-        defaultSortOrder: 'descend',
+        defaultSortOrder: 'ascend',
         sorter: {
-            compare: (a: any, b: any) => b.modified - a.modified,
+            compare: (a: any, b: any) => b.creation - a.creation,
         },
         renderText: (
             text: any
@@ -295,7 +295,7 @@ export const loanPayments: ProColumns<any>[] = [
             // index: number,
             // action: ProCoreActionType
         ) => {
-            const newText = moment.unix(text).format('MMM DD, YYYY')
+            const newText = moment.unix(text).format('MM/DD/YYYY hh:mm a')
             return newText
         },
     },

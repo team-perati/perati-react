@@ -48,7 +48,7 @@ function ViewLoanPayments() {
             if (!memberLoanData.showLoanStatus || !memberLoanData.id) return
             const data = await getLoanPayments(memberLoanData.id)
             if (data) {
-                setTable(data.sort((a, b) => a.creation - b.creation))
+                setTable(data.sort((a, b) => b.creation - a.creation))
             } else {
                 setTable([])
             }

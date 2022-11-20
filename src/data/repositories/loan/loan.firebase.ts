@@ -23,7 +23,11 @@ import {
     LoanPaymentProps,
 } from '../../../domain/entities/Loan'
 import { LoanFirebaseRepository } from '../../../domain/repositories/loan.repository'
-import { LOANS_REPOSITORY, PAYMENTS_REPOSITORY } from '../constants'
+import {
+    LOANS_REPOSITORY,
+    PAYMENTS_REPOSITORY,
+    TEAM_REPOSITORY,
+} from '../constants'
 import { getErrorMessage } from '../default'
 import { TeamFirebaseImplementation } from '../team/team.firebase'
 
@@ -131,7 +135,7 @@ export class LoanFirebaseImplementation
             amountVal,
             remainingBalanceVal
         )
-        await this.calculateMemberLoanIncome(payload, remove)
+        // await this.calculateMemberLoanIncome(payload, remove)
 
         const memberRef = doc(
             db,
@@ -385,22 +389,59 @@ export class LoanFirebaseImplementation
     async RemoveLoan(id: string) {
         try {
             const loan = await this.GetLoan(id)
-            await this.calculateMemberLoan(loan, true)
+            // await this.calculateMemberLoan(loan, true)
+            const monthOfLoan = moment.unix(loan.creation).format('MMMM')
+            const yearOfLoan = moment.unix(loan.creation).format('YYYY')
+            const { amount, remainingBalance } = loan
+            const amountVal = -amount
+            const remainingBalanceVal = -remainingBalance
+            // member: memberLoan, memberLoanRemainingBalance, totalLoan, totalRemainingBalance
+            // team: remainingBalance, overallLoan
+            const teamRef = doc(db, TEAM_REPOSITORY, loan.partnerCode)
+
+            await updateDoc(teamRef, {
+                [`remainingBalance.${yearOfLoan}.Annual`]:
+                    increment(remainingBalanceVal),
+                [`remainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(remainingBalanceVal),
+                [`overallLoan.${yearOfLoan}.Annual`]: increment(amountVal),
+                [`overallLoan.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(amountVal),
+            })
+
+            const memberRef = doc(
+                db,
+                'team',
+                loan.partnerCode,
+                'members',
+                loan.memberId
+            )
+            await updateDoc(memberRef, {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                [`memberLoan.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(amountVal),
+                [`memberLoan.${yearOfLoan}.Annual`]: increment(amountVal),
+                [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(remainingBalanceVal),
+                [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]:
+                    increment(remainingBalanceVal),
+                totalLoan: increment(amountVal),
+                totalRemainingBalance: increment(remainingBalanceVal),
+            })
             // await updateDoc(doc(db, LOANS_REPOSITORY, id), {
             //     isRemoved: true,
             //     modified: moment().unix(),
             //     modifiedBy: auth.currentUser?.uid,
             // })
 
-            const monthOfLoan = moment.unix(loan.creation).format('MMMM')
-            const yearOfLoan = moment.unix(loan.creation).format('YYYY')
-            await this.addUnpaidInterestToSystem(
-                loan.partnerCode,
-                yearOfLoan,
-                monthOfLoan,
-                loan.pendingInterest,
-                true
-            )
+            // await this.addUnpaidInterestToSystem(
+            //     loan.partnerCode,
+            //     yearOfLoan,
+            //     monthOfLoan,
+            //     -loan.pendingInterest
+            //     // true
+            // )
             await this.addRemainingBalanceToSystem(
                 loan.partnerCode,
                 yearOfLoan,
@@ -408,14 +449,79 @@ export class LoanFirebaseImplementation
                 -loan.totalPrincipalPaid
             )
             const promises = loan.payments.map(async (payment) => {
+                const interest = payment.interest - payment.paidPendingInterest
                 const paymentRef = doc(
                     db,
                     LOANS_REPOSITORY,
-                    id,
+                    loan.id as string,
                     PAYMENTS_REPOSITORY,
                     payment.id as string
                 )
+                const yearOfPayment = moment
+                    .unix(payment.creation)
+                    .format('YYYY')
+                const monthOfPayment = moment
+                    .unix(payment.creation)
+                    .format('MMMM')
+                if (payment.modifiedBy === 'system') {
+                    await this.addUnpaidInterestToSystem(
+                        loan.partnerCode,
+                        yearOfPayment,
+                        monthOfPayment,
+                        -interest
+                    )
+                } else {
+                    const monthOfLoan = monthOfPayment
+                    const yearOfLoan = yearOfPayment
+                    await updateDoc(memberRef, {
+                        modified: moment().unix(),
+                        modifiedBy: auth?.currentUser?.uid,
+                        // [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                        //     increment(-payment.principal),
+                        // [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]:
+                        //     increment(-payment.principal),
+                        // totalRemainingBalance: increment(-payment.principal),
 
+                        [`incomeContribution.${yearOfLoan}.${monthOfLoan}`]:
+                            increment(-interest),
+                        [`incomeContribution.${yearOfLoan}.Annual`]: increment(
+                            -interest
+                        ),
+                        totalIncomeContribution: increment(-interest),
+                    })
+                }
+                // await updateDoc(doc(db, LOANS_REPOSITORY, loan.id as string), {
+                //     totalInterestPaid: increment(-payment.interest),
+                //     totalPrincipalPaid: increment(-payment.principal),
+                //     remainingBalance: increment(payment.principal),
+                //     modified: moment().unix(),
+                //     modifiedBy: auth?.currentUser?.uid,
+                //     pendingInterest: 0,
+                // })
+
+                await updateDoc(teamRef, {
+                    modified: moment().unix(),
+                    modifiedBy: auth?.currentUser?.uid,
+                    [`overallIncome.${yearOfPayment}.Annual`]: increment(
+                        -interest
+                    ),
+                    [`overallIncome.${yearOfPayment}.${monthOfPayment}`]:
+                        increment(-interest),
+                    [`overallPrincipal.${yearOfPayment}.Annual`]: increment(
+                        -payment.principal
+                    ),
+                    [`overallPrincipal.${yearOfPayment}.${monthOfPayment}`]:
+                        increment(-payment.principal),
+                    [`remainingBalance.${yearOfPayment}.Annual`]: increment(
+                        payment.principal
+                    ),
+                    [`remainingBalance.${yearOfPayment}.${monthOfPayment}`]:
+                        increment(payment.principal),
+                    [`overallUnpaidInterest.${yearOfPayment}.Annual`]:
+                        increment(payment.paidPendingInterest),
+                    [`overallUnpaidInterest.${yearOfPayment}.${monthOfPayment}`]:
+                        increment(payment.paidPendingInterest),
+                })
                 await deleteDoc(paymentRef)
                 return true
             })
@@ -540,9 +646,15 @@ export class LoanFirebaseImplementation
     ) {
         try {
             const ref = doc(db, 'loans', loan.id)
+            const memberRef = doc(
+                db,
+                TEAM_REPOSITORY,
+                loan.partnerCode,
+                'members',
+                loan.memberId
+            )
             const paymentRef = collection(db, 'loans', loan.id, 'payments')
             let newPendingInterest = 0
-
             const totalInterest = payload.currentInterest
             const totalInterestPayment = payload.interest
             if (totalInterest) {
@@ -557,7 +669,9 @@ export class LoanFirebaseImplementation
             const monthOfPayment = moment.unix(payload.creation).format('MMMM')
             let pendingInterest = parseFloat(newPendingInterest.toFixed(2))
             let due = payload.due
+            let inc = false
             if (payload.modifiedBy === 'system') {
+                inc = true
                 pendingInterest += payload.interest
                 due = moment.unix(payload.due).add(1, 'month').unix()
                 await this.addUnpaidInterestToSystem(
@@ -573,20 +687,40 @@ export class LoanFirebaseImplementation
                 totalInterestPaid: increment(interestPaid),
                 totalPrincipalPaid: increment(payload.principal),
                 remainingBalance: increment(-payload.principal),
-                pendingInterest: pendingInterest
+                pendingInterest: inc
                     ? increment(pendingInterest)
-                    : pendingInterest,
+                    : newPendingInterest,
                 payments: arrayUnion(resp.id),
                 due,
             })
 
-            await this.addIncomeToMember(loan, payload, true)
+            await this.addIncomeToTeam(
+                loan.partnerCode,
+                yearOfPayment,
+                monthOfPayment,
+                interestPaid,
+                payload.principal,
+                -payload.principal
+            )
 
+            await updateDoc(memberRef, {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                // [`memberLoan.${yearOfPayment}.${monthOfPayment}`]:
+                //     increment(amountVal),
+                // [`memberLoan.${yearOfPayment}.Annual`]: increment(amountVal),
+                [`memberLoanRemainingBalance.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(-payload.principal),
+                [`memberLoanRemainingBalance.${yearOfPayment}.Annual`]:
+                    increment(-payload.principal),
+                // totalLoan: increment(amountVal),
+                totalRemainingBalance: increment(-payload.principal),
+            })
             await this.addUnpaidInterestToSystem(
                 loan.partnerCode,
                 yearOfPayment,
                 monthOfPayment,
-                payload.pendingInterest,
+                payload.paidPendingInterest,
                 true
             )
             return {
@@ -627,7 +761,12 @@ export class LoanFirebaseImplementation
     ): Promise<boolean> {
         const prevPayment = previousPayment
         if (prevPayment.amountPaid !== payment.amountPaid) {
-            await this.addIncomeToMember(loanProp, prevPayment, true)
+            const prevInterest =
+                prevPayment.interest - prevPayment.paidPendingInterest
+            const currentInterest =
+                payment.interest - payment.paidPendingInterest
+            // remove previous payment
+            // await this.addIncomeToMember(loanProp, prevPayment, true, true)
             const yearOfPayment = moment
                 .unix(prevPayment.creation)
                 .format('YYYY')
@@ -638,40 +777,136 @@ export class LoanFirebaseImplementation
                 loanProp.partnerCode,
                 yearOfPayment,
                 monthOfPayment,
-                prevPayment.interest,
-                true
+                currentInterest - prevInterest
             )
+            await updateDoc(doc(db, LOANS_REPOSITORY, loanProp.id), {
+                totalInterestPaid: increment(currentInterest - prevInterest),
+                totalPrincipalPaid: increment(
+                    payment.principal - prevPayment.principal
+                ),
+                remainingBalance: increment(
+                    prevPayment.principal - payment.principal
+                ),
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                pendingInterest: newPendingInterest,
+            })
 
-            const newPayment = {
-                ...prevPayment,
-                // ...payment,
-            }
-            // payments[paymentIdx] = newPayment
-            // const pendingInterest = newPendingInterest
-            const interestPaid = payment.interest - prevPayment.interest
-            const principalPaid = payment.principal - prevPayment.principal
-            const remainingBalance = payment.principal + prevPayment.principal
+            const teamRef = doc(db, TEAM_REPOSITORY, loanProp.partnerCode)
 
-            await this.addIncomeToMember(loanProp, newPayment, true)
-            // const newYearOfPay = moment.unix(newPayment.creation).format('YYYY')
-            // const newMonthOfPay = moment
-            //     .unix(newPayment.creation)
+            await updateDoc(teamRef, {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                [`overallIncome.${yearOfPayment}.Annual`]: increment(
+                    currentInterest - prevInterest
+                ),
+                [`overallIncome.${yearOfPayment}.${monthOfPayment}`]: increment(
+                    currentInterest - prevInterest
+                ),
+                [`overallPrincipal.${yearOfPayment}.Annual`]: increment(
+                    payment.principal - prevPayment.principal
+                ),
+                [`overallPrincipal.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(payment.principal - prevPayment.principal),
+                [`remainingBalance.${yearOfPayment}.Annual`]: increment(
+                    prevPayment.principal - payment.principal
+                ),
+                [`remainingBalance.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(prevPayment.principal - payment.principal),
+                [`overallUnpaidInterest.${yearOfPayment}.Annual`]: increment(
+                    prevPayment.paidPendingInterest -
+                        payment.paidPendingInterest
+                ),
+                [`overallUnpaidInterest.${yearOfPayment}.${monthOfPayment}`]:
+                    increment(
+                        prevPayment.paidPendingInterest -
+                            payment.paidPendingInterest
+                    ),
+            })
+            const memberRef = doc(
+                db,
+                'team',
+                loanProp.partnerCode,
+                'members',
+                loanProp.memberId
+            )
+            const monthOfLoan = monthOfPayment
+            const yearOfLoan = yearOfPayment
+            await updateDoc(memberRef, {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                    increment(prevPayment.principal - payment.principal),
+                [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]: increment(
+                    prevPayment.principal - payment.principal
+                ),
+                totalRemainingBalance: increment(
+                    prevPayment.principal - payment.principal
+                ),
+
+                [`incomeContribution.${yearOfLoan}.${monthOfLoan}`]: increment(
+                    prevInterest - currentInterest
+                ),
+                [`incomeContribution.${yearOfLoan}.Annual`]: increment(
+                    prevInterest - currentInterest
+                ),
+                totalIncomeContribution: increment(
+                    prevInterest - currentInterest
+                ),
+            })
+
+            const {
+                beginningBalance,
+                interest,
+                principal,
+                endingBalance,
+                amountPaid,
+                paidPendingInterest,
+                creation,
+                modified,
+                modifiedBy,
+            } = payment
+            const paymentRef = doc(
+                db,
+                LOANS_REPOSITORY,
+                loanProp.id,
+                PAYMENTS_REPOSITORY,
+                payment.id as string
+            )
+            await updateDoc(paymentRef, {
+                beginningBalance,
+                interest,
+                principal,
+                endingBalance,
+                amountPaid,
+                paidPendingInterest,
+                creation,
+                modified,
+                modifiedBy,
+            })
+            // add new payment
+            // await this.addIncomeToMember(loanProp, payment, true)
+
+            // const newYearOfPayment = moment
+            //     .unix(payment.creation)
+            //     .format('YYYY')
+            // const newMonthOfPayment = moment
+            //     .unix(payment.creation)
             //     .format('MMMM')
             // await this.addUnpaidInterestToSystem(
             //     loanProp.partnerCode,
-            //     newYearOfPay,
-            //     newMonthOfPay,
-            //     newPayment.interest
+            //     newYearOfPayment,
+            //     newMonthOfPayment,
+            //     payment.interest
             // )
-
-            await updateDoc(doc(db, LOANS_REPOSITORY, loanProp.id), {
-                modified: moment().unix(),
-                modifiedBy: auth?.currentUser?.uid,
-                totalInterestPaid: increment(interestPaid),
-                totalPrincipalPaid: increment(principalPaid),
-                remainingBalance: increment(-remainingBalance),
-                pendingInterest: newPendingInterest,
-            })
+            // await updateDoc(doc(db, LOANS_REPOSITORY, loanProp.id), {
+            //     modified: moment().unix(),
+            //     modifiedBy: auth?.currentUser?.uid,
+            //     totalInterestPaid: increment(payment.interest),
+            //     totalPrincipalPaid: increment(payment.principal),
+            //     remainingBalance: increment(-payment.principal),
+            //     pendingInterest: newPendingInterest,
+            // })
         }
 
         // this.setStorage(key, loans)
@@ -699,9 +934,17 @@ export class LoanFirebaseImplementation
         try {
             const { partnerCode } = loan
 
+            const teamRef = doc(db, TEAM_REPOSITORY, loan.partnerCode)
             const ref = doc(db, 'loans', loan.id)
             const paymentRef = doc(db, 'loans', loan.id, 'payments', payment.id)
 
+            const memberRef = doc(
+                db,
+                TEAM_REPOSITORY,
+                loan.partnerCode,
+                'members',
+                loan.memberId
+            )
             const totalInterestPaid =
                 payment.interest - payment.paidPendingInterest
             // loans[loanIdx].totalInterestPaid -=
@@ -709,7 +952,10 @@ export class LoanFirebaseImplementation
             let pendingInterest = 0
             const yearOfPayment = moment.unix(payment.creation).format('YYYY')
             const monthOfPay = moment.unix(payment.creation).format('MMMM')
-            if (payment.modifiedBy !== 'system' && payment.loanPenalty) {
+
+            const monthOfLoan = monthOfPay
+            const yearOfLoan = yearOfPayment
+            if (payment.modifiedBy === 'system' && payment.loanPenalty) {
                 pendingInterest += payment.interest
                 // loans[loanIdx].pendingInterest += prevPayment.interest
 
@@ -720,6 +966,23 @@ export class LoanFirebaseImplementation
                     payment.interest,
                     true
                 )
+            } else {
+                await updateDoc(memberRef, {
+                    modified: moment().unix(),
+                    modifiedBy: auth?.currentUser?.uid,
+                    [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+                        increment(payment.principal),
+                    [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]:
+                        increment(payment.principal),
+                    totalRemainingBalance: increment(payment.principal),
+
+                    [`incomeContribution.${yearOfLoan}.${monthOfLoan}`]:
+                        increment(-totalInterestPaid),
+                    [`incomeContribution.${yearOfLoan}.Annual`]: increment(
+                        -totalInterestPaid
+                    ),
+                    totalIncomeContribution: increment(-totalInterestPaid),
+                })
             }
             const totalPrincipalPaid = -payment.principal
             const remainingBalance = payment.principal
@@ -728,20 +991,55 @@ export class LoanFirebaseImplementation
             await deleteDoc(paymentRef)
             await updateDoc(ref, {
                 totalInterestPaid: increment(-totalInterestPaid),
-                totalPrincipalPaid: increment(totalPrincipalPaid),
-                remainingBalance: increment(remainingBalance),
-                pendingInterest: increment(pendingInterest),
+                totalPrincipalPaid: increment(-payment.principal),
+                remainingBalance: increment(payment.principal),
+                pendingInterest: increment(payment.paidPendingInterest),
                 payments: arrayRemove(payment.id),
             })
 
-            await this.addIncomeToMember(loan, payment, true, true)
-            await this.addUnpaidInterestToSystem(
-                loan.partnerCode,
-                yearOfPayment,
-                monthOfPay,
-                payment.pendingInterest,
-                true
-            )
+            // await this.addIncomeToMember(loan, payment, true, true)
+
+            // await updateDoc(memberRef, {
+            //     modified: moment().unix(),
+            //     modifiedBy: auth?.currentUser?.uid,
+            //     // [`memberLoan.${yearOfPayment}.${monthOfPayment}`]:
+            //     //     increment(amountVal),
+            //     // [`memberLoan.${yearOfPayment}.Annual`]: increment(amountVal),
+            //     [`memberLoanRemainingBalance.${yearOfLoan}.${monthOfLoan}`]:
+            //         increment(payment.principal),
+            //     [`memberLoanRemainingBalance.${yearOfLoan}.Annual`]: increment(
+            //         payment.principal
+            //     ),
+            //     // totalLoan: increment(amountVal),
+            //     totalRemainingBalance: increment(payment.principal),
+            // })
+            await updateDoc(teamRef, {
+                modified: moment().unix(),
+                modifiedBy: auth?.currentUser?.uid,
+                [`overallIncome.${yearOfPayment}.Annual`]: increment(
+                    -totalInterestPaid
+                ),
+                [`overallIncome.${yearOfPayment}.${monthOfPay}`]: increment(
+                    -totalInterestPaid
+                ),
+                [`overallPrincipal.${yearOfPayment}.Annual`]: increment(
+                    -payment.principal
+                ),
+                [`overallPrincipal.${yearOfPayment}.${monthOfPay}`]: increment(
+                    -payment.principal
+                ),
+                [`remainingBalance.${yearOfPayment}.Annual`]: increment(
+                    payment.principal
+                ),
+                [`remainingBalance.${yearOfPayment}.${monthOfPay}`]: increment(
+                    payment.principal
+                ),
+                [`overallUnpaidInterest.${yearOfPayment}.Annual`]: increment(
+                    payment.paidPendingInterest
+                ),
+                [`overallUnpaidInterest.${yearOfPayment}.${monthOfPay}`]:
+                    increment(payment.paidPendingInterest),
+            })
 
             return {
                 totalInterestPaid: -totalInterestPaid,

@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
     ModalForm,
     ProForm,
-    ProFormDatePicker,
+    ProFormDateTimePicker,
     ProFormDigit,
 } from '@ant-design/pro-components'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
@@ -40,23 +40,8 @@ function UpdateLoanPayment({
         setPreviewAmortization(false)
     }
     // const [totalInterest, setTotalInterest] = useState(
-    //     memberLoanData.prevPayment.interest
+    //     previousPayment.interest
     // )
-
-    const [totalPrincipalPayment, setTotalPrincipalPayment] = useState(
-        memberLoanData.prevPayment.principal
-    )
-    const prevDue = memberLoanData.prevPayment.due
-    // const [paymentDate, setPaymentDate] = useState(
-    //     memberLoanData.prevPayment.creation
-    // )
-
-    const [values, setValues] = useState({
-        amount: memberLoanData.prevPayment.amountPaid,
-    })
-    const [totalInterestPayment, setTotalInterestPayment] = useState(
-        memberLoanData.prevPayment.interest
-    )
 
     const [form] = Form.useForm()
 
@@ -67,41 +52,20 @@ function UpdateLoanPayment({
         }),
         shallowEqual
     )
-    const [previousPayment] = useState<LoanPayment>(
-        memberLoanData.payments?.length
-            ? {
-                  ...memberLoanData.payments[
-                      memberLoanData.payments.length - 1
-                  ],
-                  amountPaid: memberLoanData.prevPayment.amountPaid,
-                  id: memberLoanData.prevPayment.id,
-                  creation: memberLoanData.prevPayment.creation,
-                  interest: memberLoanData.prevPayment.interest,
-                  due: memberLoanData.prevPayment.due,
-                  paidPendingInterest:
-                      memberLoanData.prevPayment.paidPendingInterest,
-                  pendingInterest: memberLoanData.prevPayment.pendingInterest,
-                  currentInterest: memberLoanData.prevPayment.currentInterest,
-                  loanPenalty: memberLoanData.prevPayment.loanPenalty,
-                  isRemoved: false,
-              }
-            : {
-                  interest: 0,
-                  principal: 0,
-                  creation: 0,
-                  modified: 0,
-                  modifiedBy: '',
-                  amountPaid: 0,
-                  id: '',
-                  beginningBalance: memberLoanData.amount,
-                  endingBalance: memberLoanData.amount,
-                  paidPendingInterest: 0,
-                  due: 0,
-                  pendingInterest: memberLoanData.pendingInterest,
-                  currentInterest: 0,
-                  loanPenalty: memberLoanData.loanPenalty,
-                  isRemoved: false,
-              }
+    const [previousPayment] = useState<LoanPayment>(memberLoanData.prevPayment)
+    const [totalPrincipalPayment, setTotalPrincipalPayment] = useState(
+        previousPayment.principal
+    )
+    const prevDue = previousPayment.due
+    // const [paymentDate, setPaymentDate] = useState(
+    //     previousPayment.creation
+    // )
+
+    const [values, setValues] = useState({
+        amount: previousPayment.amountPaid,
+    })
+    const [totalInterestPayment, setTotalInterestPayment] = useState(
+        previousPayment.interest
     )
     const handleFieldChange = (field: any) => {
         const key = Object.keys(field)[0]
@@ -109,13 +73,10 @@ function UpdateLoanPayment({
         if (key === 'amount') {
             // const principalPayment = field[key] - totalInterest
             // setTotalPrincipalPayment(principalPayment)
-            const interestPayment =
-                memberLoanData.prevPayment.currentInterest - field[key]
+            const interestPayment = previousPayment.currentInterest - field[key]
             if (interestPayment < 0) {
                 setTotalPrincipalPayment(-interestPayment)
-                setTotalInterestPayment(
-                    memberLoanData.prevPayment.currentInterest
-                )
+                setTotalInterestPayment(previousPayment.currentInterest)
             } else {
                 setTotalInterestPayment(field[key])
                 setTotalPrincipalPayment(0)
@@ -167,7 +128,8 @@ function UpdateLoanPayment({
         let amountToPay = previousPayment.loanPenalty
             ? data.amount
             : data.interest + data.principal
-        const beginningLoanBalance = previousPayment.endingBalance
+        const beginningLoanBalance =
+            previousPayment.endingBalance + previousPayment.principal
         // let interestPayment = calculateInterest(
         //     beginningLoanBalance,
         //     memberLoanData.compound,
@@ -312,11 +274,11 @@ function UpdateLoanPayment({
                 submitTimeout={2000}
                 onFinish={handleSubmit}
                 initialValues={{
-                    startDate: moment.unix(memberLoanData.prevPayment.creation),
+                    startDate: moment.unix(previousPayment.creation),
                     loanSelection: memberLoanData.id,
                     amount: previousPayment.amountPaid,
-                    interest: memberLoanData.prevPayment.interest,
-                    principal: memberLoanData.prevPayment.principal,
+                    interest: previousPayment.interest,
+                    principal: previousPayment.principal,
                 }}
                 onValuesChange={handleFieldChange}
                 submitter={{
@@ -372,7 +334,8 @@ function UpdateLoanPayment({
                                     <td align={'right'}>
                                         <Statistic
                                             value={
-                                                previousPayment.endingBalance
+                                                previousPayment.endingBalance +
+                                                previousPayment.principal
                                             }
                                             prefix={'₱'}
                                             prefixCls={'₱'}
@@ -439,7 +402,8 @@ function UpdateLoanPayment({
                                     <td align={'right'}>
                                         <Statistic
                                             value={
-                                                previousPayment?.endingBalance -
+                                                previousPayment.endingBalance +
+                                                previousPayment.principal -
                                                 totalPrincipalPayment
                                             }
                                             prefix={'₱'}
@@ -531,7 +495,7 @@ function UpdateLoanPayment({
                             )}
 
                             {currentUser.type !== 'staff' && (
-                                <ProFormDatePicker
+                                <ProFormDateTimePicker
                                     name={'startDate'}
                                     rules={[
                                         {
@@ -542,7 +506,6 @@ function UpdateLoanPayment({
                                     label={'Payment Date'}
                                     width={216}
                                     fieldProps={{
-                                        format: 'MMMM DD, YYYY',
                                         disabledDate: (date) => {
                                             let customDate = moment
                                                 .unix(memberLoanData.due)

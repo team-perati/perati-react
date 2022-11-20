@@ -532,7 +532,6 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
                                     label={'Payment Date'}
                                     width={216}
                                     fieldProps={{
-                                        format: 'MMMM DD, YYYY',
                                         disabledDate: (date) => {
                                             const customDate = moment
                                                 .unix(memberLoanData.due)

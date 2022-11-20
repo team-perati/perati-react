@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { loanPayments } from '../utils'
 import { Button, Modal, Tooltip } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
@@ -27,6 +27,15 @@ function LoanPaymentTable({
     const [showPayLoan, setShowPayLoanData] = useState(false)
 
     const handleEditLoanPayment = (row: LoanPayment) => {
+        // const newPayments = [...data]
+        // const prevPayment = newPayments.pop()
+        const newData: MemberLoanData = {
+            ...loanData,
+            payments: [],
+            prevPayment: row,
+            name: '',
+        }
+        setLoan(newData)
         setShowPayLoanData(true)
     }
     const handleDeleteLoanPayment = async (row: LoanPayment) => {
@@ -53,20 +62,12 @@ function LoanPaymentTable({
         handleCancel()
     }
 
-    useEffect(() => {
-        if (!data) return
-        if (!showPayLoan) return
+    // useEffect(() => {
+    //     if (!data) return
+    //     if (!showPayLoan) return
 
-        const newPayments = [...data]
-        const prevPayment = newPayments.pop()
-        const newData: MemberLoanData = {
-            ...loanData,
-            payments: newPayments,
-            prevPayment: prevPayment as LoanPayment,
-            name: '',
-        }
-        setLoan(newData)
-    }, [data, loanData, showPayLoan])
+    //     setLoan(newData)
+    // }, [data, loanData, showPayLoan])
     return (
         <>
             {showPayLoan && loan && (
