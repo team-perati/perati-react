@@ -16,11 +16,9 @@ import { TeamMember } from '../../../domain/entities/Team'
 const MemberList = () => {
     const dispatch = useAppDispatch()
     const [toSearch, setToSearch] = useState('')
-    const [searchValue, setSearchValue] = useState('')
     // const navigate = useNavigate()
     const { members, currentYear } = useAppSelector(
         (state) => ({
-            activeTeam: state.auth.user.activeTeam,
             members: state.team.currentTeamMembers,
             currentYear: state.systemConfig.currentYear,
         }),
@@ -201,21 +199,21 @@ const MemberList = () => {
                             if (!e.target.value) {
                                 handleSearch('')
                             }
-                            setSearchValue(e.target.value)
+                            setToSearch(e.target.value)
                         }}
                         style={{
                             maxWidth: 400,
                         }}
                         onKeyDown={(event) => {
                             if (event.key === 'Enter') {
-                                handleSearch(searchValue)
+                                handleSearch(toSearch)
                             }
                         }}
                         allowClear
                         placeholder={'Search by name'}
                         addonBefore={
                             <Button
-                                onClick={() => handleSearch(searchValue)}
+                                onClick={() => handleSearch(toSearch)}
                                 icon={<SearchOutlined />}
                                 type="link"
                             />

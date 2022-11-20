@@ -69,11 +69,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
         //     .startOf('year')
 
         if (payload.pageName === 'Receivable') {
-            q = query(
-                ref,
-                where('isRemoved', '==', false),
-                where('totalShare', '>', 0)
-            )
+            q = query(ref, where('totalShare', '>', 0))
         }
         const snap = await getDocs(q)
         const data: any = snap.docs.map(async (docSnap) => {
