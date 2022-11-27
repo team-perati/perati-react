@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Layout, message } from 'antd'
-import { useAppSelector } from '../store'
+import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
+import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
 
 const PublicRoute = () => {
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
@@ -18,22 +19,24 @@ const PublicRoute = () => {
     )
     const navigate = useNavigate()
     const location = useLocation()
-    // useEffect(() => {
-    //     dispatch(isLoggedIn(async (callback) => {
-    //         if (!callback) return
-    //         await dispatch(
-    //             setAuthState({
-    //                 user: callback,
-    //                 isLoggedIn: true,
-    //             })
-    //         )
-    //         // navigate(`/teams/${callback.activeTeam}`, {
-    //         //     replace: true,
-    //         // })
-    //     }))
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [])
-
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+        dispatch(
+            isLoggedIn(async (callback) => {
+                if (!callback) return
+                await dispatch(
+                    setAuthState({
+                        user: callback,
+                        isLoggedIn: true,
+                    })
+                )
+                navigate(`/teams/${callback.activeTeam}`, {
+                    replace: true,
+                })
+            })
+        )
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     useEffect(() => {
         if (loggedIn) {
             // const search = location.search || ''

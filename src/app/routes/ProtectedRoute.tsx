@@ -201,7 +201,7 @@ function ProtectedRoute() {
         dispatch(
             isLoggedIn(async (callback) => {
                 if (!callback) {
-                    navigate(`/login`)
+                    handleLogout()
                     return
                 }
                 await dispatch(
@@ -249,10 +249,11 @@ function ProtectedRoute() {
     }, [collapsed, xs])
 
     useEffect(() => {
-        const path = getRouteName()
+        let path = getRouteName()
         const routePath = protectedRoutes.find((route) => route.key === path)
         let name = path
         if (routePath) name = routePath.name || 'My Team'
+        if (!path) path = 'my-team'
         setCurrentKey(path)
         setCurrentPage(name)
     }, [])
@@ -432,6 +433,11 @@ function ProtectedRoute() {
                                 accept=".txt"
                             >
                                 <Button
+                                    className={
+                                        item.key !== currentKey
+                                            ? 'menu-hover'
+                                            : ''
+                                    }
                                     style={{
                                         position: 'absolute',
                                         width: '100%',
@@ -449,7 +455,18 @@ function ProtectedRoute() {
                         )
                     }
                     return (
-                        <Typography.Text onClick={() => handleNavigate(item)}>
+                        <Typography.Text
+                            className={
+                                item.key !== currentKey ? 'menu-hover' : ''
+                            }
+                            style={{
+                                color:
+                                    item.key === currentKey
+                                        ? '#fff'
+                                        : undefined,
+                            }}
+                            onClick={() => handleNavigate(item)}
+                        >
                             {dom}
                         </Typography.Text>
                     )

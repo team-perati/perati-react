@@ -14,6 +14,21 @@
 .hide-on-mobile {
     display: default;
 }
+
+.ant-pro-layout
+    .ant-pro-base-menu.ant-menu:not(.ant-menu-horizontal)
+    .ant-menu-item:hover,
+.ant-pro-base-menu.ant-menu:not(.ant-menu-horizontal) .ant-menu-item-active,
+.ant-pro-base-menu.ant-menu:not(.ant-menu-horizontal)
+    .ant-menu-submenu-title:hover {
+    border-radius: 2px !important;
+    background-color: rgb(19, 121, 170) !important;
+}
+
+.menu-hover:hover {
+    color: #fff;
+}
+
 @media only screen and (max-width: 984px) {
     .main-layout-content {
         display: unset;

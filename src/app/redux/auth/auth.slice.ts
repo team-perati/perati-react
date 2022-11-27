@@ -122,13 +122,13 @@ export const authSlice = createSlice({
 
         builder.addCase(isLoggedIn.fulfilled, (state, action) => {
             state.user = action.payload ? action.payload : initialState.user
-            state.isLoggedIn = true
+            state.isLoggedIn = action.payload ? true : false
             state.loading = false
         })
 
         builder.addCase(isLoggedIn.rejected, (state) => {
             state.user = initialState.user
-            state.isLoggedIn = true
+            state.isLoggedIn = false
             state.loading = false
         })
 

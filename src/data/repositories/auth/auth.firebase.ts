@@ -79,6 +79,8 @@ export class AuthFirebaseImplementation implements AuthRepository {
         const uid = localStorage.getItem('uid')
         if (!uid) {
             callback && callback(undefined)
+            // eslint-disable-next-line no-throw-literal
+            throw undefined
         }
         return await new Promise((res, rej) => {
             auth.onAuthStateChanged(
