@@ -515,12 +515,28 @@ function ProtectedRoute() {
                             </Menu>
                         }
                     >
-                        <Avatar
-                            icon={<UserOutlined />}
-                            style={{
-                                cursor: 'pointer',
-                            }}
-                        />
+                        <Row gutter={[6, 6]}>
+                            <Col>
+                                <Typography.Text>
+                                    Hello,{' '}
+                                    <Typography.Text
+                                        style={{
+                                            fontWeight: 'bolder',
+                                        }}
+                                    >
+                                        {xs ? user.firstName : user.displayName}
+                                    </Typography.Text>
+                                </Typography.Text>
+                            </Col>
+                            <Col>
+                                <Avatar
+                                    icon={<UserOutlined />}
+                                    style={{
+                                        cursor: 'pointer',
+                                    }}
+                                />
+                            </Col>
+                        </Row>
                     </Dropdown>
                 )}
                 breadcrumbRender={false}

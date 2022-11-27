@@ -21,6 +21,8 @@ const initialState: InitState = {
         emailVerified: false,
         myTeams: [],
         activeTeam: '',
+        firstName: '',
+        lastName: '',
         dontShowWelcomeMessage: false,
     },
     errMessage: '',

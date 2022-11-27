@@ -15,6 +15,8 @@ export class AuthFirebaseImplementation implements AuthRepository {
         const docData = (await getDoc(doc(db, USERS_REPOSITORY, id))).data()
         if (!docData) return undefined
         const payload: User = {
+            firstName: docData.firstName || '',
+            lastName: docData.lastName || '',
             email: docData.email,
             emailVerified: docData.emailVerified,
             displayName: docData.displayName,
@@ -104,6 +106,8 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             activeTeam: docData.activeTeam || '',
                             dontShowWelcomeMessage:
                                 docData.dontShowWelcomeMessage,
+                            firstName: docData.firstName || '',
+                            lastName: docData.lastName || '',
                         }
                         res(payload)
                         callback && callback(payload)

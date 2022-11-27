@@ -39,6 +39,8 @@ function UserRegister() {
             myTeams: [],
             activeTeam: '',
             dontShowWelcomeMessage: false,
+            firstName: data.firstName || '',
+            lastName: data.lastName || '',
         })
 
         if (resp.status === 'auth/email-already-in-use') {

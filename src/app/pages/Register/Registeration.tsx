@@ -64,6 +64,8 @@ function UserRegister() {
             emailVerified: false,
             displayName:
                 data.displayName.firstName + ' ' + data.displayName.lastName,
+            firstName: data.displayName.firstName || '',
+            lastName: data.displayName.lastName || '',
             myTeams,
             activeTeam: team,
             dontShowWelcomeMessage: false,

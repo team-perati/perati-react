@@ -1,6 +1,8 @@
 export interface User {
     email: string
     displayName: string
+    firstName: string
+    lastName: string
     partnerCode: string
     emailVerified: boolean
     type: 'admin' | 'superadmin' | 'staff' | 'member'

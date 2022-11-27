@@ -112,7 +112,7 @@ export const TeamHeader = ({
     }
 
     const handleSelectTeam = async (team: Team) => {
-        const routeName = getRouteName()
+        let routeName = getRouteName()
 
         dispatch(
             updateUser({
@@ -120,6 +120,7 @@ export const TeamHeader = ({
                 activeTeam: team.partnerCode,
             })
         )
+        if (routeName === 'My Team') routeName = ''
         navigate(`/teams/${team.partnerCode}/${routeName}`, {
             replace: true,
         })
