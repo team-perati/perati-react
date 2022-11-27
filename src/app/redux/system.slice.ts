@@ -124,14 +124,16 @@ export const systemSlice = createSlice({
     name: 'system',
     initialState: initialSystemState,
     reducers: {
+        // @ts-ignore
         updateSystemState: (
             state: { [key: string]: any },
-            action: PayloadAction<{
-                name: string
-                value: any
-            }>
+            action: PayloadAction<Partial<SystemSettings>>
         ) => {
-            state[action.payload.name] = action.payload.value
+            state = {
+                ...state,
+                ...action.payload,
+            }
+            return state
         },
     },
     extraReducers: (builder) => {

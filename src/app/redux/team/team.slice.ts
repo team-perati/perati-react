@@ -39,6 +39,7 @@ export const initialTeamState: TeamSlice = {
         status: 'pending',
         dateAccepted: 0,
         isRemoved: false,
+        memberId: '',
     },
 }
 

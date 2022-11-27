@@ -30,6 +30,7 @@ interface LoanTableProps {
     // onUpdateLoanSuccess: () => void
     noName?: boolean
     isDefault?: boolean
+    isViewer?: boolean
 }
 
 const LoanTable = ({
@@ -37,6 +38,7 @@ const LoanTable = ({
     headerTitle,
     noName = false,
     isDefault,
+    isViewer,
 }: // onUpdateLoanSuccess,
 LoanTableProps) => {
     const [toSearch, setToSearch] = useState('')
@@ -61,7 +63,6 @@ LoanTableProps) => {
         shallowEqual
     )
     const cols = [...memberLoansColumn]
-
     if (noName && !isDefault) {
         const idx = cols.findIndex((col) => col.dataIndex === 'title')
         cols.splice(idx, 1)
@@ -310,6 +311,7 @@ LoanTableProps) => {
                             key: 'option',
                             valueType: 'option',
                             align: 'center',
+                            hideInTable: isViewer,
                             render: (_, row, _index) => {
                                 if (row.remainingBalance === 0) {
                                     return [

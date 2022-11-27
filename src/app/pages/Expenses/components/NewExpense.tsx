@@ -65,8 +65,7 @@ function NewExpense() {
     const handleCancel = () => {
         dispatch(
             updateSystemState({
-                name: 'showNewExpense',
-                value: false,
+                showNewExpense: false,
             })
         )
     }

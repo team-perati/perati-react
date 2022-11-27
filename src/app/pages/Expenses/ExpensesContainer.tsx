@@ -55,8 +55,7 @@ function ExpensesContainer() {
         e.stopPropagation()
         dispatch(
             updateSystemState({
-                name: 'showNewExpense',
-                value: true,
+                showNewExpense: true,
             })
         )
     }

@@ -5,7 +5,7 @@ import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 import { ProFormDatePicker } from '@ant-design/pro-components'
 import { shallowEqual } from 'react-redux'
-import { updateSystemConfig } from '../../../../redux/system.slice'
+import { updateSystemState } from '../../../../redux/system.slice'
 // import { keyValueDates } from '../utils'
 
 const contentStyle: React.CSSProperties = {
@@ -49,7 +49,7 @@ function YearSelection() {
 
     const handleYearChange = (payload: string) => {
         dispatch(
-            updateSystemConfig({
+            updateSystemState({
                 currentYear: payload,
             })
         )

@@ -119,16 +119,21 @@ export class TeamFirebaseImplementation implements TeamRepository {
                     callback({
                         role: 'viewer',
                         status: 'pending',
-                        isRemoved: false,
+                        isRemoved: true,
                         dateAccepted: 0,
+                        memberId: '',
                     })
                 return
             }
-            const data = doc.docs[0].data() as TeamPermission
-            callback &&
-                callback({
-                    ...data,
-                })
+            const data = doc.docs[0].data()
+            const permission: TeamPermission = {
+                role: data.role,
+                status: data.status,
+                isRemoved: data.isRemoved,
+                dateAccepted: data.dateAccepted,
+                memberId: doc.docs[0].id,
+            }
+            callback && callback(permission)
         })
         // })
         // return await Promise.all(data)
@@ -199,13 +204,13 @@ export class TeamFirebaseImplementation implements TeamRepository {
     async getTeamMember(payload: {
         memberId: string
         partnerCode: string
-    }): Promise<TeamMember> {
+    }): Promise<TeamMember | undefined> {
         // payload = firebaseAdd(payload)
         const { memberId, partnerCode } = payload
         const snap = await getDoc(
             doc(db, TEAM_REPOSITORY, partnerCode, 'members', memberId)
         )
-
+        if (!snap.exists()) return undefined
         return {
             ...snap.data(),
             id: snap.id,

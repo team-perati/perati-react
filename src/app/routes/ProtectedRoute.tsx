@@ -6,7 +6,7 @@ import { shallowEqual } from 'react-redux'
 import { ProLayout } from '@ant-design/pro-components'
 import logo from '../../assets/mainicon1280x654.png'
 
-import { protectedRoutes } from './index'
+import { protectedRoutes, viewerRoutes } from './index'
 import {
     CloseOutlined,
     LeftOutlined,
@@ -63,7 +63,7 @@ const steps = [
         element: '.ant-layout-sider-children',
         title: `Side Panel`,
         intro: `Here you can easily navigate Shares, Team Settings, and other pages.`,
-        // position: 'center',
+        position: 'left',
         // tooltipClass: 'next-primary',
     },
     {
@@ -76,15 +76,17 @@ const steps = [
     },
 ]
 function ProtectedRoute() {
-    const { isLoggedInUser, user, activeTeam, styles } = useAppSelector(
-        (state) => ({
-            user: state.auth.user,
-            isLoggedInUser: state.auth.isLoggedIn,
-            activeTeam: state.auth.user.activeTeam,
-            styles: state.styles,
-        }),
-        shallowEqual
-    )
+    const { isLoggedInUser, user, activeTeam, styles, isViewer } =
+        useAppSelector(
+            (state) => ({
+                user: state.auth.user,
+                isLoggedInUser: state.auth.isLoggedIn,
+                activeTeam: state.auth.user.activeTeam,
+                styles: state.styles,
+                isViewer: state.team.currentTeamPermission.role === 'viewer',
+            }),
+            shallowEqual
+        )
     const [welcomeOnboarding, setWelcomeOnboarding] = useState(false)
     const [startOnboarding, setStartOnboarding] = useState(false)
 
@@ -174,8 +176,15 @@ function ProtectedRoute() {
         }
     }
     const handleExitOnboarding = (exitNumber: number) => {}
-
+    const handleChangeStep = (step: number) => {
+        if (step === 2) {
+            setCollapsed(true)
+        }
+    }
     const handleStartOnboarding = () => {
+        if (xs) {
+            setCollapsed(false)
+        }
         setStartOnboarding(true)
         setWelcomeOnboarding(false)
     }
@@ -221,6 +230,7 @@ function ProtectedRoute() {
     useEffect(() => {
         if (!isLoggedInUser) return
         if (!user.dontShowWelcomeMessage) {
+            setCollapsed(false)
             setWelcomeOnboarding(true)
             setStartOnboarding(false)
         }
@@ -320,6 +330,7 @@ function ProtectedRoute() {
                 enabled={startOnboarding}
                 onExit={handleExitOnboarding}
                 onComplete={handleCloseWelcomeMessage}
+                onChange={handleChangeStep}
                 options={{
                     showStepNumbers: true,
                     keyboardNavigation: true,
@@ -343,6 +354,7 @@ function ProtectedRoute() {
                         lineHeight: 0,
                     },
                     activeKey: currentKey,
+                    rootClassName: 'protected-menu',
                 }}
                 collapsedButtonRender={() => {
                     return (
@@ -389,21 +401,11 @@ function ProtectedRoute() {
                 }}
                 collapsed={collapsed}
                 menuDataRender={() => {
-                    const routes = [...protectedRoutes]
-                    if (user.type === 'staff') {
-                        const registerIdx = routes.findIndex(
-                            (route: any) => route.key === 'register'
-                        )
-                        if (registerIdx !== -1) {
-                            routes.splice(registerIdx, 1)
-                        }
-                        const settingsIdx = routes.findIndex(
-                            (route: any) => route.key === 'settings'
-                        )
-                        if (settingsIdx !== -1) {
-                            routes.splice(settingsIdx, 1)
-                        }
+                    if (isViewer) {
+                        return viewerRoutes
                     }
+                    const routes = [...protectedRoutes]
+
                     if (user.type !== 'superadmin') {
                         const managedataIdx = routes.findIndex(
                             (route: any) => route.key === 'managedata'
@@ -418,6 +420,7 @@ function ProtectedRoute() {
                         //     routes.splice(settingsIdx, 1)
                         // }
                     }
+
                     return routes
                 }}
                 menuItemRender={(item: any, dom: ReactNode) => {
@@ -542,12 +545,8 @@ function ProtectedRoute() {
                 breadcrumbRender={false}
             >
                 <div className="main-layout-content">
-                    <div
-                        style={{
-                            backgroundColor: '#ffff',
-                        }}
-                    >
-                        <Layout className="wrapper-layout-content">
+                    <div>
+                        <Layout>
                             <Outlet />
                         </Layout>
                     </div>

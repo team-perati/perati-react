@@ -16,18 +16,11 @@ const Invite = () => {
 
     const addMemberToTeam = async (user: User, partnerCode: string) => {
         const myTeams = user.myTeams || []
-        dispatch(
-            updateUser({
-                myTeams: [...myTeams, partnerCode],
-                id: user.id as string,
-                activeTeam: partnerCode,
-            })
-        )
         await addTeamMember(
             {
                 ...teamMemberInitialState,
-                status: 'accepted',
-                role: 'owner',
+                status: 'pending',
+                role: 'viewer',
                 dateAccepted: moment().unix(),
                 memberId: user.id as string,
                 isRemoved: false,
@@ -37,6 +30,21 @@ const Invite = () => {
             },
             partnerCode
         )
+
+        await dispatch(
+            updateUser({
+                myTeams: [...myTeams, partnerCode],
+                id: user.id as string,
+                activeTeam: partnerCode,
+            })
+        )
+        message.success(
+            'Successfully added you as a member. Waiting for admin approval',
+            10
+        )
+        navigate(`/teams/${partnerCode}`, {
+            replace: true,
+        })
     }
 
     useEffect(() => {

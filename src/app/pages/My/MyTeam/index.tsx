@@ -135,7 +135,7 @@ const MyTeam = () => {
                     <TeamRole
                         key={data.id}
                         text={text}
-                        team={data}
+                        row={data}
                         onSuccess={onSuccessRoleChange}
                         removeMember={removeMember}
                     />
@@ -145,12 +145,7 @@ const MyTeam = () => {
     ]
 
     return (
-        <div
-            className="page-layout"
-            style={{
-                borderRadius: 10,
-            }}
-        >
+        <div className="page-layout">
             <Row align="middle" justify="space-between" gutter={[24, 24]}>
                 <Col>
                     <Typography.Title

@@ -21,18 +21,19 @@ import { TeamMember } from '../../../../../domain/entities/Team'
 import { useAppSelector } from '../../../../store'
 
 interface TeamRoleProps {
-    team: TeamMember
+    row: TeamMember
     text: string
     onSuccess: (val: TeamMember) => Promise<void>
     removeMember: (val: string) => Promise<void>
 }
-const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
+const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
     // const [team, setTeam] = useState(teamMember)
     const [role, setRole] = useState('')
-    const { selectedTeamData, currentTeamPermission } = useAppSelector(
+    const { user, selectedTeamData, currentTeamPermission } = useAppSelector(
         (state) => ({
             selectedTeamData: state.team.selectedTeamData,
             currentTeamPermission: state.team.currentTeamPermission,
+            user: state.auth.user,
         }),
         shallowEqual
     )
@@ -55,7 +56,7 @@ const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
     const handleSave = async () => {
         setIsSaving(true)
         const teamCpy: any = {
-            ...team,
+            ...row,
             role,
             status: 'accepted',
         }
@@ -67,17 +68,18 @@ const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
 
     const handleRemoveMember = async () => {
         setIsSaving(true)
-        await removeMember(team.id)
+        await removeMember(row.id)
         setIsSaving(false)
         message.success('Successfully removed member.', 5)
     }
 
     useEffect(() => {
-        setRole(team.role)
-    }, [team.role])
+        setRole(row.role)
+    }, [row.role])
 
     useEffect(() => {
-        if (team.email === selectedTeamData.owner) return setCanEdit(false)
+        if (row.email === selectedTeamData.owner || row.email === user.email)
+            return setCanEdit(false)
         setCanEdit(
             currentTeamPermission.role !== 'viewer' &&
                 currentTeamPermission.status === 'accepted'
@@ -85,15 +87,16 @@ const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
     }, [
         currentTeamPermission.role,
         currentTeamPermission.status,
-        team.email,
+        row.email,
         selectedTeamData.owner,
+        user.email,
     ])
 
     return (
         <Row align="middle" gutter={[4, 0]} wrap={false}>
             <Col>
                 <Row align="middle" wrap={false} gutter={[6, 6]}>
-                    {team.status === 'pending' && (
+                    {row.status === 'pending' && (
                         <Col className="hide-on-mobile">
                             <InfoCircleOutlined
                                 style={{
@@ -108,9 +111,9 @@ const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
                     <Col>
                         <Typography.Text
                             type={
-                                team.status === 'pending'
+                                row.status === 'pending'
                                     ? 'warning'
-                                    : team.status === 'accepted'
+                                    : row.status === 'accepted'
                                     ? undefined
                                     : 'danger'
                             }
@@ -119,121 +122,135 @@ const TeamRole = ({ team, onSuccess, removeMember }: TeamRoleProps) => {
                                 textTransform: 'capitalize',
                             }}
                         >
-                            {team.status === 'accepted'
-                                ? team.role
-                                : team.status}
+                            {row.status === 'accepted' ? row.role : row.status}
                         </Typography.Text>
                     </Col>
-                    <Col>
-                        <Button type="link" style={{ padding: 0, margin: 0 }}>
-                            <Row align="middle">
-                                <Dropdown
-                                    open={visible}
-                                    placement="bottom"
-                                    trigger={['click']}
-                                    onOpenChange={(val) => setVisible(val)}
-                                    overlay={
-                                        <div
-                                            style={{
-                                                backgroundColor: 'white',
-                                                border: '1px solid #eaeaea',
-                                                borderRadius: 5,
-                                            }}
-                                        >
+                    {row.email !== selectedTeamData.owner && (
+                        <Col>
+                            <Button
+                                type="link"
+                                style={{ padding: 0, margin: 0 }}
+                            >
+                                <Row align="middle">
+                                    <Dropdown
+                                        open={visible}
+                                        placement="bottom"
+                                        trigger={['click']}
+                                        onOpenChange={(val) => setVisible(val)}
+                                        overlay={
                                             <div
                                                 style={{
-                                                    padding: '16px 16px 10px',
+                                                    backgroundColor: 'white',
+                                                    border: '1px solid #eaeaea',
+                                                    borderRadius: 5,
                                                 }}
                                             >
-                                                <Typography.Paragraph
-                                                    // type="secondary"
+                                                <div
                                                     style={{
-                                                        color: 'gray',
+                                                        padding:
+                                                            '16px 16px 10px',
                                                     }}
                                                 >
-                                                    {team.status === 'pending'
-                                                        ? 'Accept as'
-                                                        : 'Edit role'}
-                                                </Typography.Paragraph>
-                                                <Select
-                                                    onSelect={handleChangeRole}
-                                                    value={role}
-                                                    style={{
-                                                        width: 250,
-                                                    }}
-                                                    options={[
-                                                        {
-                                                            label: 'Owner',
-                                                            value: 'owner',
-                                                        },
-                                                        {
-                                                            label: 'Editor',
-                                                            value: 'editor',
-                                                        },
-                                                        {
-                                                            label: 'Viewer',
-                                                            value: 'viewer',
-                                                        },
-                                                    ]}
-                                                />
-                                            </div>
-                                            <Divider
-                                                style={{
-                                                    margin: '10px 0 15px',
-                                                }}
-                                            />
-                                            <div
-                                                style={{
-                                                    padding: '0 12px 12px',
-                                                }}
-                                            >
-                                                <Row
-                                                    justify="end"
-                                                    gutter={[12, 12]}
-                                                >
-                                                    <Col>
-                                                        <Button
-                                                            onClick={
-                                                                handleCloseRoleChange
-                                                            }
+                                                    <Typography.Paragraph
+                                                        // type="secondary"
+                                                        style={{
+                                                            color: 'gray',
+                                                        }}
+                                                    >
+                                                        {row.status ===
+                                                        'pending'
+                                                            ? 'Accept as'
+                                                            : !canEdit
+                                                            ? 'Roles'
+                                                            : 'Edit role'}
+                                                    </Typography.Paragraph>
+                                                    <Select
+                                                        onSelect={
+                                                            handleChangeRole
+                                                        }
+                                                        value={role}
+                                                        style={{
+                                                            width: 250,
+                                                        }}
+                                                        options={[
+                                                            {
+                                                                label: 'Owner',
+                                                                value: 'owner',
+                                                            },
+                                                            {
+                                                                label: 'Editor',
+                                                                value: 'editor',
+                                                            },
+                                                            {
+                                                                label: 'Viewer',
+                                                                value: 'viewer',
+                                                            },
+                                                        ]}
+                                                    />
+                                                </div>
+                                                {canEdit ? (
+                                                    <>
+                                                        <Divider
+                                                            style={{
+                                                                margin: '10px 0 15px',
+                                                            }}
+                                                        />
+                                                        <div
+                                                            style={{
+                                                                padding:
+                                                                    '0 12px 12px',
+                                                            }}
                                                         >
-                                                            Cancel
-                                                        </Button>
-                                                    </Col>
-                                                    <Col>
-                                                        {canEdit ? (
-                                                            <Button
-                                                                loading={
-                                                                    isSaving
-                                                                }
-                                                                onClick={
-                                                                    handleSave
-                                                                }
-                                                                style={{
-                                                                    backgroundColor:
-                                                                        'rgb(19, 121, 170, .9)',
-                                                                    border: 'none',
-                                                                    color: 'white',
-                                                                }}
+                                                            <Row
+                                                                justify="end"
+                                                                gutter={[
+                                                                    12, 12,
+                                                                ]}
                                                             >
-                                                                Save
-                                                            </Button>
-                                                        ) : (
-                                                            <Button disabled>
-                                                                Save
-                                                            </Button>
-                                                        )}
-                                                    </Col>
-                                                </Row>
+                                                                <Col>
+                                                                    <Button
+                                                                        onClick={
+                                                                            handleCloseRoleChange
+                                                                        }
+                                                                    >
+                                                                        Cancel
+                                                                    </Button>
+                                                                </Col>
+                                                                <Col>
+                                                                    <Button
+                                                                        loading={
+                                                                            isSaving
+                                                                        }
+                                                                        onClick={
+                                                                            handleSave
+                                                                        }
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                'rgb(19, 121, 170, .9)',
+                                                                            border: 'none',
+                                                                            color: 'white',
+                                                                        }}
+                                                                    >
+                                                                        Save
+                                                                    </Button>
+                                                                </Col>
+                                                            </Row>
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <br />
+                                                )}
                                             </div>
-                                        </div>
-                                    }
-                                >
-                                    <SettingOutlined style={{ fontSize: 16 }} />
-                                </Dropdown>
-                            </Row>
-                        </Button>
-                    </Col>
+                                        }
+                                    >
+                                        <SettingOutlined
+                                            style={{ fontSize: 16 }}
+                                        />
+                                    </Dropdown>
+                                </Row>
+                            </Button>
+                        </Col>
+                    )}
                     {/* <Typography.Text
                                 style={{
                                     textTransform: 'capitalize',

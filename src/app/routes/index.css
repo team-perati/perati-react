@@ -1,10 +1,14 @@
 .main-layout-content {
     display: flex;
     justify-content: center;
+    height: calc(100vh - 57px);
+    overflow: auto;
 }
 
 .page-layout {
     width: 936px;
+    padding: 24px;
+    background-color: #fff !important;
 }
 
 .wrapper-layout-content {
@@ -31,7 +35,8 @@
 
 @media only screen and (max-width: 984px) {
     .main-layout-content {
-        display: unset;
+        display: block;
+        justify-content: flex-start;
     }
 
     .page-layout {
@@ -39,7 +44,7 @@
     }
 }
 @media only screen and (max-width: 500px) {
-    .wrapper-layout-content {
+    .page-layout {
         padding: 12px;
     }
 

@@ -4,6 +4,7 @@ import {
     TeamOutlined,
     TransactionOutlined,
     SettingOutlined,
+    DollarOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaHandHoldingUsd } from 'react-icons/fa'
@@ -37,12 +38,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <FaHandHoldingUsd style={iconStyle} />,
     },
 
-    // {
-    //     name: 'Expenses',
-    //     icon: <DollarOutlined style={iconStyle} />,
-    //     key: 'expenses',
-    //     path: '/expenses',
-    // },
+    {
+        name: 'Expenses',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'expenses',
+        path: '/expenses',
+    },
 
     {
         name: 'Team Settings',
@@ -57,22 +58,32 @@ export const protectedRoutes: Array<MenuDataItem> = [
         key: 'my-team',
         path: '/',
     },
-    // {
-    //     name: 'User Registration',
-    //     icon: <UserAddOutlined style={iconStyle} />,
-    //     key: 'register',
-    //     path: '/register',
-    // },
     {
         name: 'Upload',
         icon: <DatabaseOutlined style={iconStyle} />,
         key: 'managedata',
         path: '/',
     },
-    // {
-    //     name: 'Logout',
-    //     icon: <LogoutOutlined style={iconStyle} />,
-    //     key: 'logout',
-    //     path: '/logout',
-    // },
+]
+
+export const viewerRoutes: Array<MenuDataItem> = [
+    {
+        name: 'Dashboard',
+        key: 'receivable',
+        path: '/receivable',
+        icon: <TransactionOutlined style={iconStyle} />,
+    },
+
+    {
+        name: 'My Loans',
+        key: 'loans',
+        path: '/loans',
+        icon: <FaHandHoldingUsd style={iconStyle} />,
+    },
+    {
+        name: 'My Team',
+        icon: <TeamOutlined style={iconStyle} />,
+        key: 'my-team',
+        path: '/',
+    },
 ]

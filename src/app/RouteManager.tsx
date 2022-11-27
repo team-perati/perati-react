@@ -8,8 +8,6 @@ import MemberContainer from './pages/Member/MemberContainer'
 import ReportContainer from './pages/Reports/ReportContainer'
 import AddMember from './pages/Member/AddMember'
 import UpdateMember from './pages/Member/UpdateMember'
-import MemberReceivableReport from './pages/Reports/MembersReceivableReport/MembersReceivableReport'
-import LoansReport from './pages/Reports/Loans/LoansReport'
 import ViewMemberLoans from './pages/Member/loans/ViewMemberLoans'
 import SettingsContainer from './pages/Settings/SettingsContainer'
 import ExpensesContainer from './pages/Expenses/ExpensesContainer'
@@ -20,6 +18,8 @@ import MyTeam from './pages/My/MyTeam'
 import Invite from './pages/Invite/Invite'
 import SharesContainer from './pages/Shares/SharesContainer'
 import OnboardTeam from './pages/My/OnboardTeam'
+import LoansContainer from './pages/Reports/Loans/LoansContainer'
+import MembersReceivableContainer from './pages/Reports/MembersReceivableReport/MembersReceivableContainer'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -60,7 +60,7 @@ const RouteManager = () => {
                 },
                 {
                     path: 'teams/:teamId/receivable',
-                    element: <MemberReceivableReport />,
+                    element: <MembersReceivableContainer />,
                 },
                 {
                     path: 'teams/:teamId/expenses',
@@ -76,7 +76,7 @@ const RouteManager = () => {
                 },
                 {
                     path: 'teams/:teamId/loans',
-                    element: <LoansReport />,
+                    element: <LoansContainer />,
                 },
                 {
                     path: 'teams/:teamId/members',

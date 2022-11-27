@@ -43,6 +43,7 @@ export interface TeamPermission {
     status: TeamMemberStatus
     isRemoved: boolean
     dateAccepted: number
+    memberId: string
 }
 
 const { email, accountNumber, phoneNumber, tags, name, ...restOfMemberState } =

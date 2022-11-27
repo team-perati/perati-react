@@ -111,17 +111,17 @@ export const TeamHeader = ({
         )
     }
 
-    const handleSelectTeam = async (team: Team) => {
+    const handleSelectTeam = async (partnerCode: Team['partnerCode']) => {
         let routeName = getRouteName()
 
         dispatch(
             updateUser({
                 id: userId as string,
-                activeTeam: team.partnerCode,
+                activeTeam: partnerCode,
             })
         )
         if (routeName === 'My Team') routeName = ''
-        navigate(`/teams/${team.partnerCode}/${routeName}`, {
+        navigate(`/teams/${partnerCode}/${routeName}`, {
             replace: true,
         })
     }
@@ -129,13 +129,28 @@ export const TeamHeader = ({
     useEffect(() => {
         if (!activeTeam || !userId) return
 
-        dispatch(getMyTeams(userMyTeams))
         const resp = getTeamMemberPermission(
             {
                 partnerCode: activeTeam,
                 memberId: userId as string,
             },
-            (data) => {
+            async (data) => {
+                if (data.isRemoved) {
+                    const teamIdx = userMyTeams.findIndex(
+                        (str) => str === activeTeam
+                    )
+                    const newTeams = [...userMyTeams]
+                    newTeams.splice(teamIdx, 1)
+
+                    dispatch(
+                        updateUser({
+                            myTeams: newTeams,
+                            id: userId,
+                        })
+                    )
+                    await handleSelectTeam(newTeams[newTeams.length - 1])
+                    return
+                }
                 dispatch(
                     updateTeamState({
                         currentTeamPermission: data,
@@ -143,6 +158,7 @@ export const TeamHeader = ({
                 )
             }
         )
+        dispatch(getMyTeams(userMyTeams))
 
         const resp1 = getMyTeam(activeTeam, (data) => {
             dispatch(
@@ -238,7 +254,7 @@ export const TeamHeader = ({
                                                         key={team.partnerCode}
                                                         onClick={() =>
                                                             handleSelectTeam(
-                                                                team
+                                                                team.partnerCode
                                                             )
                                                         }
                                                     >
