@@ -117,9 +117,13 @@ const MembersReceivableTable = ({
                 const copied = [...data]
                 const filtered = copied.filter((member: MemberReceivable) => {
                     const splittedTitle = member.name
-                        .toLowerCase()
-                        .replace(/ /g, '')
-                    return splittedTitle.includes(toSearch)
+                    return (
+                        splittedTitle
+                            .toLowerCase()
+                            .replace(/ /g, '')
+                            .includes(toSearch) ||
+                        splittedTitle.toLowerCase().includes(toSearch)
+                    )
                 })
                 setFilteredMembers(filtered)
             }, 100)

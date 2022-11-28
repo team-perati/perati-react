@@ -118,11 +118,15 @@ const MemberList = () => {
             timeout = setTimeout(() => {
                 const filtered = defaultMember.filter((member: TeamMember) => {
                     const splittedTitle =
-                        member.displayName ||
-                        member.firstName +
-                            member.lastName.toLowerCase().replace(/ /g, '')
+                        member.displayName || member.firstName + member.lastName
                     if (member.id === 'default') return false
-                    return splittedTitle.includes(toSearch)
+                    return (
+                        splittedTitle
+                            .toLowerCase()
+                            .replace(/ /g, '')
+                            .includes(toSearch) ||
+                        splittedTitle.toLowerCase().includes(toSearch)
+                    )
                 })
                 setFilteredMembers(filtered)
             }, 100)

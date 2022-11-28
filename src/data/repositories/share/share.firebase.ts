@@ -14,6 +14,7 @@ import {
 import moment from 'moment'
 import { auth, db } from '../../../app/boot'
 import { getWeight } from '../../../app/pages/Reports/MembersReceivableReport/helper'
+import { User } from '../../../domain/entities/default/AdminUser'
 import { CalculateShare, Share } from '../../../domain/entities/Share'
 import { ShareFirebaseRepository } from '../../../domain/repositories/share.repository'
 import { SHARES_REPOSITORY } from '../constants'
@@ -74,15 +75,25 @@ export class ShareFirebaseImplementation
         )
 
         const snap = await getDocs(q)
-        const data: Share[] = snap.docs.map((docSnap) => {
-            // const userSnap = await getDoc(doc(db, 'users', docSnap.id))
+        const data = snap.docs.map(async (docSnap) => {
+            let shareData = docSnap.data()
+            let user = {}
+            if (shareData.memberUid) {
+                const userSnap = await getDoc(
+                    doc(db, 'users', docSnap.data().memberUid)
+                )
+
+                user = userSnap.data() as User
+            }
             return {
                 // ...userSnap.data(),
                 ...docSnap.data(),
+                ...user,
                 id: docSnap.id,
             } as Share
         })
-        return await Promise.all(data)
+        const resp = await Promise.all(data)
+        return resp
     }
     async DeleteShare(
         payload: CalculateShare & {

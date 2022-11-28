@@ -1,5 +1,15 @@
 import { PlusOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons'
-import { Row, Col, Button, Statistic, Typography, Tooltip, Modal } from 'antd'
+import { ProColumns } from '@ant-design/pro-components'
+import {
+    Row,
+    Col,
+    Button,
+    Statistic,
+    Typography,
+    Tooltip,
+    Modal,
+    Input,
+} from 'antd'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
@@ -14,13 +24,13 @@ import { useAppDispatch, useAppSelector } from '../../store'
 import AddShare from '../Member/Shares/AddShare'
 import UpdateShare from '../Member/Shares/UpdateShare'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
-
-const shareColumns = [
+const shareColumns: ProColumns<Share>[] = [
     {
         title: 'Date',
         dataIndex: 'creation',
+        defaultSortOrder: 'ascend',
         sorter: {
-            compare: (a: any, b: any) => b.modified - a.modified,
+            compare: (a: any, b: any) => b.creation - a.creation,
         },
         render: (
             text: any
@@ -29,18 +39,26 @@ const shareColumns = [
             // action: ProCoreActionType
         ) => {
             const date = moment.unix(text)
-            return `${date.format('h:mm a, Do of MMMM, YYYY')}`
+            return `${date.format('MMMM D, YYYY h:mm a')}`
         },
     },
     {
-        title: 'Account ID',
-        dataIndex: 'memberId',
+        title: 'Name',
+        dataIndex: 'displayName',
+        renderText: (
+            text: any,
+            record: any
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return text || record.memberId
+        },
     },
     {
         title: 'Amount',
         dataIndex: 'amount',
         sorter: {
-            compare: (a: any, b: any) => b.modified - a.modified,
+            compare: (a: any, b: any) => b.amount - a.amount,
         },
         renderText: (
             text: any
@@ -59,12 +77,13 @@ const shareColumns = [
         },
     },
 ]
+
 const SharesContainer = () => {
     const dispatch = useAppDispatch()
-
     const [shareData, setShareData] = useState<any>({
         show: false,
     })
+    const [toSearch, setToSearch] = useState('')
 
     // const [activeFilter, setActiveFilter] = useState('all')
     const {
@@ -85,6 +104,11 @@ const SharesContainer = () => {
         }),
         shallowEqual
     )
+    const [filteredShares, setFilteredShares] = useState<any>(shares)
+
+    const handleSearch = (e: string) => {
+        setToSearch(e)
+    }
     const handleShowAddShare = () => {
         dispatch(
             updateSharesState({
@@ -123,6 +147,29 @@ const SharesContainer = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
+    useEffect(() => {
+        let timeout: any
+        if (toSearch) {
+            timeout = setTimeout(() => {
+                const filtered = [...shares].filter((share: Share) => {
+                    const splittedTitle = share.displayName || ''
+                    return (
+                        splittedTitle
+                            .toLowerCase()
+                            .replace(/ /g, '')
+                            .includes(toSearch) ||
+                        splittedTitle.toLowerCase().includes(toSearch)
+                    )
+                })
+                setFilteredShares(filtered)
+            }, 100)
+        } else {
+            setFilteredShares(shares)
+        }
+        return () => {
+            timeout && clearTimeout(timeout)
+        }
+    }, [shares, toSearch])
     return (
         <div className="page-layout">
             {shareData.show && (
@@ -133,9 +180,8 @@ const SharesContainer = () => {
             {currentTeamPermission.role !== 'viewer' && (
                 <>
                     <br />
-                    <Row gutter={[12, 12]}>
+                    <Row align={'middle'} gutter={[12, 12]}>
                         <Col>
-                            {/* <Link to={`/teams/${activeTeam}/members/add`}> */}
                             <Button
                                 size={'large'}
                                 shape={'round'}
@@ -148,7 +194,20 @@ const SharesContainer = () => {
                                 <PlusOutlined />
                                 Add Share
                             </Button>
-                            {/* </Link> */}
+                        </Col>
+
+                        <Col>
+                            <Input
+                                size={'large'}
+                                value={toSearch}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                style={{
+                                    width: 400,
+                                }}
+                                allowClear
+                                placeholder={'Please type here'}
+                                addonBefore={<>Search title</>}
+                            />
                         </Col>
                     </Row>
                     <br />
@@ -156,7 +215,7 @@ const SharesContainer = () => {
             )}
             <div style={{ overflow: 'auto' }}>
                 <Table
-                    dataSource={shares}
+                    dataSource={filteredShares}
                     columns={[
                         ...shareColumns,
                         {

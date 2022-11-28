@@ -47,6 +47,7 @@ function AddShare() {
 
     const handleSubmit = async (data: Share) => {
         setLoading(true)
+        const member = members.find((member) => member.id === data.memberId)
         const payload: Omit<Share, 'id'> = {
             memberId: data.memberId,
             amount: data.amount,
@@ -55,6 +56,7 @@ function AddShare() {
             modifiedBy: user.email,
             partnerCode: activeTeam,
             isRemoved: false,
+            memberUid: member?.memberId as string,
         }
         await dispatch(addShare(payload))
         message.success(`Share of successfully added`)

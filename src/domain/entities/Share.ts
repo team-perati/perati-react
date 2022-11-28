@@ -5,6 +5,8 @@ export interface Share extends Actions {
     amount: number
     partnerCode: string
     id: string
+    memberUid: string
+    displayName?: string
 }
 
 export interface CalculateShare {
