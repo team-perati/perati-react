@@ -11,6 +11,7 @@ export const initialSystemState: SystemSettings = {
     shareDividendFrequency: 'annually',
     deductionFrequency: 'annually',
     deductionFormula: 'equal',
+    paymentFrequency: 'monthly',
     shareDepositStartDate: 10,
     shareDepositDeadlineInHours: 6 * 24,
     shareMinDeposit: 260,

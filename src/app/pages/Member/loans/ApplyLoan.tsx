@@ -52,15 +52,19 @@ const AddLoan = () => {
         compoundInterest,
         loanPenalty,
         styles,
+        paymentFrequency,
     } = useAppSelector(
         (state) => ({
             applyLoanData: state.members.applyLoanData,
             currentUser: state.auth.user,
-            systemLoanInterest: state.systemConfig.loanInterestRate,
-            uniformLoanInterest: state.systemConfig.uniformLoanInterest,
-            withInitialLoanPayment: state.systemConfig.withInitialLoanPayment,
-            compoundInterest: state.systemConfig.compoundInterest,
-            loanPenalty: state.systemConfig.loanPenalty,
+            paymentFrequency: state.team.selectedTeamData.paymentFrequency,
+            systemLoanInterest: state.team.selectedTeamData.loanInterestRate,
+            uniformLoanInterest:
+                state.team.selectedTeamData.uniformLoanInterest,
+            withInitialLoanPayment:
+                state.team.selectedTeamData.withInitialLoanPayment,
+            compoundInterest: state.team.selectedTeamData.compoundInterest,
+            loanPenalty: state.team.selectedTeamData.loanPenalty,
             styles: state.styles,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
@@ -89,43 +93,40 @@ const AddLoan = () => {
             const loan = {
                 ...ln,
             }
-            if (loan.payback === 'monthly') {
-                // while (isDue(date)) {
-                const latestPay = loan.payments[loan.payments.length - 1]
-                if (latestPay) {
-                    const interestRate = loan.interest / 100
-                    const penalty = interestRate * latestPay.endingBalance
-                    const newPay: LoanPayment = {
-                        endingBalance: latestPay.endingBalance,
-                        beginningBalance: latestPay.endingBalance,
-                        principal: 0,
-                        interest: penalty,
-                        amountPaid: 0,
-                        creation: due,
-                        modified: moment().unix(),
-                        modifiedBy: 'system',
-                        paidPendingInterest: 0,
-                        due,
-                        pendingInterest: loan.pendingInterest,
-                        currentInterest: loan.pendingInterest + penalty,
-                        loanPenalty: loan.loanPenalty,
-                        isRemoved: false,
-                    }
-
-                    await dispatch(
-                        payLoan({
-                            loan: {
-                                id: loan.id as string,
-                                partnerCode: loan.partnerCode,
-                                memberId: loan.memberId,
-                                creation: loan.creation,
-                            },
-                            payment: newPay,
-                        })
-                    )
-                    due = moment.unix(due).add(1, 'month').unix()
-                }
+            // while (isDue(date)) {
+            const latestPay = loan.payments[loan.payments.length - 1]
+            const endingBalance = latestPay?.endingBalance || ln.amount
+            const interestRate = loan.interest / 100
+            const penalty = interestRate * endingBalance
+            const newPay: LoanPayment = {
+                endingBalance: endingBalance,
+                beginningBalance: endingBalance,
+                principal: 0,
+                interest: penalty,
+                amountPaid: 0,
+                creation: due,
+                modified: moment().unix(),
+                modifiedBy: 'system',
+                paidPendingInterest: 0,
+                due,
+                pendingInterest: loan.pendingInterest,
+                currentInterest: loan.pendingInterest + penalty,
+                loanPenalty: loan.loanPenalty,
+                isRemoved: false,
             }
+
+            await dispatch(
+                payLoan({
+                    loan: {
+                        id: loan.id as string,
+                        partnerCode: loan.partnerCode,
+                        memberId: loan.memberId,
+                        creation: loan.creation,
+                    },
+                    payment: newPay,
+                })
+            )
+            due = moment.unix(due).add(1, 'month').unix()
 
             n += 1
         }
@@ -165,7 +166,7 @@ const AddLoan = () => {
                 : [],
             amount: datum.amount,
             interest: datum.interest,
-            payback: datum.payback || 'monthly',
+            payback: paymentFrequency || 'monthly',
             termMonths: datum.termMonths || 0,
             termYears: datum.termYears || 0,
             modifiedBy: currentUser.email,
@@ -177,7 +178,7 @@ const AddLoan = () => {
             totalPrincipalPaid: 0,
             remainingBalance: datum.amount,
             due: moment.unix(creationDate).add(1, 'month').unix(),
-            pendingInterest: withInitialLoanPayment ? 0 : interestToPay,
+            pendingInterest: withInitialLoanPayment ? interestToPay : 0,
             loanPenalty: datum.loanPenalty,
             partnerCode: currentUser.activeTeam,
             isRemoved: false,

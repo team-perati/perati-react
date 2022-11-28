@@ -14,6 +14,7 @@ import { updateTeam } from '../../../redux/team/team.action'
 function LoanInterest() {
     const dispatch = useAppDispatch()
 
+    const [loading, setLoading] = useState(false)
     const {
         activeTeam,
         loanInterestRate,
@@ -33,7 +34,14 @@ function LoanInterest() {
     )
 
     const [value, setValue] = useState(0)
-    const handleSaveLoanInterest = () => {
+    const handleSaveLoanInterest = async () => {
+        setLoading(true)
+        await dispatch(
+            updateTeam({
+                loanInterestRate: value,
+                id: activeTeam,
+            })
+        )
         dispatch(
             updateSystemConfig({
                 notice: {
@@ -46,14 +54,16 @@ function LoanInterest() {
             })
         )
         message.success('Successfully updated loan interest rate.')
+        setLoading(false)
     }
 
     const handleChange = (val: string) => {
         setValue(parseFloat(val))
     }
 
-    const handleToggleUniformLoanInterest = (val: boolean) => {
-        dispatch(
+    const handleToggleUniformLoanInterest = async (val: boolean) => {
+        setLoading(true)
+        await dispatch(
             updateTeam({
                 uniformLoanInterest: val,
                 id: activeTeam,
@@ -72,6 +82,8 @@ function LoanInterest() {
                 },
             })
         )
+        message.success('Successfully updated loan interest uniformity.')
+        setLoading(false)
     }
 
     useEffect(() => {
@@ -112,6 +124,7 @@ function LoanInterest() {
                             <Switch
                                 checked={uniformLoanInterest}
                                 onChange={handleToggleUniformLoanInterest}
+                                loading={loading}
                                 disabled={
                                     currentTeamPermission.role === 'viewer' ||
                                     currentTeamPermission.status !== 'accepted'
@@ -138,6 +151,7 @@ function LoanInterest() {
                             <Button disabled>Save</Button>
                         ) : (
                             <Button
+                                loading={loading}
                                 onClick={handleSaveLoanInterest}
                                 style={{
                                     backgroundColor: styles.primary,

@@ -29,22 +29,23 @@ export const calculateDaysElapsed = (
 export const calculateInterest = (
     remainingBalance: number,
     compound: string,
+    payback: Frequency,
     interest: number,
     amount: number,
     due: number,
     paymentDate?: number
 ): number => {
     const daysElapsed = calculateDaysElapsed(due, paymentDate)
-    if (daysElapsed <= 0) {
-        return 0
-    }
-    const months = daysElapsed / 30
+    // if (daysElapsed <= 0) {
+    //     return 0
+    // }
+    const months = daysElapsed
     let interestPay = 0
     const interestRate = interest / 100
     if (compound === 'fix') {
         interestPay = interestRate * amount * months
     }
-    if (compound === 'continuous') {
+    if (compound === 'continuous' && payback === 'monthly') {
         let balance = remainingBalance
         let days = daysElapsed
         while (days > 30) {
@@ -52,6 +53,18 @@ export const calculateInterest = (
             balance += interest
             interestPay += interest
             days -= 30
+        }
+        // interestPay = interest
+    }
+    if (compound === 'continuous' && payback === 'weekly') {
+        let balance = remainingBalance
+        let days = daysElapsed
+        while (days > 0) {
+            const interest = balance * interestRate
+            let tempInterest = interest / 4
+            balance += tempInterest
+            interestPay += tempInterest
+            days -= 7
         }
         // interestPay = interest
     }

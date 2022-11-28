@@ -224,6 +224,7 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
         const interest = calculateInterest(
             memberLoanData.remainingBalance,
             memberLoanData.compound,
+            memberLoanData.payback,
             memberLoanData.interest,
             memberLoanData.amount,
             memberLoanData.due,

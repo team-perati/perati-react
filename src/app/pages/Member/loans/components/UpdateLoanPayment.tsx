@@ -96,6 +96,7 @@ function UpdateLoanPayment({
                 memberLoanData.payments[memberLoanData.payments.length - 1]
                     .endingBalance,
                 memberLoanData.compound,
+                memberLoanData.payback,
                 memberLoanData.interest,
                 memberLoanData.amount,
                 memberLoanData.due,

@@ -673,14 +673,21 @@ export class LoanFirebaseImplementation
             if (payload.modifiedBy === 'system') {
                 inc = true
                 pendingInterest += payload.interest
-                due = moment.unix(payload.due).add(1, 'month').unix()
                 await this.addUnpaidInterestToSystem(
                     loan.partnerCode,
                     yearOfPayment,
                     monthOfPayment,
                     payload.interest
                 )
+            } else {
+                due = moment.unix(payload.due).add(1, 'month').unix()
             }
+            // if (
+            //     payload.modifiedBy !== 'system' &&
+            //     payload.modifiedBy !== 'automated'
+            // ) {
+            //     due = moment.unix(payload.due).add(1, 'month').unix()
+            // }
             const interestPaid = payload.interest - payload.paidPendingInterest
             const resp = await addDoc(paymentRef, payload)
             await updateDoc(ref, {

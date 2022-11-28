@@ -13,6 +13,8 @@ import { updateTeam } from '../../../redux/team/team.action'
 
 function LoanPenalty() {
     const dispatch = useAppDispatch()
+    const [loading, setLoading] = useState(false)
+
     const { loanPenalty, currentTeamPermission, activeTeam } = useAppSelector(
         (state) => ({
             loanPenalty: state.team.selectedTeamData.loanPenalty,
@@ -26,6 +28,7 @@ function LoanPenalty() {
     const [value, setValue] = useState(loanPenalty)
 
     const handleSwitchLoanPenalty = async (val: boolean) => {
+        setLoading(true)
         await dispatch(
             updateTeam({
                 loanPenalty: val,
@@ -45,8 +48,10 @@ function LoanPenalty() {
             })
         )
         message.success(
-            `Successfully ${val ? 'enabled' : 'disabled'} loan penalty.`
+            `Successfully ${val ? 'enabled' : 'disabled'} loan penalty.`,
+            10
         )
+        setLoading(false)
     }
 
     // const handleSwitchLoanPenaltyUniformity = (val: boolean) => {
@@ -84,6 +89,7 @@ function LoanPenalty() {
                         <Row>
                             <Col span={24}>
                                 <Switch
+                                    loading={loading}
                                     disabled={
                                         currentTeamPermission.role ===
                                             'viewer' ||

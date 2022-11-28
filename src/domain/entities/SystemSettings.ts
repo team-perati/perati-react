@@ -1,6 +1,6 @@
 import { Actions } from './default/actions'
 
-export type Frequency = 'weekly' | 'monthly' | 'yearly'
+export type Frequency = 'weekly' | 'monthly' | 'yearly' | 'daily'
 export type DividendFrequency = 'monthly' | 'annually' | 'quarterly'
 export type DeductionFrequency = 'equal' | 'percentage' | 'reversePercentage'
 // | 'biweekly'
@@ -10,6 +10,7 @@ export interface SystemSettings {
     shareStartDate: string
     shareDurationInDays: number
     loanInterestRate: number
+    paymentFrequency: Frequency
     shareDividendFrequency: DividendFrequency
     deductionFrequency: DividendFrequency
     deductionFormula: DeductionFrequency

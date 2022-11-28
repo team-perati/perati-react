@@ -6,9 +6,10 @@ import { shallowEqual } from 'react-redux'
 import { getSystemConfig, updateSystemConfig } from '../../redux/system.slice'
 import LoanInterest from './components/LoanInterest'
 // import DividendCalculation from './components/DividendCalculation'
-import DeductionCalculation from './components/DeductionCalculation'
+// import DeductionCalculation from './components/DeductionCalculation'
 // import LoanCompound from './components/LoanCompound'
 import LoanPenalty from './components/LoanPenalty'
+import LoanPaybackFrequency from './components/LoanPaybackFrequency'
 function SettingsContainer() {
     const { notice } = useAppSelector(
         (state) => ({
@@ -54,12 +55,14 @@ function SettingsContainer() {
             <LoanInterest />
             <br />
             <LoanPenalty />
+            <br />
+            <LoanPaybackFrequency />
             {/*<br />*/}
             {/*<LoanCompound />*/}
             {/*<br />*/}
             {/*<DividendCalculation />*/}
-            <br />
-            <DeductionCalculation />
+            {/* <br /> */}
+            {/* <DeductionCalculation /> */}
         </div>
     )
 }

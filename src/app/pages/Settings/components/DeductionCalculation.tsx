@@ -39,8 +39,8 @@ function DeductionCalculation() {
         })
     }
 
-    const handleSaveDeductionFreq = () => {
-        dispatch(
+    const handleSaveDeductionFreq = async () => {
+        await dispatch(
             updateTeam({
                 deductionFrequency: value.deductionFrequency,
                 deductionFormula: value.deductionFormula,
