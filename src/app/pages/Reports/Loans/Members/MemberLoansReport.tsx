@@ -32,7 +32,7 @@ const MemberLoansReport = () => {
     return (
         <div className="page-layout">
             <YearSelection />
-            <LoanTable dataSource={memberLoans} headerTitle isViewer />
+            <LoanTable dataSource={memberLoans} isViewer />
         </div>
     )
 }

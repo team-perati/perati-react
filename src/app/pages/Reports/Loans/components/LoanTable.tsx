@@ -271,49 +271,54 @@ LoanTableProps) => {
                     handleSuccess={handleFinishMemberSelection}
                 />
             )}
-            <div style={{ padding: '16px 0px' }}>
-                <Row
-                    align={'middle'}
-                    gutter={[
-                        {
-                            xs: 6,
-                            md: 12,
-                        },
-                        {
-                            xs: 6,
-                            md: 12,
-                        },
-                    ]}
-                    wrap={false}
-                >
-                    <Col>
-                        <Button
-                            size="large"
-                            shape={'round'}
-                            style={{
-                                backgroundColor: styles.primary,
-                                color: 'white',
-                            }}
-                            onClick={() => handleShowMemberSelection()}
-                        >
-                            <PlusOutlined /> Loan
-                        </Button>
-                    </Col>
-                    <Col>
-                        <Input
-                            value={toSearch}
-                            onChange={(e) => handleSearch(e.target.value)}
-                            allowClear
-                            placeholder={'Search by title'}
-                            suffix={
-                                <Button icon={<SearchOutlined />} type="link" />
-                            }
-                            // addonBefore={xs ? null : <>Search name</>}
-                            size="large"
-                        />
-                    </Col>
-                </Row>
-            </div>
+            {!isViewer && (
+                <div style={{ padding: '16px 0px' }}>
+                    <Row
+                        align={'middle'}
+                        gutter={[
+                            {
+                                xs: 6,
+                                md: 12,
+                            },
+                            {
+                                xs: 6,
+                                md: 12,
+                            },
+                        ]}
+                        wrap={false}
+                    >
+                        <Col>
+                            <Button
+                                size="large"
+                                shape={'round'}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                                onClick={() => handleShowMemberSelection()}
+                            >
+                                <PlusOutlined /> Loan
+                            </Button>
+                        </Col>
+                        <Col>
+                            <Input
+                                value={toSearch}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                allowClear
+                                placeholder={'Search by title'}
+                                suffix={
+                                    <Button
+                                        icon={<SearchOutlined />}
+                                        type="link"
+                                    />
+                                }
+                                // addonBefore={xs ? null : <>Search name</>}
+                                size="large"
+                            />
+                        </Col>
+                    </Row>
+                </div>
+            )}
 
             {/* <div style={{ overflow: 'auto' }}> */}
             <Table
