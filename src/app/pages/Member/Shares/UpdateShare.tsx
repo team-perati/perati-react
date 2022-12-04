@@ -83,7 +83,7 @@ function UpdateShare({
                     </div>
                 </>
             }
-            visible
+            open
             autoFocusFirstInput
             modalProps={{
                 onCancel: handleCancel,

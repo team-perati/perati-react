@@ -11,6 +11,12 @@
     background-color: #fff !important;
 }
 
+.page-layout-slim {
+    width: 736px;
+    padding: 24px;
+    background-color: #fff !important;
+}
+
 .wrapper-layout-content {
     padding: 24px;
 }
@@ -33,6 +39,9 @@
     color: #fff;
 }
 
+.divider-section {
+    background-color: #fafafa;
+}
 @media only screen and (max-width: 984px) {
     .main-layout-content {
         display: block;
@@ -40,6 +49,10 @@
     }
 
     .page-layout {
+        width: 100%;
+    }
+
+    .page-layout-slim {
         width: 100%;
     }
 }

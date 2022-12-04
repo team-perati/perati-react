@@ -5,9 +5,10 @@ import {
     TransactionOutlined,
     SettingOutlined,
     DollarOutlined,
+    GroupOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
-import { FaHandHoldingUsd } from 'react-icons/fa'
+import { FaHandHoldingUsd, FaUsers } from 'react-icons/fa'
 import { MdCardMembership } from 'react-icons/md'
 const iconStyle = {
     fontSize: 16,
@@ -36,6 +37,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         key: 'loans',
         path: '/loans',
         icon: <FaHandHoldingUsd style={iconStyle} />,
+    },
+    {
+        name: 'Borrowers',
+        key: 'borrowers',
+        path: '/borrowers',
+        icon: <FaUsers style={iconStyle} />,
     },
 
     {

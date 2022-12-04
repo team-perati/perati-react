@@ -20,6 +20,7 @@ import SharesContainer from './pages/Shares/SharesContainer'
 import OnboardTeam from './pages/My/OnboardTeam'
 import LoansContainer from './pages/Reports/Loans/LoansContainer'
 import MembersReceivableContainer from './pages/Reports/MembersReceivableReport/MembersReceivableContainer'
+import BorrowersContainer from './pages/Borrowers/BorrowersContainer'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -77,6 +78,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/loans',
                     element: <LoansContainer />,
+                },
+                {
+                    path: 'teams/:teamId/borrowers',
+                    element: <BorrowersContainer />,
                 },
                 {
                     path: 'teams/:teamId/members',

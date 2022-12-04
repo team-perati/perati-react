@@ -646,7 +646,10 @@ function MemberReceivableReport() {
     return (
         <div className="page-layout">
             <YearSelection />
-            <Row justify={xs ? 'start' : 'space-evenly'}>
+            <Row
+                className="divider-section"
+                justify={xs ? 'start' : 'space-evenly'}
+            >
                 <Col xs={12} md={6}>
                     <ProCard
                         hoverable
@@ -655,7 +658,6 @@ function MemberReceivableReport() {
                             borderRadius: 0,
                             height: '100%',
                         }}
-                        bordered
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -680,7 +682,6 @@ function MemberReceivableReport() {
                             borderRadius: 0,
                             height: '100%',
                         }}
-                        bordered
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -704,7 +705,6 @@ function MemberReceivableReport() {
                             borderRadius: 0,
                             height: '100%',
                         }}
-                        bordered
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -728,7 +728,6 @@ function MemberReceivableReport() {
                             borderRadius: 0,
                             height: '100%',
                         }}
-                        bordered
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -746,7 +745,6 @@ function MemberReceivableReport() {
                     </ProCard>
                 </Col>
             </Row>
-            <br />
             <MembersReceivableTable
                 currentMonth={keyValueDates[currentMonth].label}
                 data={membersReceivableBreakdown}

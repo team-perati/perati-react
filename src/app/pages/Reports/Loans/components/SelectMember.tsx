@@ -78,7 +78,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
 
     return (
         <ModalForm
-            visible
+            open
             form={form}
             autoFocusFirstInput
             modalProps={{

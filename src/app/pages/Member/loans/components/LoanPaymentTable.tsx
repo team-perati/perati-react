@@ -69,7 +69,7 @@ function LoanPaymentTable({
     //     setLoan(newData)
     // }, [data, loanData, showPayLoan])
     return (
-        <>
+        <div>
             {showPayLoan && loan && (
                 <UpdateLoanPayment
                     data={loan}
@@ -78,6 +78,7 @@ function LoanPaymentTable({
                 />
             )}
             <Table
+                scroll={{ x: 800 }}
                 dataSource={data}
                 columns={[
                     ...loanPayments,
@@ -163,7 +164,7 @@ function LoanPaymentTable({
                 toolBarRender={false}
                 pagination={false}
             />
-        </>
+        </div>
     )
 }
 

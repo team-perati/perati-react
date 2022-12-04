@@ -254,7 +254,7 @@ function UpdateLoan({
             width={540}
             form={form}
             title={'Update Loan'}
-            visible
+            open
             autoFocusFirstInput
             modalProps={{
                 onCancel: handleCancel,

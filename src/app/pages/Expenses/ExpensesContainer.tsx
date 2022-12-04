@@ -201,61 +201,58 @@ function ExpensesContainer() {
             </ProCard.Group>
             <div style={{ height: '20px' }} />
 
-            <div style={{ overflow: 'auto' }}>
-                <Table
-                    dataSource={yearlyExpense}
-                    columns={[
-                        ...expensesColumns,
-                        {
-                            title: 'Actions',
-                            key: 'option',
-                            valueType: 'option',
-                            render: (_, row, _index) => {
-                                return [
-                                    <Tooltip
-                                        title={'Update expense details'}
-                                        key={'eduiit-je'}
+            {/* <div style={{ overflow: 'auto' }}> */}
+            <Table
+                scroll={{ x: 800 }}
+                dataSource={yearlyExpense}
+                columns={[
+                    ...expensesColumns,
+                    {
+                        title: 'Actions',
+                        key: 'option',
+                        valueType: 'option',
+                        render: (_, row, _index) => {
+                            return [
+                                <Tooltip
+                                    title={'Update expense details'}
+                                    key={'eduiit-je'}
+                                >
+                                    <Button
+                                        type="link"
+                                        onClick={() => handleEditExpense(row)}
                                     >
-                                        <Button
-                                            type="link"
-                                            onClick={() =>
-                                                handleEditExpense(row)
-                                            }
-                                        >
-                                            <EditOutlined />
-                                        </Button>
-                                    </Tooltip>,
+                                        <EditOutlined />
+                                    </Button>
+                                </Tooltip>,
 
-                                    <Tooltip
-                                        title={'Delete expense'}
-                                        key={'delete-expense'}
-                                        placement={'top'}
-                                    >
-                                        <DeleteOutlined
-                                            onClick={() => {
-                                                Modal.confirm({
-                                                    onOk: () =>
-                                                        handleDeleteExpense(
-                                                            row
-                                                        ),
-                                                    title: 'Delete expense',
-                                                    centered: true,
-                                                    autoFocusButton: 'cancel',
-                                                })
-                                            }}
-                                            style={{
-                                                color: 'red',
-                                                cursor: 'pointer',
-                                            }}
-                                        />
-                                    </Tooltip>,
-                                ]
-                            },
+                                <Tooltip
+                                    title={'Delete expense'}
+                                    key={'delete-expense'}
+                                    placement={'top'}
+                                >
+                                    <DeleteOutlined
+                                        onClick={() => {
+                                            Modal.confirm({
+                                                onOk: () =>
+                                                    handleDeleteExpense(row),
+                                                title: 'Delete expense',
+                                                centered: true,
+                                                autoFocusButton: 'cancel',
+                                            })
+                                        }}
+                                        style={{
+                                            color: 'red',
+                                            cursor: 'pointer',
+                                        }}
+                                    />
+                                </Tooltip>,
+                            ]
                         },
-                    ]}
-                    toolBarRender={false}
-                />
-            </div>
+                    },
+                ]}
+                toolBarRender={false}
+            />
+            {/* </div> */}
         </div>
     )
 }

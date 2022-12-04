@@ -2,7 +2,11 @@ import './index.css'
 import { useEffect, useState } from 'react'
 import { CSVLink } from 'react-csv'
 import { Button, Col, Grid, Input, Row } from 'antd'
-import { FileExcelOutlined } from '@ant-design/icons'
+import {
+    FileExcelOutlined,
+    PlusOutlined,
+    SearchOutlined,
+} from '@ant-design/icons'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 import { Member } from '../../../../domain/entities/Member'
 import moment from 'moment'
@@ -137,14 +141,33 @@ const MembersReceivableTable = ({
 
     return (
         <div>
-            <Row wrap={false}>
+            <Row
+                align={'middle'}
+                wrap={false}
+                gutter={[
+                    {
+                        xs: 6,
+                        md: 12,
+                    },
+                    {
+                        xs: 6,
+                        md: 12,
+                    },
+                ]}
+                style={{
+                    padding: '16px 0',
+                }}
+            >
                 <Col>
                     <Input
                         value={toSearch}
                         onChange={(e) => handleSearch(e.target.value)}
                         allowClear
-                        placeholder={'Please enter'}
-                        addonBefore={xs ? null : <>Search name</>}
+                        placeholder={'Search by name'}
+                        suffix={
+                            <Button icon={<SearchOutlined />} type="link" />
+                        }
+                        // addonBefore={xs ? null : <>Search name</>}
                         size="large"
                     />
                 </Col>
@@ -160,17 +183,18 @@ const MembersReceivableTable = ({
                     />
                 </Col>
             </Row>
-            <div style={{ overflow: 'auto' }}>
-                <Table
-                    dataSource={filteredMembers}
-                    columns={annualDividendColumns}
-                    columnsState={{
-                        persistenceType: 'localStorage',
-                        persistenceKey: shareDividendFrequency,
-                    }}
-                    toolBarRender={false}
-                />
-            </div>
+            {/* <div style={{ overflow: 'auto' }}> */}
+            <Table
+                dataSource={filteredMembers}
+                columns={annualDividendColumns}
+                columnsState={{
+                    persistenceType: 'localStorage',
+                    persistenceKey: shareDividendFrequency,
+                }}
+                toolBarRender={false}
+                scroll={{ x: 800 }}
+            />
+            {/* </div> */}
         </div>
     )
 }

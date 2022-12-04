@@ -137,7 +137,7 @@ function AddShare() {
             //         </div>
             //     </>
             // }
-            visible={showAddShare}
+            open={showAddShare}
             autoFocusFirstInput
             modalProps={{
                 onCancel: handleCancel,

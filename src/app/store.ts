@@ -7,6 +7,7 @@ import { shareSlice } from './redux/shares/shares.slice'
 import { systemSlice } from './redux/system.slice'
 import { loansSlice } from './redux/loans/loans.slice'
 import { teamSlice } from './redux/team/team.slice'
+import { borrowSlice } from './redux/borrow/borrow.slice'
 
 export const store = configureStore({
     reducer: {
@@ -17,6 +18,7 @@ export const store = configureStore({
         shares: shareSlice.reducer,
         loans: loansSlice.reducer,
         team: teamSlice.reducer,
+        borrow: borrowSlice.reducer,
     },
 })
 

@@ -168,7 +168,7 @@ function NewExpense() {
                 title={
                     <Typography.Title level={3}>New Expense</Typography.Title>
                 }
-                visible={showNewExpense}
+                open={showNewExpense}
                 autoFocusFirstInput
                 modalProps={{
                     onCancel: handleCancel,

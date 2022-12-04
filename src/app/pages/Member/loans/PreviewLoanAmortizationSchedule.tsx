@@ -92,7 +92,7 @@ PreviewLoanAmortizationScheduleProps) {
 
     return (
         <ModalForm
-            visible
+            open
             modalProps={{
                 onCancel: handleClose,
                 centered: true,

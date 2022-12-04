@@ -66,7 +66,7 @@ function ViewLoanPayments() {
                     </Typography.Title>
                 </>
             }
-            visible={memberLoanData.showLoanStatus}
+            open={memberLoanData.showLoanStatus}
             autoFocusFirstInput
             modalProps={{
                 onCancel: handleCancel,

@@ -348,7 +348,7 @@ const AddLoan = () => {
                         false
                     )
                 }
-                visible={applyLoanData.show}
+                open={applyLoanData.show}
                 autoFocusFirstInput
                 modalProps={{
                     onCancel: handleCancel,

@@ -194,8 +194,12 @@ const MemberList = () => {
     return (
         <div>
             <YearSelection />
-            <br />
-            <Row gutter={[12, 12]}>
+            <Row
+                wrap={false}
+                style={{
+                    padding: '14px 0',
+                }}
+            >
                 <Col>
                     <Input
                         size={'large'}
@@ -214,8 +218,8 @@ const MemberList = () => {
                             }
                         }}
                         allowClear
-                        placeholder={'Search by name'}
-                        addonBefore={
+                        placeholder={'Search here by name'}
+                        suffix={
                             <Button
                                 onClick={() => handleSearch(toSearch)}
                                 icon={<SearchOutlined />}
@@ -226,198 +230,134 @@ const MemberList = () => {
                 </Col>
             </Row>
 
-            <div style={{ overflow: 'auto' }}>
-                <Table
-                    dataSource={filteredMembers}
-                    toolBarRender={false}
-                    columnEmptyText={''}
-                    columns={[
-                        {
-                            dataIndex: 'displayName',
-                            title: 'Name',
-                            width: '30%',
-                            render: (_el, row: TeamMember) => {
-                                return (
-                                    <div
+            {/* <div style={{ overflow: 'auto' }}> */}
+            <Table
+                scroll={{ x: 800 }}
+                dataSource={filteredMembers}
+                toolBarRender={false}
+                columnEmptyText={''}
+                columns={[
+                    {
+                        dataIndex: 'displayName',
+                        title: 'Name',
+                        width: '30%',
+                        render: (_el, row: TeamMember) => {
+                            return (
+                                <div
+                                    style={{
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    <Typography.Text
                                         style={{
-                                            textTransform: 'capitalize',
+                                            fontWeight: 500,
+                                            fontSize: 14,
                                         }}
                                     >
-                                        <Typography.Text
-                                            style={{
-                                                fontWeight: 500,
-                                                fontSize: 14,
-                                            }}
-                                        >
-                                            {row.displayName}
-                                        </Typography.Text>
-                                    </div>
-                                )
-                            },
+                                        {row.displayName}
+                                    </Typography.Text>
+                                </div>
+                            )
                         },
+                    },
 
-                        {
-                            dataIndex: 'totalContribution',
-                            title: 'Contribution',
-                            sorter: {
-                                compare: (a: any, b: any) =>
-                                    b.totalContribution - a.totalContribution,
-                            },
-                            renderText: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                return (
-                                    <Statistic
-                                        value={text}
-                                        prefix={
-                                            <Typography.Text>₱</Typography.Text>
-                                        }
-                                        prefixCls={'₱'}
-                                        precision={2}
-                                    />
-                                )
-                            },
+                    {
+                        dataIndex: 'totalContribution',
+                        title: 'Contribution',
+                        sorter: {
+                            compare: (a: any, b: any) =>
+                                b.totalContribution - a.totalContribution,
                         },
-                        {
-                            dataIndex: 'totalWeightedContribution',
-                            title: 'Weighted Contribution',
-                            sorter: {
-                                compare: (a: any, b: any) =>
-                                    b.totalWeightedContribution -
-                                    a.totalWeightedContribution,
-                            },
-                            renderText: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                return (
-                                    <Statistic
-                                        value={text}
-                                        prefix={
-                                            <Typography.Text>₱</Typography.Text>
-                                        }
-                                        prefixCls={'₱'}
-                                        precision={2}
-                                    />
-                                )
-                            },
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Statistic
+                                    value={text}
+                                    prefix={
+                                        <Typography.Text>₱</Typography.Text>
+                                    }
+                                    prefixCls={'₱'}
+                                    precision={2}
+                                />
+                            )
                         },
-                        {
-                            dataIndex: 'totalLoanContribution',
-                            title: 'Loan',
-                            sorter: {
-                                compare: (a: any, b: any) =>
-                                    b.totalLoanContribution -
-                                    a.totalLoanContribution,
-                            },
-                            renderText: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                return (
-                                    <Statistic
-                                        value={text}
-                                        prefix={
-                                            <Typography.Text>₱</Typography.Text>
-                                        }
-                                        prefixCls={'₱'}
-                                        precision={2}
-                                    />
-                                )
-                            },
+                    },
+                    {
+                        dataIndex: 'totalWeightedContribution',
+                        title: 'Weighted Contribution',
+                        sorter: {
+                            compare: (a: any, b: any) =>
+                                b.totalWeightedContribution -
+                                a.totalWeightedContribution,
                         },
-
-                        {
-                            title: '',
-                            key: 'option',
-                            valueType: 'option',
-                            align: 'center',
-
-                            render: (_text, row: TeamMember) => {
-                                if (row.id === 'default') return []
-                                return [
-                                    // <Typography.Link
-                                    //     onClick={() => handleShowAddShare(row)}
-                                    // >
-                                    //     Add Share
-                                    // </Typography.Link>,
-                                    <Typography.Link
-                                        onClick={() => handleViewUserShare(row)}
-                                    >
-                                        View Shares
-                                    </Typography.Link>,
-                                    // <Divider
-                                    //     type={'vertical'}
-                                    //     key={'divider-actions'}
-                                    // />,
-                                    // <span
-                                    //     key={'edit-member'}
-                                    //     onClick={() => {
-                                    //         navigate(
-                                    //             `teams/${activeTeam}/members/${row.id}`
-                                    //         )
-                                    //     }}
-                                    // >
-                                    //     <Tooltip title={'Update Member'}>
-                                    //         <EditOutlined />
-                                    //     </Tooltip>
-                                    // </span>,
-                                    // <Tooltip
-                                    //     title={'Delete Member'}
-                                    //     key={'delete-member'}
-                                    // >
-                                    //     <DeleteOutlined
-                                    //         style={{ color: 'red' }}
-                                    //         onClick={() => {
-                                    //             const title = (
-                                    //                 <>
-                                    //                     <Typography.Title level={4}>
-                                    //                         Shares and Loans of this
-                                    //                         member will be removed.
-                                    //                         Proceed with caution!
-                                    //                     </Typography.Title>
-                                    //                 </>
-                                    //             )
-
-                                    //             Modal.confirm({
-                                    //                 centered: true,
-                                    //                 title,
-
-                                    //                 okButtonProps: {
-                                    //                     danger: true,
-                                    //                     disabled:
-                                    //                         row.id === 'default',
-                                    //                 },
-                                    //                 okText: 'Proceed Anyway',
-                                    //                 icon: (
-                                    //                     <InfoCircleOutlined
-                                    //                         style={{
-                                    //                             color: 'red',
-                                    //                         }}
-                                    //                     />
-                                    //                 ),
-                                    //                 onOk: () => handleRemove(row),
-                                    //                 autoFocusButton: 'cancel',
-                                    //             })
-                                    //         }}
-                                    //     />
-                                    // </Tooltip>,
-                                ]
-                            },
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Statistic
+                                    value={text}
+                                    prefix={
+                                        <Typography.Text>₱</Typography.Text>
+                                    }
+                                    prefixCls={'₱'}
+                                    precision={2}
+                                />
+                            )
                         },
-                    ]}
-                />
-            </div>
-            {/*<Card>*/}
-            {/*    */}
-            {/*</Card>*/}
+                    },
+                    {
+                        dataIndex: 'totalLoanContribution',
+                        title: 'Loan',
+                        sorter: {
+                            compare: (a: any, b: any) =>
+                                b.totalLoanContribution -
+                                a.totalLoanContribution,
+                        },
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Statistic
+                                    value={text}
+                                    prefix={
+                                        <Typography.Text>₱</Typography.Text>
+                                    }
+                                    prefixCls={'₱'}
+                                    precision={2}
+                                />
+                            )
+                        },
+                    },
+
+                    {
+                        title: '',
+                        key: 'option',
+                        valueType: 'option',
+                        align: 'center',
+
+                        render: (_text, row: TeamMember) => {
+                            if (row.id === 'default') return []
+                            return [
+                                <Typography.Link
+                                    onClick={() => handleViewUserShare(row)}
+                                >
+                                    View Shares
+                                </Typography.Link>,
+                            ]
+                        },
+                    },
+                ]}
+            />
         </div>
     )
 }

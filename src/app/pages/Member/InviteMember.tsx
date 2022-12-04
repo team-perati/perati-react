@@ -23,7 +23,7 @@ const InviteMember = ({ visible, onCancel }: InviteMemberProps) => {
 
     return (
         <Modal
-            visible={visible}
+            open={visible}
             onCancel={onCancel}
             centered
             title="Send your member an email invitation"

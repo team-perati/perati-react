@@ -149,7 +149,10 @@ function LoansReport() {
             <ViewLoanPayments />
 
             <YearSelection />
-            <Row justify={xs ? 'start' : 'space-evenly'}>
+            <Row
+                className="divider-section"
+                justify={xs ? 'start' : 'space-evenly'}
+            >
                 <Col xs={12} md={6}>
                     <ProCard
                         hoverable
@@ -157,8 +160,8 @@ function LoansReport() {
                             cursor: 'default',
                             borderRadius: 0,
                             height: '100%',
+                            backgroundColor: 'transparent',
                         }}
-                        bordered
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -237,8 +240,12 @@ function LoansReport() {
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
-                        bordered
-                        style={{ borderRadius: 0, height: '100%' }}
+                        style={{
+                            borderRadius: 0,
+                            height: '100%',
+
+                            backgroundColor: 'transparent',
+                        }}
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -256,8 +263,11 @@ function LoansReport() {
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
-                        bordered
-                        style={{ borderRadius: 0, height: '100%' }}
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
@@ -275,8 +285,11 @@ function LoansReport() {
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
-                        bordered
-                        style={{ borderRadius: 0, height: '100%' }}
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}

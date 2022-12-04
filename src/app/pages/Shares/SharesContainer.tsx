@@ -1,4 +1,9 @@
-import { PlusOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons'
+import {
+    PlusOutlined,
+    DeleteOutlined,
+    EditOutlined,
+    SearchOutlined,
+} from '@ant-design/icons'
 import { ProColumns } from '@ant-design/pro-components'
 import {
     Row,
@@ -178,9 +183,25 @@ const SharesContainer = () => {
             <AddShare />
             <YearSelection />
             {currentTeamPermission.role !== 'viewer' && (
-                <>
-                    <br />
-                    <Row align={'middle'} gutter={[12, 12]}>
+                <div
+                    style={{
+                        padding: '16px 0',
+                    }}
+                >
+                    <Row
+                        align={'middle'}
+                        gutter={[
+                            {
+                                xs: 6,
+                                md: 12,
+                            },
+                            {
+                                xs: 6,
+                                md: 12,
+                            },
+                        ]}
+                        wrap={false}
+                    >
                         <Col>
                             <Button
                                 size={'large'}
@@ -192,82 +213,85 @@ const SharesContainer = () => {
                                 }}
                             >
                                 <PlusOutlined />
-                                Add Share
+                                Share
                             </Button>
                         </Col>
 
                         <Col>
                             <Input
-                                size={'large'}
                                 value={toSearch}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                style={{
-                                    width: 400,
-                                }}
                                 allowClear
-                                placeholder={'Please type here'}
-                                addonBefore={<>Search title</>}
+                                placeholder={'Search by title'}
+                                suffix={
+                                    <Button
+                                        icon={<SearchOutlined />}
+                                        type="link"
+                                    />
+                                }
+                                // addonBefore={xs ? null : <>Search name</>}
+                                size="large"
                             />
                         </Col>
                     </Row>
-                    <br />
-                </>
+                </div>
             )}
-            <div style={{ overflow: 'auto' }}>
-                <Table
-                    dataSource={filteredShares}
-                    columns={[
-                        ...shareColumns,
-                        {
-                            title: 'Actions',
-                            key: 'option',
-                            valueType: 'option',
-                            hideInTable:
-                                currentTeamPermission.role === 'viewer',
-                            render: (_, row, idx) => {
-                                return [
-                                    <Tooltip
-                                        title={'Update share'}
-                                        key={'edit-share-payment'}
-                                        placement={'topLeft'}
+            {/* <div style={{ overflow: 'auto' }}> */}
+            <Table
+                scroll={{ x: 800 }}
+                dataSource={filteredShares}
+                columns={[
+                    ...shareColumns,
+                    {
+                        title: 'Actions',
+                        key: 'option',
+                        valueType: 'option',
+                        hideInTable: currentTeamPermission.role === 'viewer',
+                        render: (_, row, idx) => {
+                            return [
+                                <Tooltip
+                                    title={'Update share'}
+                                    key={'edit-share-payment'}
+                                    placement={'topLeft'}
+                                >
+                                    <Button
+                                        type="link"
+                                        style={{ padding: 0, margin: 0 }}
+                                        onClick={() => handleEditShare(row)}
                                     >
-                                        <Button
-                                            type="link"
-                                            onClick={() => handleEditShare(row)}
-                                        >
-                                            <EditOutlined />
-                                        </Button>
-                                    </Tooltip>,
-                                    <Tooltip
-                                        title={'Delete share'}
-                                        key={'del-share'}
-                                        placement={'topLeft'}
-                                    >
-                                        <DeleteOutlined
-                                            style={{ color: 'red' }}
-                                            onClick={() => {
-                                                const title =
-                                                    'Are you sure to delete this share? This cannot be undone.'
+                                        <EditOutlined />
+                                    </Button>
+                                </Tooltip>,
+                                <Tooltip
+                                    title={'Delete share'}
+                                    key={'del-share'}
+                                    placement={'topLeft'}
+                                >
+                                    <DeleteOutlined
+                                        style={{ color: 'red' }}
+                                        onClick={() => {
+                                            const title =
+                                                'Are you sure to delete this share? This cannot be undone.'
 
-                                                Modal.confirm({
-                                                    centered: true,
-                                                    title,
-                                                    onOk: () =>
-                                                        handleDeleteShare(row),
-                                                    autoFocusButton: 'cancel',
-                                                })
-                                            }}
-                                        />
-                                    </Tooltip>,
-                                ]
-                            },
+                                            Modal.confirm({
+                                                centered: true,
+                                                title,
+                                                onOk: () =>
+                                                    handleDeleteShare(row),
+                                                autoFocusButton: 'cancel',
+                                            })
+                                        }}
+                                    />
+                                </Tooltip>,
+                            ]
                         },
-                    ]}
-                    // headerTitle={
-                    // }
-                    toolBarRender={false}
-                />
-            </div>
+                    },
+                ]}
+                // headerTitle={
+                // }
+                toolBarRender={false}
+            />
+            {/* </div> */}
         </div>
     )
 }

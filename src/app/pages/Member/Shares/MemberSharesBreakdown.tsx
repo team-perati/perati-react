@@ -120,7 +120,7 @@ function MemberSharesBreakdown() {
     return (
         <ModalForm
             form={form}
-            visible={addData.showUserSharesBreakdown}
+            open={addData.showUserSharesBreakdown}
             modalProps={{
                 onCancel: handleCancel,
                 maskClosable: true,

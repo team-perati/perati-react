@@ -1,5 +1,6 @@
 import { Team, TeamMember, TeamPermission } from '@/domain/entities/Team'
 import { createSlice } from '@reduxjs/toolkit'
+import { Borrow } from '../../../domain/entities/Borrow'
 import { initialSystemState } from '../system.slice'
 import {
     getMyTeams,
@@ -8,6 +9,10 @@ import {
 } from './team.action'
 
 interface TeamSlice {
+    showBorrowersForm: boolean
+    borrower?: Borrow & {
+        id: string
+    }
     showCreateModal: boolean
     createModal: boolean
     selectedTeamId: string
@@ -20,6 +25,7 @@ interface TeamSlice {
 
 export const initialTeamState: TeamSlice = {
     showCreateModal: false,
+    showBorrowersForm: false,
     createModal: false,
     selectedTeamId: '',
     selectedTeamData: {

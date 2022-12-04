@@ -180,6 +180,7 @@ const MyTeam = () => {
                 }}
             >
                 <Table
+                    scroll={{ x: 800 }}
                     dataSource={currentTeamMembers}
                     className="team-table"
                     style={{
