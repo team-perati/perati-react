@@ -38,18 +38,26 @@ const CreateBorrower = () => {
             note: values.note,
             remainingBalance: values.amount,
             partnerCode,
+            payments: [],
+            totalInterestPaid: 0,
+            totalPrincipalPaid: 0,
+            creation: moment().unix(),
+            modified: moment().unix(),
+            modifiedBy: '',
+            isRemoved: false,
         }
 
         if (borrower) {
-            await dispatch(
+            dispatch(
                 updateBorrower({
                     id: borrower.id,
                     borrower: payload,
                 })
             )
         } else {
-            await dispatch(borrow(payload))
+            dispatch(borrow(payload))
         }
+        form.resetFields()
         setLoading(false)
         onCancel()
     }
@@ -61,6 +69,7 @@ const CreateBorrower = () => {
                 borrower: undefined,
             })
         )
+        form.resetFields()
     }
 
     useEffect(() => {

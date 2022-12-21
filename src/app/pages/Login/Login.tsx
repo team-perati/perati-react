@@ -236,6 +236,13 @@ function Login() {
                 </Button>
                 <br />
                 <br />
+                <Row justify="center">
+                    <Col>
+                        <Typography.Link onClick={() => navigate('/forgot')}>
+                            Forgot your password?
+                        </Typography.Link>
+                    </Col>
+                </Row>
                 {/* <Button
                     disabled={isLoading}
                     shape={'round'}

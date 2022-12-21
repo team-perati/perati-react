@@ -10,6 +10,7 @@ import {
 
 interface TeamSlice {
     showBorrowersForm: boolean
+    showPayBorrower: boolean
     borrower?: Borrow & {
         id: string
     }
@@ -24,6 +25,7 @@ interface TeamSlice {
 }
 
 export const initialTeamState: TeamSlice = {
+    showPayBorrower: false,
     showCreateModal: false,
     showBorrowersForm: false,
     createModal: false,

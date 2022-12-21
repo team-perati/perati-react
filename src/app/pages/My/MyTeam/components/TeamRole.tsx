@@ -162,7 +162,7 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                             ? 'Accept as'
                                                             : !canEdit
                                                             ? 'Roles'
-                                                            : 'Edit role'}
+                                                            : 'Update role'}
                                                     </Typography.Paragraph>
                                                     <Select
                                                         onSelect={

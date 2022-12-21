@@ -1,4 +1,4 @@
-import { Borrow } from '../entities/Borrow'
+import { Borrow, BorrowerPayment } from '../entities/Borrow'
 import { BorrowRepository } from '../repositories/borrow.repository'
 
 export class BorrowService {
@@ -18,7 +18,6 @@ export class BorrowService {
     async deleteBorrower(payload: Borrow) {
         return await this.repo.deleteBorrower(payload)
     }
-
     async getBorrowers(
         payload:
             | {
@@ -27,5 +26,20 @@ export class BorrowService {
             | string
     ) {
         return await this.repo.getBorrowers(payload)
+    }
+
+    async payBorrower(payload: BorrowerPayment) {
+        return await this.repo.payBorrower(payload)
+    }
+
+    async getPayments(id: string) {
+        return await this.repo.getPayments(id)
+    }
+
+    async deleteBorrowerPayment(payload: {
+        borrowerId: string
+        payment: BorrowerPayment
+    }) {
+        return await this.repo.deleteBorrowerPayment(payload)
     }
 }

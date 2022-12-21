@@ -1,8 +1,20 @@
 import React, { useEffect, useState } from 'react'
 import { memberLoansColumn } from '../../../Member/loans/utils'
-import { Button, Col, Input, message, Modal, Row, Tooltip } from 'antd'
 import {
-    CreditCardFilled,
+    Button,
+    Col,
+    Divider,
+    Dropdown,
+    Input,
+    Menu,
+    message,
+    Modal,
+    Row,
+    Tooltip,
+    Typography,
+} from 'antd'
+import {
+    CaretDownFilled,
     DeleteOutlined,
     EditOutlined,
     HistoryOutlined,
@@ -330,7 +342,7 @@ LoanTableProps) => {
                 columns={[
                     ...cols,
                     {
-                        title: 'Actions',
+                        title: '',
                         valueType: 'option',
                         hideInTable: isViewer,
                         width: 100,
@@ -338,127 +350,51 @@ LoanTableProps) => {
                             let toReturn
                             if (row.remainingBalance === 0) {
                                 toReturn = [
-                                    <Tooltip
-                                        title={
-                                            'View Payment Logs for this Loan'
-                                        }
-                                        key={'eduiit-je'}
-                                    >
-                                        <Button
-                                            type="link"
-                                            onClick={() => handleClickView(row)}
-                                            style={{ padding: 0, margin: 0 }}
-                                        >
+                                    {
+                                        icon: (
                                             <HistoryOutlined
+                                                key={'eduiit-je'}
                                                 style={{
                                                     fontSize: 16,
+                                                    color: '#1890ff',
                                                 }}
                                             />
-                                        </Button>
-                                    </Tooltip>,
+                                        ),
+                                        title: 'View Payment Logs',
+                                        key: 'eduiit-je',
+                                        onClick: () => handleClickView(row),
+                                    },
 
-                                    <Tooltip
-                                        title={'Update loan details'}
-                                        key={'edit-loan'}
-                                    >
-                                        <Button
-                                            type="link"
-                                            onClick={() => handleEditLoan(row)}
-                                            style={{ padding: 0, margin: 0 }}
-                                        >
+                                    {
+                                        icon: (
                                             <EditOutlined
+                                                key={'edit-loan'}
+                                                onClick={() =>
+                                                    handleEditLoan(row)
+                                                }
                                                 style={{
+                                                    fontSize: 16,
+                                                    color: '#1890ff',
+                                                }}
+                                            />
+                                        ),
+                                        title: 'Update loan details',
+                                        key: 'edit-loan',
+                                        onClick: () => handleEditLoan(row),
+                                    },
+                                    {
+                                        icon: (
+                                            <DeleteOutlined
+                                                key={'delete-loan'}
+                                                style={{
+                                                    color: 'red',
                                                     fontSize: 16,
                                                 }}
                                             />
-                                        </Button>
-                                    </Tooltip>,
-                                    <Tooltip
-                                        title={'Delete Loan'}
-                                        key={'delete-loan'}
-                                    >
-                                        <DeleteOutlined
-                                            style={{
-                                                color: 'red',
-                                                fontSize: 16,
-                                            }}
-                                            onClick={() => {
-                                                const title =
-                                                    'Are you sure to delete this loan?'
-
-                                                Modal.confirm({
-                                                    centered: true,
-                                                    title,
-                                                    onOk: () =>
-                                                        handleDeleteLoan(row),
-                                                    autoFocusButton: 'cancel',
-                                                    okButtonProps: {
-                                                        loading,
-                                                    },
-                                                })
-                                            }}
-                                        />
-                                    </Tooltip>,
-                                ]
-                            }
-                            toReturn = [
-                                <Tooltip title={'Pay Loan'} key={'pay-loan'}>
-                                    <Button
-                                        type="link"
-                                        onClick={() => handlePayLoan(row)}
-                                        style={{ padding: 0, margin: 0 }}
-                                    >
-                                        <CreditCardFilled
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    </Button>
-                                </Tooltip>,
-                                <Tooltip
-                                    title={'Payment History'}
-                                    key={'eduiit-je'}
-                                >
-                                    <Button
-                                        type="link"
-                                        onClick={() => handleClickView(row)}
-                                        style={{ padding: 0, margin: 0 }}
-                                    >
-                                        <HistoryOutlined
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    </Button>
-                                </Tooltip>,
-
-                                <Tooltip
-                                    title={'Update Loan'}
-                                    key={'edit-loan'}
-                                >
-                                    <Button
-                                        type="link"
-                                        onClick={() => handleEditLoan(row)}
-                                        style={{ padding: 0, margin: 0 }}
-                                    >
-                                        <EditOutlined
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    </Button>
-                                </Tooltip>,
-                                <Tooltip
-                                    title={'Delete Loan'}
-                                    key={'delete-loan-confirm'}
-                                    placement={'topLeft'}
-                                >
-                                    <DeleteOutlined
-                                        style={{
-                                            fontSize: 16,
-                                            color: 'red',
-                                        }}
-                                        onClick={() => {
+                                        ),
+                                        title: 'Delete Loan',
+                                        key: 'delete-loan',
+                                        onClick: () => {
                                             const title =
                                                 'Are you sure to delete this loan?'
 
@@ -471,16 +407,118 @@ LoanTableProps) => {
                                                 okButtonProps: {
                                                     loading,
                                                 },
-                                                cancelButtonProps: {
+                                            })
+                                        },
+                                    },
+                                ]
+                            } else {
+                                toReturn = [
+                                    {
+                                        key: 'eduiit-je',
+                                        icon: (
+                                            <HistoryOutlined
+                                                key={'eduiit-je'}
+                                                style={{
+                                                    fontSize: 16,
+                                                    color: '#1890ff',
+                                                }}
+                                            />
+                                        ),
+                                        title: 'Payment History',
+                                        onClick: () => handleClickView(row),
+                                    },
+
+                                    {
+                                        key: 'edit-loan',
+                                        icon: (
+                                            <EditOutlined
+                                                key={'edit-loan'}
+                                                style={{
+                                                    fontSize: 16,
+                                                    color: '#1890ff',
+                                                }}
+                                            />
+                                        ),
+                                        title: 'Update Loan',
+                                        onClick: () => handleEditLoan(row),
+                                    },
+                                    {
+                                        key: 'delete-loan-confirm',
+                                        icon: (
+                                            <DeleteOutlined
+                                                key={'delete-loan'}
+                                                style={{
+                                                    color: 'red',
+                                                    fontSize: 16,
+                                                }}
+                                            />
+                                        ),
+                                        title: 'Delete Loan',
+                                        onClick: () => {
+                                            const title =
+                                                'Are you sure to delete this loan?'
+
+                                            Modal.confirm({
+                                                centered: true,
+                                                title,
+                                                onOk: () =>
+                                                    handleDeleteLoan(row),
+                                                autoFocusButton: 'cancel',
+                                                okButtonProps: {
                                                     loading,
                                                 },
                                             })
-                                        }}
-                                    />
-                                </Tooltip>,
-                            ]
+                                        },
+                                    },
+                                ]
+                            }
 
-                            return [toReturn]
+                            return [
+                                <Tooltip
+                                    title={'Pay loan'}
+                                    key={'edit-loan-payment1'}
+                                    placement={'topLeft'}
+                                >
+                                    <Typography.Link
+                                        onClick={() => handlePayLoan(row)}
+                                        key={'edit-borrow-table-actions-xyz'}
+                                    >
+                                        Pay
+                                    </Typography.Link>
+                                </Tooltip>,
+                                <Divider
+                                    key={'edit-loan-payment2-divider'}
+                                    type="vertical"
+                                    style={{ margin: 0 }}
+                                />,
+                                <Dropdown
+                                    trigger={['click']}
+                                    overlay={
+                                        <Menu>
+                                            {toReturn.map((action) => (
+                                                <Menu.Item
+                                                    key={action.key}
+                                                    icon={action.icon}
+                                                    onClick={action.onClick}
+                                                >
+                                                    {action.title}
+                                                </Menu.Item>
+                                            ))}
+                                        </Menu>
+                                    }
+                                >
+                                    <Typography.Link
+                                        key={'edit-borrow-table-actions'}
+                                    >
+                                        <Row gutter={[4, 6]} wrap={false}>
+                                            <Col>More</Col>
+                                            <Col>
+                                                <CaretDownFilled />
+                                            </Col>
+                                        </Row>
+                                    </Typography.Link>
+                                </Dropdown>,
+                            ]
                         },
                     },
                 ]}

@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { BorrowFirebaseImplementation } from '../../../data/repositories/borrow/borrow.firebase'
-import { Borrow } from '../../../domain/entities/Borrow'
+import { Borrow, BorrowerPayment } from '../../../domain/entities/Borrow'
 import { BorrowService } from '../../../domain/usecases/borrow.usecase'
 
 export const borrow = createAsyncThunk(
@@ -42,5 +42,26 @@ export const deleteBorrower = createAsyncThunk(
         const repo = new BorrowFirebaseImplementation()
         const service = new BorrowService(repo)
         return await service.deleteBorrower(payload)
+    }
+)
+
+export const payBorrower = async (payload: BorrowerPayment) => {
+    const repo = new BorrowFirebaseImplementation()
+    const service = new BorrowService(repo)
+    return await service.payBorrower(payload)
+}
+
+export const getPayments = async (id: string) => {
+    const repo = new BorrowFirebaseImplementation()
+    const service = new BorrowService(repo)
+    return await service.getPayments(id)
+}
+
+export const deleteBorrowerPayment = createAsyncThunk(
+    'borrow/deleteBorrowerPayment',
+    async (payload: { borrowerId: string; payment: BorrowerPayment }) => {
+        const repo = new BorrowFirebaseImplementation()
+        const service = new BorrowService(repo)
+        return await service.deleteBorrowerPayment(payload)
     }
 )

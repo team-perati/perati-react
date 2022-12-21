@@ -121,7 +121,7 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
     {
         title: 'Balance',
         dataIndex: 'remainingBalance',
-        width: 150,
+        width: 120,
 
         sorter: {
             compare: (a: any, b: any) =>
@@ -300,7 +300,7 @@ export const loanPayments: ProColumns<any>[] = [
         },
     },
     {
-        title: 'Payment',
+        title: 'Amount',
         dataIndex: 'amountPaid',
         defaultSortOrder: 'ascend',
         renderText: (

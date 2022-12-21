@@ -21,6 +21,8 @@ import OnboardTeam from './pages/My/OnboardTeam'
 import LoansContainer from './pages/Reports/Loans/LoansContainer'
 import MembersReceivableContainer from './pages/Reports/MembersReceivableReport/MembersReceivableContainer'
 import BorrowersContainer from './pages/Borrowers/BorrowersContainer'
+import PaymentContainer from './pages/Borrowers/Payments/BorrowerPaymentContainer'
+import ForgotPage from './pages/ForgotPasword/ForgotPage'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -44,6 +46,10 @@ const RouteManager = () => {
                 {
                     path: 'team/:userId/onboard',
                     element: <OnboardTeam />,
+                },
+                {
+                    path: 'forgot',
+                    element: <ForgotPage />,
                 },
                 {
                     path: 'invite/:teamId',
@@ -82,6 +88,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/borrowers',
                     element: <BorrowersContainer />,
+                },
+                {
+                    path: 'teams/:teamId/borrowers/:borrowerId/payments',
+                    element: <PaymentContainer />,
                 },
                 {
                     path: 'teams/:teamId/members',

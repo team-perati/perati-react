@@ -11,9 +11,10 @@ import {
     Button,
     Statistic,
     Typography,
-    Tooltip,
     Modal,
     Input,
+    Dropdown,
+    Menu,
 } from 'antd'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
@@ -243,46 +244,69 @@ const SharesContainer = () => {
                 columns={[
                     ...shareColumns,
                     {
-                        title: 'Actions',
+                        title: '',
                         key: 'option',
                         valueType: 'option',
                         hideInTable: currentTeamPermission.role === 'viewer',
+                        align: 'center',
                         render: (_, row, idx) => {
-                            return [
-                                <Tooltip
-                                    title={'Update share'}
-                                    key={'edit-share-payment'}
-                                    placement={'topLeft'}
-                                >
-                                    <Button
-                                        type="link"
-                                        style={{ padding: 0, margin: 0 }}
-                                        onClick={() => handleEditShare(row)}
-                                    >
-                                        <EditOutlined />
-                                    </Button>
-                                </Tooltip>,
-                                <Tooltip
-                                    title={'Delete share'}
-                                    key={'del-share'}
-                                    placement={'topLeft'}
-                                >
-                                    <DeleteOutlined
-                                        style={{ color: 'red' }}
-                                        onClick={() => {
-                                            const title =
-                                                'Are you sure to delete this share? This cannot be undone.'
+                            const toReturn = [
+                                {
+                                    icon: (
+                                        <EditOutlined
+                                            key={'edit-share-payment'}
+                                            style={{
+                                                fontSize: 16,
+                                                color: '#1890ff',
+                                            }}
+                                            onClick={() => handleEditShare(row)}
+                                        />
+                                    ),
+                                    title: 'Update Share',
+                                    key: 'edit-share',
+                                },
+                                {
+                                    icon: (
+                                        <DeleteOutlined
+                                            key={'del-share'}
+                                            style={{ color: 'red' }}
+                                            onClick={() => {
+                                                const title =
+                                                    'Are you sure to delete this share? This cannot be undone.'
 
-                                            Modal.confirm({
-                                                centered: true,
-                                                title,
-                                                onOk: () =>
-                                                    handleDeleteShare(row),
-                                                autoFocusButton: 'cancel',
-                                            })
-                                        }}
-                                    />
-                                </Tooltip>,
+                                                Modal.confirm({
+                                                    centered: true,
+                                                    title,
+                                                    onOk: () =>
+                                                        handleDeleteShare(row),
+                                                    autoFocusButton: 'cancel',
+                                                })
+                                            }}
+                                        />
+                                    ),
+                                    title: 'Delete Share',
+                                    key: 'delete-share',
+                                },
+                            ]
+
+                            return [
+                                <Dropdown
+                                    key="action-share"
+                                    overlay={
+                                        <Menu>
+                                            {toReturn.map((action) => (
+                                                <Menu.Item
+                                                    key={action.key}
+                                                    icon={action.icon}
+                                                >
+                                                    {action.title}
+                                                </Menu.Item>
+                                            ))}
+                                        </Menu>
+                                    }
+                                >
+                                    <Button type="link">Action</Button>
+                                </Dropdown>,
                             ]
                         },
                     },

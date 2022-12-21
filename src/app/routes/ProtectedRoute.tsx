@@ -273,72 +273,76 @@ function ProtectedRoute() {
                 height: '100vh',
             }}
         >
-            <Modal
-                width={700}
-                open={welcomeOnboarding}
-                onCancel={handleWelcomeCancel}
-                centered
-                footer={null}
-                closeIcon={
-                    <CloseOutlined
-                        style={{
-                            color: '#007BFF',
-                            fontWeight: 'bold',
-                            fontSize: 18,
-                        }}
-                    />
-                }
-            >
-                <div
-                    style={{
-                        textAlign: 'center',
-                        padding: xs ? '45px 0 12px' : '45px 0 12px',
-                    }}
+            {welcomeOnboarding && (
+                <Modal
+                    width={700}
+                    open
+                    onCancel={handleWelcomeCancel}
+                    centered
+                    footer={null}
+                    closeIcon={
+                        <CloseOutlined
+                            style={{
+                                color: '#007BFF',
+                                fontWeight: 'bold',
+                                fontSize: 18,
+                            }}
+                        />
+                    }
                 >
-                    <Typography.Title>Welcome</Typography.Title>
-                    <Typography.Paragraph
+                    <div
                         style={{
-                            fontSize: 'larger',
+                            textAlign: 'center',
+                            padding: xs ? '45px 0 12px' : '45px 0 12px',
                         }}
                     >
-                        {`We'd love to show you around. It'll be fast, promise. You'll see where useful features are, explore our guide or jump right into your dashboard.`}
-                    </Typography.Paragraph>
-                    <br />
+                        <Typography.Title>Welcome</Typography.Title>
+                        <Typography.Paragraph
+                            style={{
+                                fontSize: 'larger',
+                            }}
+                        >
+                            {`We'd love to show you around. It'll be fast, promise. You'll see where useful features are, explore our guide or jump right into your dashboard.`}
+                        </Typography.Paragraph>
+                        <br />
 
-                    <Button
-                        size="large"
-                        shape={'round'}
-                        style={{
-                            marginBottom: 14,
-                            backgroundColor: styles.primary,
-                            color: '#fff',
-                        }}
-                        onClick={handleStartOnboarding}
-                    >
-                        Let&apos;s get started
-                    </Button>
-                    <br />
-                    <Button type="link" onClick={handleCloseWelcomeMessage}>
-                        I don&apos;t need help
-                    </Button>
-                </div>
-            </Modal>
+                        <Button
+                            size="large"
+                            shape={'round'}
+                            style={{
+                                marginBottom: 14,
+                                backgroundColor: styles.primary,
+                                color: '#fff',
+                            }}
+                            onClick={handleStartOnboarding}
+                        >
+                            Let&apos;s get started
+                        </Button>
+                        <br />
+                        <Button type="link" onClick={handleCloseWelcomeMessage}>
+                            I don&apos;t need help
+                        </Button>
+                    </div>
+                </Modal>
+            )}
             {/* <Hints hints={hints} enabled={startOnboarding} /> */}
-            <Steps
-                steps={steps}
-                initialStep={0}
-                enabled={startOnboarding}
-                onExit={handleExitOnboarding}
-                onComplete={handleCloseWelcomeMessage}
-                onChange={handleChangeStep}
-                options={{
-                    showStepNumbers: true,
-                    keyboardNavigation: true,
-                    showBullets: false,
-                    buttonClass: 'ant-btn',
-                    stepNumbersOfLabel: '/',
-                }}
-            />
+            {startOnboarding && (
+                <Steps
+                    steps={steps}
+                    initialStep={0}
+                    enabled
+                    onExit={handleExitOnboarding}
+                    onComplete={handleCloseWelcomeMessage}
+                    onChange={handleChangeStep}
+                    options={{
+                        showStepNumbers: true,
+                        keyboardNavigation: true,
+                        showBullets: false,
+                        buttonClass: 'ant-btn',
+                        stepNumbersOfLabel: '/',
+                    }}
+                />
+            )}
             <ProLayout
                 id={'protectedRouteLayout'}
                 // pathname={location.pathname}

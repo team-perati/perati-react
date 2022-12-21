@@ -92,36 +92,11 @@ function LoanPaymentTable({
                                 row.modifiedBy === 'automated'
                             )
                                 return null
-                            //     return [
-                            //         <Tooltip
-                            //             title={'Delete loan payment'}
-                            //             key={'pay-loan'}
-                            //             placement={'topLeft'}
-                            //         >
-                            //             <DeleteOutlined
-                            //                 style={{ color: 'red' }}
-                            //                 onClick={() => {
-                            //                     const title =
-                            //                         'Are you sure to delete this payment?'
-                            //
-                            //                     Modal.confirm({
-                            //                         centered: true,
-                            //                         title,
-                            //                         onOk: () =>
-                            //                             handleDeleteLoanPayment(
-                            //                                 row
-                            //                             ),
-                            //                         autoFocusButton: 'cancel',
-                            //                     })
-                            //                 }}
-                            //             />
-                            //         </Tooltip>,
-                            //     ]
-                            // }
+
                             return [
                                 <Tooltip
                                     title={'Update loan payment'}
-                                    key={'edit-loan-payment'}
+                                    key={'edit-loan-payment1'}
                                     placement={'topLeft'}
                                 >
                                     <Button
