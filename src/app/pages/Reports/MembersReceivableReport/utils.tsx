@@ -62,30 +62,30 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
     //         )
     //     },
     // },
-    // {
-    //     title: 'Weighted Contribution',
-    //     dataIndex: 'weightedContributions',
-    //     search: false,
-    //     sorter: (a: any, b: any) =>
-    //         a.weightedContributions - b.weightedContributions,
-    //     hideInSearch: true,
-    //     order: 5,
-    //     renderText: (
-    //         text: any
-    //         // record: MemberReceivable,
-    //         // index: number,
-    //         // action: ProCoreActionType
-    //     ) => {
-    //         return (
-    //             <Statistic
-    //                 value={text}
-    //                 prefix={<Typography.Text>₱</Typography.Text>}
-    //                 prefixCls={'₱'}
-    //                 precision={2}
-    //             />
-    //         )
-    //     },
-    // },
+    {
+        title: 'Weighted Contribution',
+        dataIndex: 'weightedContributions',
+        search: false,
+        sorter: (a: any, b: any) =>
+            a.weightedContributions - b.weightedContributions,
+        hideInSearch: true,
+        order: 5,
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
     {
         title: 'Percentage',
         key: 'percentage',

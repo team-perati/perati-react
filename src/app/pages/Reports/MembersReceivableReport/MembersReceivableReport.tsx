@@ -206,40 +206,22 @@ function MemberReceivableReport() {
             if (!member.weightedMemberShare[currentYear]) {
                 return
             }
-            const annualWeightedAverage = parseFloat(
-                member.weightedMemberShare[currentYear]['Annual'].toFixed(2)
-            )
-            const annualContribution = parseFloat(
-                member.memberShare[currentYear]['Annual'].toFixed(2)
-            )
+            const annualWeightedAverage =
+                member.weightedMemberShare[currentYear]['Annual']
+            const annualContribution = member.memberShare[currentYear]['Annual']
             let percentage =
                 annualWeightedAverage / annualData.totalWeightedShares || 0
-            percentage = parseFloat(percentage.toFixed(2))
-            const dividendByWeightedShare = parseFloat(
-                Math.round(percentage * annualData.totalIncome).toFixed(2)
-            )
-            const gross = parseFloat(
-                Math.round(
-                    annualContribution + dividendByWeightedShare
-                ).toFixed(2)
-            )
+            const dividendByWeightedShare = percentage * annualData.totalIncome
+            const gross = annualContribution + dividendByWeightedShare
             let totalDeductions = 0
 
             if (deductionFormula === 'equal') {
-                totalDeductions = parseFloat(
-                    Math.round(
-                        annualData.totalExpenses / members.length
-                    ).toFixed(2)
-                )
+                totalDeductions = annualData.totalExpenses / members.length
             }
             if (deductionFormula === 'percentage') {
-                totalDeductions = parseFloat(
-                    Math.round(percentage * annualData.totalExpenses).toFixed(2)
-                )
+                totalDeductions = percentage * annualData.totalExpenses
             }
-            const net = parseFloat(
-                Math.round(gross - totalDeductions).toFixed(2)
-            )
+            const net = gross - totalDeductions
             memberPayable.push({
                 id: member.id,
                 name: member.displayName as string,

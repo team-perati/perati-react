@@ -2,11 +2,7 @@ import './index.css'
 import { useEffect, useState } from 'react'
 import { CSVLink } from 'react-csv'
 import { Button, Col, Grid, Input, Row } from 'antd'
-import {
-    FileExcelOutlined,
-    PlusOutlined,
-    SearchOutlined,
-} from '@ant-design/icons'
+import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 import { Member } from '../../../../domain/entities/Member'
 import moment from 'moment'
@@ -107,7 +103,6 @@ const MembersReceivableTable = ({
     currentMonth: string
     shareDividendFrequency: DividendFrequency
 }) => {
-    const { xs } = Grid.useBreakpoint()
     const [filteredMembers, setFilteredMembers] = useState<any>([])
     const [toSearch, setToSearch] = useState('')
     const handleSearch = (e: string) => {
