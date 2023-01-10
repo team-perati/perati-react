@@ -365,53 +365,53 @@ export const loanPayments: ProColumns<any>[] = [
             )
         },
     },
-    // {
-    //     title: 'Beginning Balance',
-    //     dataIndex: 'beginningBalance',
-    //     align: 'right',
-    //     sorter: {
-    //         compare: (a: any, b: any) =>
-    //             b.beginningBalance - a.beginningBalance,
-    //     },
-    //     renderText: (
-    //         text: any
-    //         // record: MemberReceivable,
-    //         // index: number,
-    //         // action: ProCoreActionType
-    //     ) => {
-    //         return (
-    //             <Statistic
-    //                 value={text}
-    //                 prefix={<Typography.Text>₱</Typography.Text>}
-    //                 prefixCls={'₱'}
-    //                 precision={2}
-    //             />
-    //         )
-    //     },
-    // },
-    //
-    // {
-    //     title: 'Ending Balance',
-    //     dataIndex: 'endingBalance',
-    //     align: 'right',
-    //     sorter: {
-    //         compare: (a: any, b: any) => b.endingBalance - a.endingBalance,
-    //     },
-    //     renderText: (
-    //         text: any
-    //         // index: number,
-    //         // action: ProCoreActionType
-    //     ) => {
-    //         return (
-    //             <Statistic
-    //                 value={text}
-    //                 prefix={<Typography.Text>₱</Typography.Text>}
-    //                 prefixCls={'₱'}
-    //                 precision={2}
-    //             />
-    //         )
-    //     },
-    // },
+    {
+        title: 'Beginning Balance',
+        dataIndex: 'beginningBalance',
+        align: 'right',
+        sorter: {
+            compare: (a: any, b: any) =>
+                b.beginningBalance - a.beginningBalance,
+        },
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
+
+    {
+        title: 'Ending Balance',
+        dataIndex: 'endingBalance',
+        align: 'right',
+        sorter: {
+            compare: (a: any, b: any) => b.endingBalance - a.endingBalance,
+        },
+        renderText: (
+            text: any
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
 ]
 
 export const calculateAmortization = (

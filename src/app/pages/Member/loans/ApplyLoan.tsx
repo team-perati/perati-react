@@ -32,6 +32,7 @@ import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
 import { calculateDaysElapsed, calculateMonthlyPayment } from './loanHelper'
 import { SolutionOutlined } from '@ant-design/icons'
 
+// number of weeks after previous payment
 const AddLoan = () => {
     const [previewAmortization, setPreviewAmortization] = useState<{
         show: boolean
