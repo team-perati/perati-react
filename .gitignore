@@ -8,6 +8,7 @@
 # testing
 /coverage
 /functions/node_modules
+/functions/token
 
 # production
 /build
