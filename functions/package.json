@@ -1,0 +1,13 @@
+{
+    "name": "functions",
+    "version": "1.0.0",
+    "main": "index.ts",
+    "license": "MIT",
+    "dependencies": {
+        "firebase-admin": "^11.5.0"
+    },
+    "scripts": {
+        "start": "npx ts-node-esm index.ts",
+        "test": "npx ts-node-esm test.ts"
+    }
+}

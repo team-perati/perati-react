@@ -179,7 +179,7 @@ const AddLoan = () => {
             totalPrincipalPaid: 0,
             remainingBalance: datum.amount,
             due: moment.unix(creationDate).add(1, 'month').unix(),
-            pendingInterest: withInitialLoanPayment ? interestToPay : 0,
+            pendingInterest: 0,
             loanPenalty: datum.loanPenalty,
             partnerCode: currentUser.activeTeam,
             isRemoved: false,

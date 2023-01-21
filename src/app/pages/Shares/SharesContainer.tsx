@@ -90,6 +90,7 @@ const SharesContainer = () => {
         show: false,
     })
     const [toSearch, setToSearch] = useState('')
+    const [loading, setLoading] = useState(false)
 
     // const [activeFilter, setActiveFilter] = useState('all')
     const {
@@ -144,7 +145,9 @@ const SharesContainer = () => {
         })
     }
     const handleDeleteShare = async (row: Share) => {
+        setLoading(true)
         await dispatch(deleteShare(row))
+        setLoading(false)
     }
 
     useEffect(() => {
@@ -176,6 +179,7 @@ const SharesContainer = () => {
             timeout && clearTimeout(timeout)
         }
     }, [shares, toSearch])
+    console.log(shareData, loading)
     return (
         <div className="page-layout">
             {shareData.show && (
@@ -259,33 +263,35 @@ const SharesContainer = () => {
                                                 fontSize: 16,
                                                 color: '#1890ff',
                                             }}
-                                            onClick={() => handleEditShare(row)}
                                         />
                                     ),
                                     title: 'Update Share',
                                     key: 'edit-share',
+                                    onClick: () => handleEditShare(row),
                                 },
                                 {
                                     icon: (
                                         <DeleteOutlined
                                             key={'del-share'}
                                             style={{ color: 'red' }}
-                                            onClick={() => {
-                                                const title =
-                                                    'Are you sure to delete this share? This cannot be undone.'
-
-                                                Modal.confirm({
-                                                    centered: true,
-                                                    title,
-                                                    onOk: () =>
-                                                        handleDeleteShare(row),
-                                                    autoFocusButton: 'cancel',
-                                                })
-                                            }}
                                         />
                                     ),
                                     title: 'Delete Share',
                                     key: 'delete-share',
+                                    onClick: () => {
+                                        const title =
+                                            'Are you sure to delete this share? This cannot be undone.'
+
+                                        Modal.confirm({
+                                            centered: true,
+                                            title,
+                                            onOk: () => handleDeleteShare(row),
+                                            autoFocusButton: 'cancel',
+                                            okButtonProps: {
+                                                loading,
+                                            },
+                                        })
+                                    },
                                 },
                             ]
 
@@ -298,6 +304,7 @@ const SharesContainer = () => {
                                                 <Menu.Item
                                                     key={action.key}
                                                     icon={action.icon}
+                                                    onClick={action.onClick}
                                                 >
                                                     {action.title}
                                                 </Menu.Item>
