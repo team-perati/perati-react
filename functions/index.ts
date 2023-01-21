@@ -9,18 +9,20 @@ export const db = admin.firestore(app)
 db.settings({ ignoreUndefinedProperties: true })
 
 const main = async () => {
-    const ref = db
-        .collection('loans')
-        .where('isRemoved', '==', false)
-        .where('partnerCode', '==', 'paluwagan')
-    const docSnaps = await ref.get()
-    let total = 0
-    docSnaps.docs.forEach((docSnap) => {
-        const data = docSnap.data()
-        console.log(data)
-        total += data.amount
-    })
-    console.log(total)
+    // const ref = db
+    //     .collection('loans')
+    //     .where('title', '==', 'Steven Ebarle')
+    //     .where('loanPenalty', '==', true)
+    //     .where('isRemoved', '==', false)
+    //     .where('partnerCode', '==', 'paluwagan')
+    // const docSnaps = await ref.get()
+    // let total = 0
+    // docSnaps.docs.forEach(async (docSnap) => {
+    // const data = docSnap.data()
+    // total += data.totalInterestPaid
+    // console.log(docSnap.id)
+    // })
+    // console.log(total)
 }
 
 main()

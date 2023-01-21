@@ -179,7 +179,7 @@ const SharesContainer = () => {
             timeout && clearTimeout(timeout)
         }
     }, [shares, toSearch])
-    console.log(shareData, loading)
+
     return (
         <div className="page-layout">
             {shareData.show && (
