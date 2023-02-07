@@ -36,6 +36,7 @@ import Table from '../../../../components/Table'
 // import { getSystemConfig } from '../../../../redux/system.slice'
 import SelectMember from './SelectMember'
 import { TeamMember } from '../../../../../domain/entities/Team'
+import { calculateDaysElapsed } from '../../../Member/loans/loanHelper'
 
 interface LoanTableProps {
     dataSource: Loan[]
@@ -339,6 +340,20 @@ LoanTableProps) => {
                     pageSize: 25,
                 }}
                 dataSource={filteredMembers}
+                onRow={(data) => {
+                    return {
+                        ...data,
+                        style: {
+                            backgroundColor:
+                                calculateDaysElapsed(data.due) > -7
+                                    ? `rgba(255, 0, 0, ${
+                                          0.33 +
+                                          calculateDaysElapsed(data.due) / 14
+                                      })`
+                                    : undefined,
+                        },
+                    }
+                }}
                 columns={[
                     ...cols,
                     {

@@ -22,7 +22,11 @@ import { useAppDispatch, useAppSelector } from '../../../../store'
 import { calculateDaysElapsed, calculateInterest } from '../loanHelper'
 // import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
-import { getLoan, payLoan } from '../../../../redux/loans/loans.slice'
+import {
+    getAllMemberLoans,
+    getLoan,
+    payLoan,
+} from '../../../../redux/loans/loans.slice'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -265,14 +269,73 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
     // }, [memberLoanData])
 
     useEffect(() => {
+        let calculating = false
         const getData = async () => {
-            const loan = await getLoan(memberLoanData.id as string)
+            let loan = await getLoan(memberLoanData.id as string)
+            const days = calculateDaysElapsed(loan.due)
+
+            let dueHistory = loan.dueHistory || {}
+            if (
+                days > 0 &&
+                !dueHistory[moment.unix(loan.due).format('MM/DD/YYYY')]
+            ) {
+                calculating = true
+                setLoading(true)
+                const rate = loan.interest / 100
+                const penalty = rate * loan.remainingBalance
+                const newPay = {
+                    endingBalance: loan.remainingBalance,
+                    beginningBalance: loan.remainingBalance,
+                    principal: 0,
+                    interest: penalty,
+                    amountPaid: 0,
+                    creation: loan.due,
+                    modified: moment().unix(),
+                    modifiedBy: 'system',
+                    paidPendingInterest: 0,
+                    due: loan.due,
+                    pendingInterest: loan.pendingInterest,
+                    currentInterest: loan.pendingInterest + penalty,
+                    loanPenalty: loan.loanPenalty,
+                    isRemoved: false,
+                }
+                const paymentPayload = {
+                    loan: {
+                        id: loan.id as string,
+                        memberId: loan.memberId,
+                        partnerCode: loan.partnerCode,
+                        creation: loan.creation,
+                    },
+                    payment: newPay,
+                }
+
+                await dispatch(payLoan(paymentPayload))
+                const updatedLoan = await getLoan(loan.id as string)
+
+                setMemberLoanData({
+                    ...memberLoanData,
+                    ...updatedLoan,
+                })
+                setLoading(false)
+
+                calculating = false
+                message.destroy()
+                dispatch(getAllMemberLoans(loan.partnerCode))
+                return
+                // await getData()
+            }
             setMemberLoanData({
                 ...memberLoanData,
                 ...loan,
             })
         }
         getData()
+        return () => {
+            if (calculating) {
+                alert('Calculating loan penalty... Dont close this tab!')
+            }
+        }
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     return (
@@ -282,7 +345,17 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
                 visible
                 autoFocusFirstInput
                 modalProps={{
-                    onCancel: handleCancel,
+                    onCancel: () => {
+                        if (loading) {
+                            message.destroy()
+                            message.info(
+                                'System is calculating penalty. Please wait!',
+                                50
+                            )
+                            return
+                        }
+                        handleCancel()
+                    },
                     okText: 'Submit',
                     centered: true,
                     okButtonProps: {
@@ -290,7 +363,9 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
                     },
                     cancelButtonProps: {
                         loading,
+                        disabled: loading,
                     },
+                    closable: loading ? false : undefined,
                 }}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') {
@@ -477,6 +552,7 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
                                     ]}
                                     width="sm"
                                     name="amount"
+                                    disabled={loading}
                                     label="Amount"
                                     placeholder="Please Enter"
                                     min={0}
@@ -530,6 +606,7 @@ function PayLoan({ data, onCancel: handleCancel, handleSuccess }: PayLoanProp) {
                                             message: 'This field is required',
                                         },
                                     ]}
+                                    disabled={loading}
                                     label={'Payment Date'}
                                     width={216}
                                     fieldProps={{

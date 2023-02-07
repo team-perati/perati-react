@@ -151,12 +151,12 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
         width: 200,
     },
     {
-        title: 'Date',
-        dataIndex: 'creation',
-        defaultSortOrder: 'ascend',
+        title: 'Due',
+        dataIndex: 'due',
+        defaultSortOrder: 'descend',
         width: 150,
         sorter: {
-            compare: (a: any, b: any) => b.creation - a.creation,
+            compare: (a: any, b: any) => b.due - a.due,
         },
         renderText: (
             text: any

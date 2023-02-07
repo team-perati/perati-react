@@ -1,5 +1,6 @@
 import admin from 'firebase-admin'
-
+import { paluwaganLoanData } from './constants'
+import { calculateDaysElapsed } from './helper'
 const app = admin.initializeApp({
     // credential: admin.credential.cert('./token.json'),
     credential: admin.credential.cert('./token.json'),
@@ -9,20 +10,14 @@ export const db = admin.firestore(app)
 db.settings({ ignoreUndefinedProperties: true })
 
 const main = async () => {
-    // const ref = db
-    //     .collection('loans')
-    //     .where('title', '==', 'Steven Ebarle')
-    //     .where('loanPenalty', '==', true)
-    //     .where('isRemoved', '==', false)
-    //     .where('partnerCode', '==', 'paluwagan')
-    // const docSnaps = await ref.get()
-    // let total = 0
-    // docSnaps.docs.forEach(async (docSnap) => {
-    // const data = docSnap.data()
-    // total += data.totalInterestPaid
-    // console.log(docSnap.id)
-    // })
-    // console.log(total)
+    const loanArray = [...paluwaganLoanData].sort((a, b) => b.due - a.due)
+    loanArray.forEach((loan) => {
+        // const resp = calculateLoanPenalty(loan)
+        const days = calculateDaysElapsed(loan.due)
+        if (days > 0) {
+            // console.log(newPay)
+        }
+    })
 }
 
 main()
