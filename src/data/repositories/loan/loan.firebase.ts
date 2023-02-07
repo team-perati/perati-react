@@ -699,6 +699,12 @@ export class LoanFirebaseImplementation
                     : newPendingInterest,
                 payments: arrayUnion(resp.id),
                 due,
+                dueHistory: {
+                    [moment.unix(due).format('MM/DD/YYYY')]: {
+                        penalty: payload.modifiedBy === 'system',
+                        interestPaid,
+                    },
+                },
             })
 
             await this.addIncomeToTeam(

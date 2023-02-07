@@ -55,6 +55,12 @@ export interface Loan extends Actions {
     loanPenalty: boolean
     partnerCode: string
     isRemoved: boolean
+    dueHistory?: {
+        [key: string]: {
+            penalty: boolean
+            interestPaid?: number
+        }
+    }
 }
 export type UpdateLoanType = Omit<Loan, 'memberId' | 'id'>
 
