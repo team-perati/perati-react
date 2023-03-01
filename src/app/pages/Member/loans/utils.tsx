@@ -211,29 +211,31 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
     //         )
     //     },
     // },
-    {
-        title: 'Interest Paid',
-        dataIndex: 'totalInterestPaid',
-        sorter: true,
+    // {
+    //     title: 'Interest Paid',
+    //     dataIndex: 'totalInterestPaid',
+    //     sorter: true,
 
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                text && (
-                    <Statistic
-                        value={text}
-                        prefix={<Typography.Text>₱</Typography.Text>}
-                        prefixCls={'₱'}
-                        precision={2}
-                    />
-                )
-            )
-        },
-    },
+    //     renderText: (
+    //         totalInterestPaid: any,
+    //         record: any,
+    //         index: any,
+    //         action: any
+    //     ) => {
+    //         console.log(record)
+
+    //         return (
+    //             totalInterestPaid && (
+    //                 <Statistic
+    //                     value={totalInterestPaid}
+    //                     prefix={<Typography.Text>₱</Typography.Text>}
+    //                     prefixCls={'₱'}
+    //                     precision={2}
+    //                 />
+    //             )
+    //         )
+    //     },
+    // },
     // {
     //     title: 'Principal Paid',
     //     dataIndex: 'totalPrincipalPaid',
