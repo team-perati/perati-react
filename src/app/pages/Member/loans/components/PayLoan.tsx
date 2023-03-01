@@ -684,6 +684,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                         )
                                                 )
                                             },
+                                            format: 'MMMM DD, YYYY',
                                         }}
                                     />
                                 )}

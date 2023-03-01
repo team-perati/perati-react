@@ -132,7 +132,7 @@ const AddLoan = () => {
         setLoading(true)
         const creationDate =
             currentUser.type !== 'staff'
-                ? moment(datum.startDate, 'DD-MM-YYYY').unix()
+                ? moment(datum.startDate, 'MMMM DD, YYYY').unix()
                 : moment().unix()
         const interestRate = datum.interest / 100
         const interestToPay = interestRate * datum.amount
@@ -173,9 +173,7 @@ const AddLoan = () => {
             title: datum.title || applyLoanData.displayName,
             totalInterestPaid: withInitialLoanPayment ? interestToPay : 0,
             totalPrincipalPaid: 0,
-            remainingBalance: withInitialLoanPayment
-                ? datum.amount
-                : datum.amount + interestToPay,
+            remainingBalance: datum.amount,
             due: moment.unix(creationDate).add(1, 'month').unix(),
             pendingInterest: 0,
             loanPenalty: datum.loanPenalty,
@@ -511,7 +509,7 @@ const AddLoan = () => {
                                     name={'startDate'}
                                     label={'Application Date'}
                                     fieldProps={{
-                                        format: 'DD-MM-YYYY',
+                                        format: 'MMMM DD, YYYY',
                                     }}
                                 />
                             )}
