@@ -102,7 +102,7 @@ function AddShare() {
             })
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam, currentYear])
+    }, [activeTeam, currentYear, showAddShare])
     // useEffect(() => {
     //     if (showAddShare) {
     //         const shares = getMemberShare(addData.id)

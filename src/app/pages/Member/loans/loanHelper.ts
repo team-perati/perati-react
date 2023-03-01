@@ -59,13 +59,15 @@ export const calculateInterest = (
     if (compound === 'continuous' && payback === 'weekly') {
         let balance = remainingBalance
         let days = daysElapsed
-        while (days > 0) {
-            const interest = balance * interestRate
-            let tempInterest = interest / 4
-            balance += tempInterest
-            interestPay += tempInterest
-            days -= 7
-        }
+        // while (days > 0) {
+        const numberOfDaysInMonth = moment.unix(due).daysInMonth()
+        const interest = balance * interestRate
+        let tempInterest = interest / numberOfDaysInMonth
+        interestPay = tempInterest * days
+        // balance += tempInterest
+        // interestPay += tempInterest
+        // days -= 7
+        // }
         // interestPay = interest
     }
     return interestPay || 0
