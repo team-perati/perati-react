@@ -163,7 +163,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         totalInterest = parseFloat(totalInterest.toFixed(2))
         const creationDate =
             currentUser.type !== 'staff'
-                ? moment(data.startDate).unix()
+                ? moment(data.startDate, 'MMMM DD, YYYY').unix()
                 : moment().unix()
         const principalPayment = principalPaid
         const endingBalance = beginningLoanBalance - principalPayment
