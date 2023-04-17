@@ -1,8 +1,9 @@
-import { LinkOutlined } from '@ant-design/icons'
-import { Col, Row, Typography } from 'antd'
+import { LinkOutlined, PlusCircleFilled } from '@ant-design/icons'
+import { Button, Col, Modal, Row, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../../store'
+import AddMember from '../../../Member/AddMember'
 
 const AddTeammateButton = () => {
     const [partnerCode, setPartnerCode] = useState('')
@@ -13,14 +14,18 @@ const AddTeammateButton = () => {
         shallowEqual
     )
 
-    // const [showModal, setShowModal] = useState(false)
+    const [showModal, setShowModal] = useState(false)
 
-    // const handleShowModal = () => {
-    //     setShowModal(true)
-    // }
-    // const handleCloseModal = () => {
-    //     setShowModal(false)
-    // }
+    const handleShowModal = () => {
+        setShowModal(true)
+    }
+    const handleCloseModal = () => {
+        setShowModal(false)
+    }
+
+    const handleAddMemberFinish = () => {
+        handleCloseModal()
+    }
     useEffect(() => {
         if (!user || !user.activeTeam) return
         setPartnerCode(user.activeTeam)
@@ -60,6 +65,26 @@ const AddTeammateButton = () => {
                     </Typography.Text>
                 </Col>
             </Row>
+            <br />
+            <Row>
+                <Col span={24}>
+                    <Button
+                        block
+                        icon={<PlusCircleFilled />}
+                        onClick={handleShowModal}
+                    >
+                        Add Member
+                    </Button>
+                </Col>
+            </Row>
+            <Modal
+                footer={false}
+                open={showModal}
+                onCancel={handleCloseModal}
+                bodyStyle={{ padding: 0 }}
+            >
+                <AddMember isModal onFinish={handleAddMemberFinish} />
+            </Modal>
         </div>
     )
 }

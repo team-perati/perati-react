@@ -57,6 +57,7 @@ function AddShare() {
             partnerCode: activeTeam,
             isRemoved: false,
             memberUid: member?.memberId as string,
+            displayName: member?.displayName,
         }
         await dispatch(addShare(payload))
         message.success(`Share of successfully added`)

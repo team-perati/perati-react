@@ -141,12 +141,19 @@ export class TeamFirebaseImplementation implements TeamRepository {
     async addTeamMember(
         payload: TeamMember,
         partnerCode: string
-    ): Promise<boolean> {
+    ): Promise<boolean | string> {
         payload = firebaseAdd(payload)
-        await addDoc(
+        const ref = await addDoc(
             collection(db, TEAM_REPOSITORY, partnerCode, 'members'),
             payload
         )
+        if (!payload.memberId) {
+            await updateDoc(ref, {
+                memberId: ref.id,
+                id: ref.id,
+            })
+            return ref.id
+        }
         return true
     }
     async removeTeamMember(
