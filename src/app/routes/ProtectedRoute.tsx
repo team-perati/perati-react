@@ -14,12 +14,7 @@ import {
     RightOutlined,
     UserOutlined,
 } from '@ant-design/icons'
-import {
-    isLoggedIn,
-    logout,
-    setAuthState,
-    updateUser,
-} from '../redux/auth/auth.slice'
+import { logout, updateUser } from '../redux/auth/auth.slice'
 import {
     Avatar,
     Button,
@@ -207,23 +202,23 @@ function ProtectedRoute() {
     useEffect(() => {
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
-        dispatch(
-            isLoggedIn(async (callback) => {
-                if (!callback) {
-                    handleLogout()
-                    return
-                }
-                await dispatch(
-                    setAuthState({
-                        user: callback,
-                        isLoggedIn: true,
-                    })
-                )
-                // navigate(`/teams/${callback.activeTeam}`, {
-                //     replace: true,
-                // })
-            })
-        )
+        // dispatch(
+        //     isLoggedIn(async (callback) => {
+        //         if (!callback) {
+        //             handleLogout()
+        //             return
+        //         }
+        //         await dispatch(
+        //             setAuthState({
+        //                 user: callback,
+        //                 isLoggedIn: true,
+        //             })
+        //         )
+        //         // navigate(`/teams/${callback.activeTeam}`, {
+        //         //     replace: true,
+        //         // })
+        //     })
+        // )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

@@ -30,6 +30,7 @@ const PublicRoute = () => {
                         isLoggedIn: true,
                     })
                 )
+                if (!callback.activeTeam) return
                 navigate(`/teams/${callback.activeTeam}`, {
                     replace: true,
                 })
