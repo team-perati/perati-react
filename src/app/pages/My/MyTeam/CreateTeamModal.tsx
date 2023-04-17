@@ -100,7 +100,13 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                 replace: true,
             }
         )
-        closeTeamModal(true)
+        dispatch(
+            updateTeamState({
+                showCreateModal: false,
+            })
+        )
+        setName('')
+        setLoading(false)
     }
     useEffect(() => {
         if (name && name.length >= 3) setIsValid(true)

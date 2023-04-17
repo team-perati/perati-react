@@ -118,6 +118,11 @@ const RouteManager = () => {
                     path: 'teams/:teamId',
                     element: <MyTeam />,
                 },
+
+                {
+                    path: '*',
+                    element: <OnboardTeam />,
+                },
             ],
         },
     ])
