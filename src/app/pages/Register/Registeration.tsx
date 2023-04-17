@@ -105,7 +105,7 @@ function UserRegister() {
             return
         }
         if (resp.user) {
-            navigate(`/login`)
+            navigate(`/team/${resp.user.id}/onboard`)
         }
         form.resetFields()
         // navigate('members')
