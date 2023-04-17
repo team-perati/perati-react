@@ -9,7 +9,10 @@ export interface TeamRepository {
         partnerCode: string
         memberId: string
     }) => Promise<TeamMember | undefined>
-    addTeamMember(payload: TeamMember, partnerCode: string): Promise<boolean>
+    addTeamMember(
+        payload: TeamMember,
+        partnerCode: string
+    ): Promise<boolean | string>
     removeTeamMember(memberId: string, partnerCode: string): Promise<boolean>
     updateTeamMember(
         payload: Partial<TeamMember> & {

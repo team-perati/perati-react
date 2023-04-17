@@ -1,7 +1,7 @@
-import { ProForm, ProFormText } from '@ant-design/pro-components'
+import { ProForm, ProFormSelect, ProFormText } from '@ant-design/pro-components'
 import { useState } from 'react'
 import { Button, Card, message } from 'antd'
-import { useAppSelector } from '../../store'
+import { useAppDispatch, useAppSelector } from '../../store'
 import { capitalize, randomId } from '../utils'
 import { Member } from '../../../domain/entities/Member'
 import { memberStateInitialValues } from './UpdateMember'
@@ -9,6 +9,7 @@ import moment from 'moment'
 import { shallowEqual } from 'react-redux'
 import { addTeamMember } from '../../redux/team/team.action'
 import { TeamMember } from '../../../domain/entities/Team'
+import { updateTeamState } from '../../redux/team/team.slice'
 
 function AddMember({
     isModal,
@@ -17,18 +18,21 @@ function AddMember({
     isModal?: boolean
     onFinish?: () => void
 }) {
-    const { styles, email, activeTeam } = useAppSelector(
+    const { styles, email, activeTeam, currentTeamMembers } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
+            currentTeamMembers: state.team.currentTeamMembers,
         }),
         shallowEqual
     )
-
-    const [emailRequired, setEmailRequired] = useState(false)
+    const dispatch = useAppDispatch()
+    const [emailRequired, setEmailRequired] = useState(true)
+    const [loading, setLoading] = useState(false)
     const [form] = ProForm.useForm()
     const handleFinish = async (values: any) => {
+        setLoading(true)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { sendEmail, ...rest } = values
         const payload: TeamMember = {
@@ -46,8 +50,19 @@ function AddMember({
             isRemoved: false,
             memberId: undefined,
         }
-        await addTeamMember(payload, activeTeam)
+        const res = await addTeamMember(payload, activeTeam)
         message.success('successfully added member')
+        setLoading(false)
+        form.resetFields()
+        if (typeof res === 'string') {
+            payload.memberId = res
+            payload.id = res
+        }
+        dispatch(
+            updateTeamState({
+                currentTeamMembers: [...currentTeamMembers, payload],
+            })
+        )
         onFinish && onFinish()
     }
 
@@ -124,7 +139,33 @@ function AddMember({
                         name="email"
                         width={'md'}
                     />
-
+                    <ProFormSelect
+                        style={{
+                            width: 250,
+                        }}
+                        rules={[
+                            {
+                                required: true,
+                                message: 'Missing role',
+                            },
+                        ]}
+                        options={[
+                            {
+                                label: 'Owner',
+                                value: 'owner',
+                            },
+                            {
+                                label: 'Editor',
+                                value: 'editor',
+                            },
+                            {
+                                label: 'Viewer',
+                                value: 'viewer',
+                            },
+                        ]}
+                        name="role"
+                        label={'Role'}
+                    />
                     {/* <ProFormText
                         label={'Phone Number'}
                         name="phoneNumber"
@@ -149,7 +190,7 @@ function AddMember({
                     <Button
                         htmlType="submit"
                         size="large"
-                        // loading={isLoading}
+                        loading={loading}
                         // disabled={password.length > 1 && email.length > 1 ? false : true}
                         style={{
                             fontWeight: 'bold',
