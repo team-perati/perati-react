@@ -189,28 +189,28 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
             )
         },
     },
-    // {
-    //     title: 'Interest Rate',
-    //     dataIndex: 'interest',
-    //     sorter: {
-    //         compare: (a: any, b: any) => b.interest - a.interest,
-    //     },
+    {
+        title: 'Interest Rate',
+        dataIndex: 'interest',
+        sorter: {
+            compare: (a: any, b: any) => b.interest - a.interest,
+        },
 
-    //     renderText: (
-    //         text: any
-    //         // record: MemberReceivable,
-    //         // index: number,
-    //         // action: ProCoreActionType
-    //     ) => {
-    //         return (
-    //             <Statistic
-    //                 value={text}
-    //                 suffix={<Typography.Text>%</Typography.Text>}
-    //                 prefixCls={'₱'}
-    //             />
-    //         )
-    //     },
-    // },
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    suffix={<Typography.Text>%</Typography.Text>}
+                    prefixCls={'₱'}
+                />
+            )
+        },
+    },
     // {
     //     title: 'Interest Paid',
     //     dataIndex: 'totalInterestPaid',
@@ -328,21 +328,12 @@ export const loanPayments: ProColumns<any>[] = [
                     value={text}
                     prefix={
                         <Typography.Text
-                            type={
-                                record.modifiedBy === 'system'
-                                    ? 'danger'
-                                    : undefined
-                            }
                         >
                             ₱
                         </Typography.Text>
                     }
                     prefixCls={'₱'}
                     precision={2}
-                    style={{
-                        color:
-                            record.modifiedBy === 'system' ? 'red' : undefined,
-                    }}
                 />
             )
         },

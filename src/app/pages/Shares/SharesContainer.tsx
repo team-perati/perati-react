@@ -1,10 +1,11 @@
+import { Loan } from '@/domain/entities/Loan'
 import {
     PlusOutlined,
     DeleteOutlined,
     EditOutlined,
     SearchOutlined,
 } from '@ant-design/icons'
-import { ProColumns } from '@ant-design/pro-components'
+import { ProCard, ProColumns } from '@ant-design/pro-components'
 import {
     Row,
     Col,
@@ -15,6 +16,8 @@ import {
     Input,
     Dropdown,
     Menu,
+    Tooltip,
+    Grid,
 } from 'antd'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
@@ -30,9 +33,10 @@ import { useAppDispatch, useAppSelector } from '../../store'
 import AddShare from '../Member/Shares/AddShare'
 import UpdateShare from '../Member/Shares/UpdateShare'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
+import { MemberReceivableReportSummary } from '../Reports/MembersReceivableReport/MembersReceivableReport'
 const shareColumns: ProColumns<Share>[] = [
     {
-        title: 'Date',
+        title: 'Date Joined',
         dataIndex: 'creation',
         defaultSortOrder: 'ascend',
         sorter: {
@@ -61,7 +65,7 @@ const shareColumns: ProColumns<Share>[] = [
         },
     },
     {
-        title: 'Amount',
+        title: 'Share Amount',
         dataIndex: 'amount',
         sorter: {
             compare: (a: any, b: any) => b.amount - a.amount,
@@ -85,20 +89,14 @@ const shareColumns: ProColumns<Share>[] = [
 ]
 
 const SharesContainer = () => {
-    const dispatch = useAppDispatch()
-    const [shareData, setShareData] = useState<any>({
-        show: false,
-    })
-    const [toSearch, setToSearch] = useState('')
-    const [loading, setLoading] = useState(false)
-
-    // const [activeFilter, setActiveFilter] = useState('all')
+    
     const {
         shares,
         styles,
-        // currentYear,
+        currentYear,
         currentTeamPermission,
         activeTeam,
+        systemData,
         members,
     } = useAppSelector(
         (state) => ({
@@ -107,10 +105,114 @@ const SharesContainer = () => {
             members: state.team.currentTeamMembers,
             styles: state.styles,
             currentTeamPermission: state.team.currentTeamPermission,
-            // currentYear: state.systemConfig.currentYear,
+            currentYear: state.systemConfig.currentYear,
+            systemData: state.team.selectedTeamData,
         }),
         shallowEqual
     )
+    const [interestPaidPerUser, setInterestPaidPerUser] = useState(0)
+    const [loanAmount, setLoanAmount] = useState(0)
+    const [currentData, setCurrentData] =
+        useState<MemberReceivableReportSummary>({
+            totalShares: 0,
+            totalIncome: 0,
+            totalExpenses: 0,
+            totalRemainingBalance: 0,
+            totalUnpaidInterest: 0,
+            totalWeightedShares: 0,
+            totalPrincipalPaid: 0,
+            overallLoan: 0,
+        })
+    const [cashInHand, setCashInHand] = useState(0)
+    const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
+    const { xs } = Grid.useBreakpoint()
+
+    const dispatch = useAppDispatch()
+
+
+    useEffect(() => {
+        const sysData = systemData
+        const annualData: MemberReceivableReportSummary = {
+            totalExpenses: 0,
+            totalShares: 0,
+            totalIncome: 0,
+            totalRemainingBalance: 0,
+            totalUnpaidInterest: 0,
+            totalWeightedShares: 0,
+            totalPrincipalPaid: 0,
+            overallLoan: 0,
+        }
+        if (
+            sysData.memberShares[currentYear] &&
+            sysData.memberShares[currentYear]['Annual']
+        ) {
+            annualData.totalShares = sysData.memberShares[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallIncome[currentYear] &&
+            sysData.overallIncome[currentYear]['Annual']
+        ) {
+            annualData.totalIncome =
+                sysData.overallIncome[currentYear]['Annual']
+        }
+
+        if (
+            sysData.remainingBalance[currentYear] &&
+            sysData.remainingBalance[currentYear]['Annual']
+        ) {
+            annualData.totalRemainingBalance =
+                sysData.remainingBalance[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallUnpaidInterest[currentYear] &&
+            sysData.overallUnpaidInterest[currentYear]['Annual']
+        ) {
+            annualData.totalUnpaidInterest =
+                sysData.overallUnpaidInterest[currentYear]['Annual']
+        }
+
+        if (
+            sysData.weightedMemberShares[currentYear] &&
+            sysData.weightedMemberShares[currentYear]['Annual']
+        ) {
+            annualData.totalWeightedShares =
+                sysData.weightedMemberShares[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallPrincipal[currentYear] &&
+            sysData.overallPrincipal[currentYear]['Annual']
+        ) {
+            annualData.totalPrincipalPaid =
+                sysData.overallPrincipal[currentYear]['Annual']
+        }
+
+        if (
+            sysData.overallLoan[currentYear] &&
+            sysData.overallLoan[currentYear]['Annual']
+        ) {
+            annualData.overallLoan = sysData.overallLoan[currentYear]['Annual']
+        }
+
+        setInterestPaidPerUser(annualData.totalIncome)
+        setLoanAmount(annualData.overallLoan)
+        setCashInHand(
+            annualData.totalIncome +
+                annualData.totalShares -
+                annualData.totalRemainingBalance -
+                annualData.totalUnpaidInterest
+        )
+        setCurrentData(annualData)
+    }, [systemData, currentYear])
+    const [shareData, setShareData] = useState<any>({
+        show: false,
+    })
+    const [toSearch, setToSearch] = useState('')
+    const [loading, setLoading] = useState(false)
+
+    // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredShares, setFilteredShares] = useState<any>(shares)
 
     const handleSearch = (e: string) => {
@@ -186,7 +288,168 @@ const SharesContainer = () => {
                 <UpdateShare data={shareData} onClose={handleCloseEditShare} />
             )}
             <AddShare />
-            <YearSelection />
+            
+            <Row
+                className="divider-section"
+                justify={xs ? 'start' : 'space-evenly'}
+            >
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                            backgroundColor: 'transparent',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Tooltip
+                            placement={'rightTop'}
+                            title={
+                                <table cellPadding={'5px 10px'}>
+                                    <tbody>
+                                        <tr>
+                                            <td>income</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalIncome.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                    precision={2}
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>contributions</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalShares.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>remaining balance</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalRemainingBalance.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                    precision={2}
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>unpaid interest</td>
+                                            <td align={'right'}>
+                                                <Statistic
+                                                    value={currentData.totalUnpaidInterest.toFixed(
+                                                        2
+                                                    )}
+                                                    prefix={'₱'}
+                                                    prefixCls={'₱'}
+                                                    precision={2}
+                                                />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            }
+                        >
+                            <Statistic
+                                title="Cash in Hand"
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                value={cashInHand.toFixed(2)}
+                                prefix="₱"
+                                precision={2}
+                            />
+                        </Tooltip>
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            borderRadius: 0,
+                            height: '100%',
+
+                            backgroundColor: 'transparent',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Interest Paid"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={interestPaidPerUser}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                    bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Principal Paid"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={currentData.totalPrincipalPaid}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                    bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Loan Amount"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={loanAmount}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+            </Row>
             {currentTeamPermission.role !== 'viewer' && (
                 <div
                     style={{

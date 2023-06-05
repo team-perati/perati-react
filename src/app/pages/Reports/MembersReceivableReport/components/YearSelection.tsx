@@ -26,6 +26,9 @@ const iconStyle: React.CSSProperties = {
 // currentMonth: string
 // }
 function YearSelection() {
+    return <></>
+}
+function YearSelection1() {
     const dispatch = useAppDispatch()
     const { styles, currentYear } = useAppSelector(
         (state) => ({

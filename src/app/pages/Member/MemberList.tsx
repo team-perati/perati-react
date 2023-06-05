@@ -261,38 +261,38 @@ const MemberList = () => {
                         },
                     },
 
+                    // {
+                    //     dataIndex: 'totalContribution',
+                    //     title: 'Total Share Value',
+                    //     sorter: {
+                    //         compare: (a: any, b: any) =>
+                    //             b.totalContribution - a.totalContribution,
+                    //     },
+                    //     renderText: (
+                    //         text: any
+                    //         // record: MemberReceivable,
+                    //         // index: number,
+                    //         // action: ProCoreActionType
+                    //     ) => {
+                    //         return (
+                    //             <Statistic
+                    //                 value={text}
+                    //                 prefix={
+                    //                     <Typography.Text>₱</Typography.Text>
+                    //                 }
+                    //                 prefixCls={'₱'}
+                    //                 precision={2}
+                    //             />
+                    //         )
+                    //     },
+                    // },
                     {
-                        dataIndex: 'totalContribution',
-                        title: 'Contribution',
+                        dataIndex: 'totalRemainingBalance',
+                        title: 'Remaining Balance',
                         sorter: {
                             compare: (a: any, b: any) =>
-                                b.totalContribution - a.totalContribution,
-                        },
-                        renderText: (
-                            text: any
-                            // record: MemberReceivable,
-                            // index: number,
-                            // action: ProCoreActionType
-                        ) => {
-                            return (
-                                <Statistic
-                                    value={text}
-                                    prefix={
-                                        <Typography.Text>₱</Typography.Text>
-                                    }
-                                    prefixCls={'₱'}
-                                    precision={2}
-                                />
-                            )
-                        },
-                    },
-                    {
-                        dataIndex: 'totalWeightedContribution',
-                        title: 'Weighted Contribution',
-                        sorter: {
-                            compare: (a: any, b: any) =>
-                                b.totalWeightedContribution -
-                                a.totalWeightedContribution,
+                                b.totalRemainingBalance -
+                                a.totalRemainingBalance,
                         },
                         renderText: (
                             text: any
@@ -314,7 +314,7 @@ const MemberList = () => {
                     },
                     {
                         dataIndex: 'totalLoanContribution',
-                        title: 'Loan',
+                        title: 'Total Loan',
                         sorter: {
                             compare: (a: any, b: any) =>
                                 b.totalLoanContribution -

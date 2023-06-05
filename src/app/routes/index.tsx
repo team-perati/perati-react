@@ -4,6 +4,8 @@ import {
     TeamOutlined,
     TransactionOutlined,
     SettingOutlined,
+    DashboardOutlined,
+    DollarOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaHandHoldingUsd } from 'react-icons/fa'
@@ -13,54 +15,68 @@ const iconStyle = {
 }
 export const protectedRoutes: Array<MenuDataItem> = [
     {
-        name: 'Members Receivable',
+        name: 'Dashboard',
+        key: 'dashboard',
+        path: '/dashboard',
+        icon: <DashboardOutlined style={iconStyle} />,
+    },
+    
+
+    {
+        name: 'Members',
+        icon: <TeamOutlined style={iconStyle} />,
+        key: 'my-team',
+        path: '/',
+    },
+    {
+        name: 'Loan Manager',
+        flatMenu: true,
+        children: [
+            {
+                name: 'Loans',
+                icon: <MdCardMembership style={iconStyle} />,
+                key: 'loans',
+                path: '/loans',
+            },
+            {
+                name: 'Pay Loan',
+                icon: <MdCardMembership style={iconStyle} />,
+                key: 'pay-loan',
+                path: '/loans/pay',
+            },
+        ]
+    },
+    
+    {
+        name: 'Financial Statement',
         key: 'receivable',
         path: '/receivable',
         icon: <TransactionOutlined style={iconStyle} />,
     },
     {
-        name: 'General Ledger',
-        icon: <TeamOutlined style={iconStyle} />,
-        key: 'members',
-        path: '/members',
-    },
-    {
-        name: 'Shares',
+        name: 'Shares and Dividends',
         icon: <MdCardMembership style={iconStyle} />,
         key: 'shares',
         path: '/shares',
     },
     {
-        name: 'Loans',
-        key: 'loans',
-        path: '/loans',
-        icon: <FaHandHoldingUsd style={iconStyle} />,
+        name: 'Reports and Analytics',
+        icon: <TeamOutlined style={iconStyle} />,
+        key: 'members',
+        path: '/members',
     },
     {
-        name: 'Pay Loan',
-        icon: <MdCardMembership style={iconStyle} />,
-        key: 'pay-loan',
-        path: '/loans/pay',
+        name: 'Expenses',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'expenses',
+        path: '/expenses',
     },
-    // {
-    //     name: 'Expenses',
-    //     icon: <DollarOutlined style={iconStyle} />,
-    //     key: 'expenses',
-    //     path: '/expenses',
-    // },
 
     {
-        name: 'Team Settings',
+        name: 'Branch Settings',
         icon: <SettingOutlined style={iconStyle} />,
         key: 'settings',
         path: '/settings',
-    },
-
-    {
-        name: 'My Team',
-        icon: <TeamOutlined style={iconStyle} />,
-        key: 'my-team',
-        path: '/',
     },
     {
         name: 'Upload',

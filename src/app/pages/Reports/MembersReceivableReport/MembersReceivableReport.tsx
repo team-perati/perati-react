@@ -669,7 +669,7 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title="Contribution"
+                            title="Total Share"
                             value={currentData.totalShares}
                             prefix="₱"
                             precision={2}
@@ -680,6 +680,7 @@ function MemberReceivableReport() {
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
+                    
                     <ProCard
                         hoverable
                         style={{
@@ -692,7 +693,7 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title="Weighted Contribution"
+                            title="Cash in hand"
                             value={currentData.totalWeightedShares}
                             prefix="₱"
                             precision={2}

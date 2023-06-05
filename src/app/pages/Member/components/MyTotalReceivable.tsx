@@ -296,7 +296,7 @@ const MyTotalReceivable = () => {
                         }}
                     >
                         <Statistic
-                            title="Share Contribution"
+                            title="Total Share Value"
                             value={currentData.totalShares}
                             prefix="₱"
                             precision={2}
@@ -320,7 +320,7 @@ const MyTotalReceivable = () => {
                         }}
                     >
                         <Statistic
-                            title="Weighted Share Contribution"
+                            title="Member Allocation Ratio"
                             value={currentData.totalWeightedShares}
                             prefix="₱"
                             precision={2}

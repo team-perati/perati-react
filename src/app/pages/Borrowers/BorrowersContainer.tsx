@@ -35,7 +35,7 @@ const BorrowersContainer = () => {
         <div className="page-layout-slim">
             <CreateBorrower />
             <PayBorrower />
-            <YearSelection />
+            {/* <YearSelection /> */}
             <BorrowTable />
         </div>
     )

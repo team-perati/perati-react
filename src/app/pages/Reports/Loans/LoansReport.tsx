@@ -2,7 +2,7 @@ import { ProCard } from '@ant-design/pro-components'
 import { useEffect, useState } from 'react'
 import { Loan } from '../../../../domain/entities/Loan'
 import { getAllMemberLoans } from '../../../redux/loans/loans.slice'
-import { Col, Grid, Row, Statistic, Tooltip } from 'antd'
+import { Col, Grid, Row, Statistic, Tooltip, Typography } from 'antd'
 import LoanTable from './components/LoanTable'
 import ViewLoanPayments from '../../Member/loans/ViewLoanPayments'
 import { useAppDispatch, useAppSelector } from '../../../store'
@@ -148,14 +148,13 @@ function LoansReport() {
             <ApplyLoan />
             <ViewLoanPayments />
 
-            <YearSelection />
             <Row
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
                 <Col xs={12} md={6}>
                     <ProCard
-                        hoverable
+                        bordered
                         style={{
                             cursor: 'default',
                             borderRadius: 0,
@@ -165,52 +164,37 @@ function LoansReport() {
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
+                    > 
+                    <Statistic
+                        title={<Typography.Title level={5}>Outstanding Balances</Typography.Title>}
+                        valueStyle={{
+                        }}
+                        value={currentData.totalRemainingBalance.toFixed(2)}
+                        prefix="₱"
+                        precision={2}
+                    />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    
+                <ProCard
+                        style={{
+                            borderRadius: 0,
+                            height: '100%',
+
+                            backgroundColor: 'transparent',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
                     >
-                        <Tooltip
+                    <Tooltip
                             placement={'rightTop'}
                             title={
                                 <table cellPadding={'5px 10px'}>
                                     <tbody>
                                         <tr>
-                                            <td>income</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalIncome.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                    precision={2}
-                                                />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>contributions</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalShares.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>remaining balance</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalRemainingBalance.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                    precision={2}
-                                                />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>unpaid interest</td>
+                                            <td>Unpaid interest</td>
                                             <td align={'right'}>
                                                 <Statistic
                                                     value={currentData.totalUnpaidInterest.toFixed(
@@ -226,32 +210,9 @@ function LoansReport() {
                                 </table>
                             }
                         >
-                            <Statistic
-                                title="Cash in Hand"
-                                valueStyle={{
-                                    fontSize: xs ? 16 : undefined,
-                                }}
-                                value={cashInHand.toFixed(2)}
-                                prefix="₱"
-                                precision={2}
-                            />
-                        </Tooltip>
-                    </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
-                        style={{
-                            borderRadius: 0,
-                            height: '100%',
-
-                            backgroundColor: 'transparent',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
+                            
                         <Statistic
-                            title="Interest Paid"
+                            title="Interest Repaid"
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
@@ -259,10 +220,12 @@ function LoansReport() {
                             prefix="₱"
                             precision={2}
                         />
+                        </Tooltip>
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
+                    bordered
                         style={{
                             backgroundColor: 'transparent',
                             borderRadius: 0,
@@ -295,7 +258,7 @@ function LoansReport() {
                         }}
                     >
                         <Statistic
-                            title="Loan Amount"
+                            title="Total Loan"
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
