@@ -7,11 +7,11 @@ const OnboardTeam = () => {
     const dispatch = useAppDispatch()
 
     useEffect(() => {
-        dispatch(
-            updateTeamState({
-                showCreateModal: true,
-            })
-        )
+        // dispatch(
+        //     updateTeamState({
+        //         showCreateModal: true,
+        //     })
+        // )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

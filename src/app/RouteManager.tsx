@@ -24,6 +24,7 @@ import BorrowersContainer from './pages/Borrowers/BorrowersContainer'
 import PaymentContainer from './pages/Borrowers/Payments/BorrowerPaymentContainer'
 import ForgotPage from './pages/ForgotPasword/ForgotPage'
 import PayLoan from './pages/Member/loans/components/PayLoan'
+import DashboardLayout from './pages/Dashboard/DashboardLayout'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -36,6 +37,10 @@ const RouteManager = () => {
             path: '/',
             element: <PublicRoute />,
             children: [
+                {
+                    path: 'dashboard',
+                    element: <DashboardLayout />,
+                },
                 {
                     path: 'register',
                     element: <UserRegister />,

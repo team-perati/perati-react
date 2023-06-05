@@ -14,14 +14,14 @@ const iconStyle = {
     fontSize: 16,
 }
 export const protectedRoutes: Array<MenuDataItem> = [
+    
+
     {
         name: 'Dashboard',
-        key: 'dashboard',
+        key: 'my-dashboard',
         path: '/dashboard',
         icon: <DashboardOutlined style={iconStyle} />,
     },
-    
-
     {
         name: 'Members',
         icon: <TeamOutlined style={iconStyle} />,
@@ -54,7 +54,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <TransactionOutlined style={iconStyle} />,
     },
     {
-        name: 'Shares and Dividends',
+        name: 'Shares',
         icon: <MdCardMembership style={iconStyle} />,
         key: 'shares',
         path: '/shares',

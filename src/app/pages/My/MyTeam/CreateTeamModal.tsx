@@ -25,6 +25,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         }),
         shallowEqual
     )
+    console.log(showCreateModal)
     const [loading, setLoading] = useState(false)
     const [name, setName] = useState('')
     const [isValid, setIsValid] = useState(false)
