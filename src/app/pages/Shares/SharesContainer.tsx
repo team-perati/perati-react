@@ -426,7 +426,7 @@ const SharesContainer = () => {
                         />
                     </ProCard>
                 </Col>
-                <Col xs={12} md={6}>
+                {/* <Col xs={12} md={6}>
                     <ProCard
                     bordered
                         style={{
@@ -448,7 +448,7 @@ const SharesContainer = () => {
                             precision={2}
                         />
                     </ProCard>
-                </Col>
+                </Col> */}
             </Row>
             {currentTeamPermission.role !== 'viewer' && (
                 <div

@@ -39,29 +39,29 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
             )
         },
     },
-    // {
-    //     title: 'Contribution',
-    //     dataIndex: 'contributions',
-    //     order: 4,
-    //     search: false,
-    //     sorter: (a: any, b: any) => a.contributions - b.contributions,
-    //     hideInSearch: true,
-    //     renderText: (
-    //         text: any
-    //         // record: MemberReceivable,
-    //         // index: number,
-    //         // action: ProCoreActionType
-    //     ) => {
-    //         return (
-    //             <Statistic
-    //                 value={text}
-    //                 prefix={<Typography.Text>₱</Typography.Text>}
-    //                 prefixCls={'₱'}
-    //                 precision={2}
-    //             />
-    //         )
-    //     },
-    // },
+    {
+        title: 'Total Share',
+        dataIndex: 'contributions',
+        order: 4,
+        search: false,
+        sorter: (a: any, b: any) => a.contributions - b.contributions,
+        hideInSearch: true,
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'} 
+                    precision={2}
+                />
+            )
+        },
+    },
     // {
     //     title: 'Weighted Contribution',
     //     dataIndex: 'weightedContributions',
