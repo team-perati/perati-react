@@ -1,6 +1,6 @@
 import './index.css'
 import React, { useEffect, useState } from 'react'
-import { Col, Grid, Row, Statistic } from 'antd'
+import { Col, Grid, Row, Statistic, Tooltip } from 'antd'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 // import { Member } from '../../../../domain/entities/Member'
 import MembersReceivableTable from './MembersReceivableTable'
@@ -632,53 +632,7 @@ function MemberReceivableReport() {
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
-                <Col xs={12} md={6}>
-                    <ProCard
-                        hoverable
-                        style={{
-                            cursor: 'default',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title="Income"
-                            value={currentData.totalIncome}
-                            prefix="+₱"
-                            precision={2}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                                color: '#3f8600',
-                            }}
-                        />
-                    </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
-                        hoverable
-                        style={{
-                            cursor: 'default',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title="Total Share"
-                            value={currentData.totalShares}
-                            prefix="₱"
-                            precision={2}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                        />
-                    </ProCard>
-                </Col>
+                
                 <Col xs={12} md={6}>
                     
                     <ProCard
@@ -715,6 +669,55 @@ function MemberReceivableReport() {
                             padding: xs ? 12 : undefined,
                         }}
                     >
+                        <Tooltip>
+                        <Statistic
+                            title="Net Income"
+                            value={currentData.totalIncome}
+                            prefix="+₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                                color: '#3f8600',
+                            }}
+                        />
+                        </Tooltip>
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Total Share Capital"
+                            value={currentData.totalShares}
+                            prefix="₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
                         <Statistic
                             title="Expenses"
                             value={currentData.totalExpenses}
@@ -727,6 +730,7 @@ function MemberReceivableReport() {
                         />
                     </ProCard>
                 </Col>
+                
             </Row>
             <MembersReceivableTable
                 currentMonth={keyValueDates[currentMonth].label}

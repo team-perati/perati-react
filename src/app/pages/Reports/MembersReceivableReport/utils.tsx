@@ -40,7 +40,7 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         },
     },
     {
-        title: 'Total Share',
+        title: 'Share',
         dataIndex: 'contributions',
         order: 4,
         search: false,
