@@ -289,7 +289,7 @@ const SharesContainer = () => {
             )}
             <AddShare />
             
-            <Row
+            {/* <Row
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
@@ -448,8 +448,8 @@ const SharesContainer = () => {
                             precision={2}
                         />
                     </ProCard>
-                </Col> */}
-            </Row>
+                </Col> 
+            </Row> */}
             {currentTeamPermission.role !== 'viewer' && (
                 <div
                     style={{
