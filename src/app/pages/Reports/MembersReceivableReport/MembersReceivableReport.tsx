@@ -1,6 +1,6 @@
 import './index.css'
 import React, { useEffect, useState } from 'react'
-import { Col, Grid, Row, Statistic, Tooltip } from 'antd'
+import { Col, Grid, Row, Statistic, Tooltip, Typography } from 'antd'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 // import { Member } from '../../../../domain/entities/Member'
 import MembersReceivableTable from './MembersReceivableTable'
@@ -637,6 +637,7 @@ function MemberReceivableReport() {
                     
                     <ProCard
                         hoverable
+                        bordered
                         style={{
                             cursor: 'default',
                             borderRadius: 0,
@@ -647,7 +648,7 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title="Cash in hand"
+                            title={<Typography.Title level={5}>Cash in hand</Typography.Title>}
                             value={currentData.totalWeightedShares}
                             prefix="₱"
                             precision={2}
@@ -660,6 +661,7 @@ function MemberReceivableReport() {
                 <Col xs={12} md={6}>
                     <ProCard
                         hoverable
+                        bordered
                         style={{
                             cursor: 'default',
                             borderRadius: 0,
@@ -671,7 +673,7 @@ function MemberReceivableReport() {
                     >
                         <Tooltip>
                         <Statistic
-                            title="Net Income"
+                            title={<Typography.Title level={5}>Net Income</Typography.Title>}
                             value={currentData.totalIncome}
                             prefix="+₱"
                             precision={2}
@@ -686,6 +688,7 @@ function MemberReceivableReport() {
                 <Col xs={12} md={6}>
                     <ProCard
                         hoverable
+                        bordered
                         style={{
                             cursor: 'default',
                             borderRadius: 0,
@@ -696,7 +699,7 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title="Total Share Capital"
+                            title={<Typography.Title level={5}>Total Share Capital</Typography.Title>}
                             value={currentData.totalShares}
                             prefix="₱"
                             precision={2}
@@ -709,6 +712,7 @@ function MemberReceivableReport() {
                 <Col xs={12} md={6}>
                     <ProCard
                         hoverable
+                        bordered
                         style={{
                             cursor: 'default',
                             borderRadius: 0,
@@ -719,7 +723,7 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title="Expenses"
+                            title={<Typography.Title level={5}>Expenses</Typography.Title>}
                             value={currentData.totalExpenses}
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,

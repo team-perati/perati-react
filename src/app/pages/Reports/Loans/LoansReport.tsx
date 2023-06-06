@@ -154,6 +154,29 @@ function LoansReport() {
             >
                 <Col xs={12} md={6}>
                     <ProCard
+                    bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Total Loan</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={loanAmount}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
                         bordered
                         style={{
                             cursor: 'default',
@@ -176,8 +199,32 @@ function LoansReport() {
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
+                    <ProCard
+                    bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Principal Paid</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={currentData.totalPrincipalPaid}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
                     
                 <ProCard
+                bordered
                         style={{
                             borderRadius: 0,
                             height: '100%',
@@ -194,7 +241,29 @@ function LoansReport() {
                                 <table cellPadding={'5px 10px'}>
                                     <tbody>
                                         <tr>
-                                            <td>Unpaid interest</td>
+                                        <Col xs={12} md={6}>
+                    <ProCard
+                    bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Principal Paid</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={currentData.totalPrincipalPaid}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>           <td>Unpaid interest</td>
                                             <td align={'right'}>
                                                 <Statistic
                                                     value={currentData.totalUnpaidInterest.toFixed(
@@ -212,7 +281,7 @@ function LoansReport() {
                         >
                             
                         <Statistic
-                            title="Interest Repaid"
+                            title={<Typography.Title level={5}>Interest Paid</Typography.Title>}
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
@@ -223,51 +292,8 @@ function LoansReport() {
                         </Tooltip>
                     </ProCard>
                 </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
-                    bordered
-                        style={{
-                            backgroundColor: 'transparent',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title="Principal Paid"
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                            value={currentData.totalPrincipalPaid}
-                            prefix="₱"
-                            precision={2}
-                        />
-                    </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
-                        style={{
-                            backgroundColor: 'transparent',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title="Total Loan"
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                            value={loanAmount}
-                            prefix="₱"
-                            precision={2}
-                        />
-                    </ProCard>
-                </Col>
+                
+                
             </Row>
 
             {/* </ProCard.Group> */}

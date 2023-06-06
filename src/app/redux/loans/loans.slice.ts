@@ -45,6 +45,8 @@ export const initialLoansState: InitState = {
         remainingBalance: 0,
         due: 0,
         pendingInterest: 0,
+        approvalDate: 0,
+        disbursementDate: 0,
         loanPenalty: true,
         partnerCode: '',
         isRemoved: false,

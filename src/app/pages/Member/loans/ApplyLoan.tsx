@@ -179,6 +179,8 @@ const AddLoan = () => {
             loanPenalty: datum.loanPenalty,
             partnerCode: currentUser.activeTeam,
             isRemoved: false,
+            approvalDate: datum.approvalDate,
+            disbursementDate: datum.disbursementDate,
         }
         await dispatch(addLoan(payload))
         // await handleLoanPenalties(payload)
@@ -525,6 +527,30 @@ const AddLoan = () => {
                                 checkedChildren={'Enabled'}
                                 unCheckedChildren={'Disabled'}
                             />
+                        </Col>
+                    </Row>
+                    <Row wrap={false} gutter={[12, 0]}>
+                        <Col span={12}>
+                            {currentUser.type !== 'staff' && (
+                                <ProFormDatePicker
+                                    name={'approvalDate'}
+                                    label={'Approval Date'}
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY',
+                                    }}
+                                />
+                            )}
+                        </Col>
+                        <Col span={12}>
+                            {currentUser.type !== 'staff' && (
+                                <ProFormDatePicker
+                                    name={'disbursementDate'}
+                                    label={'Disbursement Date'}
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY',
+                                    }}
+                                />
+                            )}
                         </Col>
                     </Row>
                     {/*    <ProFormDigit*/}

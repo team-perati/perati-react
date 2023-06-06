@@ -111,6 +111,8 @@ function UpdateLoan({
             pendingInterest: loanData.pendingInterest,
             partnerCode: loanData.partnerCode,
             isRemoved: loanData.isRemoved,
+            approvalDate: datum?.approvalDate ? moment(datum?.approvalDate).unix() : 0,
+            disbursementDate: datum?.disbursementDate ? moment(datum?.disbursementDate).unix() : 0,
         }
         await dispatch(
             updateLoan({
@@ -273,6 +275,8 @@ function UpdateLoan({
                 title: loanData.title,
                 loanPenalty: loanData.loanPenalty,
                 due: moment.unix(loanData.due),
+                approvalDate: moment.unix(loanData.approvalDate),
+                disbursementDate: moment.unix(loanData.disbursementDate),
             }}
             submitter={{
                 submitButtonProps: {
@@ -361,12 +365,42 @@ function UpdateLoan({
                 </ProForm.Group>
             </ProForm.Group>
             <Divider style={{ margin: '8px 0' }} />
-            <ProFormDatePicker
-                name={'due'}
-                label={'Custom Due Date'}
-                placeholder={'Select Date'}
-                width={'sm'}
-            />
+            <Row wrap={false} gutter={[12, 0]}>
+                <Col span={12}>
+                    {currentUser.type !== 'staff' && (
+                        <ProFormDatePicker
+                            name={'approvalDate'}
+                            label={'Approval Date'}
+                            fieldProps={{
+                                format: 'MMMM DD, YYYY',
+                            }}
+                        />
+                    )}
+                </Col>
+                <Col span={12}>
+                    {currentUser.type !== 'staff' && (
+                        <ProFormDatePicker
+                            name={'disbursementDate'}
+                            label={'Disbursement Date'}
+                            fieldProps={{
+                                format: 'MMMM DD, YYYY',
+                            }}
+                        />
+                    )}
+                </Col>
+            </Row>
+            <Row wrap={false} gutter={[12, 0]}>
+                <Col span={12}>
+                    <ProFormDatePicker
+                        name={'due'}
+                        label={'Due Date'}
+                        placeholder={'Select Date'}
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY',
+                        }}
+                    />
+                </Col>
+            </Row>
             {/*{!loanData.loanPenalty && (*/}
             {/*)}*/}
             {/*<ProForm.Group*/}

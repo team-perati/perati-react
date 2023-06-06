@@ -61,6 +61,9 @@ export interface Loan extends Actions {
             interestPaid?: number
         }
     }
+    approvalDate: number;
+    disbursementDate: number;
+    files?: any[]
 }
 export type UpdateLoanType = Omit<Loan, 'memberId' | 'id'>
 
