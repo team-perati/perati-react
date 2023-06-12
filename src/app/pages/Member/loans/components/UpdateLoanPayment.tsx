@@ -9,10 +9,12 @@ import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import { Col, Divider, Form, message, Row, Statistic, Typography } from 'antd'
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
-import { useAppDispatch, useAppSelector } from '../../../../store'
-import { updateLoanPayment } from '../../../../redux/loans/loans.slice'
+import { useAppSelector } from '../../../../store'
 import { calculateInterest } from '../loanHelper'
 import { shallowEqual } from 'react-redux'
+import { doc, updateDoc } from 'firebase/firestore'
+import { db } from '../../../../boot'
+import { LOANS_REPOSITORY, PAYMENTS_REPOSITORY } from '../../../../../data/repositories/constants'
 
 export interface MemberLoanData extends Loan {
     prevPayment: LoanPayment
@@ -30,7 +32,6 @@ function UpdateLoanPayment({
     onCancel: handleCancel,
     handleSuccess,
 }: PayLoanProp) {
-    const dispatch = useAppDispatch()
     const [previewAmortization, setPreviewAmortization] = useState(false)
     const [loading, setLoading] = useState(false)
     // const handlePreviewAmortization = () => {
@@ -161,6 +162,7 @@ function UpdateLoanPayment({
                     previousPayment.pendingInterest - paidPendingInterest
             } else {
                 paidPendingInterest = totalInterestPayment
+                // eslint-disable-next-line no-unused-vars
                 newPendingInterest = totalInterest - totalInterestPayment
             }
         }
@@ -180,21 +182,32 @@ function UpdateLoanPayment({
             currentInterest: previousPayment.currentInterest,
             loanPenalty: previousPayment.loanPenalty,
             isRemoved: false,
+            partnerCode: previousPayment.partnerCode
         }
 
-        await dispatch(
-            updateLoanPayment({
-                previousPayment: previousPayment,
-                payment: payload,
-                loan: {
-                    creation: memberLoanData.creation,
-                    memberId: memberLoanData.memberId,
-                    partnerCode: memberLoanData.partnerCode,
-                    id: memberLoanData.id as string,
-                },
-                newPendingInterest,
-            })
+        const paymentRef = doc(
+            db,
+            LOANS_REPOSITORY,
+            memberLoanData.id as string,
+            PAYMENTS_REPOSITORY,
+            previousPayment.id as string
         )
+        await updateDoc(paymentRef, {
+            ...payload
+        })
+        // await dispatch(
+        //     updateLoanPayment({
+        //         previousPayment: previousPayment,
+        //         payment: payload,
+        //         loan: {
+        //             creation: memberLoanData.creation,
+        //             memberId: memberLoanData.memberId,
+        //             partnerCode: memberLoanData.partnerCode,
+        //             id: memberLoanData.id as string,
+        //         },
+        //         newPendingInterest,
+        //     })
+        // )
         setLoading(false)
         // const newPayments = [...memberLoanData.payments, payload]
         // // console.log(
@@ -309,6 +322,23 @@ function UpdateLoanPayment({
                                             .format('MMM DD, YYYY')}
                                     </td>
                                 </tr>
+                                {memberLoanData.approvalDate && <tr>
+                                    <td>Approval Date</td>
+                                    <td align={'right'}>
+                                        {moment
+                                            .unix(memberLoanData.approvalDate)
+                                            .format('MMM DD, YYYY')}
+                                    </td>
+                                </tr>}
+
+                                {memberLoanData.disbursementDate && <tr>
+                                    <td>Disbursement Date</td>
+                                    <td align={'right'}>
+                                        {moment
+                                            .unix(memberLoanData.disbursementDate)
+                                            .format('MMM DD, YYYY')}
+                                    </td>
+                                </tr>}
                                 <tr>
                                     <td>Percentage</td>
                                     <td align={'right'}>
@@ -345,7 +375,7 @@ function UpdateLoanPayment({
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>Pending Interest</td>
+                                    <td>Late Payment Penalty</td>
                                     <td align={'right'}>
                                         <Statistic
                                             value={
@@ -357,7 +387,7 @@ function UpdateLoanPayment({
                                             valueStyle={{
                                                 color:
                                                     previousPayment.pendingInterest >
-                                                    0
+                                                        0
                                                         ? '#cf1322'
                                                         : 'unset',
                                             }}
@@ -516,10 +546,10 @@ function UpdateLoanPayment({
                                                 previousPayment.loanPenalty &&
                                                 date &&
                                                 date >
-                                                    moment(
-                                                        customDate,
-                                                        'YYYY-MM-DD'
-                                                    )
+                                                moment(
+                                                    customDate,
+                                                    'YYYY-MM-DD'
+                                                )
                                             )
                                         },
                                     }}
@@ -534,11 +564,11 @@ function UpdateLoanPayment({
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
                     data={memberLoanData}
-                    // monthlyPayment={monthlyPayment.toFixed(2)}
-                    // numberOfPayments={numberOfPayments}
-                    // totalPayment={totalPayment.toFixed(2)}
-                    // totalInterest={totalInterest.toFixed(2)}
-                    // tableData={tableData}
+                // monthlyPayment={monthlyPayment.toFixed(2)}
+                // numberOfPayments={numberOfPayments}
+                // totalPayment={totalPayment.toFixed(2)}
+                // totalInterest={totalInterest.toFixed(2)}
+                // tableData={tableData}
                 />
             )}
         </>

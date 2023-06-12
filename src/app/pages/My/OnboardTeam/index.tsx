@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react'
-import { updateTeamState } from '../../../redux/team/team.slice'
-import { useAppDispatch } from '../../../store'
+// import { updateTeamState } from '../../../redux/team/team.slice'
+// import { useAppDispatch } from '../../../store'
 import CreateTeamModal from '../MyTeam/CreateTeamModal'
 
 const OnboardTeam = () => {
-    const dispatch = useAppDispatch()
+    // const dispatch = useAppDispatch()
 
     useEffect(() => {
         // dispatch(

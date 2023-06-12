@@ -174,7 +174,7 @@ const PayBorrower = () => {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colSpan={2}>Remaining Balance</td>
+                                        <td colSpan={2}>Outstanding Balance</td>
                                         <td align={'right'}>
                                             <Statistic
                                                 value={remainingBalance}

@@ -14,7 +14,7 @@ const iconStyle = {
     fontSize: 16,
 }
 export const protectedRoutes: Array<MenuDataItem> = [
-    
+
 
     {
         name: 'Dashboard',
@@ -46,7 +46,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
             },
         ]
     },
-    
+
     {
         name: 'Financial Statement',
         key: 'receivable',
@@ -73,7 +73,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
     },
 
     {
-        name: 'Branch Settings',
+        name: 'Settings',
         icon: <SettingOutlined style={iconStyle} />,
         key: 'settings',
         path: '/settings',

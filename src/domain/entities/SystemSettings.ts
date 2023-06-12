@@ -10,6 +10,10 @@ export interface SystemSettings {
     shareStartDate: string
     shareDurationInDays: number
     loanInterestRate: number
+    minimumLoanAmount: number
+    maximumLoanAmount: number
+    minimumBalance: number
+    maximumBalance: number
     paymentFrequency: Frequency
     shareDividendFrequency: DividendFrequency
     deductionFrequency: DividendFrequency

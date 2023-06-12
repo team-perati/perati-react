@@ -95,6 +95,7 @@ export interface LoanPayment extends Actions {
     pendingInterest: number
     currentInterest: number
     loanPenalty: boolean
+    partnerCode: string
 }
 
 export const paymentMapping = {

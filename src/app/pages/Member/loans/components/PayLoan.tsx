@@ -30,6 +30,8 @@ import {
 } from '../../../../redux/loans/loans.slice'
 import { useNavigate, useParams } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
+import { addDoc, collection } from 'firebase/firestore'
+import { db } from '../../../../boot'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -163,7 +165,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         totalInterest = parseFloat(totalInterest.toFixed(2))
         const creationDate =
             currentUser.type !== 'staff'
-                ? moment(data.startDate, 'MMMM DD, YYYY').unix()
+                ? moment(data.startDate, 'MMMM DD, YYYY h:mm a').unix()
                 : moment().unix()
         const principalPayment = principalPaid
         const endingBalance = beginningLoanBalance - principalPayment
@@ -195,6 +197,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             currentInterest: totalInterest,
             loanPenalty: memberLoanData.loanPenalty,
             isRemoved: false,
+            partnerCode: memberLoanData?.partnerCode || ''
         }
 
         const daysElapsed = calculateDaysElapsed(
@@ -206,42 +209,45 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             .unix(payload.due)
             .add(numberOfMonths + 1, 'month')
             .unix()
-        await dispatch(
-            payLoan({
-                loan: {
-                    id: memberLoanData.id as string,
-                    memberId: memberLoanData.memberId,
-                    partnerCode: memberLoanData.partnerCode,
-                    creation: memberLoanData.creation,
-                },
-                payment: payload,
-            })
-        )
-        // if (resp) {
-        message.success('Payment successfully recorded.')
+        const paymentRef = collection(db, 'loans', memberLoanData.id as string, 'payments')
+        const resp = await addDoc(paymentRef, payload)
 
-        setLoading(false)
-        // let due = memberLoanData.due
-        // if (!memberLoanData.loanPenalty) {
-        // due = moment.unix(memberLoanData.due).add(1, 'month').unix()
-        // const interestRate = memberLoanData.interest / 100
-        // newPendingInterest = interestRate * payload.endingBalance
-        // }
-
-        // dispatch(
-        //     updateLoan({
-        //         ...memberLoanData,
-        //         due: due,
-        //         pendingInterest: parseFloat(newPendingInterest.toFixed(2)),
+        // await dispatch(
+        //     payLoan({
+        //         loan: {
+        //             id: memberLoanData.id as string,
+        //             memberId: memberLoanData.memberId,
+        //             partnerCode: memberLoanData.partnerCode,
+        //             creation: memberLoanData.creation,
+        //         },
+        //         payment: payload,
         //     })
         // )
-        handleSuccess()
-        handleCancel()
-        // } else {
-        //     message.error(
-        //         'Something went wrong with your payment. Please refresh this window and try again.'
-        //     )
-        // }
+        if (resp) {
+            message.success('Payment successfully recorded.')
+
+            setLoading(false)
+            // let due = memberLoanData.due
+            // if (!memberLoanData.loanPenalty) {
+            // due = moment.unix(memberLoanData.due).add(1, 'month').unix()
+            // const interestRate = memberLoanData.interest / 100
+            // newPendingInterest = interestRate * payload.endingBalance
+            // }
+
+            // dispatch(
+            //     updateLoan({
+            //         ...memberLoanData,
+            //         due: due,
+            //         pendingInterest: parseFloat(newPendingInterest.toFixed(2)),
+            //     })
+            // )
+            handleSuccess()
+            handleCancel()
+            // } else {
+            //     message.error(
+            //         'Something went wrong with your payment. Please refresh this window and try again.'
+            //     )
+        }
     }
     const params = useParams()
 
@@ -324,6 +330,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                     currentInterest: loan.pendingInterest + penalty,
                     loanPenalty: loan.loanPenalty,
                     isRemoved: false,
+                    partnerCode: loan?.partnerCode || ''
                 }
                 const paymentPayload = {
                     loan: {
@@ -464,6 +471,23 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 .format('MMM DD, YYYY')}
                                         </td>
                                     </tr>
+                                    {memberLoanData.approvalDate && <tr>
+                                        <td>Approval Date</td>
+                                        <td align={'right'}>
+                                            {moment
+                                                .unix(memberLoanData.approvalDate)
+                                                .format('MMM DD, YYYY')}
+                                        </td>
+                                    </tr>}
+                                    
+                                    {memberLoanData.disbursementDate && <tr>
+                                        <td>Disbursement Date</td>
+                                        <td align={'right'}>
+                                            {moment
+                                                .unix(memberLoanData.disbursementDate)
+                                                .format('MMM DD, YYYY')}
+                                        </td>
+                                    </tr>}
                                     <tr>
                                         <td>Percentage</td>
                                         <td align={'right'}>
@@ -475,7 +499,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Amount</td>
+                                        <td>Loan Amount</td>
                                         <td align={'right'}>
                                             <Statistic
                                                 value={memberLoanData.amount}
@@ -486,7 +510,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Remaining Balance</td>
+                                        <td>Outstanding Balance</td>
                                         <td align={'right'}>
                                             <Statistic
                                                 value={
@@ -499,7 +523,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Pending Interest</td>
+                                        <td>Late Payment Penalty</td>
                                         <td align={'right'}>
                                             <Statistic
                                                 value={
@@ -684,7 +708,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                         )
                                                 )
                                             },
-                                            format: 'MMMM DD, YYYY',
+                                            format: 'MMMM DD, YYYY | hh:mma',
                                         }}
                                     />
                                 )}

@@ -4,7 +4,7 @@ module.exports = {
         browser: true,
         es2021: true,
     },
-    extends: ['react-app'],
+    extends: ['react-app', 'eslint:recommended', "prettier"],
     parser: '@typescript-eslint/parser',
     parserOptions: {
         ecmaFeatures: {
@@ -14,7 +14,8 @@ module.exports = {
         sourceType: 'module',
     },
     rules: {
-        'no-console': 'warn',
+        'no-console': ['error'],
+        "@typescript-eslint/no-unused-vars": "off"
     },
     plugins: ['prettier'],
 }

@@ -26,5 +26,8 @@
     },
     "include": ["src/**/*"],
     "exclude": ["node_modules"],
-    "rules": {}
+    "rules": {
+        "@typescript-eslint/no-unused-vars": ["error"]
+        
+    }
 }

@@ -297,7 +297,7 @@ export const loanPayments: ProColumns<any>[] = [
             // index: number,
             // action: ProCoreActionType
         ) => {
-            const newText = moment.unix(text).format('MM/DD/YYYY hh:mm a')
+            const newText = moment.unix(text).format('MM/DD/YYYY h:mm a')
             return newText
         },
     },

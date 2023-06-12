@@ -158,6 +158,7 @@ const AddLoan = () => {
                           currentInterest: interestToPay,
                           loanPenalty: datum.loanPenalty,
                           isRemoved: false,
+                          partnerCode: currentUser.activeTeam
                       },
                   ]
                 : [],

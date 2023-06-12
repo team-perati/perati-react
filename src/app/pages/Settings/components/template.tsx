@@ -1,13 +1,16 @@
 import React from 'react'
-import { Typography } from 'antd'
+import { Typography, } from 'antd'
+import { TitleProps } from 'antd/lib/typography/Title'
+
 
 interface TemplateProp {
     children: React.ReactNode
     style?: React.CSSProperties
+    level?: TitleProps['level']
 }
-export const SettingsTitle = ({ children, style }: TemplateProp) => {
+export const SettingsTitle = ({ children, style, level }: TemplateProp) => {
     return (
-        <Typography.Title level={3} style={style}>
+        <Typography.Title level={level || 3} style={style}>
             {children}
         </Typography.Title>
     )

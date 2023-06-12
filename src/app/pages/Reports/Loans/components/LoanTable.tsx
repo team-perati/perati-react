@@ -36,7 +36,6 @@ import Table from '../../../../components/Table'
 // import { getSystemConfig } from '../../../../redux/system.slice'
 import SelectMember from './SelectMember'
 import { TeamMember } from '../../../../../domain/entities/Team'
-import { calculateDaysElapsed } from '../../../Member/loans/loanHelper'
 
 interface LoanTableProps {
     dataSource: Loan[]
@@ -54,7 +53,7 @@ const LoanTable = ({
     isDefault,
     isViewer,
 }: // onUpdateLoanSuccess,
-LoanTableProps) => {
+    LoanTableProps) => {
     const [toSearch, setToSearch] = useState('')
     // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<any>(dataSource)

@@ -25,7 +25,6 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         }),
         shallowEqual
     )
-    console.log(showCreateModal)
     const [loading, setLoading] = useState(false)
     const [name, setName] = useState('')
     const [isValid, setIsValid] = useState(false)
@@ -62,6 +61,11 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             partnerCode: sluggifiedName,
             owner: user.email,
             avatar: rainbowColors[randomIdx],
+            address: '',
+            contactInfo: '',
+            email: '',
+            phone: '',
+            retainedEarnings: 0,
             ...teamInitialState,
         }
         const resp = await createTeam(teamPayload)

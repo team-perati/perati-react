@@ -11,7 +11,6 @@ import { MemberReceivableReportSummary } from '../MembersReceivableReport/Member
 import { shallowEqual } from 'react-redux'
 // import { getSystemConfig } from '../../../redux/system.slice'
 import moment from 'moment'
-import YearSelection from '../MembersReceivableReport/components/YearSelection'
 // import { getTeamMembers } from '../../../redux/team/team.action'
 
 export interface MemberLoan extends Loan {
@@ -42,7 +41,7 @@ function LoansReport() {
             totalPrincipalPaid: 0,
             overallLoan: 0,
         })
-    const [cashInHand, setCashInHand] = useState(0)
+    const [, setCashInHand] = useState(0)
     const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
     const { xs } = Grid.useBreakpoint()
 
@@ -129,9 +128,9 @@ function LoansReport() {
         setLoanAmount(annualData.overallLoan)
         setCashInHand(
             annualData.totalIncome +
-                annualData.totalShares -
-                annualData.totalRemainingBalance -
-                annualData.totalUnpaidInterest
+            annualData.totalShares -
+            annualData.totalRemainingBalance -
+            annualData.totalUnpaidInterest
         )
         setCurrentData(annualData)
     }, [systemData, currentYear])
@@ -154,7 +153,7 @@ function LoansReport() {
             >
                 <Col xs={12} md={6}>
                     <ProCard
-                    bordered
+                        bordered
                         style={{
                             backgroundColor: 'transparent',
                             borderRadius: 0,
@@ -187,20 +186,20 @@ function LoansReport() {
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
-                    > 
-                    <Statistic
-                        title={<Typography.Title level={5}>Outstanding Balances</Typography.Title>}
-                        valueStyle={{
-                        }}
-                        value={currentData.totalRemainingBalance.toFixed(2)}
-                        prefix="₱"
-                        precision={2}
-                    />
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Outstanding Balances</Typography.Title>}
+                            valueStyle={{
+                            }}
+                            value={currentData.totalRemainingBalance.toFixed(2)}
+                            prefix="₱"
+                            precision={2}
+                        />
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
-                    bordered
+                        bordered
                         style={{
                             backgroundColor: 'transparent',
                             borderRadius: 0,
@@ -222,9 +221,9 @@ function LoansReport() {
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
-                    
-                <ProCard
-                bordered
+
+                    <ProCard
+                        bordered
                         style={{
                             borderRadius: 0,
                             height: '100%',
@@ -235,35 +234,35 @@ function LoansReport() {
                             padding: xs ? 12 : undefined,
                         }}
                     >
-                    <Tooltip
+                        <Tooltip
                             placement={'rightTop'}
                             title={
                                 <table cellPadding={'5px 10px'}>
                                     <tbody>
                                         <tr>
-                                        <Col xs={12} md={6}>
-                    <ProCard
-                    bordered
-                        style={{
-                            backgroundColor: 'transparent',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title={<Typography.Title level={5}>Principal Paid</Typography.Title>}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                            value={currentData.totalPrincipalPaid}
-                            prefix="₱"
-                            precision={2}
-                        />
-                    </ProCard>
-                </Col>           <td>Unpaid interest</td>
+                                            <Col xs={12} md={6}>
+                                                <ProCard
+                                                    bordered
+                                                    style={{
+                                                        backgroundColor: 'transparent',
+                                                        borderRadius: 0,
+                                                        height: '100%',
+                                                    }}
+                                                    bodyStyle={{
+                                                        padding: xs ? 12 : undefined,
+                                                    }}
+                                                >
+                                                    <Statistic
+                                                        title={<Typography.Title level={5}>Principal Paid</Typography.Title>}
+                                                        valueStyle={{
+                                                            fontSize: xs ? 16 : undefined,
+                                                        }}
+                                                        value={currentData.totalPrincipalPaid}
+                                                        prefix="₱"
+                                                        precision={2}
+                                                    />
+                                                </ProCard>
+                                            </Col>           <td>Unpaid interest</td>
                                             <td align={'right'}>
                                                 <Statistic
                                                     value={currentData.totalUnpaidInterest.toFixed(
@@ -279,21 +278,21 @@ function LoansReport() {
                                 </table>
                             }
                         >
-                            
-                        <Statistic
-                            title={<Typography.Title level={5}>Interest Paid</Typography.Title>}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                            value={interestPaidPerUser}
-                            prefix="₱"
-                            precision={2}
-                        />
+
+                            <Statistic
+                                title={<Typography.Title level={5}>Interest Paid</Typography.Title>}
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                value={interestPaidPerUser}
+                                prefix="₱"
+                                precision={2}
+                            />
                         </Tooltip>
                     </ProCard>
                 </Col>
-                
-                
+
+
             </Row>
 
             {/* </ProCard.Group> */}

@@ -19,6 +19,10 @@ export const initialSystemState: SystemSettings = {
     sharePenalty: 0,
     overallShares: 0,
     currency: '₱',
+    minimumLoanAmount: 0,
+    maximumLoanAmount: 0,
+    minimumBalance: 0,
+    maximumBalance: 0,
     showNewExpense: false,
     currentYear: moment().year().toString(),
     expenseState: {

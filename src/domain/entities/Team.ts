@@ -13,6 +13,11 @@ export interface Team extends TeamSettings {
     owner: string
     id?: string
     avatar: string
+    address: string
+    contactInfo: string
+    email: string
+    phone: string
+    retainedEarnings: number
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole

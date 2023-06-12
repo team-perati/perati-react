@@ -1,11 +1,10 @@
-import { Loan } from '@/domain/entities/Loan'
 import {
     PlusOutlined,
     DeleteOutlined,
     EditOutlined,
     SearchOutlined,
 } from '@ant-design/icons'
-import { ProCard, ProColumns } from '@ant-design/pro-components'
+import { ProColumns } from '@ant-design/pro-components'
 import {
     Row,
     Col,
@@ -16,8 +15,6 @@ import {
     Input,
     Dropdown,
     Menu,
-    Tooltip,
-    Grid,
 } from 'antd'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
@@ -32,7 +29,6 @@ import {
 import { useAppDispatch, useAppSelector } from '../../store'
 import AddShare from '../Member/Shares/AddShare'
 import UpdateShare from '../Member/Shares/UpdateShare'
-import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
 import { MemberReceivableReportSummary } from '../Reports/MembersReceivableReport/MembersReceivableReport'
 const shareColumns: ProColumns<Share>[] = [
     {
@@ -89,7 +85,6 @@ const shareColumns: ProColumns<Share>[] = [
 ]
 
 const SharesContainer = () => {
-    
     const {
         shares,
         styles,
@@ -110,9 +105,9 @@ const SharesContainer = () => {
         }),
         shallowEqual
     )
-    const [interestPaidPerUser, setInterestPaidPerUser] = useState(0)
-    const [loanAmount, setLoanAmount] = useState(0)
-    const [currentData, setCurrentData] =
+    const [, setInterestPaidPerUser] = useState(0)
+    const [, setLoanAmount] = useState(0)
+    const [, setCurrentData] =
         useState<MemberReceivableReportSummary>({
             totalShares: 0,
             totalIncome: 0,
@@ -123,9 +118,9 @@ const SharesContainer = () => {
             totalPrincipalPaid: 0,
             overallLoan: 0,
         })
-    const [cashInHand, setCashInHand] = useState(0)
-    const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
-    const { xs } = Grid.useBreakpoint()
+    const [, setCashInHand] = useState(0)
+    // const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
+    // const { xs } = Grid.useBreakpoint()
 
     const dispatch = useAppDispatch()
 
@@ -200,9 +195,9 @@ const SharesContainer = () => {
         setLoanAmount(annualData.overallLoan)
         setCashInHand(
             annualData.totalIncome +
-                annualData.totalShares -
-                annualData.totalRemainingBalance -
-                annualData.totalUnpaidInterest
+            annualData.totalShares -
+            annualData.totalRemainingBalance -
+            annualData.totalUnpaidInterest
         )
         setCurrentData(annualData)
     }, [systemData, currentYear])
@@ -288,7 +283,7 @@ const SharesContainer = () => {
                 <UpdateShare data={shareData} onClose={handleCloseEditShare} />
             )}
             <AddShare />
-            
+
             {/* <Row
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}

@@ -77,6 +77,7 @@ function UpdateLoan({
                           currentInterest: interestToPay,
                           loanPenalty: loanData.loanPenalty,
                           isRemoved: false,
+                          partnerCode: loanData.partnerCode
                       },
                   ]
         const payload: Loan & {

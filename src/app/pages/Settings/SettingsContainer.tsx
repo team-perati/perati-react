@@ -1,15 +1,16 @@
 import './index.css'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Alert } from 'antd'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { getSystemConfig, updateSystemConfig } from '../../redux/system.slice'
-import LoanInterest from './components/LoanInterest'
 // import DividendCalculation from './components/DividendCalculation'
 // import DeductionCalculation from './components/DeductionCalculation'
 // import LoanCompound from './components/LoanCompound'
-import LoanPenalty from './components/LoanPenalty'
-import LoanPaybackFrequency from './components/LoanPaybackFrequency'
+import Loan from './components/Loan'
+import Savings from './components/Savings'
+import { SettingsTitle } from './components/template'
+import Branch from './components/Branch'
 function SettingsContainer() {
     const { notice } = useAppSelector(
         (state) => ({
@@ -40,7 +41,7 @@ function SettingsContainer() {
     }, [])
 
     return (
-        <div className="page-layout">
+        <>
             {notice.show && (
                 <Alert
                     type={'info'}
@@ -52,18 +53,27 @@ function SettingsContainer() {
                 />
             )}
             {notice.show && <br />}
-            <LoanInterest />
+            <div className="page-layout">
+                <SettingsTitle level={1} >Branch</SettingsTitle>
+                <Branch />
+            </div>
             <br />
-            <LoanPenalty />
             <br />
-            <LoanPaybackFrequency />
-            {/*<br />*/}
-            {/*<LoanCompound />*/}
-            {/*<br />*/}
-            {/*<DividendCalculation />*/}
+            <div className="page-layout">
+                <SettingsTitle level={1} >Loan</SettingsTitle>
+                <Loan />
+            </div>
+            <br />
+            <br />
+
+            <div className="page-layout">
+                <SettingsTitle level={1} >Savings</SettingsTitle>
+                <Savings />
+            </div>
+            {/* <DividendCalculation /> */}
             {/* <br /> */}
             {/* <DeductionCalculation /> */}
-        </div>
+        </>
     )
 }
 
