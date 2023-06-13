@@ -30,15 +30,17 @@ import UpdateExpense from './components/UpdateExpense'
 import Table from '../../components/Table'
 import moment from 'moment'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
+import { getTeamExpenses } from '../../redux/expense/expense.slice'
 
 function ExpensesContainer() {
-    const { styles, expenses, overallExpenses, currentYear } = useAppSelector(
+    const { styles, expenses, overallExpenses, currentYear, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
             overallExpenses: state.systemConfig.overallExpenses,
 
-            expenses: state.systemConfig.expenses,
+            expenses: state.expense.expenses,
             currentYear: state.systemConfig.currentYear,
+            activeTeam: state.team.selectedTeamData.partnerCode
         }),
         shallowEqual
     )
@@ -117,8 +119,9 @@ function ExpensesContainer() {
     }, [currentYear, expenses])
 
     useEffect(() => {
-        // dispatch(getSystemConfig())
-    }, [])
+        dispatch(getTeamExpenses(activeTeam))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
     const { xs } = Grid.useBreakpoint()
 
     return (

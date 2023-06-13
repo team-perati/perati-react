@@ -8,7 +8,6 @@ import {
     ProFormText,
     ProFormTextArea,
 } from '@ant-design/pro-components'
-import { Loan } from '../../../../domain/entities/Loan'
 import {
     Col,
     Divider,
@@ -25,33 +24,32 @@ import {
     updateSystemConfig,
     updateSystemState,
 } from '../../../redux/system.slice'
-import { randomId } from '../../utils'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expense } from '../../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
+import { addExpense } from '../../../redux/expense/expense.slice'
 
 function NewExpense() {
     const {
         showNewExpense,
         categories,
         email,
-        expenses,
-        overallExpenses,
         styles,
+        activeTeam
     } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
             categories: state.systemConfig.expenseCategories,
-            expenses: state.systemConfig.expenses,
-            overallExpenses: state.systemConfig.overallExpenses,
             email: state.auth.user.email,
             styles: state.styles,
+            activeTeam: state.team.selectedTeamData.partnerCode
         }),
         shallowEqual
     )
     const [expenseCategories, setExpenseCategories] = useState(categories)
     const [expensesLabelKey, setExpensesLabelKey] = useState<any>([])
     const [name, setName] = useState('')
+    const [loading, setLoading] = useState(false)
     const [selectedCategory, setSelectedCategory] = useState('')
     const dispatch = useAppDispatch()
 
@@ -70,6 +68,7 @@ function NewExpense() {
         )
     }
     const handleSubmit = async (data: any) => {
+        setLoading(true)
         const { amount, title, purpose, requestDate, releaseDate, category } =
             data
         const payload: Expense = {
@@ -82,28 +81,11 @@ function NewExpense() {
             creation: moment().unix(),
             modified: moment().unix(),
             modifiedBy: email,
-            id: randomId(10),
             isRemoved: false,
+            partnerCode: activeTeam
         }
-        const yearOfRelease = moment.unix(payload.releaseDate).format('YYYY')
-        const monthOfRelease = moment.unix(payload.releaseDate).format('MMMM')
-
-        const overallExpensesObject = {
-            ...overallExpenses,
-        }
-        if (!overallExpensesObject[yearOfRelease][monthOfRelease]) {
-            overallExpensesObject[yearOfRelease][monthOfRelease] = 0
-        }
-        overallExpensesObject[yearOfRelease]['Annual'] += payload.amount
-        overallExpensesObject[yearOfRelease][monthOfRelease] += payload.amount
-
-        const newExpenses = [...expenses, payload]
-        dispatch(
-            updateSystemConfig({
-                expenses: newExpenses,
-                overallExpenses: overallExpensesObject,
-            })
-        )
+        await dispatch(addExpense(payload))
+        setLoading(false)
         form.resetFields()
         message.success('Expense successfully added')
         handleCancel()
@@ -163,7 +145,7 @@ function NewExpense() {
 
     return (
         <div>
-            <ModalForm<Loan>
+            <ModalForm<Expense>
                 form={form}
                 title={
                     <Typography.Title level={3}>New Expense</Typography.Title>
@@ -174,6 +156,9 @@ function NewExpense() {
                     onCancel: handleCancel,
                     okText: 'Submit',
                     centered: true,
+                    onOk: () => {
+                        form.submit()
+                    }
                 }}
                 onFinish={handleSubmit}
                 initialValues={{
@@ -187,9 +172,13 @@ function NewExpense() {
                             backgroundColor: styles.primary,
                             color: 'white',
                         },
+                        loading: loading,
+                        onClick: () => {
+                            form.submit()
+                        }
                     },
                 }}
-                // onValuesChange={handleFieldChange}
+            // onValuesChange={handleFieldChange}
             >
                 <ProFormText
                     rules={[

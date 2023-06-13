@@ -4,7 +4,7 @@ import {
     TeamOutlined,
     TransactionOutlined,
     SettingOutlined,
-    DashboardOutlined,
+    // DashboardOutlined,
     DollarOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
@@ -16,12 +16,12 @@ const iconStyle = {
 export const protectedRoutes: Array<MenuDataItem> = [
 
 
-    {
-        name: 'Dashboard',
-        key: 'my-dashboard',
-        path: '/dashboard',
-        icon: <DashboardOutlined style={iconStyle} />,
-    },
+    // {
+    //     name: 'Dashboard',
+    //     key: 'my-dashboard',
+    //     path: '/dashboard',
+    //     icon: <DashboardOutlined style={iconStyle} />,
+    // },
     {
         name: 'Members',
         icon: <TeamOutlined style={iconStyle} />,

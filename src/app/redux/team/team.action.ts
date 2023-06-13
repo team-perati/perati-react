@@ -101,11 +101,3 @@ export const getTeamMember = async (payload: {
     const teamService = new TeamService(localImpl)
     return await teamService.getTeamMember(payload)
 }
-
-export const addTeamExpense = async (payload: {
-    partnerCode: string
-    memberId: string
-}) => {
-    const teamService = new TeamService(localImpl)
-    return await teamService.getTeamMember(payload)
-}

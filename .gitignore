@@ -8,6 +8,9 @@
 # testing
 /coverage
 /functions/node_modules
+functions/node_modules
+functions/node_modules/
+functions/node_modules/*
 /functions/node_modules/*
 /functions/token
 

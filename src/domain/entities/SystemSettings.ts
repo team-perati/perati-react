@@ -98,5 +98,6 @@ export interface Expense extends Actions {
     releaseDate: number
     requestDate: number
     category: string
-    id: string
+    id?: string
+    partnerCode: string
 }
