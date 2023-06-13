@@ -6,7 +6,7 @@ import { updateTeamState } from '../../../redux/team/team.slice'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { updateUser } from '../../../../app/redux/auth/auth.slice'
 import { rainbowColors } from '../../Reports/MembersReceivableReport/helper'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import moment from 'moment'
 import {
     Team,
@@ -30,6 +30,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
     const [isValid, setIsValid] = useState(false)
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
+    const params = useParams()
     const closeTeamModal = (e?: any) => {
         if (onBoard && !e) return
         dispatch(
@@ -75,20 +76,14 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             return
         }
         const myTeams = user.myTeams || []
-        await dispatch(
-            updateUser({
-                myTeams: [...myTeams, teamPayload.partnerCode],
-                id: user.id as string,
-                activeTeam: teamPayload.partnerCode,
-            })
-        )
+
         await addTeamMember(
             {
                 ...teamMemberInitialState,
                 status: 'accepted',
                 role: 'owner',
                 dateAccepted: moment().unix(),
-                memberId: user.id as string,
+                memberId: params?.userId || user.id as string,
                 isRemoved: false,
                 creation: moment().unix(),
                 modified: moment().unix(),
@@ -96,6 +91,15 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             },
             teamPayload.partnerCode
         )
+
+        await dispatch(
+            updateUser({
+                myTeams: [...myTeams, teamPayload.partnerCode],
+                id: params?.userId || user.id as string,
+                activeTeam: teamPayload.partnerCode,
+            })
+        )
+
         // dispatch(updateUs)
         message.success('Successfully created team. Switching...')
         setLoading(false)
@@ -108,6 +112,8 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         dispatch(
             updateTeamState({
                 showCreateModal: false,
+                selectedTeamId: teamPayload.partnerCode,
+                selectedTeamData: teamPayload
             })
         )
         setName('')

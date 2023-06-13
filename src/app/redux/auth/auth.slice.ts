@@ -147,6 +147,7 @@ export const authSlice = createSlice({
         })
 
         builder.addCase(updateUser.fulfilled, (state, action) => {
+            if (!action.payload) return
             state.user = {
                 ...state.user,
                 ...action.payload,

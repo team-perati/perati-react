@@ -80,10 +80,10 @@ function ProtectedRoute() {
         useAppSelector(
             (state) => ({
                 user: state.auth.user,
-                isLoggedInUser: state.auth.isLoggedIn,
-                activeTeam: state.auth.user.activeTeam,
+                isLoggedInUser: state?.auth?.isLoggedIn,
+                activeTeam: state?.auth?.user?.activeTeam,
                 styles: state.styles,
-                isViewer: state.team.currentTeamPermission.role === 'viewer',
+                isViewer: state?.team?.currentTeamPermission?.role === 'viewer',
             }),
             shallowEqual
         )
@@ -91,13 +91,14 @@ function ProtectedRoute() {
     const [startOnboarding, setStartOnboarding] = useState(false)
 
     useEffect(() => {
+        if (!user.id) return
         const search = location.search || ''
         if (isLoggedInUser && user.id && !activeTeam) {
             navigate(`/team/${user.id}/onboard${search}`)
             return
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, activeTeam, user.id])
+    }, [isLoggedInUser, activeTeam, user])
     const [currentPage, setCurrentPage] = useState('My Team')
     const [currentKey, setCurrentKey] = useState('my-team')
     const { xs } = Grid.useBreakpoint()
@@ -175,7 +176,7 @@ function ProtectedRoute() {
             handleCloseKeys(true)
         }
     }
-    const handleExitOnboarding = (exitNumber: number) => {}
+    const handleExitOnboarding = (exitNumber: number) => { }
     const handleChangeStep = (step: number) => {
         if (step === 2) {
             setCollapsed(true)
@@ -209,6 +210,7 @@ function ProtectedRoute() {
         // dispatch(getSystemConfig())
         dispatch(
             isLoggedIn(async (callback) => {
+                if (!callback) return
                 dispatch(
                     setAuthState({
                         user: callback,
@@ -229,7 +231,7 @@ function ProtectedRoute() {
             setWelcomeOnboarding(true)
             setStartOnboarding(false)
         }
-    }, [isLoggedInUser, user.dontShowWelcomeMessage])
+    }, [isLoggedInUser, user])
 
     useEffect(() => {
         // if (xs && !collapsed) {
@@ -526,7 +528,7 @@ function ProtectedRoute() {
                                             fontWeight: 'bolder',
                                         }}
                                     >
-                                        {xs ? user.firstName : user.displayName}
+                                        {xs ? user?.firstName : user?.displayName}
                                     </Typography.Text>
                                 </Typography.Text>
                             </Col>

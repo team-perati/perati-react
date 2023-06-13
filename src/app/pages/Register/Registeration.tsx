@@ -14,14 +14,16 @@ import {
 } from 'antd'
 // @ts-ignore
 import logo from '../../../assets/mainicon1280x654.png'
-import { register } from '../../redux/auth/auth.slice'
-import { useAppSelector } from '../../store'
+import { register, setAuthState } from '../../redux/auth/auth.slice'
+import { useAppDispatch, useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { addTeamMember, getTeam } from '../../redux/team/team.action'
 import { Team, teamMemberInitialState } from '../../../domain/entities/Team'
 // import { TeamHeader } from '../../routes/components/ProtectedHeaderTitle'
 import moment from 'moment'
+import { updateTeamState } from '../../redux/team/team.slice'
+import { User } from '../../../domain/entities/default/AdminUser'
 // import { updateTeamState } from '../../redux/team/team.slice'
 
 function UserRegister() {
@@ -43,7 +45,7 @@ function UserRegister() {
     })
     const [inviter, setInviter] = useState<Team | undefined>(undefined)
     const navigate = useNavigate()
-    // const dispatch = useAppDispatch()
+    const dispatch = useAppDispatch()
     const handleFinish = async (data: any) => {
         if (data.password !== data.verifyPassword) {
             setValues({
@@ -56,7 +58,7 @@ function UserRegister() {
         setIsLoading(true)
         const myTeams = inviter ? [inviter.partnerCode] : []
         const team = inviter ? inviter.partnerCode : ''
-        const resp = await register({
+        const userData: User = {
             email: data.email,
             password: data.password,
             partnerCode: data.partnerCode,
@@ -69,7 +71,8 @@ function UserRegister() {
             myTeams,
             activeTeam: team,
             dontShowWelcomeMessage: false,
-        })
+        }
+        const resp = await register(userData)
 
         setIsLoading(false)
         if (resp.status === 'auth/email-already-in-use') {
@@ -105,7 +108,19 @@ function UserRegister() {
             return
         }
         if (resp.user) {
+            localStorage.setItem("uid", resp.user.id as string)
+            dispatch(setAuthState({
+                user: {
+                    ...userData,
+                    id: resp.user.id,
+                }
+            }))
             navigate(`/team/${resp.user.id}/onboard`)
+            dispatch(
+                updateTeamState({
+                    showCreateModal: true,
+                })
+            )
         }
         form.resetFields()
         // navigate('members')
@@ -289,8 +304,8 @@ function UserRegister() {
                                 type: 'email',
                             },
                         ]}
-                        // validateStatus={values.email}
-                        // help={values.email ? 'email already exists' : ''}
+                    // validateStatus={values.email}
+                    // help={values.email ? 'email already exists' : ''}
                     >
                         <Input
                             size="large"
@@ -300,11 +315,11 @@ function UserRegister() {
                             autoCapitalize="off"
                             spellCheck={false}
                             onInput={(e: any) =>
-                                (e.target.value = e.target.value
-                                    .toLowerCase()
-                                    .trim())
+                            (e.target.value = e.target.value
+                                .toLowerCase()
+                                .trim())
                             }
-                            // onChange={(event) => setEmail(event.currentTarget.value)}
+                        // onChange={(event) => setEmail(event.currentTarget.value)}
                         />
                     </Form.Item>
                     <Form.Item
@@ -316,13 +331,13 @@ function UserRegister() {
                                 message: `Password can't be blank`,
                             },
                         ]}
-                        // validateStatus={
-                        //     values.verifyPassword || values.password
-                        // }
-                        // hasFeedback
-                        // help={
-                        //     values.verifyPassword ? 'Password do not match' : ''
-                        // }
+                    // validateStatus={
+                    //     values.verifyPassword || values.password
+                    // }
+                    // hasFeedback
+                    // help={
+                    //     values.verifyPassword ? 'Password do not match' : ''
+                    // }
                     >
                         <Input.Password
                             className="changeB"
@@ -332,8 +347,8 @@ function UserRegister() {
                             autoCorrect="off"
                             autoCapitalize="off"
                             spellCheck={false}
-                            // onChange={(event) => setPassword(event.currentTarget.value)}
-                            // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                        // onChange={(event) => setPassword(event.currentTarget.value)}
+                        // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
                     </Form.Item>
                     <Form.Item
@@ -345,12 +360,12 @@ function UserRegister() {
                                 message: 'Password do not match',
                             },
                         ]}
-                        // validateStatus={values.verifyPassword}
-                        // validateStatus={values.verifyPassword}
-                        // hasFeedback
-                        // help={
-                        //     values.verifyPassword ? 'Password not matched' : ''
-                        // }
+                    // validateStatus={values.verifyPassword}
+                    // validateStatus={values.verifyPassword}
+                    // hasFeedback
+                    // help={
+                    //     values.verifyPassword ? 'Password not matched' : ''
+                    // }
                     >
                         <Input.Password
                             className="changeBa"
@@ -360,8 +375,8 @@ function UserRegister() {
                             autoCorrect="off"
                             autoCapitalize="off"
                             spellCheck={false}
-                            // onChange={(event) => setPassword(event.currentTarget.value)}
-                            // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                        // onChange={(event) => setPassword(event.currentTarget.value)}
+                        // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
                     </Form.Item>
                     <Form.Item>

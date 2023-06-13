@@ -82,6 +82,7 @@ export class SystemLocalImplementation
             }
             const resp = this.AddMember(memberData)
             if (resp) {
+                return resp
             }
         }
     }
