@@ -20,6 +20,14 @@ export const addExpense = createAsyncThunk(
     }
 )
 
+export const createCategory = createAsyncThunk(
+    'expense/addExpense',
+    async (payload: Expense) => {
+        const loanService = new ExpenseService(localImpl)
+        return await loanService.createCategory(payload)
+    }
+)
+
 
 
 export const getTeamExpenses = createAsyncThunk(

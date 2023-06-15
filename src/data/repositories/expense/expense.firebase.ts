@@ -80,5 +80,15 @@ export class ExpenseFirebaseImplementation
         } as Expense
     }
 
+    async createCategory(payload: any) {
+        const resp = await addDoc(
+            collection(db, EXPENSE_REPOSITORY),
+            payload
+        )
+
+        return resp.id
+
+    }
+
 
 }

@@ -8,4 +8,5 @@ export interface ExpenseFirebaseRepository {
     ): Promise<any>
     UpdateExpense(payload: Expense): Promise<any>
     GetExpense(id: string): Promise<any>
+    createCategory(payload: any): Promise<any>
 }

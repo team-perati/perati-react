@@ -28,6 +28,9 @@ import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expense } from '../../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
 import { addExpense } from '../../../redux/expense/expense.slice'
+import { arrayUnion, doc, updateDoc } from 'firebase/firestore'
+import { TEAM_REPOSITORY } from '../../../../data/repositories/constants'
+import { db } from '../../../boot'
 
 function NewExpense() {
     const {
@@ -35,18 +38,20 @@ function NewExpense() {
         categories,
         email,
         styles,
-        activeTeam
+        activeTeam,
     } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
-            categories: state.systemConfig.expenseCategories,
+            // categories: state.systemConfig.expenseCategories,
             email: state.auth.user.email,
             styles: state.styles,
-            activeTeam: state.team.selectedTeamData.partnerCode
+            activeTeam: state.team.selectedTeamData.partnerCode,
+            categories: state.team.selectedTeamData.expenseCategories,
         }),
         shallowEqual
     )
     const [expenseCategories, setExpenseCategories] = useState(categories)
+
     const [expensesLabelKey, setExpensesLabelKey] = useState<any>([])
     const [name, setName] = useState('')
     const [loading, setLoading] = useState(false)
@@ -95,7 +100,7 @@ function NewExpense() {
         setName(data.target.value)
     }
 
-    const handleAddItem = (e: {
+    const handleAddItem = async (e: {
         preventDefault: () => void
         stopPropagation: () => void
     }) => {
@@ -107,6 +112,9 @@ function NewExpense() {
             return
         }
 
+        await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
+            expenseCategories: arrayUnion(name.toLowerCase())
+        })
         const expenseCategoriesCopy = [...expenseCategories, name.toLowerCase()]
         dispatch(
             updateSystemConfig({
@@ -142,6 +150,10 @@ function NewExpense() {
         }))
         setExpensesLabelKey(mapped)
     }, [expenseCategories])
+
+    useEffect(() => {
+        setExpenseCategories(categories)
+    }, [categories])
 
     return (
         <div>

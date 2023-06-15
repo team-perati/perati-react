@@ -27,4 +27,7 @@ export class ExpenseService {
     async GetExpense(id: string): Promise<any> {
         return await this.cloudRepo.GetExpense(id)
     }
+    async createCategory(payload: any): Promise<any> {
+        return await this.cloudRepo.createCategory(payload)
+    }
 }
