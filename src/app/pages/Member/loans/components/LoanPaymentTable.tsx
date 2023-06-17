@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import { loanPayments } from '../utils'
-import { Button, Modal, Tooltip } from 'antd'
+import { Button, message, Modal, Tooltip } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import UpdateLoanPayment, { MemberLoanData } from './UpdateLoanPayment'
-import { useAppDispatch } from '../../../../store'
+// import { useAppDispatch } from '../../../../store'
 import Table from '../../../../components/Table'
-import { removeLoanPayment } from '../../../../redux/loans/loans.slice'
+import { collection, deleteDoc, doc, } from 'firebase/firestore'
+import { db } from '../../../../boot'
 
 function LoanPaymentTable({
     data,
@@ -19,7 +20,7 @@ function LoanPaymentTable({
     handleCancel: () => void
     onRemove: (id: string) => void
 }) {
-    const dispatch = useAppDispatch()
+    // const dispatch = useAppDispatch()
     // const [prevPayment, setPrevPayments] = useState(undefined)
     const [loan, setLoan] = useState<MemberLoanData | undefined>()
     // const prevPayment = newPayments.pop()
@@ -39,17 +40,22 @@ function LoanPaymentTable({
         setShowPayLoanData(true)
     }
     const handleDeleteLoanPayment = async (row: LoanPayment) => {
-        await dispatch(
-            removeLoanPayment({
-                loan: {
-                    id: loanData.id as string,
-                    partnerCode: loanData.partnerCode,
-                    creation: loanData.creation,
-                    memberId: loanData.memberId,
-                },
-                payment: row,
-            })
-        )
+        // await dispatch(
+        //     removeLoanPayment({
+        //         loan: {
+        //             id: loanData.id as string,
+        //             partnerCode: loanData.partnerCode,
+        //             creation: loanData.creation,
+        //             memberId: loanData.memberId,
+        //         },
+        //         payment: row,
+        //     })
+        // )
+
+        const paymentsCol = collection(db, 'loans', row.loanId as string, 'payments')
+        const paymentRef = doc(paymentsCol, row.id)
+        await deleteDoc(paymentRef)
+        message.success("Successfully deleted payment.")
         onRemove(row.id as string)
     }
     const handleCloseEditLoan = () => {

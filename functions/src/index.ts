@@ -1,6 +1,6 @@
 
 const FieldValue = require('firebase-admin').firestore.FieldValue;
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentUpdated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 // import * as logger from "firebase-functions/logger";
@@ -24,19 +24,38 @@ exports.calculateExpense = onDocumentCreated("/expense/{documentId}", async (eve
         .update({
             [`financialPerformance.totalExpense`]: FieldValue.increment(expense),
         });
-    // const original = event.data.data().original;
-
-    // // Access the parameter `{documentId}` with `event.params`
-    // logger.log("Uppercasing", event.params.documentId, original);
-
-    // const uppercase = original.toUpperCase();
-
-    // You must return a Promise when performing
-    // asynchronous tasks inside a function
-    // such as writing to Firestore.
-    // Setting an 'uppercase' field in Firestore document returns a Promise.
-    // return event.data.ref.set({uppercase}, {merge: true});
 });
+
+exports.calculateExpenseMetricOnUpdate = onDocumentUpdated("/expense/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const newAmount = event.data.after.data().amount
+    const prevAmount = event.data.after.data().amount
+
+    if (newAmount !== prevAmount) {
+        return getFirestore()
+            .collection("team").doc(event.data.after.data().partnerCode)
+            .update({
+                [`financialPerformance.totalExpense`]: FieldValue.increment(newAmount - prevAmount),
+            });
+    }
+});
+
+
+exports.calculateExpenseMetricOnDelete = onDocumentDeleted("/expense/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = event.data.data().amount
+
+    return getFirestore()
+        .collection("team").doc(event.data.after.data().partnerCode)
+        .update({
+            [`financialPerformance.totalExpense`]: FieldValue.increment(-amount),
+        });
+});
+
 
 exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
@@ -56,6 +75,46 @@ exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (ev
         });
 });
 
+exports.calculateLoanMetricOnDelete = onDocumentDeleted("/loans/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    const data = event.data.data()
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = data.amount
+    const amortizationData = data.amortization || {}
+
+
+    return getFirestore()
+        .collection("team").doc(data.partnerCode)
+        .update({
+            [`financialPerformance.remainingBalance`]: FieldValue.increment(-data.remainingBalance),
+            [`financialPerformance.overallLoan`]: FieldValue.increment(-amount),
+            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-amortizationData.totalInterest),
+        });
+});
+
+exports.calculateLoanMetricOnUpdate = onDocumentUpdated("/loans/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    const afterData = event.data.after.data()
+    const beforeData = event.data.before.data()
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = afterData.amount - beforeData.amount
+    const remainingBalance = afterData.remainingBalance - beforeData.remainingBalance
+    const totalInterest = afterData.amortization.totalInterest - beforeData.amortization.totalInterest
+
+
+    if (afterData.amount !== beforeData.amount) {
+        return getFirestore()
+            .collection("team").doc(afterData.partnerCode)
+            .update({
+                [`financialPerformance.remainingBalance`]: FieldValue.increment(remainingBalance),
+                [`financialPerformance.overallLoan`]: FieldValue.increment(amount),
+                [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(totalInterest),
+            });
+    }
+});
+
 exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
     const data = event.data.data()
@@ -68,6 +127,36 @@ exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.memberShares`]: FieldValue.increment(amount),
+        });
+});
+
+exports.calculateShareMetricOnUpdate = onDocumentUpdated("/shares/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const newAmount = event.data.after.data().amount
+    const prevAmount = event.data.after.data().amount
+
+    if (newAmount !== prevAmount) {
+        return getFirestore()
+            .collection("team").doc(event.data.after.data().partnerCode)
+            .update({
+                [`financialPerformance.memberShares`]: FieldValue.increment(newAmount - prevAmount),
+            });
+    }
+});
+
+
+exports.calculateShareMetricOnDelete = onDocumentDeleted("/shares/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = event.data.data().amount
+
+    return getFirestore()
+        .collection("team").doc(event.data.after.data().partnerCode)
+        .update({
+            [`financialPerformance.memberShares`]: FieldValue.increment(-amount),
         });
 });
 
@@ -126,16 +215,63 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
             totalInterestPaid: FieldValue.increment(data.interest),
             totalPrincipalPaid: FieldValue.increment(data.principal),
         });
-    // const original = event.data.data().original;
+});
 
-    // // Access the parameter `{documentId}` with `event.params`
-    // logger.log("Uppercasing", event.params.documentId, original);
 
-    // const uppercase = original.toUpperCase();
+exports.calculateLoanPaymentOnUpdate = onDocumentUpdated("/loans/{documentId}/payments/{paymentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const prevData = event.data.before.data()
+    const newData = event.data.after.data()
+    const amount = newData.amountPaid - prevData.amountPaid
+    const principal = newData.principal - prevData.principal
+    const interest = newData.interest - prevData.interest
+    if (newData.amountPaid !== prevData.amountPaid) {
+        await getFirestore()
+            .collection("team").doc(prevData.partnerCode)
+            .update({
+                [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
+                [`financialPerformance.overallIncome`]: FieldValue.increment(interest),
+                [`financialPerformance.overallPrincipal`]: FieldValue.increment(principal),
+                [`financialPerformance.remainingBalance`]: FieldValue.increment(-principal),
+                [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-interest),
+            })
+        return getFirestore()
+            .collection("loans").doc(prevData.loanId)
+            .update({
+                remainingBalance: FieldValue.increment(-principal),
+                totalInterestPaid: FieldValue.increment(interest),
+                totalPrincipalPaid: FieldValue.increment(principal),
+            });
+    }
+});
 
-    // You must return a Promise when performing
-    // asynchronous tasks inside a function
-    // such as writing to Firestore.
-    // Setting an 'uppercase' field in Firestore document returns a Promise.
-    // return event.data.ref.set({uppercase}, {merge: true});
+
+exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{documentId}/payments/{paymentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const data = event.data.data()
+    const amount = -data.amountPaid
+    const principal = -data.principal
+    const interest = -data.interest
+    // const amount = newData.amount - prevData.amount
+    await getFirestore()
+        .collection("team").doc(data.partnerCode)
+        .update({
+            [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
+            [`financialPerformance.overallIncome`]: FieldValue.increment(interest),
+            [`financialPerformance.overallPrincipal`]: FieldValue.increment(principal),
+            [`financialPerformance.remainingBalance`]: FieldValue.increment(-principal),
+            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-interest),
+        })
+    return getFirestore()
+        .collection("loans").doc(data.loanId)
+        .update({
+            remainingBalance: FieldValue.increment(-principal),
+            totalInterestPaid: FieldValue.increment(interest),
+            totalPrincipalPaid: FieldValue.increment(principal),
+            numberOfPaymentsMade: FieldValue.increment(-1),
+        });
 });

@@ -54,7 +54,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <TransactionOutlined style={iconStyle} />,
     },
     {
-        name: 'Shares',
+        name: 'Shares and Savings',
         icon: <MdCardMembership style={iconStyle} />,
         key: 'shares',
         path: '/shares',

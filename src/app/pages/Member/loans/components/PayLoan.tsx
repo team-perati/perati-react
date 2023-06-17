@@ -246,8 +246,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         }
     }
     const params = useParams()
-    // eslint-disable-next-line no-console
-    console.log(memberLoanData, data);
 
     useEffect(() => {
         if (!memberLoanData || !memberLoanData.loanPenalty) {
@@ -308,8 +306,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         let calculating = false
         const getData = async () => {
             let loan = await getLoan(memberLoanData.id as string)
-            // eslint-disable-next-line no-console
-            console.log(loan);
 
             setMemberLoanData({
                 ...memberLoanData,
