@@ -17,7 +17,7 @@ import {
     initialLoansState,
     updateLoan,
 } from '../../../../redux/loans/loans.slice'
-import { randomId } from '../../../utils'
+// import { randomId } from '../../../utils'
 
 // interface UpdateLoanProp extends Loan {
 //     memberName: string
@@ -53,74 +53,10 @@ function UpdateLoan({
 
     const handleSubmit = async (datum: any) => {
         setSubmitLoading(true)
-        const creationDate = moment(datum.startDate).unix()
-        const interestRate = datum.interest / 100
-        const interestToPay = interestRate * datum.amount
-        const customDue = moment(datum.due).unix()
-        const newPayments =
-            loanData.payments.length > 1
-                ? loanData.payments
-                : [
-                      {
-                          beginningBalance: datum.amount,
-                          interest: interestToPay,
-                          principal: 0,
-                          endingBalance: datum.amount,
-                          amountPaid: interestToPay,
-                          id: randomId(10),
-                          creation: creationDate,
-                          modified: moment().unix(),
-                          modifiedBy: 'automated',
-                          paidPendingInterest: 0,
-                          due: customDue,
-                          pendingInterest: 0,
-                          currentInterest: interestToPay,
-                          loanPenalty: loanData.loanPenalty,
-                          isRemoved: false,
-                          partnerCode: loanData.partnerCode
-                      },
-                  ]
-        const payload: Loan & {
-            id: string
-        } = {
-            // ...loanData,
-            amount: datum.amount,
-            interest: datum.interest,
-            title: datum.title,
-            modified: moment().unix(),
-            modifiedBy: currentUser.email,
-            payments: newPayments,
-            loanPenalty: datum.loanPenalty,
-            due: customDue,
-            creation: creationDate,
-            remainingBalance:
-                loanData.payments.length > 1
-                    ? loanData.remainingBalance
-                    : datum.amount,
-            totalInterestPaid:
-                loanData.payments.length > 1
-                    ? loanData.totalInterestPaid
-                    : interestToPay,
-            id: loanData.id as string,
-            memberId: loanData.memberId,
-            termYears: loanData.termYears,
-            termMonths: loanData.termMonths,
-            payback: loanData.payback,
-            monthlyPayment: loanData.monthlyPayment,
-            compound: loanData.compound,
-            totalPrincipalPaid: loanData.totalPrincipalPaid,
-            pendingInterest: loanData.pendingInterest,
-            partnerCode: loanData.partnerCode,
-            isRemoved: loanData.isRemoved,
-            approvalDate: datum?.approvalDate ? moment(datum?.approvalDate).unix() : 0,
-            disbursementDate: datum?.disbursementDate ? moment(datum?.disbursementDate).unix() : 0,
-            withInitialLoanPayment: loanData.withInitialLoanPayment,
-            type: loanData.type,
 
-        }
         await dispatch(
             updateLoan({
-                loan: payload,
+                loan: datum,
                 prevLoan: loanData,
             })
         )

@@ -228,6 +228,7 @@ const AddLoan = () => {
             approvalDate: datum.approvalDate || 0,
             disbursementDate: datum.disbursementDate || 0,
             withInitialLoanPayment: withInitialLoanPayment,
+            numberOfPaymentsMade: 0
 
         }
         // eslint-disable-next-line no-console

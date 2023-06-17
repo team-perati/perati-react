@@ -51,7 +51,8 @@ export const initialLoansState: InitState = {
         loanPenalty: true,
         partnerCode: '',
         isRemoved: false,
-        type: 'personal'
+        type: 'personal',
+        numberOfPaymentsMade: 0
     },
     memberLoans: [],
     ready: false,

@@ -51,6 +51,7 @@ export interface Loan extends Actions {
     totalPrincipalPaid: number
     remainingBalance: number
     due: number
+    numberOfPaymentsMade: number
     pendingInterest: number
     loanPenalty: boolean
     partnerCode: string
@@ -87,6 +88,7 @@ export interface LoanTerms {
 }
 
 export interface LoanPayment extends Actions {
+    loanId: string
     beginningBalance: number
     interest: number
     principal: number
@@ -99,6 +101,7 @@ export interface LoanPayment extends Actions {
     currentInterest: number
     loanPenalty: boolean
     partnerCode: string
+    paymentDate: number
 }
 
 export const paymentMapping = {

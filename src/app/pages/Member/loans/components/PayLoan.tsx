@@ -28,6 +28,7 @@ import { shallowEqual } from 'react-redux'
 import {
     getAllMemberLoans,
     getLoan,
+    // eslint-disable-next-line no-unused-vars
     payLoan,
 } from '../../../../redux/loans/loans.slice'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -35,6 +36,7 @@ import SelectList from '../../../../components/SelectList'
 import { addDoc, collection } from 'firebase/firestore'
 import { db } from '../../../../boot'
 import { paymentMethods } from '../../../../../data/repositories/constants'
+import { updateMemberState } from '../../../../redux/members/members.slice'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -49,20 +51,35 @@ interface PayLoanProp {
 function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
     const isModal = data ? true : false
     const [isOpen, setIsOpen] = useState(data ? true : false)
-    const [previewAmortization, setPreviewAmortization] = useState(false)
     const [paymentDate, setPaymentDate] = useState(moment().unix())
     const [loading, setLoading] = useState(false)
     const [memberLoanData, setMemberLoanData] = useState<MemberLoanData>(
         data || ({} as MemberLoanData)
     )
+    // eslint-disable-next-line no-console
+    console.log(memberLoanData);
 
     const loans = useAppSelector((state) => state.loans.loans, shallowEqual)
 
-    const handlePreviewAmortization = () => {
-        setPreviewAmortization(true)
+    const handlePreviewAmortization = async () => {
+        // await form.current.validateFields()
+        // const formData = form.current.getFieldsValue()
+
+        dispatch(
+            updateMemberState({
+                name: 'previewAmortization',
+                value: true,
+            })
+        )
     }
     const handleClosePreviewLoanPayment = () => {
-        setPreviewAmortization(false)
+
+        dispatch(
+            updateMemberState({
+                name: 'previewAmortization',
+                value: false,
+            })
+        )
     }
     const [interest, setInterest] = useState(0)
     const [totalInterestPayment, setTotalInterestPayment] = useState(0)
@@ -126,6 +143,9 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         }
 
         if (key === 'startDate') {
+            // eslint-disable-next-line no-console
+            console.log(field[key]);
+
             const paymentDate = moment(field[key]).unix()
             // const due = isDue(memberLoanData.due, paymentDate)
             // if (due) {
@@ -157,62 +177,54 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
     }
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const beginningLoanBalance = parseFloat(
-            memberLoanData.remainingBalance.toFixed(2)
-        )
-        const interestPaid = parseFloat(totalInterestPayment.toFixed(2))
-        const principalPaid = parseFloat(totalPrincipalPayment.toFixed(2))
-        let totalInterest = parseFloat(
-            (interest + memberLoanData.pendingInterest).toFixed(2)
-        )
-        totalInterest = totalInterest || interestPaid
-        totalInterest = parseFloat(totalInterest.toFixed(2))
-        const creationDate =
-            currentUser.type !== 'staff'
-                ? moment(data.startDate, 'MMMM DD, YYYY h:mm a').unix()
-                : moment().unix()
-        const principalPayment = principalPaid
-        const endingBalance = beginningLoanBalance - principalPayment
-        let paidPendingInterest = 0
-        if (totalInterest) {
-            if (memberLoanData.pendingInterest <= interestPaid) {
-                paidPendingInterest =
-                    interestPaid - memberLoanData.pendingInterest
-                paidPendingInterest = totalInterest - paidPendingInterest
-            } else {
-                paidPendingInterest = interestPaid
-            }
-        }
-        const amountToPay =
-            data.amount || Math.round(principalPayment + interestPaid)
+
+        // const interestPaid = parseFloat(totalInterestPayment.toFixed(2))
+        // let totalInterest = parseFloat(
+        //     (interest + memberLoanData.pendingInterest).toFixed(2)
+        // )
+        // totalInterest = totalInterest || interestPaid
+        // let paidPendingInterest = 0
+        // if (totalInterest) {
+        //     if (memberLoanData.pendingInterest <= interestPaid) {
+        //         paidPendingInterest =
+        //             interestPaid - memberLoanData.pendingInterest
+        //         paidPendingInterest = totalInterest - paidPendingInterest
+        //     } else {
+        //         paidPendingInterest = interestPaid
+        //     }
+        // }
         const payload: LoanPayment = {
-            beginningBalance: beginningLoanBalance,
-            interest: interestPaid,
-            principal: principalPayment,
-            endingBalance,
-            amountPaid: amountToPay,
-            creation: creationDate,
+            loanId: memberLoanData.id as string,
+            interest: totalInterestPayment,
+            principal: totalPrincipalPayment,
+            amountPaid: data.amount,
+            creation: moment().unix(),
+            paymentDate: moment(data.startDate).unix(),
             modified: moment().unix(),
             modifiedBy: currentUser.email,
-            // id: randomId(10),
-            paidPendingInterest: parseFloat(paidPendingInterest.toFixed(2)),
             due: memberLoanData.due,
+            // paidPendingInterest: paidPendingInterest,
             pendingInterest: memberLoanData.pendingInterest,
-            currentInterest: totalInterest,
-            loanPenalty: memberLoanData.loanPenalty,
+            currentInterest: totalInterestPayment,
             isRemoved: false,
-            partnerCode: memberLoanData?.partnerCode || ''
+            partnerCode: memberLoanData?.partnerCode || '',
+            beginningBalance: memberLoanData.remainingBalance,
+            endingBalance: memberLoanData.remainingBalance - totalPrincipalPayment,
+            loanPenalty: false,
+            ...data
         }
+        // eslint-disable-next-line no-console
+        console.log(payload);
 
-        const daysElapsed = calculateDaysElapsed(
-            memberLoanData.due,
-            creationDate
-        )
-        const numberOfMonths = parseInt((daysElapsed / 30).toFixed())
-        payload.due = moment
-            .unix(payload.due)
-            .add(numberOfMonths + 1, 'month')
-            .unix()
+        // const daysElapsed = calculateDaysElapsed(
+        //     memberLoanData.due,
+        //     creationDate
+        // )
+        // const numberOfMonths = parseInt((daysElapsed / 30).toFixed())
+        // payload.due = moment
+        //     .unix(payload.due)
+        //     .add(numberOfMonths + 1, 'month')
+        //     .unix()
         const paymentRef = collection(db, 'loans', memberLoanData.id as string, 'payments')
         const resp = await addDoc(paymentRef, payload)
 
@@ -229,28 +241,9 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         // )
         if (resp) {
             message.success('Payment successfully recorded.')
-
             setLoading(false)
-            // let due = memberLoanData.due
-            // if (!memberLoanData.loanPenalty) {
-            // due = moment.unix(memberLoanData.due).add(1, 'month').unix()
-            // const interestRate = memberLoanData.interest / 100
-            // newPendingInterest = interestRate * payload.endingBalance
-            // }
-
-            // dispatch(
-            //     updateLoan({
-            //         ...memberLoanData,
-            //         due: due,
-            //         pendingInterest: parseFloat(newPendingInterest.toFixed(2)),
-            //     })
-            // )
             handleSuccess()
             handleCancel()
-            // } else {
-            //     message.error(
-            //         'Something went wrong with your payment. Please refresh this window and try again.'
-            //     )
         }
     }
     const params = useParams()
@@ -260,7 +253,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             dispatch(getAllMemberLoans(params.teamId as string))
             return
         }
-
         const interest = calculateInterest(
             memberLoanData.remainingBalance,
             memberLoanData.compound,
@@ -288,6 +280,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         setInterest(interest)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [paymentDate, values.amount, memberLoanData])
+    // eslint-disable-next-line no-console
 
     // useEffect(() => {
     //     if (memberLoanData.payments.length) {
@@ -317,47 +310,48 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             ) {
                 calculating = true
                 setLoading(true)
-                const rate = loan.interest / 100
-                const penalty = rate * loan.remainingBalance
-                const newPay = {
-                    endingBalance: loan.remainingBalance,
-                    beginningBalance: loan.remainingBalance,
-                    principal: 0,
-                    interest: penalty,
-                    amountPaid: 0,
-                    creation: loan.due,
-                    modified: moment().unix(),
-                    modifiedBy: 'system',
-                    paidPendingInterest: 0,
-                    due: loan.due,
-                    pendingInterest: loan.pendingInterest,
-                    currentInterest: loan.pendingInterest + penalty,
-                    loanPenalty: loan.loanPenalty,
-                    isRemoved: false,
-                    partnerCode: loan?.partnerCode || ''
-                }
-                const paymentPayload = {
-                    loan: {
-                        id: loan.id as string,
-                        memberId: loan.memberId,
-                        partnerCode: loan.partnerCode,
-                        creation: loan.creation,
-                    },
-                    payment: newPay,
-                }
+                // const rate = loan.interest / 100
+                // const penalty = rate * loan.remainingBalance
+                // const newPay = {
+                //     endingBalance: loan.remainingBalance,
+                //     beginningBalance: loan.remainingBalance,
+                //     principal: 0,
+                //     interest: penalty,
+                //     amountPaid: 0,
+                //     creation: loan.due,
+                //     modified: moment().unix(),
+                //     modifiedBy: 'system',
+                //     paidPendingInterest: 0,
+                //     due: loan.due,
+                //     pendingInterest: loan.pendingInterest,
+                //     currentInterest: loan.pendingInterest + penalty,
+                //     loanPenalty: loan.loanPenalty,
+                //     isRemoved: false,
+                //     partnerCode: loan?.partnerCode || ''
+                // }
+                // eslint-disable-next-line no-unused-vars
+                // const paymentPayload = {
+                //     loan: {
+                //         id: loan.id as string,
+                //         memberId: loan.memberId,
+                //         partnerCode: loan.partnerCode,
+                //         creation: loan.creation,
+                //     },
+                //     payment: newPay,
+                // }
 
-                await dispatch(payLoan(paymentPayload))
-                const updatedLoan = await getLoan(loan.id as string)
+                // await dispatch(payLoan(paymentPayload))
+                // const updatedLoan = await getLoan(loan.id as string)
 
-                setMemberLoanData({
-                    ...memberLoanData,
-                    ...updatedLoan,
-                })
+                // setMemberLoanData({
+                //     ...memberLoanData,
+                //     ...updatedLoan,
+                // })
                 setLoading(false)
 
                 calculating = false
                 message.destroy()
-                dispatch(getAllMemberLoans(loan.partnerCode))
+                // dispatch(getAllMemberLoans(loan.partnerCode))
                 return
                 // await getData()
             }
@@ -526,13 +520,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                             />
                                         </td>
                                     </tr>
-                                </tbody>
-                                <tbody>
-                                    <tr>
-                                        <th colSpan={2} align={'center'}>
-                                            Payment Breakdown
-                                        </th>
-                                    </tr>
                                     <tr>
                                         <td>Late Payment Penalty</td>
                                         <td align={'right'}>
@@ -553,6 +540,13 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 }}
                                             />
                                         </td>
+                                    </tr>
+                                </tbody>
+                                <tbody>
+                                    <tr>
+                                        <th colSpan={2} align={'center'}>
+                                            Payment Breakdown
+                                        </th>
                                     </tr>
                                     <tr>
                                         <td>Principal</td>
@@ -728,22 +722,22 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         label={'Payment Date'}
                                         width={216}
                                         fieldProps={{
-                                            disabledDate: (date) => {
-                                                const customDate = moment
-                                                    .unix(memberLoanData.due)
-                                                    .add(1, 'day')
-                                                    .format('YYYY-MM-DD')
-                                                return (
-                                                    memberLoanData.loanPenalty &&
-                                                    date &&
-                                                    date >
-                                                    moment(
-                                                        customDate,
-                                                        'YYYY-MM-DD'
-                                                    )
-                                                )
-                                            },
-                                            format: 'MMMM DD, YYYY | hh:mma',
+                                            // disabledDate: (date) => {
+                                            //     const customDate = moment
+                                            //         .unix(memberLoanData.due)
+                                            //         .add(1, 'day')
+                                            //         .format('YYYY-MM-DD')
+                                            //     return (
+                                            //         memberLoanData.loanPenalty &&
+                                            //         date &&
+                                            //         date >
+                                            //         moment(
+                                            //             customDate,
+                                            //             'YYYY-MM-DD'
+                                            //         )
+                                            //     )
+                                            // },
+                                            format: 'MMMM DD, YYYY',
                                         }}
                                     />
                                 )}
@@ -803,17 +797,15 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                 )}
             </ModalForm>
 
-            {previewAmortization && (
-                <PreviewLoanAmortizationSchedule
-                    handleClose={handleClosePreviewLoanPayment}
-                    data={memberLoanData}
-                // monthlyPayment={monthlyPayment.toFixed(2)}
-                // numberOfPayments={numberOfPayments}
-                // totalPayment={totalPayment.toFixed(2)}
-                // totalInterest={totalInterest.toFixed(2)}
-                // tableData={tableData}
-                />
-            )}
+            <PreviewLoanAmortizationSchedule
+                handleClose={handleClosePreviewLoanPayment}
+                data={memberLoanData}
+            // monthlyPayment={monthlyPayment.toFixed(2)}
+            // numberOfPayments={numberOfPayments}
+            // totalPayment={totalPayment.toFixed(2)}
+            // totalInterest={totalInterest.toFixed(2)}
+            // tableData={tableData}
+            />
         </>
     )
 }

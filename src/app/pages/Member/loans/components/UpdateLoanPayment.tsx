@@ -182,7 +182,9 @@ function UpdateLoanPayment({
             currentInterest: previousPayment.currentInterest,
             loanPenalty: previousPayment.loanPenalty,
             isRemoved: false,
-            partnerCode: previousPayment.partnerCode
+            partnerCode: previousPayment.partnerCode,
+            loanId: memberLoanData.id as string,
+            paymentDate: creationDate
         }
 
         const paymentRef = doc(
