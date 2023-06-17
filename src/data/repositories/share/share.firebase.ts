@@ -121,7 +121,7 @@ export class ShareFirebaseImplementation
         //     modified: moment().unix(),
         //     modifiedBy: auth.currentUser?.uid,
         // })
-        await this.calculateMemberShare(payload, true)
+        // await this.calculateMemberShare(payload, true)
         await deleteDoc(ref)
         return id
     }

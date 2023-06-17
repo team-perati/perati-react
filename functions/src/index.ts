@@ -47,12 +47,12 @@ exports.calculateExpenseMetricOnDelete = onDocumentDeleted("/expense/{documentId
     // Grab the current value of what was written to Firestore.
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-    const amount = event.data.data().amount
+    const data = event.data.data()
 
     return getFirestore()
-        .collection("team").doc(event.data.after.data().partnerCode)
+        .collection("team").doc(data.partnerCode)
         .update({
-            [`financialPerformance.totalExpense`]: FieldValue.increment(-amount),
+            [`financialPerformance.totalExpense`]: FieldValue.increment(-data.amount),
         });
 });
 
@@ -151,12 +151,12 @@ exports.calculateShareMetricOnDelete = onDocumentDeleted("/shares/{documentId}",
     // Grab the current value of what was written to Firestore.
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-    const amount = event.data.data().amount
+    const data = event.data.data()
 
     return getFirestore()
-        .collection("team").doc(event.data.after.data().partnerCode)
+        .collection("team").doc(data.partnerCode)
         .update({
-            [`financialPerformance.memberShares`]: FieldValue.increment(-amount),
+            [`financialPerformance.memberShares`]: FieldValue.increment(-data.amount),
         });
 });
 

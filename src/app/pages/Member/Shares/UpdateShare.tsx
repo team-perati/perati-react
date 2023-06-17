@@ -6,11 +6,13 @@ import {
     ProFormDatePicker,
     ProFormDigit,
 } from '@ant-design/pro-components'
-import { useAppDispatch, useAppSelector } from '../../../store'
+import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
-import { updateShare } from '../../../redux/shares/shares.slice'
 import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
+import { updateDoc, doc } from 'firebase/firestore'
+import { SHARES_REPOSITORY } from '../../../../data/repositories/constants'
+import { db, auth } from '../../../boot'
 
 interface UpdateShareProp extends Share {
     memberName: string
@@ -25,7 +27,7 @@ function UpdateShare({
     onClose: () => void
     onSuccess?: () => void
 }) {
-    const dispatch = useAppDispatch()
+    // const dispatch = useAppDispatch()
     const [form] = Form.useForm()
     const [loading, setLoading] = useState(true)
     // const [value, setValue] = useState({
@@ -49,12 +51,13 @@ function UpdateShare({
             modifiedBy: user.email,
         }
 
-        await dispatch(
-            updateShare({
-                payload,
-                prevShare: data,
-            })
-        )
+
+        await updateDoc(doc(db, SHARES_REPOSITORY, payload.id), {
+            amount: payload.amount,
+            modified: moment().unix(),
+            modifiedBy: auth.currentUser?.uid,
+            creation: payload.creation
+        })
         message.success(`Contribution successfully updated`)
         onSuccess && onSuccess()
         setLoading(false)
@@ -108,7 +111,7 @@ function UpdateShare({
                     },
                 },
             }}
-            // @ts-ignore
+        // @ts-ignore
         >
             <ProForm.Group>
                 <ProFormDigit
@@ -128,8 +131,9 @@ function UpdateShare({
                     name={'creation'}
                     label={'Date added'}
                     width={'sm'}
-                    // @ts-ignore
-                    format={'MMM D, YYYY - hh:mma'}
+                    fieldProps={{
+                        format: 'MMM D, YYYY'
+                    }}
                     rules={[
                         {
                             required: true,
