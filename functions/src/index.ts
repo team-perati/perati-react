@@ -31,7 +31,7 @@ exports.calculateExpenseMetricOnUpdate = onDocumentUpdated("/expense/{documentId
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const newAmount = event.data.after.data().amount
-    const prevAmount = event.data.after.data().amount
+    const prevAmount = event.data.before.data().amount
 
     if (newAmount !== prevAmount) {
         return getFirestore()
@@ -135,7 +135,7 @@ exports.calculateShareMetricOnUpdate = onDocumentUpdated("/shares/{documentId}",
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const newAmount = event.data.after.data().amount
-    const prevAmount = event.data.after.data().amount
+    const prevAmount = event.data.before.data().amount
 
     if (newAmount !== prevAmount) {
         return getFirestore()
