@@ -1013,9 +1013,6 @@ const AddLoan = () => {
                                     </Row>
                                     <Row wrap={false} gutter={[12, 0]}>
                                         <Col span={12}>
-
-                                        </Col>
-                                        <Col span={12}>
                                             <ProFormDatePicker
                                                 rules={[
                                                     {
@@ -1027,9 +1024,15 @@ const AddLoan = () => {
                                                 label={'Application Date'}
                                                 fieldProps={{
                                                     format: 'MMMM DD, YYYY',
+                                                    style:{ 
+                                                        width: "100%"
+                                                    }
                                                 }}
-                                                width={216}
+                                                
                                             />
+                                        </Col>
+                                        <Col span={12}>
+
                                         </Col>
                                     </Row>
                                 </Col>

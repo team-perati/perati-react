@@ -28,7 +28,7 @@ function LoansReport() {
         }),
         shallowEqual
     )
-    const [loanAmount, setLoanAmount] = useState(0)
+    const [, setLoanAmount] = useState(0)
     const [currentData, setCurrentData] =
         useState<MemberReceivableReportSummary>({
             totalShares: 0,
@@ -179,7 +179,7 @@ function LoansReport() {
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
-                            value={loanAmount}
+                            value={currentData.overallLoan}
                             prefix="₱"
                             precision={2}
                         />
