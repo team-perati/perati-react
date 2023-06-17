@@ -512,19 +512,16 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Late Payment Penalty</td>
+                                        <td>Interest Payable</td>
                                         <td align={'right'}>
                                             <Statistic
-                                                value={
-                                                    memberLoanData.pendingInterest +
-                                                    interest
-                                                }
+                                                value={interest}
                                                 prefix={'₱'}
                                                 prefixCls={'₱'}
                                                 precision={2}
                                                 valueStyle={{
                                                     color:
-                                                        memberLoanData.pendingInterest >
+                                                        interest >
                                                             0
                                                             ? '#cf1322'
                                                             : 'unset',
@@ -713,21 +710,21 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         label={'Payment Date'}
                                         width={216}
                                         fieldProps={{
-                                            // disabledDate: (date) => {
-                                            //     const customDate = moment
-                                            //         .unix(memberLoanData.due)
-                                            //         .add(1, 'day')
-                                            //         .format('YYYY-MM-DD')
-                                            //     return (
-                                            //         memberLoanData.loanPenalty &&
-                                            //         date &&
-                                            //         date >
-                                            //         moment(
-                                            //             customDate,
-                                            //             'YYYY-MM-DD'
-                                            //         )
-                                            //     )
-                                            // },
+                                            disabledDate: (date) => {
+                                                const customDate = moment
+                                                    .unix(memberLoanData.due)
+                                                    .add(1, 'day')
+                                                    .format('YYYY-MM-DD')
+                                                return (
+                                                    memberLoanData.loanPenalty &&
+                                                    date &&
+                                                    date >
+                                                    moment(
+                                                        customDate,
+                                                        'YYYY-MM-DD'
+                                                    )
+                                                )
+                                            },
                                             format: 'MMMM DD, YYYY',
                                         }}
                                     />

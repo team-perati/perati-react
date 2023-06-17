@@ -14,7 +14,31 @@ export const isDue = (date: number | string, paymentDate?: number): boolean => {
     }
     return today > dueDate
 }
+export function isSameDay(date1: number, date2: number) {
+    // Convert Unix timestamps to milliseconds
+    const milliseconds1 = date1 * 1000;
+    const milliseconds2 = date2 * 1000;
 
+    // Create Date objects
+    const dateObj1 = new Date(milliseconds1);
+    const dateObj2 = new Date(milliseconds2);
+
+    // Extract the year, month, and day from the Date objects
+    const year1 = dateObj1.getFullYear();
+    const month1 = dateObj1.getMonth();
+    const day1 = dateObj1.getDate();
+
+    const year2 = dateObj2.getFullYear();
+    const month2 = dateObj2.getMonth();
+    const day2 = dateObj2.getDate();
+
+    // Compare the year, month, and day values
+    if (year1 === year2 && month1 === month2 && day1 === day2) {
+        return true; // The dates represent the same day
+    } else {
+        return false; // The dates are different days
+    }
+}
 export const calculateDaysElapsed = (
     date: number | string,
     paymentDate?: number
@@ -71,12 +95,22 @@ export const calculateInterest = (
         // }
         let balance = remainingBalance
         let days = daysElapsed
+
+        if (isSameDay(paymentDate || moment().unix(), due)) {
+            interestPay = remainingBalance * interestRate
+        }
+        // eslint-disable-next-line no-console
+        console.log(isSameDay(paymentDate || moment().unix(), due));
+
         if (days < 0 && paymentDate) {
-            // const interest = interestRate * remainingBalance
             const interest = calculateInterestV2(paymentDate, due, remainingBalance, interestRate)
             const daysInMonth = moment.unix(paymentDate).daysInMonth(); // Number of days in the current month
             const daysElapsed = daysInMonth - (days * -1)
-            interestPay = interest * daysElapsed
+            interestPay = (interest / daysInMonth) * daysElapsed
+            // eslint-disable-next-line no-console
+            console.log(interest, daysInMonth, daysElapsed);
+            // const interest = interestRate * remainingBalance
+
         }
         while (days > 30) {
             const interest = balance * interestRate
