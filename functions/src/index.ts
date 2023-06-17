@@ -23,9 +23,7 @@ exports.calculateExpense = onDocumentCreated("/expense/{documentId}", async (eve
     return getFirestore()
         .collection("team").doc(data.partnerCode)
         .update({
-            financialPerformance: {
-                totalExpense: FieldValue.increment(expense),
-            }
+            [`financialPerformance.totalExpense`]: FieldValue.increment(expense),
         });
     // const original = event.data.data().original;
 
@@ -53,11 +51,9 @@ exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (ev
     return getFirestore()
         .collection("team").doc(data.partnerCode)
         .update({
-            financialPerformance: {
-                remainingBalance: FieldValue.increment(data.remainingBalance),
-                overallLoan: FieldValue.increment(amount),
-                overallUnpaidInterest: FieldValue.increment(amortizationData.totalInterest)
-            }
+            [`financialPerformance.remainingBalance`]: FieldValue.increment(data.remainingBalance),
+            [`financialPerformance.overallLoan`]: FieldValue.increment(amount),
+            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(amortizationData.totalInterest),
         });
 });
 
@@ -72,9 +68,7 @@ exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (
     return getFirestore()
         .collection("team").doc(data.partnerCode)
         .update({
-            financialPerformance: {
-                memberShares: FieldValue.increment(amount),
-            }
+            [`financialPerformance.memberShares`]: FieldValue.increment(amount),
         });
 });
 
@@ -120,13 +114,11 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
     await getFirestore()
         .collection("team").doc(data.partnerCode)
         .update({
-            financialPerformance: {
-                totalPaymentsReceived: FieldValue.increment(amount),
-                overallIncome: FieldValue.increment(data.interest),
-                overallPrincipal: FieldValue.increment(data.principal),
-                remainingBalance: FieldValue.increment(-data.principal),
-                overallUnpaidInterest: FieldValue.increment(-data.interest),
-            }
+            [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
+            [`financialPerformance.overallIncome`]: FieldValue.increment(data.interest),
+            [`financialPerformance.overallPrincipal`]: FieldValue.increment(data.principal),
+            [`financialPerformance.remainingBalance`]: FieldValue.increment(-data.principal),
+            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-data.interest),
         })
     return getFirestore()
         .collection("loans").doc(data.loanId)

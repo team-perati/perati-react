@@ -142,13 +142,13 @@ function LoansReport() {
 
         const annualData = {
             totalExpenses: systemData.financialPerformance.totalExpense || 0,
-            totalShares: systemData.financialPerformance.memberShares | 0,
-            totalIncome: systemData.financialPerformance.overallIncome | 0,
-            totalRemainingBalance: systemData.financialPerformance.remainingBalance | 0,
-            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest | 0,
+            totalShares: systemData.financialPerformance.memberShares || 0,
+            totalIncome: systemData.financialPerformance.overallIncome || 0,
+            totalRemainingBalance: systemData.financialPerformance.remainingBalance || 0,
+            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest || 0,
             totalWeightedShares: 0,
-            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal | 0,
-            overallLoan: systemData.financialPerformance.overallLoan | 0,
+            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal || 0,
+            overallLoan: systemData.financialPerformance.overallLoan || 0,
         }
 
         setCurrentData(annualData)

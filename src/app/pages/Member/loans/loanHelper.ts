@@ -99,16 +99,12 @@ export const calculateInterest = (
         if (isSameDay(paymentDate || moment().unix(), due)) {
             interestPay = remainingBalance * interestRate
         }
-        // eslint-disable-next-line no-console
-        console.log(isSameDay(paymentDate || moment().unix(), due));
 
         if (days < 0 && paymentDate) {
             const interest = calculateInterestV2(paymentDate, due, remainingBalance, interestRate)
             const daysInMonth = moment.unix(paymentDate).daysInMonth(); // Number of days in the current month
             const daysElapsed = daysInMonth - (days * -1)
             interestPay = (interest / daysInMonth) * daysElapsed
-            // eslint-disable-next-line no-console
-            console.log(interest, daysInMonth, daysElapsed);
             // const interest = interestRate * remainingBalance
 
         }

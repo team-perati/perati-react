@@ -262,13 +262,13 @@ function MemberReceivableReport() {
 
         const annualData = {
             totalExpenses: systemData.financialPerformance.totalExpense || 0,
-            totalShares: systemData.financialPerformance.memberShares | 0,
-            totalIncome: systemData.financialPerformance.overallIncome | 0,
-            totalRemainingBalance: systemData.financialPerformance.remainingBalance | 0,
-            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest | 0,
+            totalShares: systemData.financialPerformance.memberShares || 0,
+            totalIncome: systemData.financialPerformance.overallIncome || 0,
+            totalRemainingBalance: systemData.financialPerformance.remainingBalance || 0,
+            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest || 0,
             totalWeightedShares: 0,
-            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal | 0,
-            overallLoan: systemData.financialPerformance.overallLoan | 0,
+            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal || 0,
+            overallLoan: systemData.financialPerformance.overallLoan || 0,
         }
 
         setCashInHand(
@@ -380,16 +380,16 @@ function MemberReceivableReport() {
 
                             <Row justify='space-between'>
                                 <Col>Cash In Hand:{" "} </Col>
-                                <Col>₱{cashInHand}</Col>
+                                <Col>₱{cashInHand.toFixed(2)}</Col>
                             </Row>
                             <Row justify='space-between'>
                                 <Col>Total Loan Balance:{" "} </Col>
-                                <Col>₱{currentData.totalRemainingBalance}</Col>
+                                <Col>₱{currentData.totalRemainingBalance.toFixed(2)}</Col>
                             </Row>
 
                             <Row justify='space-between'>
                                 <Col>Total Unpaid Loan Interest: {" "}</Col>
-                                <Col>₱{currentData.totalUnpaidInterest}</Col>
+                                <Col>₱{currentData.totalUnpaidInterest.toFixed(2)}</Col>
                             </Row>
 
                         </div>}>
