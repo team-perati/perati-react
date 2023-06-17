@@ -397,7 +397,7 @@ function MemberReceivableReport() {
                                 title={<Typography.Title level={5}>Total Assets</Typography.Title>}
                                 value={currentData.totalRemainingBalance +
                                     currentData.totalUnpaidInterest +
-                                    currentData.totalPrincipalPaid}
+                                    cashInHand}
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
                                 }}
