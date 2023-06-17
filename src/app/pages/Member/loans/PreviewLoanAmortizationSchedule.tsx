@@ -258,77 +258,79 @@ function PreviewLoanAmortizationSchedule({
             </Row>
             <br />
             <Row gutter={[12, 0]}>
-                <Col md={12} xs={24}>
+                {member && (
+                    <Col md={12} xs={24}>
 
-                    <Row justify='center'>
-                        <Col>
+                        <Row justify='center'>
+                            <Col>
 
-                            <Typography.Paragraph
-                                style={{
-                                    textAlign: 'right',
-                                }}
-                            >
-                                Borrower's Information
-                            </Typography.Paragraph>
-                        </Col>
-                    </Row>
-                    <Row align={'top'} wrap={false} gutter={[12, 0]}>
-                        <Col span={5}>
-                            <Typography.Text>
-                                Name:
-                            </Typography.Text>
-                        </Col>
-                        <Col>
-                            <Typography.Title
-                                level={5}
-                            >
+                                <Typography.Paragraph
+                                    style={{
+                                        textAlign: 'right',
+                                    }}
+                                >
+                                    Borrower's Information
+                                </Typography.Paragraph>
+                            </Col>
+                        </Row>
+                        <Row align={'top'} wrap={false} gutter={[12, 0]}>
+                            <Col span={5}>
+                                <Typography.Text>
+                                    Name:
+                                </Typography.Text>
+                            </Col>
+                            <Col>
+                                <Typography.Title
+                                    level={5}
+                                >
 
-                                {member?.lastName},{" "}
-                                {member?.firstName}
-                            </Typography.Title>
-                        </Col>
-                    </Row>
-                    <Row align={'top'}>
-                        <Col span={5}>
-                            <Typography.Text>
-                                Address:
-                            </Typography.Text>
-                        </Col>
-                        <Col>
-                            <Typography.Title
-                                level={5}
-                            >
-                                {member?.presentAddress}
-                            </Typography.Title>
-                        </Col>
-                    </Row>
-                    <Row align={'top'}>
-                        <Col span={5}>
-                            <Typography.Text>
-                                Contact:
-                            </Typography.Text>
-                        </Col>
-                        <Col>
-                            <Typography.Title
-                                level={5}
-                                style={{
-                                    margin: 0
-                                }}
-                            >
-                                {member?.email}
-                            </Typography.Title>
+                                    {member?.lastName},{" "}
+                                    {member?.firstName}
+                                </Typography.Title>
+                            </Col>
+                        </Row>
+                        <Row align={'top'}>
+                            <Col span={5}>
+                                <Typography.Text>
+                                    Address:
+                                </Typography.Text>
+                            </Col>
+                            <Col>
+                                <Typography.Title
+                                    level={5}
+                                >
+                                    {member?.presentAddress}
+                                </Typography.Title>
+                            </Col>
+                        </Row>
+                        <Row align={'top'}>
+                            <Col span={5}>
+                                <Typography.Text>
+                                    Contact:
+                                </Typography.Text>
+                            </Col>
+                            <Col>
+                                <Typography.Title
+                                    level={5}
+                                    style={{
+                                        margin: 0
+                                    }}
+                                >
+                                    {member?.email}
+                                </Typography.Title>
 
-                            <Typography.Title
-                                level={5}
-                                style={{
-                                    margin: 0
-                                }}
-                            >
-                                {member?.phone}
-                            </Typography.Title>
-                        </Col>
-                    </Row>
-                </Col>
+                                <Typography.Title
+                                    level={5}
+                                    style={{
+                                        margin: 0
+                                    }}
+                                >
+                                    {member?.phone}
+                                </Typography.Title>
+                            </Col>
+                        </Row>
+                    </Col>
+                )}
 
                 <Col md={12} xs={24}>
                     <Row justify='center'>

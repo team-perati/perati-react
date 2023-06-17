@@ -52,7 +52,17 @@ export const initialLoansState: InitState = {
         partnerCode: '',
         isRemoved: false,
         type: 'personal',
-        numberOfPaymentsMade: 0
+        numberOfPaymentsMade: 0,
+        amortization: {
+            totalPrincipal: 0,
+            payback: 'monthly',
+            totalPayment: 0,
+            totalMonthlyPayment: 0,
+            totalInterest: 0,
+            creation: 0,
+            numberOfPayments: 0,
+            schedules: []
+        }
     },
     memberLoans: [],
     ready: false,

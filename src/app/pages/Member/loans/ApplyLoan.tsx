@@ -164,7 +164,7 @@ const AddLoan = () => {
         // setLoading(true)
         const datum = {
             ...draftLoanData,
-            amortization: draftLoanAmortization
+            amortization: draftLoanAmortization as AmortizationSchedule
         }
         const creationDate =
             currentUser.type !== 'staff'
@@ -1024,11 +1024,11 @@ const AddLoan = () => {
                                                 label={'Application Date'}
                                                 fieldProps={{
                                                     format: 'MMMM DD, YYYY',
-                                                    style:{ 
+                                                    style: {
                                                         width: "100%"
                                                     }
                                                 }}
-                                                
+
                                             />
                                         </Col>
                                         <Col span={12}>

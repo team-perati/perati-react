@@ -1,5 +1,6 @@
 import { Frequency } from './SystemSettings'
 import { Actions } from './default/actions'
+import { AmortizationSchedule } from '../../app/pages/Member/loans/ApplyLoan'
 
 export const loanPayBackValues = [
     // {
@@ -35,6 +36,7 @@ export const compoundInterestTypeValues = [
 ]
 
 export interface Loan extends Actions {
+    amortization: AmortizationSchedule
     memberId: string
     id?: string
     payments: LoanPayment[]

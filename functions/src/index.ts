@@ -3,7 +3,6 @@ const FieldValue = require('firebase-admin').firestore.FieldValue;
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
-// const moment = require("moment");
 // import * as logger from "firebase-functions/logger";
 
 initializeApp();
@@ -108,7 +107,6 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
     // Grab the current value of what was written to Firestore.
     const data = event.data.data()
     // const monthOfPayment = moment.unix(data.creation).format('MMMM')
-    // const yearOfPayment = moment.unix(data.creation).format('YYYY')
     const amount = data.amountPaid
     // totalPaymentsReceived 
     await getFirestore()

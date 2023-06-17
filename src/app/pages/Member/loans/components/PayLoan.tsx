@@ -22,7 +22,7 @@ import {
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-import { calculateDaysElapsed, calculateInterest } from '../loanHelper'
+import { calculateDaysElapsed, isSameDay, } from '../loanHelper'
 // import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
 import {
@@ -31,7 +31,7 @@ import {
 } from '../../../../redux/loans/loans.slice'
 import { useNavigate, useParams } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
-import { addDoc, collection } from 'firebase/firestore'
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
 import { db } from '../../../../boot'
 import { paymentMethods } from '../../../../../data/repositories/constants'
 import { updateMemberState } from '../../../../redux/members/members.slice'
@@ -218,7 +218,14 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         //     .add(numberOfMonths + 1, 'month')
         //     .unix()
         const paymentRef = collection(db, 'loans', memberLoanData.id as string, 'payments')
+        const loanRef = doc(db, 'loans', memberLoanData.id as string)
         const resp = await addDoc(paymentRef, payload)
+        await updateDoc(loanRef, {
+            due: moment
+                .unix(payload.due)
+                .add(1, 'months')
+                .unix()
+        })
 
         // await dispatch(
         //     payLoan({
@@ -239,21 +246,30 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         }
     }
     const params = useParams()
+    // eslint-disable-next-line no-console
+    console.log(memberLoanData, data);
 
     useEffect(() => {
         if (!memberLoanData || !memberLoanData.loanPenalty) {
             dispatch(getAllMemberLoans(params.teamId as string))
             return
         }
-        const interest = calculateInterest(
-            memberLoanData.remainingBalance,
-            memberLoanData.compound,
-            memberLoanData.payback,
-            memberLoanData.interest,
-            memberLoanData.amount,
-            memberLoanData.due,
-            paymentDate
-        )
+        const paymentSchedule = memberLoanData.amortization.schedules[memberLoanData.numberOfPaymentsMade]
+        const days = calculateDaysElapsed(paymentSchedule.due, paymentDate)
+        let interest = 0
+        if (isSameDay(paymentDate || moment().unix(), paymentSchedule.due)) {
+            interest = paymentSchedule.interest
+        }
+        if (days < 0) {
+            const daysInMonth = moment.unix(paymentDate).daysInMonth(); // Number of days in the current month
+            const daysElapsed = daysInMonth - (days * -1)
+            interest = (paymentSchedule.interest / daysInMonth) * daysElapsed
+        }
+
+        if (interest < 0) {
+            interest = 0
+        }
+
         const totalInterest = interest + memberLoanData.pendingInterest
         if (values.amount) {
             const interestPayment = totalInterest - values.amount
@@ -292,60 +308,9 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         let calculating = false
         const getData = async () => {
             let loan = await getLoan(memberLoanData.id as string)
-            const days = calculateDaysElapsed(loan.due)
+            // eslint-disable-next-line no-console
+            console.log(loan);
 
-            let dueHistory = loan.dueHistory || {}
-            if (
-                days > 0 &&
-                !dueHistory[moment.unix(loan.due).format('MM/DD/YYYY')]
-            ) {
-                calculating = true
-                setLoading(true)
-                // const rate = loan.interest / 100
-                // const penalty = rate * loan.remainingBalance
-                // const newPay = {
-                //     endingBalance: loan.remainingBalance,
-                //     beginningBalance: loan.remainingBalance,
-                //     principal: 0,
-                //     interest: penalty,
-                //     amountPaid: 0,
-                //     creation: loan.due,
-                //     modified: moment().unix(),
-                //     modifiedBy: 'system',
-                //     paidPendingInterest: 0,
-                //     due: loan.due,
-                //     pendingInterest: loan.pendingInterest,
-                //     currentInterest: loan.pendingInterest + penalty,
-                //     loanPenalty: loan.loanPenalty,
-                //     isRemoved: false,
-                //     partnerCode: loan?.partnerCode || ''
-                // }
-                // eslint-disable-next-line no-unused-vars
-                // const paymentPayload = {
-                //     loan: {
-                //         id: loan.id as string,
-                //         memberId: loan.memberId,
-                //         partnerCode: loan.partnerCode,
-                //         creation: loan.creation,
-                //     },
-                //     payment: newPay,
-                // }
-
-                // await dispatch(payLoan(paymentPayload))
-                // const updatedLoan = await getLoan(loan.id as string)
-
-                // setMemberLoanData({
-                //     ...memberLoanData,
-                //     ...updatedLoan,
-                // })
-                setLoading(false)
-
-                calculating = false
-                message.destroy()
-                // dispatch(getAllMemberLoans(loan.partnerCode))
-                return
-                // await getData()
-            }
             setMemberLoanData({
                 ...memberLoanData,
                 ...loan,
@@ -584,7 +549,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                 style={{
                                     color: "#1890ff"
                                 }}>
-                                Amortization Schedule
+                                View Amortization Schedule
                             </Button>
                             {/*<br />*/}
                             {/*<Row justify={'center'}>*/}

@@ -251,7 +251,7 @@ function LoansReport() {
 
                                     <Row justify='space-between'>
                                         <Col>Unpaid Loan Interest: </Col>
-                                        <Col>₱{currentData.totalUnpaidInterest}</Col>
+                                        <Col>₱{currentData.totalUnpaidInterest.toFixed(2)}</Col>
                                     </Row>
 
                                 </div>
