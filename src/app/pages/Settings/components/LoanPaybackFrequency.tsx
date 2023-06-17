@@ -146,8 +146,8 @@ const LoanPaybackFrequency = () => {
                     </Col>
                 </Row>
                 <FooterDescription style={{ marginLeft: 2 }}>
-                    {value === 'weekly' &&
-                        'Calculates interest every 7 days inclusive since due date.'}
+                    {/* {value === 'weekly' &&
+                        'Calculates interest every 7 days inclusive since due date.'} */}
                     {value === 'monthly' &&
                         'Calculates interest after 30 days since due date.'}
                 </FooterDescription>

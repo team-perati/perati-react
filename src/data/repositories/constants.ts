@@ -5,3 +5,26 @@ export const TEAM_REPOSITORY = 'team'
 export const USERS_REPOSITORY = 'users'
 export const PAYMENTS_REPOSITORY = 'payments'
 export const BORROWERS_REPOSITORY = 'borrowers'
+export const paymentMethods = [
+    {
+      label: "Cash",
+      description: "Payment made in physical currency",
+      value: "cash",
+    },
+    {
+      label: "Bank Transfer",
+      description: "Payment made through electronic funds transfer",
+      value: "bank_transfer",
+    },
+    {
+      label: "Check",
+      description: "Payment made using a physical or digital check",
+      value: "check",
+    },
+    {
+      label: "Credit Card",
+      description: "Payment made using a credit card",
+      value: "credit_card",
+    },
+    // Add more payment methods as needed
+  ];

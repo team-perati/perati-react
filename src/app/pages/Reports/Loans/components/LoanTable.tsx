@@ -35,7 +35,9 @@ import { useLocation } from 'react-router-dom'
 import Table from '../../../../components/Table'
 // import { getSystemConfig } from '../../../../redux/system.slice'
 import SelectMember from './SelectMember'
-import { TeamMember } from '../../../../../domain/entities/Team'
+import { updateTeamMember } from '../../../../redux/team/team.action'
+// import { TeamMember } from '../../../../../domain/entities/Team'
+// import { updateTeamMember } from '../../../../redux/team/team.action'
 
 interface LoanTableProps {
     dataSource: Loan[]
@@ -58,6 +60,8 @@ const LoanTable = ({
     // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<any>(dataSource)
     const [loading, setLoading] = useState(false)
+    // eslint-disable-next-line no-console
+    console.log(filteredMembers);
 
     const [updateLoanData, setData] = useState<any>({
         show: false,
@@ -203,7 +207,19 @@ const LoanTable = ({
         )
     }
 
-    const handleFinishMemberSelection = (member: TeamMember) => {
+    const handleFinishMemberSelection = async (member: any) => {
+        try {
+            await updateTeamMember({
+                ...member
+            })
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err);
+
+        }
+        // eslint-disable-next-line no-console
+        console.log('test', member);
+
         dispatch(
             updateMemberState({
                 name: 'applyLoanData',

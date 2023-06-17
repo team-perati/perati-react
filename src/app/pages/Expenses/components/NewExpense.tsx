@@ -320,8 +320,14 @@ function NewExpense() {
                         name={'requestDate'}
                         label={'Request Date'}
                         initialValue={moment()}
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY'
+                        }}
                     />
                     <ProFormDatePicker
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY'
+                        }}
                         name={'releaseDate'}
                         label={'Release Date'}
                         initialValue={moment()}

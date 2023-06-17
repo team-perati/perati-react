@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 // import { getMembers } from '../../../../redux/members/members.slice'
-import { ModalForm } from '@ant-design/pro-components'
+import { ModalForm, ProFormDatePicker, ProFormSelect, ProFormText } from '@ant-design/pro-components'
 import { shallowEqual } from 'react-redux'
-import { Form, message } from 'antd'
+import { Col, Form, message, Row } from 'antd'
 import { getTeamMembers } from '../../../../redux/team/team.action'
 import { TeamMember } from '../../../../../domain/entities/Team'
 import { useLocation } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
+import moment, { } from 'moment'
 
 interface SelectMemberProp {
     onCancel: () => void
-    handleSuccess: (prop: TeamMember) => void
+    handleSuccess: (prop: TeamMember & {
+        id: string
+        partnerCode: string
+    }) => Promise<void>
 }
 
 function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
@@ -33,6 +37,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             value: string
         }[]
     >([])
+    const [selectedMember, setSelectedMember] = useState<null | TeamMember>(null)
 
     const onSubmit = async (data: any) => {
         const member = members.find((member) => member.id === data.member)
@@ -40,8 +45,27 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             message.error('No member found')
             return
         }
-        handleSuccess(member)
+        data.dateOfBirth = moment(data.dateOfBirth).unix()
+        data.partnerCode = activeTeam
+        data.displayName = data.firstName + " " + data.lastName
+        data.id = member.id
+        await handleSuccess(data)
         onCancel()
+    }
+
+    const handleSelect = (data: any) => {
+        const memberData = members.find(member => member.id === data || member.memberId === data)
+        if (memberData) {
+            // eslint-disable-next-line no-console
+            console.log(memberData.dateOfBirth);
+
+            form.setFieldsValue({
+                ...memberData,
+                dateOfBirth: typeof memberData.dateOfBirth === 'number' ? moment.unix(memberData.dateOfBirth) : memberData.dateOfBirth
+            })
+            setSelectedMember(memberData);
+
+        }
     }
 
     useEffect(() => {
@@ -101,7 +125,118 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                 dataSource={filteredMembers}
                 form={form}
                 name="member"
-            />
+                onSelect={handleSelect}
+            >
+                {selectedMember && (
+                    <>
+                        <Row wrap={false} gutter={[12, 0]}>
+                            <Col span={12}>
+                                <ProFormText
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    label="First Name"
+                                    name="firstName"
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormText
+
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    label="Last Name"
+                                    name="lastName"
+                                />
+
+                            </Col>
+                        </Row>
+                        <Row wrap={false} gutter={[12, 0]}>
+                            <Col span={12}>
+                                <ProFormSelect
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    label={'Gender'}
+                                    name="gender"
+                                    options={[
+                                        {
+                                            key: "",
+                                            value: 'male',
+                                            label: 'Male'
+                                        },
+                                        {
+                                            key: "",
+                                            value: 'female',
+                                            label: 'Female'
+                                        }
+                                    ]}
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormDatePicker
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    label={'Birthday'}
+                                    name="dateOfBirth"
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY'
+                                    }}
+                                />
+                            </Col>
+
+                        </Row>
+
+                        <ProFormText
+
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required.',
+                                },
+                            ]}
+                            label={'Present Address'}
+                            name="presentAddress"
+                        />
+                        <Row wrap={false} gutter={[12, 0]}>
+                            <Col span={12}>
+
+                                <ProFormText
+                                    label={'Email'}
+                                    name="email"
+                                />
+                            </Col>
+                            <Col>
+
+
+                                <ProFormText
+                                    label={'Phone number'}
+                                    name="phone"
+                                />
+                            </Col>
+                        </Row>
+                    </>
+                )}
+            </SelectList>
+
+
+
+
+
+
             {/* <div
                 style={{
                     padding: xs ? undefined : '24px 24px 0 24px',

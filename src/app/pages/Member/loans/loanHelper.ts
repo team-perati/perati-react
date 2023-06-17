@@ -2,6 +2,7 @@ import { randomId } from '../../utils'
 import { Frequency } from '../../../../domain/entities/SystemSettings'
 import { LoanPayment, LoanTerms } from '../../../../domain/entities/Loan'
 import moment from 'moment'
+import { PaymentSchedule } from './ApplyLoan'
 
 export const isDue = (date: number | string, paymentDate?: number): boolean => {
     const today = paymentDate ? moment.unix(paymentDate) : moment()
@@ -56,35 +57,35 @@ export const calculateInterest = (
         }
         // interestPay = interest
     }
-    if (compound === 'continuous' && payback === 'weekly') {
-        let balance = remainingBalance
-        let days = daysElapsed
+    // if (compound === 'continuous' && payback === 'weekly') {
+    //     let balance = remainingBalance
+    //     let days = daysElapsed
 
-        // while (days > 0) {
-        if (days > 0) {
-            const numberOfWeeks = Math.round(days / 7) + 1
-            const numberOfDaysInMonth = moment.unix(due).daysInMonth()
-            const interest = balance * interestRate
-            let tempInterest = interest / numberOfDaysInMonth
-            const weeklyInterest = tempInterest * 7
-            interestPay = weeklyInterest * numberOfWeeks
-            // eslint-disable-next-line no-console
-            console.log('numberOfWeeks', numberOfWeeks)
-            // eslint-disable-next-line no-console
-            console.log('tempInterest', tempInterest)
-            // eslint-disable-next-line no-console
-            console.log('days', days)
-            // eslint-disable-next-line no-console
-            console.log('interestPay', interestPay)
-            // eslint-disable-next-line no-console
-            console.log('weeklyInterest', weeklyInterest)
-        }
-        // balance += tempInterest
-        // interestPay += tempInterest
-        // days -= 7
-        // }
-        // interestPay = interest
-    }
+    //     // while (days > 0) {
+    //     if (days > 0) {
+    //         const numberOfWeeks = Math.round(days / 7) + 1
+    //         const numberOfDaysInMonth = moment.unix(due).daysInMonth()
+    //         const interest = balance * interestRate
+    //         let tempInterest = interest / numberOfDaysInMonth
+    //         const weeklyInterest = tempInterest * 7
+    //         interestPay = weeklyInterest * numberOfWeeks
+    //         // eslint-disable-next-line no-console
+    //         console.log('numberOfWeeks', numberOfWeeks)
+    //         // eslint-disable-next-line no-console
+    //         console.log('tempInterest', tempInterest)
+    //         // eslint-disable-next-line no-console
+    //         console.log('days', days)
+    //         // eslint-disable-next-line no-console
+    //         console.log('interestPay', interestPay)
+    //         // eslint-disable-next-line no-console
+    //         console.log('weeklyInterest', weeklyInterest)
+    //     }
+    //     // balance += tempInterest
+    //     // interestPay += tempInterest
+    //     // days -= 7
+    //     // }
+    //     // interestPay = interest
+    // }
     return interestPay || 0
 }
 
@@ -94,27 +95,42 @@ export const calculateTotalPayments = (loanTerms: {
     payback: Frequency
     compound: string
 }) => {
-    const { termYears, termMonths, payback } = loanTerms
-    const monthsToPay = termYears * 12 + termMonths
-    if (payback.toLowerCase() === 'weekly') {
-        return monthsToPay * 4
+    const { termMonths, payback } = loanTerms
+    let numberOfRepayments = 0
+    switch (payback) {
+        case 'monthly':
+            numberOfRepayments = termMonths;
+            break;
+        case 'quarterly':
+            numberOfRepayments = Math.ceil(termMonths / 3);
+            break;
+        case 'semiannually':
+            numberOfRepayments = Math.ceil(termMonths / 6);
+            break;
+        case 'yearly':
+            numberOfRepayments = Math.ceil(termMonths / 12);
+            break;
+        default:
+            // Handle unsupported payment frequency
+            // eslint-disable-next-line no-console
+            console.error('Unsupported payment frequency:', payback);
     }
-    if (payback.toLowerCase() === 'yearly') {
-        return monthsToPay / 12
-    }
-    return monthsToPay
+
+    return numberOfRepayments
 }
 
 export const calculateInterestPayment = (
     amount: number,
     interest: number,
     compound: string,
-    payments?: LoanPayment[]
+    loanTerms: number,
+    payments?: LoanPayment[],
 ) => {
     let interestPayment = 0
     const interestRate = interest / 100
+    const dailyInterestRate = interestRate / loanTerms
     if (compound === 'fix') {
-        interestPayment = interestRate * amount
+        interestPayment = dailyInterestRate * amount
     }
     if (compound === 'continuous' && payments) {
         if (payments && payments.length) {
@@ -137,19 +153,20 @@ export const calculateMonthlyPayment = (
 ): number => {
     const interestRate = interest / 100
     const monthsToPay = calculateTotalPayments(loanTerms)
+    let monthlyPayment = 0
     if (loanTerms.compound === 'continuous') {
         const i = interestRate
         const n = monthsToPay
         const u = i * (1 + i) ** n
         const d = (1 + i) ** n - 1
-        return amount * (u / d)
+        monthlyPayment = amount * (u / d)
     }
 
     if (loanTerms.compound === 'fix') {
         const overallInterest = amount * interestRate * monthsToPay
-        return (overallInterest + amount) / monthsToPay
+        monthlyPayment = (overallInterest + amount) / monthsToPay
     }
-    return 0
+    return monthlyPayment
 }
 
 export const calculateLoanInterest = (
@@ -169,7 +186,7 @@ export const calculateLoanInterest = (
         const beginningLoanBalance = loanAmount
         const interestPayment =
             loanTerms.compound === 'fix'
-                ? calculateInterestPayment(amount, interest, loanTerms.compound)
+                ? calculateInterestPayment(amount, interest, loanTerms.compound, loanTerms.termMonths)
                 : interestRate * loanAmount
         let principalPayment = monthlyPayment - interestPayment
 
@@ -188,22 +205,26 @@ export const generatePaymentMockSchedule = (
     interest: number,
     numberOfPayments: number,
     monthlyPayment: number,
-    loanTerms: LoanTerms
-) => {
+    loanTerms: LoanTerms,
+    creation: number
+): PaymentSchedule[] => {
+    let startDate = moment.unix(creation)
     let loanAmount = amount
     const interestRate = interest / 100
-    const arrayOfArrays = []
+    const arrayOfArrays: any = []
     const { payback, termYears, termMonths } = loanTerms
     if (payback !== 'yearly') {
         for (let m = 1; m <= numberOfPayments; m++) {
+            startDate = startDate.add(1, 'M')
             const beginningLoanBalance = loanAmount
             let interestPayment =
                 loanTerms.compound === 'fix'
                     ? calculateInterestPayment(
-                          amount,
-                          interest,
-                          loanTerms.compound || 'fix'
-                      )
+                        amount,
+                        interest,
+                        loanTerms.compound || 'fix',
+                        loanTerms.termMonths
+                    )
                     : interestRate * loanAmount
             let principalPayment = monthlyPayment - interestPayment
 
@@ -212,28 +233,31 @@ export const generatePaymentMockSchedule = (
                 loanAmount = 0
                 principalPayment = beginningLoanBalance
             }
-            const monthlyData: any = {
+            const monthlyData: PaymentSchedule = {
                 beginningBalance: beginningLoanBalance,
+                loanDue: monthlyPayment,
                 interest: interestPayment,
                 principal: principalPayment,
                 endingBalance: loanAmount,
                 paymentNumber: m,
+                due: startDate.unix(),
                 id: randomId(5),
             }
             arrayOfArrays.push(monthlyData)
         }
     } else {
         for (let y = 1; y <= termYears; y++) {
-            const yearData = []
+            const yearData: PaymentSchedule[] = []
             for (let m = 1; m <= 12; m++) {
                 const beginningLoanBalance = loanAmount
                 let interestPayment =
                     loanTerms.compound === 'fix'
                         ? calculateInterestPayment(
-                              amount,
-                              interest,
-                              loanTerms.compound || 'fix'
-                          )
+                            amount,
+                            interest,
+                            loanTerms.compound || 'fix',
+                            loanTerms.termMonths
+                        )
                         : interestRate * loanAmount
                 let principalPayment = monthlyPayment - interestPayment
 
@@ -242,14 +266,15 @@ export const generatePaymentMockSchedule = (
                     loanAmount = 0
                     principalPayment = beginningLoanBalance
                 }
-
-                const monthlyData: any = {
+                const monthlyData: PaymentSchedule = {
                     beginningBalance: beginningLoanBalance,
+                    loanDue: monthlyPayment,
                     interest: interestPayment,
                     principal: principalPayment,
                     endingBalance: loanAmount,
                     year: y,
-                    month: m,
+                    paymentNumber: m,
+                    due: startDate.unix(),
                     id: randomId(5),
                 }
                 yearData.push(monthlyData)
@@ -264,10 +289,11 @@ export const generatePaymentMockSchedule = (
                 let interestPayment =
                     loanTerms.compound === 'fix'
                         ? calculateInterestPayment(
-                              amount,
-                              interest,
-                              loanTerms.compound || 'fix'
-                          )
+                            amount,
+                            interest,
+                            loanTerms.compound || 'fix',
+                            loanTerms.termMonths
+                        )
                         : interestRate * loanAmount
                 let principalPayment = monthlyPayment - interestPayment
 
@@ -278,14 +304,16 @@ export const generatePaymentMockSchedule = (
                     principalPayment = beginningLoanBalance
                 }
 
-                const monthlyData: any = {
+                const monthlyData: PaymentSchedule = {
                     beginningBalance: beginningLoanBalance,
                     interest: interestPayment,
                     principal: principalPayment,
                     endingBalance: loanAmount,
                     year: termYears + 1,
-                    month: m,
+                    due: startDate.add(1, 'M').unix(),
+                    paymentNumber: m,
                     id: randomId(12),
+                    loanDue: monthlyPayment
                 }
                 yearDataExtra.push(monthlyData)
             }

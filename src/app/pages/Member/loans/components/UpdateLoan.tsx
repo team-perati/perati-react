@@ -114,6 +114,9 @@ function UpdateLoan({
             isRemoved: loanData.isRemoved,
             approvalDate: datum?.approvalDate ? moment(datum?.approvalDate).unix() : 0,
             disbursementDate: datum?.disbursementDate ? moment(datum?.disbursementDate).unix() : 0,
+            withInitialLoanPayment: loanData.withInitialLoanPayment,
+            type: loanData.type,
+
         }
         await dispatch(
             updateLoan({

@@ -1,10 +1,10 @@
 import './index.css'
-import { ModalForm } from '@ant-design/pro-components'
+import { ModalForm, ProCard } from '@ant-design/pro-components'
 import React, { useEffect, useState } from 'react'
 // import { Loan } from '../../../../domain/entities/Loan'
 // import { randomId } from '../../utils'
 import { amortizationTableColumn, amortizationTableColumnYearly } from './utils'
-import { Col, Divider, Row, Typography } from 'antd'
+import { Col, Divider, Grid, Row, Statistic, Typography } from 'antd'
 import { capitalize } from '../../utils'
 import {
     calculateLoanInterest,
@@ -12,12 +12,19 @@ import {
     calculateTotalPayments,
     generatePaymentMockSchedule,
 } from './loanHelper'
-import { LoanProps } from '../../../../domain/entities/Loan'
+import { Loan, LoanProps } from '../../../../domain/entities/Loan'
 import Table from '../../../components/Table'
+import moment from 'moment'
+import { TeamMember } from '../../../../domain/entities/Team'
+import { AmortizationSchedule } from './ApplyLoan'
+import { updateMemberState } from '../../../redux/members/members.slice'
+import { useAppDispatch, useAppSelector } from '../../../store'
+import { shallowEqual } from 'react-redux'
 
 interface PreviewLoanAmortizationScheduleProps {
     handleClose: () => void
-    data: LoanProps
+    data: LoanProps,
+    member?: TeamMember
     // monthlyPayment: number | string
     // numberOfPayments: number
     // totalPayment: number | string
@@ -28,20 +35,44 @@ interface PreviewLoanAmortizationScheduleProps {
 function PreviewLoanAmortizationSchedule({
     handleClose,
     data,
+    member
 }: // monthlyPayment,
-// numberOfPayments,
-// totalPayment,
-// totalInterest,
-// tableData,
-PreviewLoanAmortizationScheduleProps) {
-    const [tableData, setTableData] = useState<any>([])
-    const [totalInterest, setTotalInterest] = useState(0)
-    const [totalPayment, setTotalPayment] = useState(0)
-    const [monthlyPayment, setMonthlyPayment] = useState(0)
-    const [numberOfPayments, setNumberOfPayments] = useState(0)
-    useEffect(() => {
-        const { termYears, termMonths, amount, interest, payback, compound } =
-            data
+    // numberOfPayments,
+    // totalPayment,
+    // totalInterest,
+    // tableData,
+    PreviewLoanAmortizationScheduleProps) {
+    // console.log(data);
+
+    // const [tableData, setTableData] = useState<any>([])
+    // const [totalInterest, setTotalInterest] = useState(0)
+    // const [totalPayment, setTotalPayment] = useState(0)
+    // const [monthlyPayment, setMonthlyPayment] = useState(0)
+    // const [numberOfPayments, setNumberOfPayments] = useState(0)
+
+    const {
+        previewAmortization
+    } = useAppSelector(
+        (state) => ({
+            previewAmortization: state.members.previewAmortization,
+            // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
+        }),
+        shallowEqual
+    )
+    const [paymentSchedule, setPaymentSchedule] = useState<AmortizationSchedule>({
+        totalPayment: 0,
+        totalMonthlyPayment: 0,
+        totalInterest: 0,
+        schedules: [],
+        totalPrincipal: 0,
+        payback: 'monthly',
+        creation: 0,
+        numberOfPayments: 0
+    })
+    const calculateAmortization = (loan: Loan) => {
+        if (!loan) return
+        const { termYears, termMonths, amount, interest, payback, compound, creation } =
+            loan
         // const arrayOfArrays = []
         // const interestRate = interest / 100
         const numberOfPayments: number = calculateTotalPayments({
@@ -57,10 +88,7 @@ PreviewLoanAmortizationScheduleProps) {
             payback,
             compound,
         })
-        setTotalPayment(
-            parseFloat((monthlyPayment * numberOfPayments).toFixed(2))
-        )
-        setMonthlyPayment(parseFloat(monthlyPayment.toFixed(2)))
+
         // let loanAmount = amount
         const totalInterestPayment = calculateLoanInterest(amount, interest, {
             termYears,
@@ -68,10 +96,13 @@ PreviewLoanAmortizationScheduleProps) {
             payback,
             compound,
         })
-        setTotalInterest(parseFloat(totalInterestPayment.toFixed(2)))
-        setNumberOfPayments(numberOfPayments)
 
-        const tableDat = generatePaymentMockSchedule(
+        const totalPayment = parseFloat((monthlyPayment * numberOfPayments).toFixed(2))
+        const totalMonthlyPayment = parseFloat(monthlyPayment.toFixed(2))
+
+        const totalInterest = (parseFloat(totalInterestPayment.toFixed(2)))
+
+        const schedules = generatePaymentMockSchedule(
             amount,
             interest,
             numberOfPayments,
@@ -81,77 +112,282 @@ PreviewLoanAmortizationScheduleProps) {
                 termMonths,
                 payback,
                 compound,
-            }
+            },
+            creation
         )
-        setTableData(tableDat)
-        return
 
+        setPaymentSchedule({
+            totalPayment,
+            totalMonthlyPayment,
+            numberOfPayments,
+            totalInterest,
+            totalPrincipal: amount,
+            payback,
+            schedules,
+            creation
+        })
+    }
+
+
+    useEffect(() => {
+        calculateAmortization(data as Loan)
         // setTableData(arrayOfArrays)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [data])
+
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+
+        // calculateAmortization(data as Loan)
+
+        dispatch(
+            updateMemberState({
+                name: 'draftLoanAmortization',
+                value: paymentSchedule,
+            })
+        )
+        // setTableData(arrayOfArrays)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paymentSchedule])
+    const { xs } = Grid.useBreakpoint()
 
     return (
         <ModalForm
-            open
+            open={previewAmortization}
             modalProps={{
                 onCancel: handleClose,
                 centered: true,
             }}
             submitter={false}
         >
-            <Row>
-                <Col span={18}>
-                    <Row align={'middle'}>
-                        <Col span={6}>
-                            <Typography.Paragraph>
-                                {capitalize(data.payback)} Payment:
-                            </Typography.Paragraph>
-                        </Col>
-                        <Col span={8}>
-                            <Typography.Title
-                                level={3}
+            <Row
+                justify={'start'}
+            >
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Total Payment</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={paymentSchedule.totalPayment}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Total Principal</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={paymentSchedule.totalPrincipal}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Total Interest</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={paymentSchedule.totalInterest}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>{capitalize(data.payback)} Payment</Typography.Title>}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={paymentSchedule.totalMonthlyPayment}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+            </Row>
+            <br />
+            <Row gutter={[12, 0]}>
+                <Col md={12} xs={24}>
+
+                    <Row justify='center'>
+                        <Col>
+
+                            <Typography.Paragraph
                                 style={{
-                                    fontWeight: 'bold',
                                     textAlign: 'right',
                                 }}
                             >
-                                ₱{monthlyPayment}
+                                Borrower's Information
+                            </Typography.Paragraph>
+                        </Col>
+                    </Row>
+                    <Row align={'top'} wrap={false} gutter={[12, 0]}>
+                        <Col span={5}>
+                            <Typography.Text>
+                                Name:
+                            </Typography.Text>
+                        </Col>
+                        <Col>
+                            <Typography.Title
+                                level={5}
+                            >
+
+                                {member?.lastName},{" "}
+                                {member?.firstName}
                             </Typography.Title>
                         </Col>
                     </Row>
-                    <Row align={'middle'}>
-                        <Col span={6}>
-                            <Typography.Paragraph>
-                                Total of {numberOfPayments} payments:
-                            </Typography.Paragraph>
+                    <Row align={'top'}>
+                        <Col span={5}>
+                            <Typography.Text>
+                                Address:
+                            </Typography.Text>
                         </Col>
-                        <Col span={8}>
+                        <Col>
                             <Typography.Title
-                                level={3}
-                                style={{
-                                    fontWeight: 'bold',
-                                    textAlign: 'right',
-                                }}
+                                level={5}
                             >
-                                ₱{totalPayment}
+                                {member?.presentAddress}
                             </Typography.Title>
                         </Col>
                     </Row>
-                    <Row align={'middle'}>
-                        <Col span={6}>
-                            <Typography.Paragraph>
-                                Total Interest:
+                    <Row align={'top'}>
+                        <Col span={5}>
+                            <Typography.Text>
+                                Contact:
+                            </Typography.Text>
+                        </Col>
+                        <Col>
+                            <Typography.Title
+                                level={5}
+                                style={{
+                                    margin: 0
+                                }}
+                            >
+                                {member?.email}
+                            </Typography.Title>
+
+                            <Typography.Title
+                                level={5}
+                                style={{
+                                    margin: 0
+                                }}
+                            >
+                                {member?.phone}
+                            </Typography.Title>
+                        </Col>
+                    </Row>
+                </Col>
+
+                <Col md={12} xs={24}>
+                    <Row justify='center'>
+                        <Col>
+
+                            <Typography.Paragraph
+                            >
+                                Installment Schedule
                             </Typography.Paragraph>
                         </Col>
-                        <Col span={8}>
+                    </Row>
+                    <Row align={'top'} justify='space-between'>
+                        <Col span={12}>
+                            <Typography.Paragraph>
+                                Number of payments:
+                            </Typography.Paragraph>
+                        </Col>
+                        <Col span={12}>
                             <Typography.Title
-                                level={3}
+                                level={5}
                                 style={{
-                                    fontWeight: 'bold',
                                     textAlign: 'right',
                                 }}
                             >
-                                ₱{totalInterest}
+                                {paymentSchedule.numberOfPayments}
+                            </Typography.Title>
+                        </Col>
+                    </Row>
+                    <Row align={'middle'} justify='space-between'>
+                        <Col span={12}>
+                            <Typography.Paragraph>
+                                First payment due:
+                            </Typography.Paragraph>
+                        </Col>
+                        <Col span={12}>
+                            <Typography.Title
+                                level={5}
+                                style={{
+                                    textAlign: 'right',
+                                }}
+                            >
+                                {moment.unix(data.creation).format("MMMM DD, YYYY")}
+                            </Typography.Title>
+                        </Col>
+                    </Row>
+                    <Row align={'middle'} justify='space-between'>
+                        <Col span={12}>
+                            <Typography.Paragraph>
+                                Estimated last due:
+                            </Typography.Paragraph>
+                        </Col>
+                        <Col span={12}>
+                            <Typography.Title
+                                level={5}
+                                style={{
+                                    textAlign: 'right',
+                                }}
+                            >
+                                {moment.unix(data.creation).add(paymentSchedule.numberOfPayments, "M").format("MMMM DD, YYYY")}
                             </Typography.Title>
                         </Col>
                     </Row>
@@ -187,8 +423,9 @@ PreviewLoanAmortizationScheduleProps) {
                     {/*</Row>*/}
                 </Col>
             </Row>
+            <br />
             {data.payback === 'yearly' ? (
-                tableData.map((table: any, idx: number) => {
+                paymentSchedule.schedules.map((table: any, idx: number) => {
                     return (
                         <div>
                             <Divider
@@ -196,7 +433,7 @@ PreviewLoanAmortizationScheduleProps) {
                                     margin: '10px 0',
                                 }}
                             />
-                            {data.termYears > 0 && (
+                            {(paymentSchedule.totalPayment / 12) > 0 && (
                                 <Typography.Title level={3}>
                                     Year {idx + 1}
                                 </Typography.Title>
@@ -216,7 +453,7 @@ PreviewLoanAmortizationScheduleProps) {
             ) : (
                 <Table
                     size={'large'}
-                    dataSource={tableData}
+                    dataSource={paymentSchedule.schedules}
                     columns={amortizationTableColumn}
                     cardBordered
                     bordered
@@ -227,8 +464,8 @@ PreviewLoanAmortizationScheduleProps) {
                     style={{
                         fontSize: 24,
                     }}
-                    // rowClassName={'large-rows'}
-                    // tableClassName={'large-columns'}
+                // rowClassName={'large-rows'}
+                // tableClassName={'large-columns'}
                 />
             )}
         </ModalForm>

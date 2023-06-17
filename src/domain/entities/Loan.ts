@@ -2,22 +2,22 @@ import { Frequency } from './SystemSettings'
 import { Actions } from './default/actions'
 
 export const loanPayBackValues = [
-    {
-        value: 'weekly',
-        label: 'Weekly',
-    },
     // {
-    //     value: 'biweekly',
-    //     label: 'Biweekly',
+    //     value: 'weekly',
+    //     label: 'Weekly',
     // },
     {
         value: 'monthly',
         label: 'Monthly',
     },
-    // {
-    //     value: 'quarterly',
-    //     label: 'Quarterly',
-    // },
+    {
+        value: 'quarterly',
+        label: 'Quarterly',
+    },
+    {
+        value: 'semiannually',
+        label: 'Semi-anually',
+    },
     {
         value: 'yearly',
         label: 'Yearly',
@@ -44,7 +44,7 @@ export interface Loan extends Actions {
     termMonths: number
     payback: Frequency
     monthlyPayment: number
-    compound: string
+    compound: "fix" | "continuous"
     title: string
     name?: string
     totalInterestPaid: number
@@ -64,6 +64,8 @@ export interface Loan extends Actions {
     approvalDate: number;
     disbursementDate: number;
     files?: any[]
+    withInitialLoanPayment: boolean
+    type: "personal" | "business" | "agricultural" | "housing" | "emergency" | "microfinance"
 }
 export type UpdateLoanType = Omit<Loan, 'memberId' | 'id'>
 
@@ -74,6 +76,7 @@ export interface LoanProps {
     termMonths: number
     payback: Frequency
     compound: string
+    creation: number
 }
 
 export interface LoanTerms {

@@ -60,6 +60,10 @@ export const memberStateInitialValues: Member = {
         },
     },
     isRemoved: false,
+    dateOfBirth: 0,
+    gender: 'male',
+    phone: '',
+    presentAddress: ''
 }
 function UpdateMember() {
     const dispatch = useAppDispatch()
@@ -221,6 +225,7 @@ function UpdateMember() {
                         name="lastName"
                         width={'md'}
                     />
+                    
                     <ProFormDatePicker
                         rules={[
                             {
@@ -232,6 +237,9 @@ function UpdateMember() {
                         label="Start Date"
                         placeholder="May 23, 1990"
                         width={'sm'}
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY'
+                        }}
                     />
 
                     <Button

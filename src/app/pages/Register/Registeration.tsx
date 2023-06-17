@@ -70,7 +70,7 @@ function UserRegister() {
             lastName: data.displayName.lastName || '',
             myTeams,
             activeTeam: team,
-            dontShowWelcomeMessage: false,
+            dontShowWelcomeMessage: false
         }
         const resp = await register(userData)
 

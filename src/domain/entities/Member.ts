@@ -16,6 +16,11 @@ export interface Member extends Actions {
     accountNumber: string
     phoneNumber?: string
     email?: string
+
+    dateOfBirth: number
+    gender: "male" | "female"
+    phone: string
+    presentAddress: string
     weightedMemberShare: {
         [key: string]: {
             [key: string]: number

@@ -280,7 +280,7 @@ function LoansReport() {
                         >
 
                             <Statistic
-                                title={<Typography.Title level={5}>Interest Paid</Typography.Title>}
+                                title={<Typography.Title level={5}>Interest Income</Typography.Title>}
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
                                 }}

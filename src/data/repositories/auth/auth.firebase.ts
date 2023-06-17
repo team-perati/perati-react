@@ -104,8 +104,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             myTeams: docData.myTeams || [],
                             id: docSnap.id,
                             activeTeam: docData.activeTeam || '',
-                            dontShowWelcomeMessage:
-                                docData.dontShowWelcomeMessage,
+                            dontShowWelcomeMessage: docData.dontShowWelcomeMessage,
                             firstName: docData.firstName || '',
                             lastName: docData.lastName || '',
                         }

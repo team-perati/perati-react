@@ -186,8 +186,8 @@ function UserRegister() {
                                     inviteCodeStatus === 'error'
                                         ? "We can't find your invite code. Check the spelling and try again."
                                         : inviteCodeStatus === 'warn'
-                                        ? 'Please enter your invite code'
-                                        : ''
+                                            ? 'Please enter your invite code'
+                                            : ''
                                 }
                             >
                                 <Input.Group compact>
@@ -242,7 +242,7 @@ function UserRegister() {
                                 <Input
                                     size="large"
                                     placeholder={'user@example.com'}
-                                    // onChange={(event) => setEmail(event.currentTarget.value)}
+                                // onChange={(event) => setEmail(event.currentTarget.value)}
                                 />
                             </Form.Item>
                             <Form.Item
@@ -269,8 +269,8 @@ function UserRegister() {
                                     size="large"
                                     minLength={6}
 
-                                    // onChange={(event) => setPassword(event.currentTarget.value)}
-                                    // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                                // onChange={(event) => setPassword(event.currentTarget.value)}
+                                // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                                 />
                             </Form.Item>
                             <Form.Item
@@ -296,8 +296,8 @@ function UserRegister() {
                                     size="large"
                                     minLength={6}
 
-                                    // onChange={(event) => setPassword(event.currentTarget.value)}
-                                    // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                                // onChange={(event) => setPassword(event.currentTarget.value)}
+                                // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                                 />
                             </Form.Item>
                             <Form.Item>

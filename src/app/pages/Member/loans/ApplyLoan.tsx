@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import {
     Button,
     Col,
     Divider,
     Form,
     Grid,
+    // eslint-disable-next-line no-unused-vars
     message,
     Row,
+    Statistic,
     Steps,
     Typography,
 } from 'antd'
@@ -14,7 +16,7 @@ import {
     ModalForm,
     ProFormDatePicker,
     ProFormDigit,
-    ProFormSwitch,
+    ProFormSelect,
     ProFormText,
 } from '@ant-design/pro-components'
 import { useAppDispatch, useAppSelector } from '../../../store'
@@ -23,25 +25,53 @@ import { memberStateInitialValues } from '../UpdateMember'
 import { updateMemberState } from '../../../redux/members/members.slice'
 import { Loan, LoanProps } from '../../../../domain/entities/Loan'
 import moment from 'moment'
+// eslint-disable-next-line no-unused-vars
 import { addLoan, updateLoanState } from '../../../redux/loans/loans.slice'
 import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
-import { calculateMonthlyPayment } from './loanHelper'
+// import { calculateMonthlyPayment } from './loanHelper'
 import { SolutionOutlined } from '@ant-design/icons'
+import { MdQuestionAnswer } from 'react-icons/md'
+import { Frequency } from '../../../../domain/entities/SystemSettings'
+import { capitalize } from '../../utils'
 
+export interface PaymentSchedule {
+    beginningBalance: number
+    loanDue: number
+    interest: number
+    principal: number
+    endingBalance: number
+    paymentNumber: number
+    due: number
+    id: string
+    year?: number
+}
+
+export interface AmortizationSchedule {
+    totalPrincipal: number
+    payback: Frequency
+    totalPayment: number
+    totalMonthlyPayment: number
+    totalInterest: number
+    creation: number
+    numberOfPayments: number
+    schedules: PaymentSchedule[]
+}
 // number of weeks after previous payment
 const AddLoan = () => {
-    const [previewAmortization, setPreviewAmortization] = useState<{
-        show: boolean
-        data?: Loan
-    }>({
-        show: false,
-    })
+    // const [previewAmortization, setPreviewAmortization] = useState<{
+    //     show: boolean
+    //     data?: Loan
+    // }>({
+    //     show: false,
+    // })
     const dispatch = useAppDispatch()
+    // eslint-disable-next-line no-unused-vars
     const [loading, setLoading] = useState(false)
-    const [monthlyPayment, setMonthlyPayment] = useState(0)
-    const [, setDisableSelectPayback] = useState(true)
+    // const [monthlyPayment, setMonthlyPayment] = useState(0)
+    // const [disableSelectPayback, setDisableSelectPayback] = useState(true)
     const {
         applyLoanData,
+        draftLoanData,
         currentUser,
         systemLoanInterest,
         uniformLoanInterest,
@@ -50,9 +80,12 @@ const AddLoan = () => {
         loanPenalty,
         styles,
         paymentFrequency,
+        draftLoanAmortization
     } = useAppSelector(
         (state) => ({
             applyLoanData: state.members.applyLoanData,
+            draftLoanData: state.members.draftLoanData,
+            draftLoanAmortization: state.members.draftLoanAmortization,
             currentUser: state.auth.user,
             paymentFrequency: state.team.selectedTeamData.paymentFrequency,
             systemLoanInterest: state.team.selectedTeamData.loanInterestRate,
@@ -74,6 +107,7 @@ const AddLoan = () => {
         interest: systemLoanInterest,
         amount: 0,
         compound: 'continuous',
+        creation: 0
     })
 
     const [form] = Form.useForm()
@@ -128,63 +162,79 @@ const AddLoan = () => {
     //         n += 1
     //     }
     // }
-    const handleSubmit = async (datum: any) => {
-        setLoading(true)
+    // eslint-disable-next-line no-unused-vars
+    const handleSubmit = async () => {
+        // eslint-disable-next-line 
+        if (!draftLoanData) return
+        // setLoading(true)
+        const datum = {
+            ...draftLoanData,
+            amortization: draftLoanAmortization
+        }
         const creationDate =
             currentUser.type !== 'staff'
+                // @ts-ignore
                 ? moment(datum.startDate, 'MMMM DD, YYYY').unix()
                 : moment().unix()
-        const interestRate = datum.interest / 100
-        const interestToPay = interestRate * datum.amount
+        // // const interestRate = datum.interest / 100
+        // // const interestToPay = interestRate * datum.amount
+        // eslint-disable-next-line no-unused-vars
         const payload: Loan = {
+            ...datum,
             memberId: applyLoanData.id,
             creation: creationDate,
             modified: moment().unix(),
-            payments: withInitialLoanPayment
-                ? [
-                      {
-                          beginningBalance: datum.amount + interestToPay,
-                          interest: interestToPay,
-                          principal: 0,
-                          endingBalance: datum.amount,
-                          amountPaid: interestToPay,
-                          //   id: randomId(10),
-                          creation: creationDate,
-                          modified: moment().unix(),
-                          modifiedBy: 'automated',
-                          paidPendingInterest: 0,
-                          due: moment.unix(creationDate).add(1, 'month').unix(),
-                          pendingInterest: 0,
-                          currentInterest: interestToPay,
-                          loanPenalty: datum.loanPenalty,
-                          isRemoved: false,
-                          partnerCode: currentUser.activeTeam
-                      },
-                  ]
-                : [],
+            payments: [],
+            // payments: withInitialLoanPayment
+            //     ? [
+            //         {
+            //             beginningBalance: datum.amount + interestToPay,
+            //             interest: interestToPay,
+            //             principal: 0,
+            //             endingBalance: datum.amount,
+            //             amountPaid: interestToPay,
+            //             //   id: randomId(10),
+            //             creation: creationDate,
+            //             modified: moment().unix(),
+            //             modifiedBy: 'automated',
+            //             paidPendingInterest: 0,
+            //             due: moment.unix(creationDate).add(1, 'month').unix(),
+            //             pendingInterest: 0,
+            //             currentInterest: interestToPay,
+            //             loanPenalty: datum.loanPenalty,
+            //             isRemoved: false,
+            //             partnerCode: currentUser.activeTeam
+            //         },
+            //     ]
+            //     : [],
             amount: datum.amount,
             interest: datum.interest,
             payback: paymentFrequency || 'monthly',
             termMonths: datum.termMonths || 0,
             termYears: datum.termYears || 0,
             modifiedBy: currentUser.email,
-            monthlyPayment,
+            monthlyPayment: 0,
             // id: randomId(10),
             compound: compoundInterest,
-            title: datum.title || applyLoanData.displayName,
-            totalInterestPaid: withInitialLoanPayment ? interestToPay : 0,
+            title: datum.title || applyLoanData.displayName || '',
+            totalInterestPaid: 0,
             totalPrincipalPaid: 0,
             remainingBalance: datum.amount,
             due: moment.unix(creationDate).add(1, 'month').unix(),
             pendingInterest: 0,
-            loanPenalty: datum.loanPenalty,
+            loanPenalty: datum.loanPenalty || true,
             partnerCode: currentUser.activeTeam,
             isRemoved: false,
-            approvalDate: datum.approvalDate,
-            disbursementDate: datum.disbursementDate,
+            approvalDate: datum.approvalDate || 0,
+            disbursementDate: datum.disbursementDate || 0,
+            withInitialLoanPayment: withInitialLoanPayment,
+
         }
+        // eslint-disable-next-line no-console
+        console.log(payload);
+        // // eslint-disable-next-line
         await dispatch(addLoan(payload))
-        // await handleLoanPenalties(payload)
+        // // await handleLoanPenalties(payload)
         setLoading(false)
 
         // if (loansReport) {
@@ -205,11 +255,25 @@ const AddLoan = () => {
     //         show: true,
     //     })
     // }
+    const handlePreviewAmortization = async () => {
+        // await form.current.validateFields()
+        // const formData = form.current.getFieldsValue()
+
+        dispatch(
+            updateMemberState({
+                name: 'previewAmortization',
+                value: true,
+            })
+        )
+    }
     const handleClosePreviewLoanPayment = () => {
-        setPreviewAmortization({
-            data: undefined,
-            show: false,
-        })
+
+        dispatch(
+            updateMemberState({
+                name: 'previewAmortization',
+                value: false,
+            })
+        )
     }
     const handleCancel = () => {
         dispatch(
@@ -223,103 +287,103 @@ const AddLoan = () => {
         )
         form.resetFields()
     }
-    useEffect(() => {
-        const { termYears, termMonths, amount, interest, payback, compound } =
-            initValues
-        if (!((termYears || termMonths) && amount && interest)) return
+    // useEffect(() => {
+    //     const { termYears, termMonths, amount, interest, payback, compound } =
+    //         initValues
+    //     if (!((termYears || termMonths) && amount && interest)) return
 
-        setDisableSelectPayback(compound === 'fix')
-        const numberOfPaymentsEveryYear = 12
-        // const arrayOfArrays = []
-        const interestRate = interest / 100
-        const monthlyInterestRate = interestRate / numberOfPaymentsEveryYear
-        // const monthsToPay = termYears * numberOfPaymentsEveryYear + termMonths
+    //     // setDisableSelectPayback(compound === 'fix')
+    //     const numberOfPaymentsEveryYear = 12
+    //     // const arrayOfArrays = []
+    //     const interestRate = interest / 100
+    //     const monthlyInterestRate = interestRate / numberOfPaymentsEveryYear
+    //     // const monthsToPay = termYears * numberOfPaymentsEveryYear + termMonths
 
-        // const n = monthsToPay
-        // const i = monthlyInterestRate
-        // const u = i * (1 + i) ** n
-        // const d = (1 + i) ** n - 1
-        const monthlyPayment = calculateMonthlyPayment(amount, interest, {
-            termYears,
-            termMonths,
-            payback,
-            compound,
-        })
-        let loanAmount = amount
-        // let totalInterestPayment = 0
-        for (let y = 1; y <= termYears; y++) {
-            // const yearData = []
-            for (let m = 1; m <= 12; m++) {
-                const beginningLoanBalance = loanAmount
-                const interestPayment = monthlyInterestRate * loanAmount
-                let principalPayment = monthlyPayment - interestPayment
+    //     // const n = monthsToPay
+    //     // const i = monthlyInterestRate
+    //     // const u = i * (1 + i) ** n
+    //     // const d = (1 + i) ** n - 1
+    //     const monthlyPayment = calculateMonthlyPayment(amount, interest, {
+    //         termYears,
+    //         termMonths,
+    //         payback,
+    //         compound,
+    //     })
+    //     let loanAmount = amount
+    //     // let totalInterestPayment = 0
+    //     for (let y = 1; y <= termYears; y++) {
+    //         // const yearData = []
+    //         for (let m = 1; m <= 12; m++) {
+    //             const beginningLoanBalance = loanAmount
+    //             const interestPayment = monthlyInterestRate * loanAmount
+    //             let principalPayment = monthlyPayment - interestPayment
 
-                loanAmount = loanAmount - principalPayment
-                if (loanAmount < 0) {
-                    loanAmount = 0
-                    principalPayment = beginningLoanBalance
-                }
-                // totalInterestPayment += interestPayment
+    //             loanAmount = loanAmount - principalPayment
+    //             if (loanAmount < 0) {
+    //                 loanAmount = 0
+    //                 principalPayment = beginningLoanBalance
+    //             }
+    //             // totalInterestPayment += interestPayment
 
-                // const monthlyData: any = {
-                //     beginningBalance: beginningLoanBalance,
-                //     interest: interestPayment,
-                //     principal: principalPayment,
-                //     endingBalance: loanAmount,
-                //     year: y,
-                //     month: m,
-                //     id: randomId(5),
-                // }
-                // yearData.push(monthlyData)
-            }
-            // }
-            // arrayOfArrays.push(yearData)
-        }
-        // const yearDataExtra = []
-        if (termMonths > 0) {
-            for (let m = 1; m <= termMonths; m++) {
-                const beginningLoanBalance = loanAmount
-                const interestPayment = monthlyInterestRate * loanAmount
-                let principalPayment = monthlyPayment - interestPayment
+    //             // const monthlyData: any = {
+    //             //     beginningBalance: beginningLoanBalance,
+    //             //     interest: interestPayment,
+    //             //     principal: principalPayment,
+    //             //     endingBalance: loanAmount,
+    //             //     year: y,
+    //             //     month: m,
+    //             //     id: randomId(5),
+    //             // }
+    //             // yearData.push(monthlyData)
+    //         }
+    //         // }
+    //         // arrayOfArrays.push(yearData)
+    //     }
+    //     // const yearDataExtra = []
+    //     if (termMonths > 0) {
+    //         for (let m = 1; m <= termMonths; m++) {
+    //             const beginningLoanBalance = loanAmount
+    //             const interestPayment = monthlyInterestRate * loanAmount
+    //             let principalPayment = monthlyPayment - interestPayment
 
-                loanAmount = loanAmount - principalPayment
+    //             loanAmount = loanAmount - principalPayment
 
-                if (loanAmount < 0) {
-                    loanAmount = 0
-                    principalPayment = beginningLoanBalance
-                }
-                // totalInterestPayment += interestPayment
+    //             if (loanAmount < 0) {
+    //                 loanAmount = 0
+    //                 principalPayment = beginningLoanBalance
+    //             }
+    //             // totalInterestPayment += interestPayment
 
-                // const monthlyData: any = {
-                //     beginningBalance: beginningLoanBalance,
-                //     interest: interestPayment,
-                //     principal: principalPayment,
-                //     endingBalance: loanAmount,
-                //     year: termYears + 1,
-                //     month: m,
-                //     id: randomId(12),
-                // }
-                // yearDataExtra.push(monthlyData)
-            }
-            // arrayOfArrays.push(yearDataExtra)
-        }
-        // setTableData(arrayOfArrays)
-        // setTotalInterest(parseInt(totalInterestPayment.toFixed(2), 10))
-        // setTotalPayment(parseInt((monthlyPayment * monthsToPay).toFixed()))
-        setMonthlyPayment(monthlyPayment)
-        // setNumberOfPayments(monthsToPay)
-    }, [initValues])
+    //             // const monthlyData: any = {
+    //             //     beginningBalance: beginningLoanBalance,
+    //             //     interest: interestPayment,
+    //             //     principal: principalPayment,
+    //             //     endingBalance: loanAmount,
+    //             //     year: termYears + 1,
+    //             //     month: m,
+    //             //     id: randomId(12),
+    //             // }
+    //             // yearDataExtra.push(monthlyData)
+    //         }
+    //         // arrayOfArrays.push(yearDataExtra)
+    //     }
+    //     // setTableData(arrayOfArrays)
+    //     // setTotalInterest(parseInt(totalInterestPayment.toFixed(2), 10))
+    //     // setTotalPayment(parseInt((monthlyPayment * monthsToPay).toFixed()))
+    //     setMonthlyPayment(monthlyPayment)
+    //     // setNumberOfPayments(monthsToPay)
+    // }, [initValues])
 
     const handleFieldChange = (changedFields: any) => {
-        if (changedFields.compound) {
-            setDisableSelectPayback(changedFields.compound === 'fix')
-            if (changedFields.compound === 'fix') {
-                changedFields.payback = 'monthly'
-                form.setFieldsValue({
-                    payback: 'monthly',
-                })
-            }
-        }
+        // if (changedFields.compound) {
+        //     setDisableSelectPayback(changedFields.compound === 'fix')
+        //     if (changedFields.compound === 'fix') {
+        //         changedFields.payback = 'monthly'
+        //         form.setFieldsValue({
+        //             payback: 'monthly',
+        //         })
+        //     }
+        // }
         setInitValues({
             ...initValues,
             ...changedFields,
@@ -334,6 +398,89 @@ const AddLoan = () => {
                 value: true,
             })
         )
+    }
+
+    const [steps, setSteps] = useState(1)
+
+    const handleNext = async (datum: any) => {
+        // eslint-disable-next-line no-console
+        console.log(datum);
+        if (steps === 2) {
+            handleSubmit()
+            return
+        }
+        setSteps((step) => step += 1)
+        const creationDate =
+            currentUser.type !== 'staff'
+                ? moment(datum.startDate, 'MMMM DD, YYYY').unix()
+                : moment().unix()
+        // const interestRate = datum.interest / 100
+        // const interestToPay = interestRate * datum.amount
+        const payload: Loan = {
+            ...datum,
+            memberId: applyLoanData.id,
+            creation: creationDate,
+            modified: moment().unix(),
+            payments: [],
+            // payments: withInitialLoanPayment
+            //     ? [
+            //         {
+            //             beginningBalance: datum.amount + interestToPay,
+            //             interest: interestToPay,
+            //             principal: 0,
+            //             endingBalance: datum.amount,
+            //             amountPaid: interestToPay,
+            //             //   id: randomId(10),
+            //             creation: creationDate,
+            //             modified: moment().unix(),
+            //             modifiedBy: 'automated',
+            //             paidPendingInterest: 0,
+            //             due: moment.unix(creationDate).add(1, 'month').unix(),
+            //             pendingInterest: 0,
+            //             currentInterest: interestToPay,
+            //             loanPenalty: datum.loanPenalty,
+            //             isRemoved: false,
+            //             partnerCode: currentUser.activeTeam
+            //         },
+            //     ]
+            //     : [],
+            amount: datum.amount,
+            interest: datum.interest,
+            payback: paymentFrequency || 'monthly',
+            termMonths: datum.termMonths || 0,
+            termYears: datum.termYears || 0,
+            modifiedBy: currentUser.email,
+            monthlyPayment: 0,
+            // id: randomId(10),
+            compound: compoundInterest,
+            title: datum.title || applyLoanData.displayName,
+            totalInterestPaid: 0,
+            totalPrincipalPaid: 0,
+            remainingBalance: datum.amount,
+            due: moment.unix(creationDate).add(1, 'month').unix(),
+            pendingInterest: 0,
+            loanPenalty: datum.loanPenalty || true,
+            partnerCode: currentUser.activeTeam,
+            isRemoved: false,
+            approvalDate: datum.approvalDate || 0,
+            disbursementDate: datum.disbursementDate || 0,
+            withInitialLoanPayment: withInitialLoanPayment,
+
+        }
+        dispatch(
+            updateMemberState({
+                name: 'draftLoanData',
+                value: {
+                    ...payload,
+                },
+            })
+        )
+    }
+
+    const handlePrev = async (datum: any) => {
+        // eslint-disable-next-line no-console
+        console.log(datum);
+        setSteps((step) => step -= 1)
     }
     return (
         <>
@@ -351,46 +498,30 @@ const AddLoan = () => {
                 open={applyLoanData.show}
                 autoFocusFirstInput
                 modalProps={{
-                    onCancel: handleCancel,
-                    okText: 'Submit',
+                    okText: 'Next',
                     centered: true,
                     closable: !xs,
-                }}
-                onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                        form.submit()
+                    cancelButtonProps: {
+                        style: {
+                            display: 'none'
+                        }
+                    },
+                    bodyStyle: {
+                        paddingBottom: 0,
+                        paddingLeft: 0,
+                        paddingRight: 0
                     }
                 }}
-                submitTimeout={2000}
-                onFinish={handleSubmit}
-                width={540}
-                submitter={{
-                    submitButtonProps: {
-                        style: {
-                            backgroundColor: styles.primary,
-                            color: 'white',
-                        },
-                        loading,
-                    },
-                    render: (_props, defaultDoms) => {
-                        if (applyLoanData.memberId !== 'default') {
-                            return [
-                                defaultDoms[0],
-                                <Button
-                                    loading={loading}
-                                    key={'back-to-member'}
-                                    type={'primary'}
-                                    onClick={handleBackToMemberSelection}
-                                >
-                                    Back
-                                </Button>,
 
-                                defaultDoms[1],
-                            ]
-                        }
-                        return [defaultDoms[0], defaultDoms[1]]
-                    },
-                }}
+                // onKeyDown={(event) => {
+                //     if (event.key === 'Enter') {
+                //         form.submit()
+                //     }
+                // }}
+                submitTimeout={2000}
+                onFinish={handleNext}
+
+                submitter={false}
                 initialValues={{
                     interest: systemLoanInterest,
                     startDate: moment(),
@@ -398,101 +529,359 @@ const AddLoan = () => {
                 }}
                 onValuesChange={handleFieldChange}
             >
-                <div
-                    style={{
-                        padding: xs ? 0 : '24px 24px 0 24px',
-                    }}
-                >
-                    <>
-                        <Steps
-                            style={{
-                                padding: 0,
-                            }}
-                            current={1}
-                            type={xs ? 'default' : 'navigation'}
-                            progressDot={xs}
-                            size={xs ? 'small' : 'default'}
-                        >
-                            <Steps.Step
-                                status={'finish'}
-                                title={'Select a member'}
-                                description={
-                                    <Typography.Text
-                                        type={'secondary'}
-                                        style={{
-                                            fontSize: 12,
-                                        }}
-                                    >
-                                        {applyLoanData.displayName}
-                                    </Typography.Text>
-                                }
-                                wrapperStyle={{
-                                    paddingBottom: 0,
-                                }}
-                            />
-                            <Steps.Step
-                                icon={<SolutionOutlined />}
-                                status={'process'}
-                                title={'Fill in details'}
-                            />
-                        </Steps>
-                        <Divider
-                            style={{
-                                margin: xs ? '0 0 14px' : undefined,
+                <>
+                    <Steps
+                        style={{
+                            padding: 0,
+                        }}
+                        current={steps}
+                        type={xs ? 'default' : 'navigation'}
+                        progressDot={xs}
+                        size={xs ? 'small' : 'default'}
+                    >
+                        <Steps.Step
+                            stepIndex={0}
+                            status={'finish'}
+                            title={'Select a member'}
+                            description={
+                                <Typography.Text
+                                    type={'secondary'}
+                                    style={{
+                                        fontSize: 12,
+                                    }}
+                                >
+                                    {applyLoanData.displayName}
+                                </Typography.Text>
+                            }
+                            wrapperStyle={{
+                                paddingBottom: 0,
                             }}
                         />
-                    </>
-                    <ProFormText
-                        placeholder={applyLoanData.displayName}
-                        name="title"
-                        label="Title"
+                        <Steps.Step
+                            stepIndex={1}
+                            icon={<SolutionOutlined />}
+                            status={'process'}
+                            title={'Fill in details'}
+                        />
+                        <Steps.Step
+                            stepIndex={2}
+                            icon={<MdQuestionAnswer />}
+                            status={'process'}
+                            title={'Review'}
+                        />
+                    </Steps>
+                    <Divider
+                        style={{
+                            margin: xs ? '0 0 14px' : undefined,
+                        }}
                     />
+                </>
+                {steps === 2 && draftLoanData ? (
+                    <div>
+                        <div style={{ padding: "0 24px 32px 24px" }}>
+                            <Row>
+                                <Col span={24}>
+                                    <Row justify='center' gutter={[24, 0]}>
+                                        <Col md={12} xs={24}>
+                                            <table cellPadding={'5px 10px'} style={{ width: "100%" }}>
+                                                <tbody>
+                                                    <tr>
+                                                        <th colSpan={2} align={'center'}>
+                                                            BORROWER'S INFORMATION
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Name:</td>
+                                                        <td align={'right'}>
+                                                            {applyLoanData?.lastName},{" "}
+                                                            {applyLoanData?.firstName}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td> Address:</td>
+                                                        <td align={'right'}>
+                                                            {applyLoanData?.presentAddress}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Email:</td>
+                                                        <td align={'right'}>
+                                                            {applyLoanData?.email}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Phone:</td>
+                                                        <td align={'right'}>
+                                                            {applyLoanData?.phone}
+                                                        </td>
+                                                    </tr>
 
-                    <Row wrap={false} gutter={[12, 0]}>
-                        <Col span={12}>
-                            <ProFormDigit
-                                rules={[
-                                    {
-                                        required: true,
-                                        type: 'number',
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                                name="amount"
-                                label="Amount"
-                                placeholder="360.50"
-                            />
-                        </Col>
-                        <Col span={12}>
-                            <ProFormDigit
-                                name={'interest'}
-                                label={'Interest %'}
-                                max={100}
-                                min={1}
-                                disabled={uniformLoanInterest}
-                            />
-                        </Col>
-                    </Row>
-                    {/*<ProForm.Group*/}
-                    {/*    label={*/}
-                    {/*        <Typography.Text>*/}
-                    {/*            <Typography.Text style={{ color: 'red' }}>*/}
-                    {/*                **/}
-                    {/*            </Typography.Text>{' '}*/}
-                    {/*            Loan Term*/}
-                    {/*        </Typography.Text>*/}
-                    {/*    }*/}
-                    {/*>*/}
-                    {/* <ProForm.Group direction="horizontal">
+                                                </tbody>
+
+                                            </table>
+                                        </Col>
+
+                                        <Col md={12} xs={24}>
+                                            <table cellPadding={'5px 10px'} style={{ width: "100%" }}>
+                                                <tbody>
+                                                    <tr>
+                                                        <th colSpan={2} align={'center'}>
+                                                            INSTALLMENT SCHEDULE
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Number of payments:</td>
+                                                        <td align={'right'}>
+                                                            {draftLoanData.termMonths}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>First payment due:</td>
+                                                        <td align={'right'}>
+                                                            {moment.unix(draftLoanData.creation).format("MMMM DD, YYYY")}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Estimated last due:</td>
+                                                        <td align={'right'}>
+                                                            {moment.unix(draftLoanData.creation).add(draftLoanData.termMonths, "M").format("MMMM DD, YYYY")}
+                                                        </td>
+                                                    </tr>
+
+                                                </tbody>
+
+                                            </table>
+
+
+
+                                            <Button block
+                                                onClick={handlePreviewAmortization}
+                                                style={{
+                                                    color: "#1890ff",
+                                                    marginTop: 10
+                                                }}
+                                                size="large"
+                                                shape="round"
+                                            >
+                                                View Amortization Schedule
+                                            </Button>
+                                        </Col>
+                                        <Col span={24}>
+                                            <Row>
+                                                <Col span={12}>
+                                                    <table cellPadding={'5px 10px'} style={{ width: "100%" }}>
+                                                        <tbody>
+                                                            <tr>
+                                                                <th colSpan={2} align={'center'}>
+                                                                    LOAN DETAILS
+                                                                </th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Loan Type</td>
+                                                                <td align={'right'}>
+                                                                    {capitalize(draftLoanData.type)}
+                                                                </td>
+                                                            </tr>
+                                                            {draftLoanData.approvalDate ? (
+                                                                <tr>
+                                                                    <td>Approval Date</td>
+                                                                    <td align={'right'}>
+                                                                        {moment
+                                                                            .unix(draftLoanData.approvalDate)
+                                                                            .format('MMM DD, YYYY')}
+                                                                    </td>
+                                                                </tr>
+                                                            ) : null}
+
+                                                            {draftLoanData.disbursementDate ? (
+                                                                <tr>
+                                                                    <td>Disbursement Date</td>
+                                                                    <td align={'right'}>
+                                                                        {moment
+                                                                            .unix(draftLoanData.disbursementDate)
+                                                                            .format('MMM DD, YYYY')}
+                                                                    </td>
+                                                                </tr>
+                                                            ) : null}
+                                                            <tr>
+                                                                <td>Percentage</td>
+                                                                <td align={'right'}>
+                                                                    <Statistic
+                                                                        value={draftLoanData.interest}
+                                                                        suffix={'%'}
+                                                                        prefixCls={'%'}
+                                                                    />
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Loan Amount</td>
+                                                                <td align={'right'}>
+                                                                    <Statistic
+                                                                        value={draftLoanData.amount}
+                                                                        prefix={'₱'}
+                                                                        prefixCls={'₱'}
+                                                                        precision={2}
+                                                                    />
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Loan Terms</td>
+                                                                <td align={'right'}>
+                                                                    <Statistic
+                                                                        value={
+                                                                            draftLoanData.termMonths
+                                                                        }
+                                                                        prefixCls={'₱'}
+                                                                        valueRender={(nd) => {
+
+                                                                            return (
+                                                                                <>
+                                                                                    {nd} {draftLoanData.payback === 'monthly' ? 'months' : null}
+                                                                                </>
+                                                                            )
+                                                                        }}
+                                                                    />
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Application Date</td>
+                                                                <td align={'right'}>
+
+                                                                    {moment
+                                                                        .unix(draftLoanData.creation)
+                                                                        .format('MMMM DD, YYYY')}
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+
+                                                    </table>
+                                                </Col>
+                                            </Row>
+                                        </Col>
+                                    </Row>
+
+                                </Col>
+                            </Row>
+                            <Row>
+
+                                <Col xs={24} sm={12} md={8}>
+
+                                    {/*<br />*/}
+                                    {/*<Row justify={'center'}>*/}
+                                    {/*    <Col>*/}
+                                    {/*        <Typography.Link*/}
+                                    {/*            onClick={handlePreviewAmortization}*/}
+                                    {/*            disabled={*/}
+                                    {/*                memberLoanData && memberLoanData.id ? false : true*/}
+                                    {/*            }*/}
+                                    {/*        >*/}
+                                    {/*            View Amortization Schedule*/}
+                                    {/*        </Typography.Link>*/}
+                                    {/*    </Col>*/}
+                                    {/*</Row>*/}
+                                </Col>
+                            </Row>
+                        </div>
+                        <div style={{ backgroundColor: "rgba(170, 170, 170, 0.1)", }}>
+                            <Divider style={{ margin: 0 }} />
+                            <Row style={{ padding: "18px 24px" }}>
+                                <Col span={12}>
+                                    <Row gutter={[12, 0]}>
+                                        <Col>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                                <Col span={12}>
+                                    <Row justify='end' gutter={[12, 0]}>
+                                        <Col>
+
+                                            <Button
+                                                loading={loading}
+                                                key={'back-to-member'}
+                                                onClick={handlePrev}
+                                            >
+                                                Back
+                                            </Button>
+                                        </Col>
+                                        <Col>
+
+                                            <Button
+                                                loading={loading}
+                                                key={'save-as-draft'}
+                                                onClick={() => {
+                                                    form.submit()
+                                                }}
+                                                type="primary"
+                                                style={{
+                                                    backgroundColor: styles.primary,
+                                                    color: 'white',
+                                                }}
+                                            >
+                                                Submit
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </div>
+                    </div>
+                ) : null}
+                {steps === 1 ? (
+
+                    <>
+                        <div
+                            style={{
+                                padding: xs ? 0 : '24px 24px 0 24px',
+                            }}
+                        >
+
+                            <Row justify='center'>
+                                <Col xs={24} sm={18}>
+
+                                    <ProFormText
+                                        placeholder={applyLoanData.displayName}
+                                        name="title"
+                                        label="Title"
+                                    />
+
+                                    <Row wrap={false} gutter={[12, 0]}>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        type: 'number',
+                                                        message: 'This field is required',
+                                                    },
+                                                ]}
+                                                name="amount"
+                                                label="Amount"
+                                                placeholder="360.50"
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                name={'interest'}
+                                                label={'Interest %'}
+                                                max={100}
+                                                min={1}
+                                                disabled={uniformLoanInterest}
+                                            />
+                                        </Col>
+                                    </Row>
+                                    {/*<ProForm.Group*/}
+                                    {/*    label={*/}
+                                    {/*        <Typography.Text>*/}
+                                    {/*            <Typography.Text style={{ color: 'red' }}>*/}
+                                    {/*                **/}
+                                    {/*            </Typography.Text>{' '}*/}
+                                    {/*            Loan Term*/}
+                                    {/*        </Typography.Text>*/}
+                                    {/*    }*/}
+                                    {/*>*/}
+                                    {/* <ProForm.Group direction="horizontal">
                         {currentUser.type !== 'staff' && (
-                            <ProFormDatePicker
-                                name={'startDate'}
-                                label={'Application Date'}
-                                fieldProps={{
-                                    format: 'MMMM DD, YYYY',
-                                }}
-                                width={216}
-                            />
+                           
                         )}
                         <ProFormSwitch
                             formItemProps={{
@@ -505,7 +894,7 @@ const AddLoan = () => {
                             unCheckedChildren={'Disabled'}
                         />
                     </ProForm.Group> */}
-                    <Row wrap={false} gutter={[12, 0]}>
+                                    {/* <Row wrap={false} gutter={[12, 0]}>
                         <Col span={12}>
                             {currentUser.type !== 'staff' && (
                                 <ProFormDatePicker
@@ -529,8 +918,8 @@ const AddLoan = () => {
                                 unCheckedChildren={'Disabled'}
                             />
                         </Col>
-                    </Row>
-                    <Row wrap={false} gutter={[12, 0]}>
+                    </Row> */}
+                                    {/* <Row wrap={false} gutter={[12, 0]}>
                         <Col span={12}>
                             {currentUser.type !== 'staff' && (
                                 <ProFormDatePicker
@@ -553,62 +942,191 @@ const AddLoan = () => {
                                 />
                             )}
                         </Col>
-                    </Row>
-                    {/*    <ProFormDigit*/}
-                    {/*        name={'termMonths'}*/}
-                    {/*        max={12}*/}
-                    {/*        rules={[*/}
-                    {/*            {*/}
-                    {/*                required: true,*/}
-                    {/*                type: 'number',*/}
-                    {/*                message: 'This field is required',*/}
-                    {/*            },*/}
-                    {/*        ]}*/}
-                    {/*        fieldProps={{*/}
-                    {/*            addonAfter: (*/}
-                    {/*                <Typography.Text>months</Typography.Text>*/}
-                    {/*            ),*/}
-                    {/*        }}*/}
-                    {/*        min={0}*/}
-                    {/*        width={216}*/}
-                    {/*    />*/}
-                    {/*</ProForm.Group>*/}
-                    {/*<ProForm.Group title={''}>*/}
-                    {/*    <ProFormSelect*/}
-                    {/*        width={'sm'}*/}
-                    {/*        rules={[*/}
-                    {/*            {*/}
-                    {/*                required: true,*/}
-                    {/*                message: 'This field is required.',*/}
-                    {/*            },*/}
-                    {/*        ]}*/}
-                    {/*        options={loanPayBackValues}*/}
-                    {/*        name="payback"*/}
-                    {/*        label={'Payback'}*/}
-                    {/*        disabled={disableSelectPayback}*/}
-                    {/*    />*/}
-                    {/*    <ProFormSelect*/}
-                    {/*        width={'sm'}*/}
-                    {/*        options={compoundInterestTypeValues}*/}
-                    {/*        name="compound"*/}
-                    {/*        label={'Compound'}*/}
-                    {/*    />*/}
-                    {/*</ProForm.Group>*/}
-                    {/*<Divider orientation={'left'}>Results</Divider>*/}
-                    {/*<LoanResults values={initValues} />*/}
-                </div>
+                    </Row> */}
+                                    <Row wrap={false} gutter={[12, 0]}>
+                                        <Col span={12}>
+                                            <ProFormSelect
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message: 'This field is required.',
+                                                    },
+                                                ]}
+                                                label={"Loan Type"}
+                                                name={"type"}
+                                                options={[
+                                                    {
+                                                        "label": "Personal Loan",
+                                                        "description": "Loan for personal expenses",
+                                                        "value": "personal"
+                                                    },
+                                                    {
+                                                        "label": "Business Loan",
+                                                        "description": "Loan for business purposes",
+                                                        "value": "business"
+                                                    },
+                                                    {
+                                                        "label": "Agricultural Loan",
+                                                        "description": "Loan for agricultural needs",
+                                                        "value": "agricultural"
+                                                    },
+                                                    {
+                                                        "label": "Housing Loan",
+                                                        "description": "Loan for housing-related purposes",
+                                                        "value": "housing"
+                                                    },
+                                                    {
+                                                        "label": "Emergency Loan",
+                                                        "description": "Loan for unforeseen financial needs",
+                                                        "value": "emergency"
+                                                    },
+                                                    {
+                                                        "label": "Microfinance Loan",
+                                                        "description": "Small loan for income-generating activities",
+                                                        "value": "microfinance"
+                                                    }
+                                                ]}
+                                            />
+                                            {/* <ProFormSelect
+                                width={'sm'}
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required.',
+                                    },
+                                ]}
+                                options={loanPayBackValues}
+                                name="payback"
+                                label={'Payment Frequency'}
+                            // disabled={disableSelectPayback}
+                            /> */}
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                name={'termMonths'}
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        type: 'number',
+                                                        message: 'This field is required',
+                                                    },
+                                                ]}
+                                                fieldProps={{
+                                                    addonAfter: (
+                                                        <Typography.Text>months</Typography.Text>
+                                                    ),
+                                                }}
+                                                min={1}
+                                                width={216}
+                                                label={"Loan Terms"}
+                                            />
+                                        </Col>
+
+                                    </Row>
+                                    <Row wrap={false} gutter={[12, 0]}>
+                                        <Col span={12}>
+
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormDatePicker
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message: 'This field is required.',
+                                                    },
+                                                ]}
+                                                name={'startDate'}
+                                                label={'Application Date'}
+                                                fieldProps={{
+                                                    format: 'MMMM DD, YYYY',
+                                                }}
+                                                width={216}
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+
+
+
+                            {/* </ProForm.Group> */}
+                            {/* <ProForm.Group title={''}>
+                        <ProFormSelect
+                            width={'sm'}
+                            options={compoundInterestTypeValues}
+                            name="compound"
+                            label={'Compound'}
+                        />
+                    </ProForm.Group> */}
+                            {/*<Divider orientation={'left'}>Results</Divider>*/}
+                            {/*<LoanResults values={initValues} />*/}
+                        </div>
+                        <div style={{ backgroundColor: "rgba(170, 170, 170, 0.1)", }}>
+                            <Divider style={{ margin: 0 }} />
+                            <Row style={{ padding: "18px 24px" }}>
+                                <Col span={12}>
+                                    <Row gutter={[12, 0]}>
+                                        <Col>
+                                            <Button
+                                                loading={loading}
+                                                key={'cancel'}
+                                                danger
+                                                onClick={handleCancel}
+                                            >
+                                                Cancel
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                                <Col span={12}>
+                                    <Row justify='end' gutter={[12, 0]}>
+                                        <Col>
+
+                                            <Button
+                                                loading={loading}
+                                                key={'back-to-member'}
+                                                onClick={handleBackToMemberSelection}
+                                            >
+                                                Back
+                                            </Button>
+                                        </Col>
+                                        <Col>
+
+                                            <Button
+                                                loading={loading}
+                                                key={'save-as-draft'}
+                                                onClick={() => {
+                                                    form.submit()
+                                                }}
+                                                type="primary"
+                                                style={{
+                                                    backgroundColor: styles.primary,
+                                                    color: 'white',
+                                                }}
+                                            >
+                                                Next
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </div>
+                    </>) : null}
             </ModalForm>
-            {previewAmortization.show && (
+            {/* {previewAmortization.show && ( */}
+            {draftLoanData && (
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
-                    data={previewAmortization.data as Loan}
-                    // monthlyPayment={monthlyPayment.toFixed(2)}
-                    // numberOfPayments={numberOfPayments}
-                    // totalPayment={totalPayment.toFixed(2)}
-                    // totalInterest={totalInterest.toFixed(2)}
-                    // tableData={tableData}
+                    data={draftLoanData as Loan}
+                    member={applyLoanData}
+                // monthlyPayment={monthlyPayment.toFixed(2)}
+                // numberOfPayments={numberOfPayments}
+                // totalPayment={totalPayment.toFixed(2)}
+                // totalInterest={totalInterest.toFixed(2)}
+                // tableData={tableData}
                 />
             )}
+            {/* )} */}
         </>
     )
 }

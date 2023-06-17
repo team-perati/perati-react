@@ -79,6 +79,10 @@ export class SystemLocalImplementation
                     },
                 },
                 isRemoved: false,
+                dateOfBirth: 0,
+                gender: 'male',
+                phone: '',
+                presentAddress: ''
             }
             const resp = this.AddMember(memberData)
             if (resp) {

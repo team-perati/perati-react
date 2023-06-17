@@ -11,6 +11,31 @@ import { addTeamMember } from '../../redux/team/team.action'
 import { TeamMember } from '../../../domain/entities/Team'
 import { updateTeamState } from '../../redux/team/team.slice'
 
+export const teamRoleOptions = [
+    {
+        label: 'Owner',
+        value: 'owner',
+    },
+    {
+        label: 'Editor',
+        value: 'editor',
+    },
+    {
+        label: 'Member',
+        value: 'viewer',
+    },
+]
+
+export const getRoleValue = (role: string) => {
+    let value = role
+
+    const found = teamRoleOptions.find(opt => opt.value === role)
+    if (found) {
+        value = found.label
+    }
+    return value
+}
+
 function AddMember({
     isModal,
     onFinish,
@@ -149,20 +174,7 @@ function AddMember({
                                 message: 'Missing role',
                             },
                         ]}
-                        options={[
-                            {
-                                label: 'Owner',
-                                value: 'owner',
-                            },
-                            {
-                                label: 'Editor',
-                                value: 'editor',
-                            },
-                            {
-                                label: 'Viewer',
-                                value: 'viewer',
-                            },
-                        ]}
+                        options={teamRoleOptions}
                         name="role"
                         label={'Role'}
                     />

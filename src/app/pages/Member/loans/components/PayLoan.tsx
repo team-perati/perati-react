@@ -4,6 +4,8 @@ import {
     ProForm,
     ProFormDateTimePicker,
     ProFormDigit,
+    ProFormSelect,
+    ProFormTextArea,
 } from '@ant-design/pro-components'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import {
@@ -32,6 +34,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
 import { addDoc, collection } from 'firebase/firestore'
 import { db } from '../../../../boot'
+import { paymentMethods } from '../../../../../data/repositories/constants'
 
 interface MemberLoanData extends Loan {
     name: string
@@ -55,9 +58,9 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
 
     const loans = useAppSelector((state) => state.loans.loans, shallowEqual)
 
-    // const handlePreviewAmortization = () => {
-    //     setPreviewAmortization(true)
-    // }
+    const handlePreviewAmortization = () => {
+        setPreviewAmortization(true)
+    }
     const handleClosePreviewLoanPayment = () => {
         setPreviewAmortization(false)
     }
@@ -78,6 +81,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         shallowEqual
     )
     const { xs } = Grid.useBreakpoint()
+
     // const [previousPayment, setPreviousPayment] = useState<LoanPayment>({
     //     beginningBalance: 0,
     //     interest: 0,
@@ -451,7 +455,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                         return toReturn
                     },
                 }}
-                // submitter={false}
+            // submitter={false}
             >
                 {isOpen ? (
                     <Row>
@@ -471,23 +475,23 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 .format('MMM DD, YYYY')}
                                         </td>
                                     </tr>
-                                    {memberLoanData.approvalDate && <tr>
+                                    {memberLoanData.approvalDate ? <tr>
                                         <td>Approval Date</td>
                                         <td align={'right'}>
                                             {moment
                                                 .unix(memberLoanData.approvalDate)
                                                 .format('MMM DD, YYYY')}
                                         </td>
-                                    </tr>}
-                                    
-                                    {memberLoanData.disbursementDate && <tr>
+                                    </tr> : null}
+
+                                    {memberLoanData.disbursementDate ? <tr>
                                         <td>Disbursement Date</td>
                                         <td align={'right'}>
                                             {moment
                                                 .unix(memberLoanData.disbursementDate)
                                                 .format('MMM DD, YYYY')}
                                         </td>
-                                    </tr>}
+                                    </tr> : null}
                                     <tr>
                                         <td>Percentage</td>
                                         <td align={'right'}>
@@ -510,7 +514,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Outstanding Balance</td>
+                                        <td>Balance</td>
                                         <td align={'right'}>
                                             <Statistic
                                                 value={
@@ -521,6 +525,13 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 precision={2}
                                             />
                                         </td>
+                                    </tr>
+                                </tbody>
+                                <tbody>
+                                    <tr>
+                                        <th colSpan={2} align={'center'}>
+                                            Payment Breakdown
+                                        </th>
                                     </tr>
                                     <tr>
                                         <td>Late Payment Penalty</td>
@@ -536,19 +547,13 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 valueStyle={{
                                                     color:
                                                         memberLoanData.pendingInterest >
-                                                        0
+                                                            0
                                                             ? '#cf1322'
                                                             : 'unset',
                                                 }}
                                             />
                                         </td>
                                     </tr>
-                                    <tr>
-                                        <th colSpan={2} align={'center'}>
-                                            Payment Breakdown
-                                        </th>
-                                    </tr>
-
                                     <tr>
                                         <td>Principal</td>
                                         <td align={'right'}>
@@ -572,7 +577,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Balance after payment</td>
+                                        <td>Outstanding Balance</td>
                                         <td align={'right'}>
                                             <Statistic
                                                 value={
@@ -587,6 +592,18 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                     </tr>
                                 </tbody>
                             </table>
+
+
+                            <Button block
+                                onClick={handlePreviewAmortization}
+                                disabled={
+                                    memberLoanData && memberLoanData.id ? false : true
+                                }
+                                style={{
+                                    color: "#1890ff"
+                                }}>
+                                Amortization Schedule
+                            </Button>
                             {/*<br />*/}
                             {/*<Row justify={'center'}>*/}
                             {/*    <Col>*/}
@@ -623,27 +640,45 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                             </div>
                             <div style={{ marginLeft: xs ? 0 : 20 }}>
                                 {memberLoanData.loanPenalty ? (
-                                    <ProFormDigit
-                                        rules={[
-                                            {
-                                                required: true,
-                                                type: 'number',
-                                                message:
-                                                    'This field is required',
-                                            },
-                                        ]}
-                                        width="sm"
-                                        name="amount"
-                                        disabled={loading}
-                                        label="Amount"
-                                        placeholder="Please Enter"
-                                        min={0}
-                                        max={
-                                            memberLoanData.pendingInterest +
-                                            interest +
-                                            memberLoanData.remainingBalance
-                                        }
-                                    />
+                                    <Row wrap={false} gutter={[12, 0]}>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        type: 'number',
+                                                        message:
+                                                            'This field is required',
+                                                    },
+                                                ]}
+                                                name="amount"
+                                                disabled={loading}
+                                                label="Amount"
+                                                placeholder="Please Enter"
+                                                min={0}
+                                                max={
+                                                    memberLoanData.pendingInterest +
+                                                    interest +
+                                                    memberLoanData.remainingBalance
+                                                }
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormSelect
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message:
+                                                            'This field is required',
+                                                    },
+                                                ]}
+                                                name="paymentMethod"
+                                                label="Payment Method"
+                                                options={paymentMethods}
+                                                placeholder="Please select"
+                                            />
+                                        </Col>
+                                    </Row>
                                 ) : (
                                     <ProForm.Group>
                                         <ProFormDigit
@@ -702,16 +737,20 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                     memberLoanData.loanPenalty &&
                                                     date &&
                                                     date >
-                                                        moment(
-                                                            customDate,
-                                                            'YYYY-MM-DD'
-                                                        )
+                                                    moment(
+                                                        customDate,
+                                                        'YYYY-MM-DD'
+                                                    )
                                                 )
                                             },
                                             format: 'MMMM DD, YYYY | hh:mma',
                                         }}
                                     />
                                 )}
+                                <ProFormTextArea
+                                    name="remarks"
+                                    label="Remarks/Notes"
+                                />
                             </div>
                         </Col>
                     </Row>
@@ -768,11 +807,11 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
                     data={memberLoanData}
-                    // monthlyPayment={monthlyPayment.toFixed(2)}
-                    // numberOfPayments={numberOfPayments}
-                    // totalPayment={totalPayment.toFixed(2)}
-                    // totalInterest={totalInterest.toFixed(2)}
-                    // tableData={tableData}
+                // monthlyPayment={monthlyPayment.toFixed(2)}
+                // numberOfPayments={numberOfPayments}
+                // totalPayment={totalPayment.toFixed(2)}
+                // totalInterest={totalInterest.toFixed(2)}
+                // tableData={tableData}
                 />
             )}
         </>

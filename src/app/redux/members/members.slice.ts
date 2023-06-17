@@ -6,6 +6,8 @@ import {
     TeamMember,
     teamMemberInitialState,
 } from '../../../domain/entities/Team'
+import { Loan } from '../../../domain/entities/Loan'
+import { AmortizationSchedule } from '../../pages/Member/loans/ApplyLoan'
 interface ApplyLoanData extends TeamMember {
     show: boolean
     memberId: string
@@ -13,6 +15,9 @@ interface ApplyLoanData extends TeamMember {
 interface InitState {
     members: Member[]
     applyLoanData: ApplyLoanData
+    draftLoanData?: Loan
+    draftLoanAmortization?: AmortizationSchedule
+    previewAmortization: boolean
     ready: boolean
 }
 const initialState: InitState = {
@@ -27,6 +32,7 @@ const initialState: InitState = {
         memberId: '',
     },
     ready: false,
+    previewAmortization: false
 }
 
 const localImpl = new MemberLocalImplementation()

@@ -190,7 +190,7 @@ function UpdateExpense({
                 },
             }}
             width={500}
-            // onValuesChange={handleFieldChange}
+        // onValuesChange={handleFieldChange}
         >
             <ProFormText
                 rules={[
@@ -318,10 +318,16 @@ function UpdateExpense({
                 <ProFormDatePicker
                     name={'requestDate'}
                     label={'Request Date'}
+                    fieldProps={{
+                        format: 'MMMM DD, YYYY'
+                    }}
                 />
                 <ProFormDatePicker
                     name={'releaseDate'}
                     label={'Release Date'}
+                    fieldProps={{
+                        format: 'MMMM DD, YYYY'
+                    }}
                 />
             </ProForm.Group>
         </ModalForm>

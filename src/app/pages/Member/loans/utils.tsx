@@ -65,11 +65,37 @@ export const amortizationTableColumn: ProColumns<any>[] = [
         dataIndex: 'index',
         valueType: 'indexBorder',
         align: 'center',
-        title: 'Payment No.',
+        title: 'No.',
+    },
+
+    {
+        title: 'Due Date',
+        dataIndex: 'due',
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return moment.unix(text).format('MMM DD, YYYY')
+        },
     },
     {
-        title: 'Beginning Balance',
+        title: 'Beginning Bal.',
         dataIndex: 'beginningBalance',
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return `₱${text.toFixed(2)}`
+        },
+    },
+
+    {
+        title: 'Loan Due',
+        dataIndex: 'loanDue',
         renderText: (
             text: any
             // record: MemberReceivable,
@@ -105,7 +131,7 @@ export const amortizationTableColumn: ProColumns<any>[] = [
         },
     },
     {
-        title: 'Ending Balance',
+        title: 'Ending Bal.',
         dataIndex: 'endingBalance',
         renderText: (
             text: any
@@ -189,28 +215,51 @@ export const memberLoansColumn: ProColumns<Loan>[] = [
             )
         },
     },
-    {
-        title: 'Interest Rate',
-        dataIndex: 'interest',
-        sorter: {
-            compare: (a: any, b: any) => b.interest - a.interest,
-        },
 
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={text}
-                    suffix={<Typography.Text>%</Typography.Text>}
-                    prefixCls={'₱'}
-                />
-            )
-        },
+    {
+        title: 'Type',
+        dataIndex: 'type',
+        // sorter: {
+        //     compare: (a: any, b: any) => b.interest - a.interest,
+        // },
+
+        // renderText: (
+        //     text: any
+        //     // record: MemberReceivable,
+        //     // index: number,
+        //     // action: ProCoreActionType
+        // ) => {
+        //     return (
+        //         <Statistic
+        //             value={text}
+        //             suffix={<Typography.Text>%</Typography.Text>}
+        //             prefixCls={'₱'}
+        //         />
+        //     )
+        // },
     },
+    // {
+    //     title: 'Interest Rate',
+    //     dataIndex: 'interest',
+    //     sorter: {
+    //         compare: (a: any, b: any) => b.interest - a.interest,
+    //     },
+
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 value={text}
+    //                 suffix={<Typography.Text>%</Typography.Text>}
+    //                 prefixCls={'₱'}
+    //             />
+    //         )
+    //     },
+    // },
     // {
     //     title: 'Interest Paid',
     //     dataIndex: 'totalInterestPaid',
@@ -413,10 +462,10 @@ export const calculateAmortization = (
     monthsToPay: number
 ):
     | {
-          monthlyPayment: number
-          totalPayment: number
-          totalInterest: number
-      }
+        monthlyPayment: number
+        totalPayment: number
+        totalInterest: number
+    }
     | undefined => {
     if (!(monthsToPay && amount && interest)) return
     let loanAmount = amount

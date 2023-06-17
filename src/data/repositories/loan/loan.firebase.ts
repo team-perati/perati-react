@@ -313,46 +313,46 @@ export class LoanFirebaseImplementation
         // }
         // return payload
         // try {
-        const noPayment: any = {
-            ...payload,
-            payments: [],
-        }
-        const resp = await addDoc(collection(db, LOANS_REPOSITORY), noPayment)
+        // const noPayment: any = {
+        //     ...payload,
+        //     payments: [],
+        // }
+        const resp = await addDoc(collection(db, LOANS_REPOSITORY), payload)
         payload.id = resp.id
 
-        await this.calculateMemberLoan(noPayment)
-        if (payload.payments.length) {
-            const payment = payload.payments[0]
+        // await this.calculateMemberLoan(noPayment)
+        // if (payload.payments.length) {
+        //     const payment = payload.payments[0]
 
-            const incomeVal = payment.interest - payment.paidPendingInterest
-            const principalPaymentVal = payment.principal
-            const remove = false
-            const income = remove ? -incomeVal : incomeVal
-            const principalPayment = remove
-                ? -principalPaymentVal
-                : principalPaymentVal
+        //     const incomeVal = payment.interest - payment.paidPendingInterest
+        //     const principalPaymentVal = payment.principal
+        //     const remove = false
+        //     const income = remove ? -incomeVal : incomeVal
+        //     const principalPayment = remove
+        //         ? -principalPaymentVal
+        //         : principalPaymentVal
 
-            const monthOfPayment = moment.unix(payment.creation).format('MMMM')
-            const yearOfPayment = moment.unix(payment.creation).format('YYYY')
-            await this.addIncomeToTeam(
-                payload.partnerCode,
-                yearOfPayment,
-                monthOfPayment,
-                income,
-                principalPayment,
-                -principalPayment
-            )
+        //     const monthOfPayment = moment.unix(payment.creation).format('MMMM')
+        //     const yearOfPayment = moment.unix(payment.creation).format('YYYY')
+        //     await this.addIncomeToTeam(
+        //         payload.partnerCode,
+        //         yearOfPayment,
+        //         monthOfPayment,
+        //         income,
+        //         principalPayment,
+        //         -principalPayment
+        //     )
 
-            await this.addIncomeToMember(payload, payment, false, remove)
-            const paymentResp = await addDoc(
-                collection(db, LOANS_REPOSITORY, resp.id, PAYMENTS_REPOSITORY),
-                payment
-            )
-            const loanRef = doc(db, LOANS_REPOSITORY, resp.id)
-            await updateDoc(loanRef, {
-                payments: arrayUnion(paymentResp.id),
-            })
-        }
+        //     await this.addIncomeToMember(payload, payment, false, remove)
+        //     const paymentResp = await addDoc(
+        //         collection(db, LOANS_REPOSITORY, resp.id, PAYMENTS_REPOSITORY),
+        //         payment
+        //     )
+        //     const loanRef = doc(db, LOANS_REPOSITORY, resp.id)
+        //     await updateDoc(loanRef, {
+        //         payments: arrayUnion(paymentResp.id),
+        //     })
+        // }
         return payload
         // } catch (err) {
         //     // eslint-disable-next-line no-console

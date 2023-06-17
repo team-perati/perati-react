@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { TeamMember } from '../../../../../domain/entities/Team'
 import { useAppSelector } from '../../../../store'
+import { getRoleValue } from '../../../Member/AddMember'
 
 interface TeamRoleProps {
     row: TeamMember
@@ -82,7 +83,7 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
             return setCanEdit(false)
         setCanEdit(
             currentTeamPermission.role !== 'viewer' &&
-                currentTeamPermission.status === 'accepted'
+            currentTeamPermission.status === 'accepted'
         )
     }, [
         currentTeamPermission.role,
@@ -114,15 +115,15 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                 row.status === 'pending'
                                     ? 'warning'
                                     : row.status === 'accepted'
-                                    ? undefined
-                                    : 'danger'
+                                        ? undefined
+                                        : 'danger'
                             }
                             className="primary-text"
                             style={{
                                 textTransform: 'capitalize',
                             }}
                         >
-                            {row.status === 'accepted' ? row.role : row.status}
+                            {row.status === 'accepted' ? getRoleValue(row.role) : row.status}
                         </Typography.Text>
                     </Col>
                     {row.email !== selectedTeamData.owner && (
@@ -158,11 +159,11 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                         }}
                                                     >
                                                         {row.status ===
-                                                        'pending'
+                                                            'pending'
                                                             ? 'Accept as'
                                                             : !canEdit
-                                                            ? 'Roles'
-                                                            : 'Update role'}
+                                                                ? 'Roles'
+                                                                : 'Update role'}
                                                     </Typography.Paragraph>
                                                     <Select
                                                         onSelect={
@@ -182,7 +183,7 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                                 value: 'editor',
                                                             },
                                                             {
-                                                                label: 'Viewer',
+                                                                label: 'Member',
                                                                 value: 'viewer',
                                                             },
                                                         ]}

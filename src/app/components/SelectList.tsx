@@ -10,6 +10,7 @@ const SelectList = ({
     name,
     onSelect,
     value,
+    children
 }: {
     dataSource: {
         value: any
@@ -20,6 +21,7 @@ const SelectList = ({
     onSelect?: (data: string) => void
     name: string
     value?: string
+    children?: any
 }) => {
     const { xs } = Grid.useBreakpoint()
     return (
@@ -58,9 +60,8 @@ const SelectList = ({
                     {
                         required: true,
                         type: 'string',
-                        message: `${name ? name : 'Item'} not found. Select ${
-                            name || 'item'
-                        } in the list.`,
+                        message: `${name ? name : 'Item'} not found. Select ${name || 'item'
+                            } in the list.`,
                     },
                 ]}
                 fieldProps={{
@@ -84,6 +85,7 @@ const SelectList = ({
                     },
                 }}
             />
+            {children}
         </div>
     )
 }
