@@ -3,20 +3,21 @@ import { Form, message } from 'antd'
 import {
     ModalForm,
     ProForm,
-    ProFormDateTimePicker,
+    ProFormDatePicker,
     ProFormDigit,
     ProFormSelect,
 } from '@ant-design/pro-components'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import {
-    addShare,
     initialShareState,
     updateSharesState,
 } from '../../../redux/shares/shares.slice'
 import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
 import { getTeamMembers } from '../../../redux/team/team.action'
+import { collection, addDoc } from 'firebase/firestore'
+import { db } from '../../../boot'
 
 function AddShare() {
     const dispatch = useAppDispatch()
@@ -45,13 +46,13 @@ function AddShare() {
             shallowEqual
         )
 
-    const handleSubmit = async (data: Share) => {
+    const handleSubmit = async (data: any) => {
         setLoading(true)
         const member = members.find((member) => member.id === data.memberId)
         const payload: Omit<Share, 'id'> = {
             memberId: data.memberId,
             amount: data.amount,
-            creation: moment(data.creation).unix(),
+            creation: moment(data.creation, "MMMM DD, YYYY").unix(),
             modified: moment().unix(),
             modifiedBy: user.email,
             partnerCode: activeTeam,
@@ -59,8 +60,12 @@ function AddShare() {
             memberUid: member?.memberId as string,
             displayName: member?.displayName,
         }
-        await dispatch(addShare(payload))
-        message.success(`Share of successfully added`)
+        const paymentRef = collection(db, 'shares')
+        const resp = await addDoc(paymentRef, payload)
+        if (resp) {
+            message.success(`Share of successfully added`)
+        }
+        // await dispatch(addShare(payload))
         setLoading(false)
         handleCancel()
         // dispatch(getMembers())
@@ -161,7 +166,7 @@ function AddShare() {
                     loading,
                 },
             }}
-            // @ts-ignore
+        // @ts-ignore
         >
             <ProFormSelect
                 name={'memberId'}
@@ -214,16 +219,16 @@ function AddShare() {
                         },
                     }}
                 />
-                <ProFormDateTimePicker
+                <ProFormDatePicker
                     name={'creation'}
                     label={'Date added'}
                     width={'sm'}
-                    // @ts-ignore
-                    format={'MMMM D, YYYY'}
+                    fieldProps={{
+                        format: "MMMM DD, YYYY"
+                    }}
                     rules={[
                         {
                             required: true,
-                            type: 'date',
                             message: 'This field is required',
                         },
                     ]}

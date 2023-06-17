@@ -56,9 +56,6 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
     const handleSelect = (data: any) => {
         const memberData = members.find(member => member.id === data || member.memberId === data)
         if (memberData) {
-            // eslint-disable-next-line no-console
-            console.log(memberData.dateOfBirth);
-
             form.setFieldsValue({
                 ...memberData,
                 dateOfBirth: typeof memberData.dateOfBirth === 'number' ? moment.unix(memberData.dateOfBirth) : memberData.dateOfBirth

@@ -32,12 +32,9 @@ import UpdateShare from '../Member/Shares/UpdateShare'
 import { MemberReceivableReportSummary } from '../Reports/MembersReceivableReport/MembersReceivableReport'
 const shareColumns: ProColumns<Share>[] = [
     {
-        title: 'Date Joined',
+        title: 'Date Purchased',
         dataIndex: 'creation',
         defaultSortOrder: 'ascend',
-        sorter: {
-            compare: (a: any, b: any) => b.creation - a.creation,
-        },
         render: (
             text: any
             // record: MemberReceivable,
@@ -45,7 +42,7 @@ const shareColumns: ProColumns<Share>[] = [
             // action: ProCoreActionType
         ) => {
             const date = moment.unix(text)
-            return `${date.format('MMMM D, YYYY h:mm a')}`
+            return `${date.format('MMMM DD, YYYY ')}`
         },
     },
     {

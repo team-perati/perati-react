@@ -5,7 +5,6 @@ import {
     Divider,
     Form,
     Grid,
-    // eslint-disable-next-line no-unused-vars
     message,
     Row,
     Statistic,
@@ -25,7 +24,6 @@ import { memberStateInitialValues } from '../UpdateMember'
 import { updateMemberState } from '../../../redux/members/members.slice'
 import { Loan, LoanProps } from '../../../../domain/entities/Loan'
 import moment from 'moment'
-// eslint-disable-next-line no-unused-vars
 import { addLoan, updateLoanState } from '../../../redux/loans/loans.slice'
 import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
 // import { calculateMonthlyPayment } from './loanHelper'
@@ -65,7 +63,6 @@ const AddLoan = () => {
     //     show: false,
     // })
     const dispatch = useAppDispatch()
-    // eslint-disable-next-line no-unused-vars
     const [loading, setLoading] = useState(false)
     // const [monthlyPayment, setMonthlyPayment] = useState(0)
     // const [disableSelectPayback, setDisableSelectPayback] = useState(true)
@@ -162,9 +159,7 @@ const AddLoan = () => {
     //         n += 1
     //     }
     // }
-    // eslint-disable-next-line no-unused-vars
     const handleSubmit = async () => {
-        // eslint-disable-next-line 
         if (!draftLoanData) return
         // setLoading(true)
         const datum = {
@@ -178,7 +173,6 @@ const AddLoan = () => {
                 : moment().unix()
         // // const interestRate = datum.interest / 100
         // // const interestToPay = interestRate * datum.amount
-        // eslint-disable-next-line no-unused-vars
         const payload: Loan = {
             ...datum,
             memberId: applyLoanData.id,
@@ -231,9 +225,6 @@ const AddLoan = () => {
             numberOfPaymentsMade: 0
 
         }
-        // eslint-disable-next-line no-console
-        console.log(payload);
-        // // eslint-disable-next-line
         await dispatch(addLoan(payload))
         // // await handleLoanPenalties(payload)
         setLoading(false)
@@ -404,8 +395,6 @@ const AddLoan = () => {
     const [steps, setSteps] = useState(1)
 
     const handleNext = async (datum: any) => {
-        // eslint-disable-next-line no-console
-        console.log(datum);
         if (steps === 2) {
             handleSubmit()
             return
@@ -479,8 +468,6 @@ const AddLoan = () => {
     }
 
     const handlePrev = async (datum: any) => {
-        // eslint-disable-next-line no-console
-        console.log(datum);
         setSteps((step) => step -= 1)
     }
     return (

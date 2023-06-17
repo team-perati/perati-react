@@ -149,23 +149,22 @@ function UpdateLoanPayment({
         const endingBalance = Math.fround(
             beginningLoanBalance - principalPayment
         )
-        const totalInterest = previousPayment.pendingInterest
+        // const totalInterest = previousPayment.pendingInterest
 
         let paidPendingInterest = 0
-        let newPendingInterest = 0
-        if (totalInterest) {
-            if (previousPayment.pendingInterest < totalInterestPayment) {
-                paidPendingInterest =
-                    previousPayment.pendingInterest - totalInterestPayment
-                paidPendingInterest = totalInterest - paidPendingInterest
-                newPendingInterest =
-                    previousPayment.pendingInterest - paidPendingInterest
-            } else {
-                paidPendingInterest = totalInterestPayment
-                // eslint-disable-next-line no-unused-vars
-                newPendingInterest = totalInterest - totalInterestPayment
-            }
-        }
+        // let newPendingInterest = 0
+        // if (totalInterest) {
+        //     if (previousPayment.pendingInterest < totalInterestPayment) {
+        //         paidPendingInterest =
+        //             previousPayment.pendingInterest - totalInterestPayment
+        //         paidPendingInterest = totalInterest - paidPendingInterest
+        //         newPendingInterest =
+        //             previousPayment.pendingInterest - paidPendingInterest
+        //     } else {
+        //         paidPendingInterest = totalInterestPayment
+        //         newPendingInterest = totalInterest - totalInterestPayment
+        //     }
+        // }
         const payload: LoanPayment = {
             beginningBalance: beginningLoanBalance,
             interest: totalInterestPayment,

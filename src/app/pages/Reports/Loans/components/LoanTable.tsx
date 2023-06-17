@@ -60,8 +60,6 @@ const LoanTable = ({
     // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<any>(dataSource)
     const [loading, setLoading] = useState(false)
-    // eslint-disable-next-line no-console
-    console.log(filteredMembers);
 
     const [updateLoanData, setData] = useState<any>({
         show: false,
@@ -113,7 +111,6 @@ const LoanTable = ({
     }
     const handlePayLoan = async (loan: Loan) => {
         // const member = members.find((member) => member.id === loan.memberId)
-
         // if (!member) {
         //     message.error('Cant find member.')
         //     return
@@ -217,8 +214,6 @@ const LoanTable = ({
             console.log(err);
 
         }
-        // eslint-disable-next-line no-console
-        console.log('test', member);
 
         dispatch(
             updateMemberState({

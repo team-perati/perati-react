@@ -3,7 +3,7 @@ const FieldValue = require('firebase-admin').firestore.FieldValue;
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
-const moment = require("moment");
+// const moment = require("moment");
 // import * as logger from "firebase-functions/logger";
 
 initializeApp();
@@ -17,17 +17,15 @@ initializeApp();
 exports.calculateExpense = onDocumentCreated("/expense/{documentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
     const data = event.data.data()
-    const monthOfExpense = moment.unix(data.creation).format('MMMM')
-    const yearOfExpense = moment.unix(data.creation).format('YYYY')
+    // const monthOfExpense = moment.unix(data.creation).format('MMMM')
+    // const yearOfExpense = moment.unix(data.creation).format('YYYY')
     const expense = data.amount
     return getFirestore()
         .collection("team").doc(data.partnerCode)
         .update({
-            [`expense.${yearOfExpense}.Annual`]: FieldValue.increment(expense),
-            [`expense.${yearOfExpense}.${monthOfExpense}`]:
-                FieldValue.increment(expense),
-            totalExpense: FieldValue.increment(expense),
-
+            financialPerformance: {
+                totalExpense: FieldValue.increment(expense),
+            }
         });
     // const original = event.data.data().original;
 
@@ -42,6 +40,45 @@ exports.calculateExpense = onDocumentCreated("/expense/{documentId}", async (eve
     // Setting an 'uppercase' field in Firestore document returns a Promise.
     // return event.data.ref.set({uppercase}, {merge: true});
 });
+
+exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    const data = event.data.data()
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = data.amount
+    const amortizationData = data.amortization || {}
+
+
+    return getFirestore()
+        .collection("team").doc(data.partnerCode)
+        .update({
+            financialPerformance: {
+                remainingBalance: FieldValue.increment(data.remainingBalance),
+                overallLoan: FieldValue.increment(amount),
+                overallUnpaidInterest: FieldValue.increment(amortizationData.totalInterest)
+            }
+        });
+});
+
+exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    const data = event.data.data()
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = data.amount
+
+
+    return getFirestore()
+        .collection("team").doc(data.partnerCode)
+        .update({
+            financialPerformance: {
+                memberShares: FieldValue.increment(amount),
+            }
+        });
+});
+
+
 // function calculateLoanMetrics(loan, payment: LoanPayment) {
 //     const { amount, termMonths } = loan;
 //     const { principal, interest, paymentDate } = payment;
@@ -73,49 +110,31 @@ exports.calculateExpense = onDocumentCreated("/expense/{documentId}", async (eve
 //       loanStatus,
 //     };
 //   }
-exports.calculateLoanPayment = onDocumentCreated("/loan/{documentId}/payments/{paymentId}", async (event: any) => {
+exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{paymentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
     const data = event.data.data()
-    const monthOfPayment = moment.unix(data.creation).format('MMMM')
-    const yearOfPayment = moment.unix(data.creation).format('YYYY')
-    const amount = data.amount
+    // const monthOfPayment = moment.unix(data.creation).format('MMMM')
+    // const yearOfPayment = moment.unix(data.creation).format('YYYY')
+    const amount = data.amountPaid
     // totalPaymentsReceived 
     await getFirestore()
         .collection("team").doc(data.partnerCode)
         .update({
-            [`totalPaymentsReceived.${yearOfPayment}.Annual`]: FieldValue.increment(amount),
-            [`totalPaymentsReceived.${yearOfPayment}.${monthOfPayment}`]:
-                FieldValue.increment(amount),
-            [`overallIncome.${yearOfPayment}.Annual`]: FieldValue.increment(data.interest),
-            [`overallIncome.${yearOfPayment}.${monthOfPayment}`]:
-                FieldValue.increment(data.interest),
-            [`overallPrincipal.${yearOfPayment}.Annual`]:
-                FieldValue.increment(data.principal),
-            [`overallPrincipal.${yearOfPayment}.${monthOfPayment}`]:
-                FieldValue.increment(data.principal),
-            [`remainingBalance.${yearOfPayment}.Annual`]:
-                FieldValue.increment(-data.principal),
-            [`remainingBalance.${yearOfPayment}.${monthOfPayment}`]:
-                FieldValue.increment(-data.principal),
+            financialPerformance: {
+                totalPaymentsReceived: FieldValue.increment(amount),
+                overallIncome: FieldValue.increment(data.interest),
+                overallPrincipal: FieldValue.increment(data.principal),
+                remainingBalance: FieldValue.increment(-data.principal),
+                overallUnpaidInterest: FieldValue.increment(-data.interest),
+            }
         })
     return getFirestore()
-        .collection("loan").doc(data.loanId)
+        .collection("loans").doc(data.loanId)
         .update({
             numberOfPaymentsMade: FieldValue.increment(1),
             remainingBalance: FieldValue.increment(-data.principal),
             totalInterestPaid: FieldValue.increment(data.interest),
             totalPrincipalPaid: FieldValue.increment(data.principal),
-            // pendingInterest: inc
-            //     ? increment(pendingInterest)
-            //     : newPendingInterest,
-            // payments: arrayUnion(resp.id),
-            // due,
-            // dueHistory: {
-            //     [moment.unix(due).format('MM/DD/YYYY')]: {
-            //         penalty: payload.modifiedBy === 'system',
-            //         interestPaid,
-            //     },
-            // },
         });
     // const original = event.data.data().original;
 

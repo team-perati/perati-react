@@ -135,30 +135,30 @@ function UpdateMember() {
                         ...values,
                     }}
                     submitter={false}
-                    // submitter={{
-                    //     render: ({ form, onSubmit }) => {
-                    //         return [
-                    //             <Button
-                    //                 key="next"
-                    //                 loading={loading}
-                    //                 type="primary"
-                    //                 onClick={() => {
-                    //                     onSubmit?.(form.getFieldsValue())
-                    //                 }}
-                    //             >
-                    //                 Update
-                    //             </Button>,
-                    //             <Button
-                    //                 key="reset"
-                    //                 onClick={() => {
-                    //                     form?.resetFields()
-                    //                 }}
-                    //             >
-                    //                 Reset
-                    //             </Button>
-                    //         ]
-                    //     }
-                    // }}
+                // submitter={{
+                //     render: ({ form, onSubmit }) => {
+                //         return [
+                //             <Button
+                //                 key="next"
+                //                 loading={loading}
+                //                 type="primary"
+                //                 onClick={() => {
+                //                     onSubmit?.(form.getFieldsValue())
+                //                 }}
+                //             >
+                //                 Update
+                //             </Button>,
+                //             <Button
+                //                 key="reset"
+                //                 onClick={() => {
+                //                     form?.resetFields()
+                //                 }}
+                //             >
+                //                 Reset
+                //             </Button>
+                //         ]
+                //     }
+                // }}
                 >
                     {/*<ProForm.Group>*/}
                     {/*    <ProFormSelect*/}
@@ -225,7 +225,7 @@ function UpdateMember() {
                         name="lastName"
                         width={'md'}
                     />
-                    
+
                     <ProFormDatePicker
                         rules={[
                             {

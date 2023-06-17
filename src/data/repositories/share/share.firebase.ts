@@ -14,7 +14,6 @@ import {
 import moment from 'moment'
 import { auth, db } from '../../../app/boot'
 import { getWeight } from '../../../app/pages/Reports/MembersReceivableReport/helper'
-import { User } from '../../../domain/entities/default/AdminUser'
 import { CalculateShare, Share } from '../../../domain/entities/Share'
 import { ShareFirebaseRepository } from '../../../domain/repositories/share.repository'
 import { SHARES_REPOSITORY } from '../constants'
@@ -23,8 +22,7 @@ import { TeamFirebaseImplementation } from '../team/team.firebase'
 
 export class ShareFirebaseImplementation
     extends TeamFirebaseImplementation
-    implements ShareFirebaseRepository
-{
+    implements ShareFirebaseRepository {
     async AddShare(payload: Share) {
         // try {
         //     // const res = this.addShareToMember(payload.memberId, payload.amount)
@@ -75,25 +73,29 @@ export class ShareFirebaseImplementation
         )
 
         const snap = await getDocs(q)
-        const data = snap.docs.map(async (docSnap) => {
-            let shareData = docSnap.data()
-            let user = {}
-            if (shareData.memberUid) {
-                const userSnap = await getDoc(
-                    doc(db, 'users', docSnap.data().memberUid)
-                )
-
-                user = userSnap.data() as User
-            }
+        const data = snap.docs.map((docSnap) => {
             return {
-                // ...userSnap.data(),
                 ...docSnap.data(),
-                ...user,
-                id: docSnap.id,
+                id: docSnap.id
             } as Share
+            // let shareData = docSnap.data()
+            // let user = {}
+            // if (shareData.memberUid) {
+            //     const userSnap = await getDoc(
+            //         doc(db, 'users', docSnap.data().memberUid)
+            //     )
+
+            //     user = userSnap.data() as User
+            // }
+            // return {
+            //     // ...userSnap.data(),
+            //     ...docSnap.data(),
+            //     ...user,
+            //     id: docSnap.id,
+            // } as Share
         })
-        const resp = await Promise.all(data)
-        return resp
+        // const resp = await Promise.all(data)
+        return data
     }
     async DeleteShare(
         payload: CalculateShare & {

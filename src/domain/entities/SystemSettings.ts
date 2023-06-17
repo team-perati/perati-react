@@ -88,6 +88,16 @@ export interface SystemSettings {
             Annual: number
         }
     }
+    financialPerformance: {
+        remainingBalance: number
+        overallLoan: number
+        overallUnpaidInterest: number
+        totalPaymentsReceived: number
+        overallIncome: number
+        overallPrincipal: number
+        totalExpense: number
+        memberShares: number
+    }
     // loanPenaltyUniformity: boolean
 }
 

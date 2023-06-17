@@ -28,7 +28,6 @@ function LoansReport() {
         }),
         shallowEqual
     )
-    const [interestPaidPerUser, setInterestPaidPerUser] = useState(0)
     const [loanAmount, setLoanAmount] = useState(0)
     const [currentData, setCurrentData] =
         useState<MemberReceivableReportSummary>({
@@ -41,7 +40,6 @@ function LoansReport() {
             totalPrincipalPaid: 0,
             overallLoan: 0,
         })
-    const [, setCashInHand] = useState(0)
     const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
     const { xs } = Grid.useBreakpoint()
 
@@ -59,6 +57,7 @@ function LoansReport() {
     }, [loans, currentYear])
 
     useEffect(() => {
+        if (systemData.financialPerformance) return
         const sysData = systemData
         const annualData: MemberReceivableReportSummary = {
             totalExpenses: 0,
@@ -124,14 +123,7 @@ function LoansReport() {
             annualData.overallLoan = sysData.overallLoan[currentYear]['Annual']
         }
 
-        setInterestPaidPerUser(annualData.totalIncome)
         setLoanAmount(annualData.overallLoan)
-        setCashInHand(
-            annualData.totalIncome +
-            annualData.totalShares -
-            annualData.totalRemainingBalance -
-            annualData.totalUnpaidInterest
-        )
         setCurrentData(annualData)
     }, [systemData, currentYear])
 
@@ -142,6 +134,25 @@ function LoansReport() {
         // dispatch(getSystemConfig())
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+
+
+    useEffect(() => {
+        if (!systemData.financialPerformance) return
+
+
+        const annualData = {
+            totalExpenses: systemData.financialPerformance.totalExpense || 0,
+            totalShares: systemData.financialPerformance.memberShares | 0,
+            totalIncome: systemData.financialPerformance.overallIncome | 0,
+            totalRemainingBalance: systemData.financialPerformance.remainingBalance | 0,
+            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest | 0,
+            totalWeightedShares: 0,
+            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal | 0,
+            overallLoan: systemData.financialPerformance.overallLoan | 0,
+        }
+
+        setCurrentData(annualData)
+    }, [systemData])
     return (
         <div className="page-layout">
             <ApplyLoan />
@@ -235,47 +246,15 @@ function LoansReport() {
                         }}
                     >
                         <Tooltip
-                            placement={'rightTop'}
-                            title={
-                                <table cellPadding={'5px 10px'}>
-                                    <tbody>
-                                        <tr>
-                                            <Col xs={12} md={6}>
-                                                <ProCard
-                                                    bordered
-                                                    style={{
-                                                        backgroundColor: 'transparent',
-                                                        borderRadius: 0,
-                                                        height: '100%',
-                                                    }}
-                                                    bodyStyle={{
-                                                        padding: xs ? 12 : undefined,
-                                                    }}
-                                                >
-                                                    <Statistic
-                                                        title={<Typography.Title level={5}>Principal Paid</Typography.Title>}
-                                                        valueStyle={{
-                                                            fontSize: xs ? 16 : undefined,
-                                                        }}
-                                                        value={currentData.totalPrincipalPaid}
-                                                        prefix="₱"
-                                                        precision={2}
-                                                    />
-                                                </ProCard>
-                                            </Col>           <td>Unpaid interest</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalUnpaidInterest.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                    precision={2}
-                                                />
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                            overlay={
+                                <div style={{ minWidth: 240 }}>
+
+                                    <Row justify='space-between'>
+                                        <Col>Unpaid Loan Interest: </Col>
+                                        <Col>₱{currentData.totalUnpaidInterest}</Col>
+                                    </Row>
+
+                                </div>
                             }
                         >
 
@@ -284,7 +263,7 @@ function LoansReport() {
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
                                 }}
-                                value={interestPaidPerUser}
+                                value={currentData.totalIncome}
                                 prefix="₱"
                                 precision={2}
                             />

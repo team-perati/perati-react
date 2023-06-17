@@ -88,6 +88,16 @@ export const initialSystemState: SystemSettings = {
             Annual: 0,
         },
     },
+    financialPerformance: {
+        remainingBalance: 0,
+        overallLoan: 0,
+        overallUnpaidInterest: 0,
+        totalPaymentsReceived: 0,
+        overallIncome: 0,
+        overallPrincipal: 0,
+        totalExpense: 0,
+        memberShares: 0
+    },
     // loanPenaltyUniformity: true,
 }
 

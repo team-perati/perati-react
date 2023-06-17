@@ -28,8 +28,6 @@ import { shallowEqual } from 'react-redux'
 import {
     getAllMemberLoans,
     getLoan,
-    // eslint-disable-next-line no-unused-vars
-    payLoan,
 } from '../../../../redux/loans/loans.slice'
 import { useNavigate, useParams } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
@@ -56,8 +54,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
     const [memberLoanData, setMemberLoanData] = useState<MemberLoanData>(
         data || ({} as MemberLoanData)
     )
-    // eslint-disable-next-line no-console
-    console.log(memberLoanData);
 
     const loans = useAppSelector((state) => state.loans.loans, shallowEqual)
 
@@ -143,8 +139,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         }
 
         if (key === 'startDate') {
-            // eslint-disable-next-line no-console
-            console.log(field[key]);
 
             const paymentDate = moment(field[key]).unix()
             // const due = isDue(memberLoanData.due, paymentDate)
@@ -213,8 +207,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             loanPenalty: false,
             ...data
         }
-        // eslint-disable-next-line no-console
-        console.log(payload);
 
         // const daysElapsed = calculateDaysElapsed(
         //     memberLoanData.due,
@@ -280,7 +272,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         setInterest(interest)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [paymentDate, values.amount, memberLoanData])
-    // eslint-disable-next-line no-console
 
     // useEffect(() => {
     //     if (memberLoanData.payments.length) {

@@ -32,8 +32,6 @@ function calculateInterestV2(currentDate: number, dueDate: number, remainingBala
 
     const daysLate = Math.ceil((currentDate - dueDate) / (millisecondsPerDay)); // Calculate days late
     const daysInMonth = moment.unix(currentDate).daysInMonth(); // Number of days in the current month
-    // eslint-disable-next-line no-console
-    console.log(daysLate, daysInMonth);
 
     let interestAmount = 0;
     if (daysLate === 0) {
@@ -73,16 +71,12 @@ export const calculateInterest = (
         // }
         let balance = remainingBalance
         let days = daysElapsed
-        // eslint-disable-next-line no-console
-        console.log(days,);
         if (days < 0 && paymentDate) {
             // const interest = interestRate * remainingBalance
             const interest = calculateInterestV2(paymentDate, due, remainingBalance, interestRate)
             const daysInMonth = moment.unix(paymentDate).daysInMonth(); // Number of days in the current month
             const daysElapsed = daysInMonth - (days * -1)
             interestPay = interest * daysElapsed
-            // eslint-disable-next-line no-console
-            console.log(daysElapsed, daysInMonth, interestPay, interest);
         }
         while (days > 30) {
             const interest = balance * interestRate

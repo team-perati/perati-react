@@ -121,6 +121,7 @@ function MemberReceivableReport() {
     // }
 
     useEffect(() => {
+        if (systemData.financialPerformance) return
         // if (!membersReady) return
         const annualData: MemberReceivableReportSummary = {
             totalExpenses: 0,
@@ -241,365 +242,6 @@ function MemberReceivableReport() {
         setMembersReceivableBreakdown(memberPayable)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [members, currentYear, deductionFrequency, deductionFormula])
-    // console.log(totalIncome)
-    // useEffect(() => {
-    //     if (!sharesReady && !loansReady) return
-    //     // const month = keyValueDates[12].label
-    //     const annualData: any = {
-    //         weight: 0,
-    //         totalShares: 0,
-    //         totalIncome: 0,
-    //         data: [],
-    //         sharesArray: [],
-    //         loansArray: [],
-    //         totalExpenses: 0,
-    //         expenseArray: [],
-    //         totalWeightedShare: 0,
-    //         totalRemainingBalance: 0,
-    //         totalUnpaidInterest: 0,
-    //     }
-    //     const sysData: SystemSettings = systemData
-    //     annualData.totalWeightedShares =
-    //         sysData.weightedMemberShares[currentYear]
-    //     annualData.totalShares = sysData.memberShares[currentYear]
-    //     let totalIncome = 0
-    //     let totalRemainingBalance = 0
-    //     let totalUnpaidInterest = 0
-    //     const loansCopy = loans.filter((loan: Loan) => {
-    //         // const monthOfLoan = moment.unix(loan.creation).format('MMMM')
-    //         const yearOfLoan = moment.unix(loan.creation).format('YYYY')
-    //         if (currentYear === yearOfLoan) {
-    //             totalUnpaidInterest += loan.pendingInterest
-    //             totalRemainingBalance += loan.remainingBalance
-    //         }
-    //         // if (month !== 'Annual') {
-    //         //     return monthOfLoan === month && currentYear === yearOfLoan
-    //         // }
-    //         return currentYear === yearOfLoan
-    //     })
-    //     loansCopy.forEach((loan: Loan) => {
-    //         totalIncome += loan.totalInterestPaid
-    //     })
-    //     annualData.totalIncome = totalIncome
-    //     annualData.totalRemainingBalance = totalRemainingBalance
-    //     annualData.totalUnpaidInterest = totalUnpaidInterest
-    //
-    //     let totalExpenses = 0
-    //     const filteredExpenses = expenses.filter((expense: Expense) => {
-    //         // const monthOfExpense = moment.unix(expense.creation).format('MMMM')
-    //         const yearOfExpense = moment.unix(expense.creation).format('YYYY')
-    //         // if (month !== 'Annual') {
-    //         //     return monthOfExpense === month && currentYear === yearOfExpense
-    //         // }
-    //         return currentYear === yearOfExpense
-    //     })
-    //     filteredExpenses.forEach((expense: Expense) => {
-    //         totalExpenses += expense.amount
-    //     })
-    //     annualData.totalExpenses = totalExpenses
-    //
-    //     console.log(annualData)
-    // }, [sharesReady, loansReady, expenses])
-
-    // useEffect(() => {
-    //     const time = setTimeout(() => {
-    //         if (!loansReady && !sharesReady && !membersReady) return
-    //         const copyObj = {
-    //             ...values,
-    //         }
-    //         shares.forEach((share: Share) => {
-    //             const monthOfShare = moment.unix(share.creation).format('MMMM')
-    //
-    //             const yearOfShare = moment.unix(share.creation).format('YYYY')
-    //             if (currentYear !== yearOfShare) return
-    //             // if (month === 'Overall') {
-    //             //     currentTotalMemberContribution += share.amount
-    //             //     return true
-    //             // }
-    //             // if (month === monthOfShare || month === 'Overall') {
-    //
-    //             const existingShare = copyObj[monthOfShare].sharesArray.find(
-    //                 (shr: Share) => shr.id === share.id
-    //             )
-    //             if (!existingShare) {
-    //                 copyObj['Annual'].totalShares += share.amount
-    //                 copyObj['Annual'].sharesArray.push(share)
-    //                 copyObj[monthOfShare].totalShares += share.amount
-    //                 copyObj[monthOfShare].sharesArray.push(share)
-    //             }
-    //             // }
-    //             // currentTotalMemberContribution += share.amount
-    //
-    //             // return false
-    //         })
-    //         // copyObj[month].sharesArray = currentFilteredShares
-    //         let totalRemainingBalance = 0
-    //         let totalUnpaidInterest = 0
-    //         loans.forEach((loan: Loan) => {
-    //             const yearOfLoan = moment.unix(loan.creation).format('YYYY')
-    //             if (yearOfLoan !== currentYear) return
-    //             totalUnpaidInterest += loan.pendingInterest
-    //             totalRemainingBalance += loan.remainingBalance
-    //             // copyObj['Annual'].totalIncome += loan.totalInterestPaid
-    //
-    //             // let returnTrue = false
-    //             loan.payments &&
-    //                 loan.payments.forEach((loanPayment: LoanPayment) => {
-    //                     const monthOfLoanPayment = moment
-    //                         .unix(loanPayment.creation)
-    //                         .format('MMMM')
-    //
-    //                     // remainingBalance = loanPayment.endingBalance
-    //                     // if (month === monthOfLoanPayment || month === 'Overall') {
-    //
-    //                     const existingLoan = copyObj[
-    //                         monthOfLoanPayment
-    //                     ].loansArray.find(
-    //                         (ln: Loan) => ln.id === loanPayment.id
-    //                     )
-    //                     if (!existingLoan) {
-    //                         // copyObj['Annual'].totalIncome +=
-    //                         //     loanPayment.interest -
-    //                         //     loanPayment.paidPendingInterest
-    //                         copyObj['Annual'].loansArray.push(loanPayment)
-    //                         copyObj[monthOfLoanPayment].totalIncome +=
-    //                             loanPayment.interest -
-    //                             loanPayment.paidPendingInterest
-    //                         copyObj[monthOfLoanPayment].loansArray.push(
-    //                             loanPayment
-    //                         )
-    //                     }
-    //                     // memberShare[loan.memberId].share += loanPayment.interest
-    //
-    //                     // returnTrue = true
-    //                     // totalIncomePaid += loanPayment.interest
-    //                     // totalPrincipalPaid += loanPayment.principal
-    //                     // }
-    //                 })
-    //
-    //             // return returnTrue
-    //         })
-    //         //     {
-    //         //         share: number
-    //         //         weightedShareAverage: number
-    //         //         weightedPrincipalAverage: number
-    //         //         // principal: number
-    //         //     }
-    //         // }
-    //
-    //         expenses.forEach((expense: Expense) => {
-    //             const monthOfExpense = moment
-    //                 .unix(expense.releaseDate)
-    //                 .format('MMMM')
-    //
-    //             const existingExpense = copyObj[
-    //                 monthOfExpense
-    //             ].expenseArray.find((exp: Expense) => exp.id === expense.id)
-    //             if (!existingExpense) {
-    //                 copyObj['Annual'].totalExpenses += expense.amount
-    //                 copyObj['Annual'].expenseArray.push(expense)
-    //                 copyObj[monthOfExpense].totalExpenses += expense.amount
-    //                 copyObj[monthOfExpense].expenseArray.push(expense)
-    //             }
-    //
-    //             // if (monthOfExpense !== month) return
-    //         })
-    //         // copyObj['Annual'].totalIncome = 1975
-    //         // copyObj[key].totalExpenses = totalExpenses
-    //         const overallMemberDividend: any = {}
-    //         const overAllMemberDeductions: any = {}
-    //         const totalMemberWeightedShare: any = {}
-    //         let overallMemberContributions: any = {}
-    //         let overallMemberWeightedShare: number = 0
-    //         const keys = Object.keys(copyObj)
-    //         keys.forEach((key: string) => {
-    //             const monthData = copyObj[key]
-    //             const weightIdx = keyValueDates.findIndex(
-    //                 (keyValueDate) => keyValueDate.label === key
-    //             )
-    //             const monthWeight = keyValueDates[weightIdx].value
-    //
-    //             const weights = monthWeight / 12
-    //             const memberShares: any = {}
-    //             const weightedMemberShare: {
-    //                 [key: string]: number
-    //             } = {}
-    //             let totalWeightedMemberShare = 0
-    //
-    //             // let totalPrincipalPaidPerUser = 0
-    //             monthData.sharesArray.forEach((share: Share) => {
-    //                 // if (key !== 'Overall') {
-    //                 if (!memberShares[share.memberId]) {
-    //                     memberShares[share.memberId] = 0
-    //                 }
-    //                 memberShares[share.memberId] += share.amount
-    //                 const weightedShare = share.amount * weights
-    //                 if (!weightedMemberShare[share.memberId]) {
-    //                     weightedMemberShare[share.memberId] = 0
-    //                 }
-    //                 weightedMemberShare[share.memberId] += weightedShare
-    //                 totalWeightedMemberShare += weightedShare
-    //                 // }
-    //             })
-    //             overallMemberWeightedShare += totalWeightedMemberShare
-    //             // let totalExpenses = 0
-    //             //
-    //             // monthData.expenseArray.forEach((expense: Expense) => {
-    //             //     totalExpenses += expense.amount
-    //             //     // if (monthOfExpense !== month) return
-    //             // })
-    //             // copyObj[key].totalExpenses = totalExpenses
-    //             const shareMemberKeys = Object.keys(weightedMemberShare)
-    //
-    //             const memberArr: any[] = []
-    //             shareMemberKeys.forEach((shareMemberKey) => {
-    //                 const memberData = members.find(
-    //                     (member: Member) => member.id === shareMemberKey
-    //                 )
-    //                 if (key !== 'Annual') {
-    //                     const sharePercentage =
-    //                         weightedMemberShare[shareMemberKey] /
-    //                         totalWeightedMemberShare
-    //
-    //                     const dividendByWeightedShare =
-    //                         shareDividendFrequency === 'monthly'
-    //                             ? sharePercentage * monthData.totalIncome
-    //                             : 0
-    //                     let totalDeductions = 0
-    //                     if (deductionFrequency === 'monthly') {
-    //                         if (deductionFormula === 'equal') {
-    //                             totalDeductions =
-    //                                 monthData.totalExpenses /
-    //                                 shareMemberKeys.length
-    //                         }
-    //                         if (deductionFormula === 'percentage') {
-    //                             totalDeductions =
-    //                                 sharePercentage * monthData.totalExpenses
-    //                         }
-    //                     } else if (shareDividendFrequency === 'annually') {
-    //                         totalDeductions = 0
-    //                     }
-    //                     if (!overallMemberDividend[shareMemberKey]) {
-    //                         overallMemberDividend[shareMemberKey] = 0
-    //                     }
-    //                     if (!overAllMemberDeductions[shareMemberKey]) {
-    //                         overAllMemberDeductions[shareMemberKey] = 0
-    //                     }
-    //
-    //                     if (!totalMemberWeightedShare[shareMemberKey]) {
-    //                         totalMemberWeightedShare[shareMemberKey] = 0
-    //                     }
-    //                     const contributions = memberShares[shareMemberKey]
-    //
-    //                     const weightedContributions =
-    //                         weightedMemberShare[shareMemberKey]
-    //                     totalMemberWeightedShare[shareMemberKey] +=
-    //                         weightedContributions
-    //                     overallMemberDividend[shareMemberKey] +=
-    //                         dividendByWeightedShare
-    //                     overAllMemberDeductions[shareMemberKey] +=
-    //                         totalDeductions
-    //                     overallMemberContributions[shareMemberKey] +=
-    //                         contributions
-    //                     const gross = contributions + dividendByWeightedShare
-    //                     const net = gross - totalDeductions
-    //                     const payload = {
-    //                         ...memberData,
-    //                         percentage: sharePercentage,
-    //                         contributions,
-    //                         weightedContributions,
-    //                         dividendByWeightedShare,
-    //                         gross,
-    //                         totalDeductions,
-    //                         net,
-    //                     }
-    //                     memberArr.push(payload)
-    //                 } else {
-    //                     let totalIncome = 0
-    //                     loans.forEach((loan: Loan) => {
-    //                         const yearOfLoan = moment
-    //                             .unix(loan.creation)
-    //                             .format('YYYY')
-    //                         if (yearOfLoan !== currentYear) return
-    //                         totalIncome += loan.totalInterestPaid
-    //                     })
-    //                     monthData.totalIncome = totalIncome
-    //                     const contributions = memberShares[shareMemberKey]
-    //                     const weightedContributions =
-    //                         totalMemberWeightedShare[shareMemberKey]
-    //                     let totalDeductions =
-    //                         overAllMemberDeductions[shareMemberKey]
-    //                     const percentage =
-    //                         weightedContributions / overallMemberWeightedShare
-    //                     let dividendByWeightedShare =
-    //                         percentage * monthData.totalIncome
-    //                     if (shareDividendFrequency === 'monthly') {
-    //                         dividendByWeightedShare =
-    //                             overallMemberDividend[shareMemberKey]
-    //                     }
-    //                     if (deductionFrequency === 'annually') {
-    //                         if (deductionFormula === 'equal') {
-    //                             totalDeductions =
-    //                                 monthData.totalExpenses / members.length
-    //                         }
-    //                         if (deductionFormula === 'percentage') {
-    //                             totalDeductions =
-    //                                 percentage * monthData.totalExpenses
-    //                         }
-    //                     }
-    //
-    //                     const grss = contributions + dividendByWeightedShare
-    //
-    //                     const payload = {
-    //                         ...memberData,
-    //                         percentage: percentage,
-    //                         contributions,
-    //                         weightedContributions,
-    //                         dividendByWeightedShare,
-    //                         gross: grss,
-    //                         totalDeductions,
-    //                         net: grss - totalDeductions,
-    //                     }
-    //                     memberArr.push(payload)
-    //                 }
-    //             })
-    //             copyObj[key].data = memberArr
-    //             // monthData.loansArray.forEach((loan: Loan) => {
-    //             //     loan.payments.forEach((loanPayment: LoanPayment) => {
-    //             //         memberShare[loan.id]
-    //             //         totalPrincipalPaidPerUser += loanPayment.interest
-    //             //     })
-    //             // })
-    //         })
-    //         // copyObj[month].loansArray = currentFilteredLoans
-    //         // const memberKeys = Object.keys(overal-
-    //         // const { sharesArray, loansArray } = copyObj['Overall']
-    //         const totalCash = {
-    //             totalIncome: copyObj['Annual'].totalIncome,
-    //             totalShares: copyObj['Annual'].totalShares,
-    //             totalRemainingBalance,
-    //             totalUnpaidInterest,
-    //         }
-    //         setCashInHand(totalCash)
-    //         setValues(copyObj)
-    //         const month = keyValueDates[currentMonth].label
-    //         setCurrentData(copyObj[month])
-    //         setReady(true)
-    //     }, 500)
-    //     return () => clearTimeout(time)
-    //     // setCurrentData({
-    //     //     ...currentData,
-    //     //     totalIncome: totalIncomePaid,
-    //     // })
-    //     // setTotalPrincipal(totalPrincipalPaid)
-    // }, [
-    //     loansReady,
-    //     sharesReady,
-    //     membersReady,
-    //     shareDividendFrequency,
-    //     deductionFrequency,
-    //     deductionFormula,
-    // ])
 
     useEffect(() => {
         if (!activeTeam) return
@@ -612,19 +254,31 @@ function MemberReceivableReport() {
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam, currentYear])
+    const [cashInHand, setCashInHand] = useState(0)
 
-    // useEffect(() => {
-    //     const obj: any = {}
-    //
-    //     keyValueDates.forEach((keyValueDate) => {
-    //         obj[keyValueDate.label] = {
-    //             weight: keyValueDate.value / 12,
-    //             totalShares: 0,
-    //             totalIncome: 0,
-    //         }
-    //     })
-    //     setValues(obj)
-    // }, [])
+    useEffect(() => {
+        if (!systemData.financialPerformance) return
+
+
+        const annualData = {
+            totalExpenses: systemData.financialPerformance.totalExpense || 0,
+            totalShares: systemData.financialPerformance.memberShares | 0,
+            totalIncome: systemData.financialPerformance.overallIncome | 0,
+            totalRemainingBalance: systemData.financialPerformance.remainingBalance | 0,
+            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest | 0,
+            totalWeightedShares: 0,
+            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal | 0,
+            overallLoan: systemData.financialPerformance.overallLoan | 0,
+        }
+
+        setCashInHand(
+            annualData.totalIncome +
+            annualData.totalShares -
+            annualData.totalRemainingBalance -
+            annualData.totalUnpaidInterest
+        )
+        setCurrentData(annualData)
+    }, [systemData])
     return (
         <div className="page-layout">
             <YearSelection />
@@ -632,9 +286,9 @@ function MemberReceivableReport() {
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
-                
+
                 <Col xs={12} md={6}>
-                    
+
                     <ProCard
                         hoverable
                         bordered
@@ -648,8 +302,8 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Cash in hand</Typography.Title>}
-                            value={currentData.totalWeightedShares}
+                            title={<Typography.Title level={5}>Total Revenue</Typography.Title>}
+                            value={currentData.totalIncome}
                             prefix="₱"
                             precision={2}
                             valueStyle={{
@@ -672,16 +326,16 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Tooltip>
-                        <Statistic
-                            title={<Typography.Title level={5}>Net Income</Typography.Title>}
-                            value={currentData.totalIncome}
-                            prefix="+₱"
-                            precision={2}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                                color: '#3f8600',
-                            }}
-                        />
+                            <Statistic
+                                title={<Typography.Title level={5}>Net Income</Typography.Title>}
+                                value={currentData.totalIncome - currentData.totalExpenses}
+                                prefix="+₱"
+                                precision={2}
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                    color: '#3f8600',
+                                }}
+                            />
                         </Tooltip>
                     </ProCard>
                 </Col>
@@ -699,7 +353,7 @@ function MemberReceivableReport() {
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Total Share Capital</Typography.Title>}
+                            title={<Typography.Title level={5}>Capital Contributions</Typography.Title>}
                             value={currentData.totalShares}
                             prefix="₱"
                             precision={2}
@@ -722,19 +376,38 @@ function MemberReceivableReport() {
                             padding: xs ? 12 : undefined,
                         }}
                     >
-                        <Statistic
-                            title={<Typography.Title level={5}>Expenses</Typography.Title>}
-                            value={currentData.totalExpenses}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                                color: '#cf1322',
-                            }}
-                            prefix="-₱"
-                            precision={2}
-                        />
+                        <Tooltip overlay={<div style={{ minWidth: 240 }}>
+
+                            <Row justify='space-between'>
+                                <Col>Cash In Hand:{" "} </Col>
+                                <Col>₱{cashInHand}</Col>
+                            </Row>
+                            <Row justify='space-between'>
+                                <Col>Total Loan Balance:{" "} </Col>
+                                <Col>₱{currentData.totalRemainingBalance}</Col>
+                            </Row>
+
+                            <Row justify='space-between'>
+                                <Col>Total Unpaid Loan Interest: {" "}</Col>
+                                <Col>₱{currentData.totalUnpaidInterest}</Col>
+                            </Row>
+
+                        </div>}>
+                            <Statistic
+                                title={<Typography.Title level={5}>Total Assets</Typography.Title>}
+                                value={currentData.totalRemainingBalance +
+                                    currentData.totalUnpaidInterest +
+                                    currentData.totalPrincipalPaid}
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                prefix="₱"
+                                precision={2}
+                            />
+                        </Tooltip>
                     </ProCard>
                 </Col>
-                
+
             </Row>
             <MembersReceivableTable
                 currentMonth={keyValueDates[currentMonth].label}
