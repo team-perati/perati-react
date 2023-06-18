@@ -62,8 +62,8 @@ function CreateSavings() {
                 currentBalance: data.openingBalance,
                 interestRate: 0,
                 interestEarned: 0,
-                deposits: 0,
-                withdrawals: 0,
+                totalDeposits: 0,
+                totalWithdrawals: 0,
                 interestPostingFrequency: 'monthly',
                 status: 'active'
             }

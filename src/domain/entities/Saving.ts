@@ -33,8 +33,8 @@ export interface Saving extends Actions {
     currentBalance: number
     interestRate: number
     interestEarned: number
-    deposits: number
-    withdrawals: number
+    totalDeposits: number
+    totalWithdrawals: number
     interestPostingFrequency: Frequency
     partnerCode: string
     memberId: string
@@ -52,6 +52,7 @@ export interface Deposit extends Actions {
     amount: number;
     transactionType: DepositTypes;
     remarks: string;
+    partnerCode: string
 }
 
 export type DepositTypes = "deposit" | "withdrawal" | "transfer" | "interest" | "fee"

@@ -98,6 +98,15 @@ export interface SystemSettings {
         totalExpense: number
         memberShares: number
     }
+    bankingPerformance: {
+        totalAccounts: number
+        totalDeposits: number
+        totalWithdrawals: number
+        totalInterestEarned: number
+        averageBalance: number
+        highestBalance: number
+        lowestBalance: number
+    }
     // loanPenaltyUniformity: boolean
 }
 

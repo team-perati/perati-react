@@ -98,7 +98,15 @@ export const initialSystemState: SystemSettings = {
         totalExpense: 0,
         memberShares: 0
     },
-    // loanPenaltyUniformity: true,
+    bankingPerformance: {
+        totalAccounts: 0,
+        totalDeposits: 0,
+        totalWithdrawals: 0,
+        totalInterestEarned: 0,
+        averageBalance: 0,
+        highestBalance: 0,
+        lowestBalance: 0
+    }
 }
 
 const localImpl = new SystemLocalImplementation()

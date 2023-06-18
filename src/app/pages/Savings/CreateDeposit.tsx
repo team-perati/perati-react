@@ -48,7 +48,8 @@ function CreateDeposit({ handleCancel, row }: {
             creation: moment(data.creation).unix(),
             modified: moment().unix(),
             modifiedBy: user.email,
-            isRemoved: false
+            isRemoved: false,
+            partnerCode: row.partnerCode
         }
         const paymentRef = collection(db, SAVINGS_REPOSITORY, row.id as string, 'deposits')
         const resp = await addDoc(paymentRef, payload)

@@ -6,6 +6,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 // import * as logger from "firebase-functions/logger";
 
 initializeApp();
+const db = getFirestore()
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
 
@@ -19,7 +20,7 @@ exports.calculateExpense = onDocumentCreated("/expense/{documentId}", async (eve
     // const monthOfExpense = moment.unix(data.creation).format('MMMM')
     // const yearOfExpense = moment.unix(data.creation).format('YYYY')
     const expense = data.amount
-    return getFirestore()
+    return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.totalExpense`]: FieldValue.increment(expense),
@@ -34,7 +35,7 @@ exports.calculateExpenseMetricOnUpdate = onDocumentUpdated("/expense/{documentId
     const prevAmount = event.data.before.data().amount
 
     if (newAmount !== prevAmount) {
-        return getFirestore()
+        return db
             .collection("team").doc(event.data.after.data().partnerCode)
             .update({
                 [`financialPerformance.totalExpense`]: FieldValue.increment(newAmount - prevAmount),
@@ -49,7 +50,7 @@ exports.calculateExpenseMetricOnDelete = onDocumentDeleted("/expense/{documentId
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const data = event.data.data()
 
-    return getFirestore()
+    return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.totalExpense`]: FieldValue.increment(-data.amount),
@@ -66,7 +67,7 @@ exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (ev
     const amortizationData = data.amortization || {}
 
 
-    return getFirestore()
+    return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.remainingBalance`]: FieldValue.increment(data.remainingBalance),
@@ -84,7 +85,7 @@ exports.calculateLoanMetricOnDelete = onDocumentDeleted("/loans/{documentId}", a
     const amortizationData = data.amortization || {}
 
 
-    return getFirestore()
+    return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.remainingBalance`]: FieldValue.increment(-data.remainingBalance),
@@ -105,7 +106,7 @@ exports.calculateLoanMetricOnUpdate = onDocumentUpdated("/loans/{documentId}", a
 
 
     if (afterData.amount !== beforeData.amount) {
-        return getFirestore()
+        return db
             .collection("team").doc(afterData.partnerCode)
             .update({
                 [`financialPerformance.remainingBalance`]: FieldValue.increment(remainingBalance),
@@ -123,7 +124,7 @@ exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (
     const amount = data.amount
 
 
-    return getFirestore()
+    return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.memberShares`]: FieldValue.increment(amount),
@@ -138,7 +139,7 @@ exports.calculateShareMetricOnUpdate = onDocumentUpdated("/shares/{documentId}",
     const prevAmount = event.data.before.data().amount
 
     if (newAmount !== prevAmount) {
-        return getFirestore()
+        return db
             .collection("team").doc(event.data.after.data().partnerCode)
             .update({
                 [`financialPerformance.memberShares`]: FieldValue.increment(newAmount - prevAmount),
@@ -153,10 +154,51 @@ exports.calculateShareMetricOnDelete = onDocumentDeleted("/shares/{documentId}",
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const data = event.data.data()
 
-    return getFirestore()
+    return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.memberShares`]: FieldValue.increment(-data.amount),
+        });
+});
+
+exports.calculateSavingsMetrics = onDocumentCreated("/savings/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const data = event.data.data()
+    return db
+        .collection("team").doc(data.partnerCode)
+        .update({
+            [`bankingPerformance.totalAccounts`]: FieldValue.increment(1),
+            [`bankingPerformance.totalDeposits`]: FieldValue.increment(data.currentBalance),
+        });
+});
+
+exports.calculateSavingsMetricsOnDepositCreated = onDocumentCreated("/savings/{savingsId}/deposits/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const data = event.data.data()
+
+    let amount = 0
+    const deposit = data.transactionType === "deposit" ? data.amount : 0
+    const withdrawal = data.transactionType === "withdrawal" ? data.amount : 0
+    if (data.transactionType === "withdrawal" || data.transactionType === "fee") {
+        amount = -data.amount
+    } else {
+        amount = data.amount
+    }
+    const savingsRef = db.collection("savings").doc(event.params.savingsId)
+    await savingsRef.update({
+        totalDeposits: FieldValue.increment(deposit),
+        currentBalance: FieldValue.increment(amount),
+        totalWithdrawals: FieldValue.increment(withdrawal),
+    })
+    return db
+        .collection("team").doc(data.partnerCode)
+        .update({
+            [`bankingPerformance.totalDeposits`]: FieldValue.increment(deposit),
+            [`bankingPerformance.totalWithdrawals`]: FieldValue.increment(withdrawal),
         });
 });
 
@@ -198,7 +240,7 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
     // const monthOfPayment = moment.unix(data.creation).format('MMMM')
     const amount = data.amountPaid
     // totalPaymentsReceived 
-    await getFirestore()
+    await db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
@@ -207,7 +249,7 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
             [`financialPerformance.remainingBalance`]: FieldValue.increment(-data.principal),
             [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-data.interest),
         })
-    return getFirestore()
+    return db
         .collection("loans").doc(data.loanId)
         .update({
             numberOfPaymentsMade: FieldValue.increment(1),
@@ -228,7 +270,7 @@ exports.calculateLoanPaymentOnUpdate = onDocumentUpdated("/loans/{documentId}/pa
     const principal = newData.principal - prevData.principal
     const interest = newData.interest - prevData.interest
     if (newData.amountPaid !== prevData.amountPaid) {
-        await getFirestore()
+        await db
             .collection("team").doc(prevData.partnerCode)
             .update({
                 [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
@@ -237,7 +279,7 @@ exports.calculateLoanPaymentOnUpdate = onDocumentUpdated("/loans/{documentId}/pa
                 [`financialPerformance.remainingBalance`]: FieldValue.increment(-principal),
                 [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-interest),
             })
-        return getFirestore()
+        return db
             .collection("loans").doc(prevData.loanId)
             .update({
                 remainingBalance: FieldValue.increment(-principal),
@@ -257,7 +299,7 @@ exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{document
     const principal = -data.principal
     const interest = -data.interest
     // const amount = newData.amount - prevData.amount
-    await getFirestore()
+    await db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
@@ -266,7 +308,7 @@ exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{document
             [`financialPerformance.remainingBalance`]: FieldValue.increment(-principal),
             [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-interest),
         })
-    return getFirestore()
+    return db
         .collection("loans").doc(data.loanId)
         .update({
             remainingBalance: FieldValue.increment(-principal),
