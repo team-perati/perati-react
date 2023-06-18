@@ -19,10 +19,9 @@ interface SelectMemberProp {
 }
 
 function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
-    const { members, styles, currentYear, activeTeam } = useAppSelector(
+    const { members, styles, activeTeam } = useAppSelector(
         (state) => ({
             members: state.team.currentTeamMembers,
-            currentYear: state.systemConfig.currentYear,
             styles: state.styles,
             activeTeam: state.auth.user.activeTeam,
         }),
@@ -89,12 +88,11 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
         dispatch(
             getTeamMembers({
                 activeTeam,
-                currentYear,
                 pageName: 'Member Selection',
             })
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam, currentYear, location.pathname])
+    }, [activeTeam, location.pathname])
 
     return (
         <ModalForm

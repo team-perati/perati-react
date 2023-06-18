@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaHandHoldingUsd } from 'react-icons/fa'
-import { MdCardMembership } from 'react-icons/md'
+import { MdCardMembership, MdOutlineSavings } from 'react-icons/md'
 const iconStyle = {
     fontSize: 16,
 }
@@ -46,18 +46,24 @@ export const protectedRoutes: Array<MenuDataItem> = [
             },
         ]
     },
+    {
+        name: 'Shares',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'shares',
+        path: '/shares',
+    },
+    {
+        name: 'Savings Accounts',
+        icon: <MdOutlineSavings style={iconStyle} />,
+        key: 'savings',
+        path: '/savings',
+    },
 
     {
         name: 'Financial Statement',
         key: 'receivable',
         path: '/receivable',
         icon: <TransactionOutlined style={iconStyle} />,
-    },
-    {
-        name: 'Shares and Savings',
-        icon: <MdCardMembership style={iconStyle} />,
-        key: 'shares',
-        path: '/shares',
     },
     {
         name: 'Reports and Analytics',

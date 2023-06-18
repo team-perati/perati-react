@@ -18,11 +18,10 @@ import moment from 'moment'
 import { useEffect } from 'react'
 
 const MyTeam = () => {
-    const { currentTeamMembers, currentYear, activeTeam } = useAppSelector(
+    const { currentTeamMembers, activeTeam } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
             activeTeam: state.auth.user.activeTeam,
-            currentYear: state.systemConfig.currentYear,
         }),
         shallowEqual
     )
@@ -77,7 +76,6 @@ const MyTeam = () => {
         dispatch(
             getTeamMembers({
                 activeTeam: params.teamId,
-                currentYear,
                 pageName: 'My Team',
             })
         )

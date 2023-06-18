@@ -552,6 +552,7 @@ const SharesContainer = () => {
 
                             return [
                                 <Dropdown
+                                    trigger={['click']}
                                     key="action-share"
                                     overlay={
                                         <Menu>

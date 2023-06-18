@@ -18,6 +18,7 @@ export interface Team extends TeamSettings {
     email: string
     phone: string
     retainedEarnings: number
+    savingsAccount: string[]
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole

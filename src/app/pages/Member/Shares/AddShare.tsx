@@ -103,7 +103,6 @@ function AddShare() {
         dispatch(
             getTeamMembers({
                 activeTeam,
-                currentYear,
                 pageName: 'share',
             })
         )

@@ -1,4 +1,5 @@
 export const SHARES_REPOSITORY = 'shares'
+export const SAVINGS_REPOSITORY = 'savings'
 export const EXPENSE_REPOSITORY = 'expense'
 export const LOANS_REPOSITORY = 'loans'
 export const TEAM_REPOSITORY = 'team'

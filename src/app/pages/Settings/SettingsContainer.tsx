@@ -8,7 +8,7 @@ import { getSystemConfig, updateSystemConfig } from '../../redux/system.slice'
 // import DeductionCalculation from './components/DeductionCalculation'
 // import LoanCompound from './components/LoanCompound'
 import Loan from './components/Loan'
-import Savings from './components/Savings'
+// import Savings from './components/Savings'
 import { SettingsTitle } from './components/template'
 import Branch from './components/Branch'
 function SettingsContainer() {
@@ -63,13 +63,13 @@ function SettingsContainer() {
                 <SettingsTitle level={1} >Loan</SettingsTitle>
                 <Loan />
             </div>
-            <br />
-            <br />
+            {/* <br />
+            <br /> */}
 
-            <div className="page-layout">
+            {/* <div className="page-layout">
                 <SettingsTitle level={1} >Savings</SettingsTitle>
                 <Savings />
-            </div>
+            </div> */}
             {/* <DividendCalculation /> */}
             {/* <br /> */}
             {/* <DeductionCalculation /> */}

@@ -25,6 +25,7 @@ import PaymentContainer from './pages/Borrowers/Payments/BorrowerPaymentContaine
 import ForgotPage from './pages/ForgotPasword/ForgotPage'
 import PayLoan from './pages/Member/loans/components/PayLoan'
 import DashboardLayout from './pages/Dashboard/DashboardLayout'
+import SavingsContainer from './pages/Savings/SavingsContainer'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -86,6 +87,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/shares',
                     element: <SharesContainer />,
+                },
+                {
+                    path: 'teams/:teamId/savings',
+                    element: <SavingsContainer />,
                 },
                 {
                     path: 'teams/:teamId/loans',

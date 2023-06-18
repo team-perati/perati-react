@@ -12,10 +12,9 @@ import { useAppDispatch, useAppSelector } from '../../store'
 
 function MembersContainer() {
     const dispatch = useAppDispatch()
-    const { currentYear, activeTeam } = useAppSelector(
+    const { activeTeam } = useAppSelector(
         (state) => ({
             activeTeam: state.auth.user.activeTeam,
-            currentYear: state.systemConfig.currentYear,
         }),
         shallowEqual
     )
@@ -24,7 +23,6 @@ function MembersContainer() {
         dispatch(
             getTeamMembers({
                 activeTeam,
-                currentYear,
                 pageName: 'Receivable',
             })
         )

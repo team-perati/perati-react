@@ -39,6 +39,7 @@ export const initialTeamState: TeamSlice = {
         contactInfo: '',
         email: '',
         phone: '',
+        savingsAccount: [],
         retainedEarnings: 0,
         ...initialSystemState,
         // members: {},

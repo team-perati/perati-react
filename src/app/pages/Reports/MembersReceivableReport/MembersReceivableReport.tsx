@@ -248,12 +248,11 @@ function MemberReceivableReport() {
         dispatch(
             getTeamMembers({
                 activeTeam,
-                currentYear,
                 pageName: 'Receivable',
             })
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam, currentYear])
+    }, [activeTeam])
     const [cashInHand, setCashInHand] = useState(0)
 
     useEffect(() => {

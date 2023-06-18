@@ -36,7 +36,6 @@ export const getTeamMembers = createAsyncThunk(
     'team/getTeamMembers',
     async (payload: {
         activeTeam: string
-        currentYear: string
         pageName: string
     }) => {
         const teamService = new TeamService(localImpl)
