@@ -11,7 +11,7 @@ import Table from '../../components/Table'
 
 const depositsColumn: ProColumns<Deposit>[] = [
     {
-        title: 'Deposit Date',
+        title: 'Date',
         dataIndex: 'creation',
         defaultSortOrder: 'ascend',
         render: (
@@ -29,7 +29,7 @@ const depositsColumn: ProColumns<Deposit>[] = [
         dataIndex: 'transactionType',
     },
     {
-        title: 'Amount Deposited',
+        title: 'Amount',
         dataIndex: 'amount',
         renderText: (
             text: any
@@ -141,7 +141,7 @@ function SavingsDeposits({ savingsData, handleCancel }: {
                         {savingsData.accountHolder}
                     </Typography.Title>
                     <Typography.Text type={'secondary'}>
-                        Savings Deposit History
+                        Savings Account History
                     </Typography.Text>
                 </>
             }

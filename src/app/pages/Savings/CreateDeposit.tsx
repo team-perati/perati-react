@@ -61,7 +61,7 @@ function CreateDeposit({ handleCancel, row }: {
 
     return (
         <ModalForm<Deposit>
-            title={`Add Deposit to ${row.accountHolder || ''}`}
+            title={`${row.accountHolder || ''}'s savings account`}
             form={form}
             // title={
             //     <>
@@ -146,7 +146,7 @@ function CreateDeposit({ handleCancel, row }: {
                 <Col lg={12} xs={24}>
                     <ProFormDatePicker
                         name={'creation'}
-                        label={'Deposit Date'}
+                        label={'Transaction Date'}
                         fieldProps={{
                             format: "MMMM DD, YYYY",
                             style: {

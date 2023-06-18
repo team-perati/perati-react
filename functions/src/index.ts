@@ -174,6 +174,37 @@ exports.calculateSavingsMetrics = onDocumentCreated("/savings/{documentId}", asy
         });
 });
 
+
+
+exports.calculateSavingsMetricsOnDelete = onDocumentDeleted("/savings/{savingsId}/deposits/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const data = event.data.data()
+
+    let amount = 0
+    const deposit = data.transactionType === "deposit" ? data.amount : 0
+    const withdrawal = data.transactionType === "withdrawal" ? data.amount : 0
+    if (data.transactionType === "withdrawal" || data.transactionType === "fee") {
+        amount = -data.amount
+    } else {
+        amount = data.amount
+    }
+
+
+    const savingsRef = db.collection("savings").doc(event.params.savingsId)
+    await savingsRef.update({
+        totalDeposits: FieldValue.increment(-deposit),
+        currentBalance: FieldValue.increment(-amount),
+        totalWithdrawals: FieldValue.increment(-withdrawal),
+    })
+    return db
+        .collection("team").doc(data.partnerCode)
+        .update({
+            [`bankingPerformance.totalDeposits`]: FieldValue.increment(deposit),
+            [`bankingPerformance.totalWithdrawals`]: FieldValue.increment(withdrawal),
+        });
+});
 exports.calculateSavingsMetricsOnDepositCreated = onDocumentCreated("/savings/{savingsId}/deposits/{documentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')

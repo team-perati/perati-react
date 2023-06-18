@@ -295,7 +295,7 @@ const SavingsContainer = () => {
                                             }}
                                         />
                                     ),
-                                    title: 'Deposit History',
+                                    title: 'Transaction History',
                                     key: 'deposit-history',
                                     onClick: () => handleShowDeposits(row),
                                 },
@@ -347,7 +347,7 @@ const SavingsContainer = () => {
                                     onClick={() => handleDeposits(row)}
                                     key={'edit-borrow-table-actions-xyz'}
                                 >
-                                    Deposit
+                                    Transact
                                 </Typography.Link>,
                                 <Dropdown
                                     key="action-saving"
