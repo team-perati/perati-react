@@ -103,7 +103,7 @@ function CreateSavings() {
             value: string
         }[] = []
         members.forEach((member) => {
-            // if (teamData.savingsAccount && teamData.savingsAccount.includes(member.id)) return
+            if (teamData.savingsAccount && teamData.savingsAccount.includes(member.id)) return
             newMembers.push({
                 label: member.displayName as string,
                 value: member.id,
