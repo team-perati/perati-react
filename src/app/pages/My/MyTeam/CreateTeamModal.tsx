@@ -68,6 +68,12 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             phone: '',
             retainedEarnings: 0,
             savingsAccount: [],
+            coreValues: [],
+            socialGoals: [],
+            mission: '',
+            vision: '',
+            registrationNumber: '',
+            registrationDate: '',
             ...teamInitialState,
         }
         const resp = await createTeam(teamPayload)

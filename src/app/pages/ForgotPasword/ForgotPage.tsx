@@ -149,8 +149,6 @@ const ForgotPage = () => {
                         style={{
                             padding: '16px 0 16px 16px',
                             fontSize: 18,
-                            fontFamily:
-                                'Roboto-Regular, Helvetica, Arial, sans-serif',
                         }}
                         type="email"
                         value={email}
@@ -193,11 +191,11 @@ const ForgotPage = () => {
                                 style={
                                     status !== 'error'
                                         ? {
-                                              fontWeight: 'bold',
-                                              color: 'white',
-                                              backgroundColor: styles.primary,
-                                              borderRadius: 6,
-                                          }
+                                            fontWeight: 'bold',
+                                            color: 'white',
+                                            backgroundColor: styles.primary,
+                                            borderRadius: 6,
+                                        }
                                         : {}
                                 }
                                 disabled={status === 'error'}

@@ -94,6 +94,35 @@ exports.calculateLoanMetricOnDelete = onDocumentDeleted("/loans/{documentId}", a
         });
 });
 
+
+
+exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{documentId}/payments/{paymentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const data = event.data.data()
+    const amount = -data.amountPaid
+    const principal = -data.principal
+    const interest = -data.interest
+    // const amount = newData.amount - prevData.amount
+    await db
+        .collection("team").doc(data.partnerCode)
+        .update({
+            [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
+            [`financialPerformance.overallIncome`]: FieldValue.increment(interest),
+            [`financialPerformance.overallPrincipal`]: FieldValue.increment(principal),
+            [`financialPerformance.remainingBalance`]: FieldValue.increment(-principal),
+            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-interest),
+        })
+    return db
+        .collection("loans").doc(data.loanId)
+        .update({
+            remainingBalance: FieldValue.increment(-principal),
+            totalInterestPaid: FieldValue.increment(interest),
+            totalPrincipalPaid: FieldValue.increment(principal),
+            numberOfPaymentsMade: FieldValue.increment(-1),
+        });
+});
 exports.calculateLoanMetricOnUpdate = onDocumentUpdated("/loans/{documentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
     const afterData = event.data.after.data()
@@ -318,33 +347,4 @@ exports.calculateLoanPaymentOnUpdate = onDocumentUpdated("/loans/{documentId}/pa
                 totalPrincipalPaid: FieldValue.increment(principal),
             });
     }
-});
-
-
-exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{documentId}/payments/{paymentId}", async (event: any) => {
-    // Grab the current value of what was written to Firestore.
-    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
-    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-    const data = event.data.data()
-    const amount = -data.amountPaid
-    const principal = -data.principal
-    const interest = -data.interest
-    // const amount = newData.amount - prevData.amount
-    await db
-        .collection("team").doc(data.partnerCode)
-        .update({
-            [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(amount),
-            [`financialPerformance.overallIncome`]: FieldValue.increment(interest),
-            [`financialPerformance.overallPrincipal`]: FieldValue.increment(principal),
-            [`financialPerformance.remainingBalance`]: FieldValue.increment(-principal),
-            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-interest),
-        })
-    return db
-        .collection("loans").doc(data.loanId)
-        .update({
-            remainingBalance: FieldValue.increment(-principal),
-            totalInterestPaid: FieldValue.increment(interest),
-            totalPrincipalPaid: FieldValue.increment(principal),
-            numberOfPaymentsMade: FieldValue.increment(-1),
-        });
 });

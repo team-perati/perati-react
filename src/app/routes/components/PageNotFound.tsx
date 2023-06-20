@@ -8,10 +8,11 @@ import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import { logout } from '../../redux/auth/auth.slice'
 const PageNotFound = () => {
     const navigate = useNavigate()
-    const { isLoggedIn, activeTeam } = useAppSelector(
+    const { isLoggedIn, activeTeam, styles } = useAppSelector(
         (state) => ({
             activeTeam: state.auth.user.activeTeam,
             isLoggedIn: state.auth.isLoggedIn,
+            styles: state.styles
         }),
         shallowEqual
     )
@@ -103,7 +104,7 @@ const PageNotFound = () => {
                             </p>
                             <Button
                                 style={{
-                                    backgroundColor: '#1379aa',
+                                    backgroundColor: styles.primary,
                                     color: 'white',
                                     width: 100,
                                 }}
