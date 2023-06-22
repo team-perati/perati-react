@@ -25,6 +25,7 @@ export interface Team extends TeamSettings {
     socialGoals: string[]
     registrationNumber: string
     registrationDate: string
+    loanInterestType: "straight-line" | "reducing-balance" | "flat" | "compound" | "variable"
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole
@@ -64,3 +65,32 @@ export const teamMemberInitialState = restOfMemberState
 
 const { notice, ...restOfTeamState } = initialSystemState
 export const teamInitialState = restOfTeamState
+
+export const interestCalculations = [
+    {
+      value: "straight-line",
+      label: "Straight-Line",
+      description: "Equal installment payments throughout the loan term"
+    },
+    {
+      value: "reducing-balance",
+      label: "Reducing Balance",
+      description: "Interest calculated on the outstanding loan balance"
+    },
+    {
+      value: "flat",
+      label: "Flat",
+      description: "Fixed interest amount added to each installment"
+    },
+    {
+      value: "compound",
+      label: "Compound",
+      description: "Interest calculated on the initial loan balance with compounding"
+    },
+    {
+      value: "variable",
+      label: "Variable",
+      description: "Interest rate varies over the loan term"
+    }
+  ];
+

@@ -1,6 +1,6 @@
 import { Actions } from './default/actions'
 
-export type Frequency = 'monthly' | 'quarterly' | 'semiannually' | 'yearly'
+export type Frequency = 'monthly' | 'yearly'
 export type DividendFrequency = 'monthly' | 'annually' | 'quarterly'
 export type DeductionFrequency = 'equal' | 'percentage' | 'reversePercentage'
 // | 'biweekly'

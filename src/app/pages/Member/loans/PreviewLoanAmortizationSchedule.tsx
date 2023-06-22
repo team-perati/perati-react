@@ -7,10 +7,10 @@ import { amortizationTableColumn, amortizationTableColumnYearly } from './utils'
 import { Col, Divider, Grid, Row, Statistic, Typography } from 'antd'
 import { capitalize } from '../../utils'
 import {
-    calculateLoanInterest,
-    calculateMonthlyPayment,
-    calculateTotalPayments,
-    generatePaymentMockSchedule,
+    // calculateLoanInterest,
+    // calculateMonthlyPayment,
+    // calculateTotalPayments,
+    // generatePaymentMockSchedule,
 } from './loanHelper'
 import { Loan, LoanProps } from '../../../../domain/entities/Loan'
 import Table from '../../../components/Table'
@@ -20,6 +20,7 @@ import { AmortizationSchedule } from './ApplyLoan'
 import { updateMemberState } from '../../../redux/members/members.slice'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
+import { calculateAmortizationScheduleV2 } from './amoritzationUtils'
 
 interface PreviewLoanAmortizationScheduleProps {
     handleClose: () => void
@@ -51,10 +52,12 @@ function PreviewLoanAmortizationSchedule({
     // const [numberOfPayments, setNumberOfPayments] = useState(0)
 
     const {
-        previewAmortization
+        previewAmortization,
+        loanInterestType
     } = useAppSelector(
         (state) => ({
             previewAmortization: state.members.previewAmortization,
+            loanInterestType: state.team.selectedTeamData.loanInterestType,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
         shallowEqual
@@ -71,60 +74,49 @@ function PreviewLoanAmortizationSchedule({
     })
     const calculateAmortization = (loan: Loan) => {
         if (!loan) return
-        const { termYears, termMonths, amount, interest, payback, compound, creation } =
-            loan
+        // const { termYears, termMonths, amount, interest, payback, compound, creation } =
+        //     loan
         // const arrayOfArrays = []
         // const interestRate = interest / 100
-        const numberOfPayments: number = calculateTotalPayments({
-            termYears,
-            termMonths,
-            payback,
-            compound,
-        })
-        // const monthlyInterestRate = interestRate
-        const monthlyPayment = calculateMonthlyPayment(amount, interest, {
-            termYears,
-            termMonths,
-            payback,
-            compound,
-        })
+        // const numberOfPayments: number = calculateTotalPayments({
+        //     termYears,
+        //     termMonths,
+        //     payback,
+        //     compound,
+        // })
+        // const numberOfPayments = termMonths
+        // // const monthlyInterestRate = interestRate
+        // const monthlyPayment = calculateMonthlyPayment(amount, interest, {
+        //     termYears,
+        //     termMonths,
+        //     payback,
+        //     compound,
+        // })
 
-        // let loanAmount = amount
-        const totalInterestPayment = calculateLoanInterest(amount, interest, {
-            termYears,
-            termMonths,
-            payback,
-            compound,
-        })
+        // // let loanAmount = amount
+        // const totalInterestPayment = calculateLoanInterest(amount, interest, {
+        //     termYears,
+        //     termMonths,
+        //     payback,
+        //     compound,
+        // })
 
-        const totalPayment = parseFloat((monthlyPayment * numberOfPayments).toFixed(2))
-        const totalMonthlyPayment = parseFloat(monthlyPayment.toFixed(2))
+        // const totalPayment = parseFloat((monthlyPayment * numberOfPayments).toFixed(2))
+        // const totalMonthlyPayment = parseFloat(monthlyPayment.toFixed(2))
 
-        const totalInterest = (parseFloat(totalInterestPayment.toFixed(2)))
+        // const totalInterest = (parseFloat(totalInterestPayment.toFixed(2)))
 
-        const schedules = generatePaymentMockSchedule(
-            amount,
-            interest,
-            numberOfPayments,
-            monthlyPayment,
-            {
-                termYears,
-                termMonths,
-                payback,
-                compound,
-            },
-            creation
-        )
+        const { schedules, totalInterest, totalPayment, monthlyPayment: totalMonthlyPayment, } = calculateAmortizationScheduleV2(loan, loanInterestType)
 
         setPaymentSchedule({
             totalPayment,
             totalMonthlyPayment,
-            numberOfPayments,
+            numberOfPayments: loan.termMonths,
             totalInterest,
-            totalPrincipal: amount,
-            payback,
+            totalPrincipal: loan.amount,
+            payback: loan.payback,
             schedules,
-            creation
+            creation: loan.creation
         })
     }
 
@@ -133,7 +125,7 @@ function PreviewLoanAmortizationSchedule({
         calculateAmortization(data as Loan)
         // setTableData(arrayOfArrays)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data])
+    }, [data, loanInterestType])
 
     const dispatch = useAppDispatch()
     useEffect(() => {
@@ -345,7 +337,7 @@ function PreviewLoanAmortizationSchedule({
                     <Row align={'top'} justify='space-between'>
                         <Col span={12}>
                             <Typography.Paragraph>
-                                Number of payments:
+                                Terms:
                             </Typography.Paragraph>
                         </Col>
                         <Col span={12}>
@@ -362,7 +354,7 @@ function PreviewLoanAmortizationSchedule({
                     <Row align={'middle'} justify='space-between'>
                         <Col span={12}>
                             <Typography.Paragraph>
-                                First payment due:
+                                Date granted:
                             </Typography.Paragraph>
                         </Col>
                         <Col span={12}>
@@ -379,7 +371,7 @@ function PreviewLoanAmortizationSchedule({
                     <Row align={'middle'} justify='space-between'>
                         <Col span={12}>
                             <Typography.Paragraph>
-                                Estimated last due:
+                                Maturity:
                             </Typography.Paragraph>
                         </Col>
                         <Col span={12}>

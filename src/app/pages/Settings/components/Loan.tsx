@@ -1,17 +1,24 @@
-import { Row, Col, Input, Button, Divider, Switch, message, InputNumber } from "antd";
+import { Row, Col, Input, Button, Divider, Switch, message, InputNumber, Select } from "antd";
 import { SettingsTitle, SettingsDescription, FooterDescription, SettingsFooterDescription } from "./template";
 import { useAppDispatch, useAppSelector } from "../../../store";
 import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
 import { updateSystemConfig } from "../../../redux/system.slice";
 import { updateTeam } from "../../../redux/team/team.action";
+import { interestCalculations, Team } from "../../../../domain/entities/Team";
 
 const Loan = () => {
     const [value, setValue] = useState(0)
-    const [values, setValues] = useState({
+    const [values, setValues] = useState<{
+        loanInterestRate: number;
+        minimumLoanAmount: number;
+        maximumLoanAmount: number;
+        loanInterestType: Team['loanInterestType']
+    }>({
         loanInterestRate: 0,
         minimumLoanAmount: 0,
         maximumLoanAmount: 0,
+        loanInterestType: 'straight-line'
     })
     const [loading, setLoading] = useState(false)
     const dispatch = useAppDispatch()
@@ -24,9 +31,11 @@ const Loan = () => {
         styles,
         uniformLoanInterest,
         currentTeamPermission,
+        loanInterestType
     } = useAppSelector(
         (state) => ({
             loanInterestRate: state.team.selectedTeamData.loanInterestRate,
+            loanInterestType: state.team.selectedTeamData.loanInterestType,
             minimumLoanAmount: state.team.selectedTeamData.minimumLoanAmount,
             maximumLoanAmount: state.team.selectedTeamData.maximumLoanAmount,
             uniformLoanInterest:
@@ -117,11 +126,10 @@ const Loan = () => {
         setValues({
             minimumLoanAmount,
             maximumLoanAmount,
-            loanInterestRate
+            loanInterestRate,
+            loanInterestType
         })
-    }, [
-        minimumLoanAmount,
-        maximumLoanAmount, loanInterestRate])
+    }, [minimumLoanAmount, maximumLoanAmount, loanInterestRate, loanInterestType])
 
     return (
         <>
@@ -186,6 +194,53 @@ const Loan = () => {
                                 <Button
                                     loading={loading}
                                     onClick={handleSaveLoanInterest}
+                                    style={{
+                                        backgroundColor: styles.primary,
+                                        color: 'white',
+                                    }}
+                                >
+                                    Save
+                                </Button>
+                            )}
+                        </Col>
+                    </Row>
+                </div>
+            </div>
+            <br />
+
+            <div className={'settings-card'}>
+                <div className={'settings-card-content'}>
+                    <Row>
+                        <Col span={24}>
+                            <SettingsTitle>Loan Interest Formula</SettingsTitle>
+                            <SettingsDescription>
+                                Formula to be used when generating the amortization schedule of a loan.
+                            </SettingsDescription>
+
+                            <Select
+                                options={interestCalculations}
+                                size='large'
+                                style={{ width: "50%" }}
+                                value={values.loanInterestType}
+                                onSelect={(val: any) => handleValuesChange('loanInterestType', val)}
+                            />
+                        </Col>
+                    </Row>
+                </div>
+                <div className={'settings-card-footer'}>
+
+                    <Row justify={'space-between'} wrap={false}>
+                        <Col>
+
+                        </Col>
+                        <Col>
+                            {currentTeamPermission.role === 'viewer' ||
+                                currentTeamPermission.status !== 'accepted' ? (
+                                <Button disabled>Save</Button>
+                            ) : (
+                                <Button
+                                    loading={loading}
+                                    onClick={handleSave}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',

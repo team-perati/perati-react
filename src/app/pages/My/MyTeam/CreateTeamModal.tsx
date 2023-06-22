@@ -74,6 +74,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             vision: '',
             registrationNumber: '',
             registrationDate: '',
+            loanInterestType: "straight-line",
             ...teamInitialState,
         }
         const resp = await createTeam(teamPayload)

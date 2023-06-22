@@ -94,7 +94,7 @@ export const amortizationTableColumn: ProColumns<any>[] = [
     },
 
     {
-        title: 'Loan Due',
+        title: 'Monthly Due',
         dataIndex: 'loanDue',
         renderText: (
             text: any

@@ -160,12 +160,12 @@ export const calculateTotalPayments = (loanTerms: {
         case 'monthly':
             numberOfRepayments = termMonths;
             break;
-        case 'quarterly':
-            numberOfRepayments = Math.ceil(termMonths / 3);
-            break;
-        case 'semiannually':
-            numberOfRepayments = Math.ceil(termMonths / 6);
-            break;
+        // case 'quarterly':
+        //     numberOfRepayments = Math.ceil(termMonths / 3);
+        //     break;
+        // case 'semiannually':
+        //     numberOfRepayments = Math.ceil(termMonths / 6);
+        //     break;
         case 'yearly':
             numberOfRepayments = Math.ceil(termMonths / 12);
             break;
@@ -273,7 +273,7 @@ export const generatePaymentMockSchedule = (
     const arrayOfArrays: any = []
     const { payback, termYears, termMonths } = loanTerms
     if (payback !== 'yearly') {
-        for (let m = 1; m <= numberOfPayments; m++) {
+        for (let m = 1; m <= termMonths; m++) {
             startDate = startDate.add(1, 'M')
             const beginningLoanBalance = loanAmount
             let interestPayment =
