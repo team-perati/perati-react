@@ -77,13 +77,13 @@ export const Banner30DataSource = {
         texty: true,
       },
       {
-        name: 'name',
+        name: 'address',
         className: 'banner3-name',
         children: '探索极致用户体验与最佳工程实践探索',
       },
-      { name: 'button', className: 'banner3-button', children: '立即报名' },
+      { name: 'button', className: 'banner3-button', children: 'Register' },
       {
-        name: 'time',
+        name: 'registrationDate',
         className: 'banner3-time',
         children: '2018.01.06 / 中国·杭州',
       },

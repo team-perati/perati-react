@@ -356,7 +356,6 @@ const LoanTable = ({
                         title: '',
                         valueType: 'option',
                         hideInTable: isViewer,
-                        width: 100,
                         render: (_, row, _index) => {
                             let toReturn
                             if (row.remainingBalance === 0) {

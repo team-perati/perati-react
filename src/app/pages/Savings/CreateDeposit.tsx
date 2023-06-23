@@ -54,7 +54,7 @@ function CreateDeposit({ handleCancel, row }: {
         const paymentRef = collection(db, SAVINGS_REPOSITORY, row.id as string, 'deposits')
         const resp = await addDoc(paymentRef, payload)
         if (resp) {
-            message.success("Successfully added deposit")
+            message.success("Success")
         }
         setLoading(false)
     }

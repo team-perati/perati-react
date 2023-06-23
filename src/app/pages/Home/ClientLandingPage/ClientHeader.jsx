@@ -83,12 +83,14 @@ const ClientHeader = ({ isFirstScreen, isMoblie }) => {
         <Row justify="space-between" style={{ width: '100%' }}>
           <Col>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate("/")}>
-              <img
-                src={logoUrl ? logoUrl : '/logo192.png'}
-                width={'auto'}
-                height={60}
-                alt={'Company logo'}
-              />
+              {logoUrl && (
+                <img
+                  src={logoUrl}
+                  width={'auto'}
+                  height={60}
+                  alt={'Company logo'}
+                />
+              )}
             </div>
           </Col>
           <Col style={{ display: 'flex', alignItems: 'center' }}>

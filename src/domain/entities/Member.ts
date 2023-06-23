@@ -51,4 +51,6 @@ export interface Member extends Actions {
             Annual: number
         }
     }
+    memberShares: number
+    memberPreferredShares: number
 }

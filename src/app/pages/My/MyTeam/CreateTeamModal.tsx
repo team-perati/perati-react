@@ -74,7 +74,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             mission: '',
             vision: '',
             registrationNumber: '',
-            registrationDate: '',
+            registrationDate: 0,
             loanInterestType: "straight-line",
             ...teamInitialState,
         }

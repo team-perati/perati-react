@@ -2,7 +2,7 @@ import { ProCard } from '@ant-design/pro-components'
 import { useEffect, useState } from 'react'
 import { Loan } from '../../../../domain/entities/Loan'
 import { getAllMemberLoans } from '../../../redux/loans/loans.slice'
-import { Col, Grid, Row, Statistic, Tooltip, Typography } from 'antd'
+import { Col, Grid, Row, Statistic, Typography } from 'antd'
 import LoanTable from './components/LoanTable'
 import ViewLoanPayments from '../../Member/loans/ViewLoanPayments'
 import { useAppDispatch, useAppSelector } from '../../../store'
@@ -162,115 +162,105 @@ function LoansReport() {
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
+
                 <Col xs={12} md={6}>
+
                     <ProCard
-                        bordered
-                        style={{
-                            backgroundColor: 'transparent',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title={<Typography.Title level={5}>Total Loan</Typography.Title>}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                            value={currentData.overallLoan}
-                            prefix="₱"
-                            precision={2}
-                        />
-                    </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
+                        hoverable
                         bordered
                         style={{
                             cursor: 'default',
                             borderRadius: 0,
                             height: '100%',
-                            backgroundColor: 'transparent',
                         }}
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Outstanding Balances</Typography.Title>}
-                            valueStyle={{
-                            }}
-                            value={currentData.totalRemainingBalance.toFixed(2)}
+                            title={<Typography.Title level={5}>Total Revenue</Typography.Title>}
+                            value={currentData.totalUnpaidInterest + currentData.totalIncome + currentData.overallLoan}
                             prefix="₱"
                             precision={2}
-                        />
-                    </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
-                        bordered
-                        style={{
-                            backgroundColor: 'transparent',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title={<Typography.Title level={5}>Principal Paid</Typography.Title>}
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
-                            value={currentData.totalPrincipalPaid}
-                            prefix="₱"
-                            precision={2}
                         />
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
-
                     <ProCard
+                        hoverable
                         bordered
                         style={{
+                            cursor: 'default',
                             borderRadius: 0,
                             height: '100%',
-
-                            backgroundColor: 'transparent',
                         }}
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
                     >
-                        <Tooltip
-                            overlay={
-                                <div style={{ minWidth: 240 }}>
-
-                                    <Row justify='space-between'>
-                                        <Col>Unpaid Loan Interest: </Col>
-                                        <Col>₱{currentData.totalUnpaidInterest.toFixed(2)}</Col>
-                                    </Row>
-
-                                </div>
-                            }
-                        >
-
-                            <Statistic
-                                title={<Typography.Title level={5}>Interest Income</Typography.Title>}
-                                valueStyle={{
-                                    fontSize: xs ? 16 : undefined,
-                                }}
-                                value={currentData.totalIncome}
-                                prefix="₱"
-                                precision={2}
-                            />
-                        </Tooltip>
+                        <Statistic
+                            title={<Typography.Title level={5}>Net Income</Typography.Title>}
+                            value={currentData.totalIncome - currentData.totalExpenses}
+                            prefix="+₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                                color: '#3f8600',
+                            }}
+                        />
                     </ProCard>
                 </Col>
-
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Unpaid Interest</Typography.Title>}
+                            value={currentData.totalUnpaidInterest}
+                            prefix="₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={<Typography.Title level={5}>Loans Disbursed</Typography.Title>}
+                            value={currentData.overallLoan}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
 
             </Row>
 

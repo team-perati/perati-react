@@ -5,6 +5,7 @@ import {
     ProForm,
     ProFormDatePicker,
     ProFormDigit,
+    ProFormSelect,
 } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
@@ -12,7 +13,7 @@ import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
 import { updateDoc, doc } from 'firebase/firestore'
 import { SHARES_REPOSITORY } from '../../../../data/repositories/constants'
-import { db, auth } from '../../../boot'
+import { db, } from '../../../boot'
 
 interface UpdateShareProp extends Share {
     memberName: string
@@ -44,21 +45,18 @@ function UpdateShare({
     const handleSubmit = async (dt: any) => {
         setLoading(true)
         const payload: any = {
-            ...data,
+            ...dt,
             amount: dt.amount,
             creation: moment(dt.creation).unix(),
             modified: moment().unix(),
             modifiedBy: user.email,
         }
 
+        // eslint-disable-next-line no-console
+        console.log(payload, dt);
 
-        await updateDoc(doc(db, SHARES_REPOSITORY, payload.id), {
-            amount: payload.amount,
-            modified: moment().unix(),
-            modifiedBy: auth.currentUser?.uid,
-            creation: payload.creation
-        })
-        message.success(`Contribution successfully updated`)
+        await updateDoc(doc(db, SHARES_REPOSITORY, data.id), payload)
+        message.success(`Success`)
         onSuccess && onSuccess()
         setLoading(false)
         handleCancel()
@@ -102,6 +100,7 @@ function UpdateShare({
             initialValues={{
                 creation: moment.unix(data.creation),
                 amount: data.amount,
+                type: data.type
             }}
             submitter={{
                 submitButtonProps: {
@@ -143,6 +142,28 @@ function UpdateShare({
                     ]}
                 />
             </ProForm.Group>
+
+            <ProFormSelect
+                disabled
+                rules={[
+                    {
+                        required: true,
+                        message: 'This field is required',
+                    },
+                ]}
+                options={[
+                    {
+                        value: "common",
+                        label: "Common Share"
+                    },
+                    {
+                        value: "preferred",
+                        label: "Preferred Share"
+                    },
+                ]}
+                name="type"
+                label={"Type"}
+            />
         </ModalForm>
     )
 }

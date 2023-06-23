@@ -1,17 +1,17 @@
 import { DeleteOutlined, HistoryOutlined, IssuesCloseOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { ProColumns } from "@ant-design/pro-components";
-import { Row, Col, Button, Input, Dropdown, Menu, Modal, Statistic, Typography } from "antd";
+import { ProCard, ProColumns } from "@ant-design/pro-components";
+import { Row, Col, Button, Input, Dropdown, Menu, Modal, Statistic, Typography, Grid } from "antd";
 import moment from "moment";
 import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
 import { Saving } from "../../../domain/entities/Saving";
-import { deleteSaving, getTeamSavings, updateSavingsState } from "../../redux/savings/savings.slice";
+import { deleteSaving, updateSavingsState } from "../../redux/savings/savings.slice";
 import { useAppDispatch, useAppSelector } from "../../store";
 import Table from '../../components/Table'
 import CreateSavings from "./CreateSavings";
 import CreateDeposit from "./CreateDeposit";
 import SavingsDeposits from "./SavingsDeposits";
-import { updateDoc, doc } from "firebase/firestore";
+import { updateDoc, doc, onSnapshot, query, where, collection } from "firebase/firestore";
 import { SAVINGS_REPOSITORY } from "../../../data/repositories/constants";
 import { db } from "../../boot";
 
@@ -65,6 +65,7 @@ const SavingsContainer = () => {
         styles,
         currentTeamPermission,
         activeTeam,
+        systemData
         // members
     } = useAppSelector(
         (state) => ({
@@ -184,7 +185,28 @@ const SavingsContainer = () => {
 
     useEffect(() => {
         if (!activeTeam) return
-        dispatch(getTeamSavings(activeTeam))
+        // dispatch(getTeamSavings(activeTeam))
+        const ref = collection(db, "savings")
+        const q = query(
+            ref,
+            where('partnerCode', '==', activeTeam),
+            where('isRemoved', '==', false)
+        )
+        const unsub = onSnapshot(q, (doc) => {
+            // eslint-disable-next-line no-console
+            console.log("Current data: ", doc.size);
+            const data = doc.docs.map((docSnap) => ({
+                ...docSnap.data(),
+                id: docSnap.id
+            }))
+
+            dispatch(updateSavingsState({
+                name: 'savings',
+                value: data
+            }))
+        });
+
+        return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
@@ -211,9 +233,10 @@ const SavingsContainer = () => {
             timeout && clearTimeout(timeout)
         }
     }, [savings, toSearch])
+    const { xs } = Grid.useBreakpoint()
 
     return (
-        <div>
+        <div className="page-layout">
             <CreateSavings />
             {showAddDeposit.show && (
                 <CreateDeposit row={showAddDeposit.data as Saving} handleCancel={handleCancelAddDeposits} />
@@ -226,6 +249,105 @@ const SavingsContainer = () => {
                     padding: '16px 0',
                 }}
             >
+                <Row
+                    className="divider-section"
+                // justify={xs ? 'start' : 'space-evenly'}
+                >
+                    <Col xs={12} md={6}>
+                        <ProCard
+                            bordered
+                            style={{
+                                borderRadius: 0,
+                                height: '100%',
+
+                                backgroundColor: 'transparent',
+                            }}
+                            bodyStyle={{
+                                padding: xs ? 12 : undefined,
+                            }}
+                        >
+                            <Statistic
+                                title="Cash in Bank"
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                value={(systemData.bankingPerformance?.totalDeposits || 0) - (systemData.bankingPerformance?.totalWithdrawals || 0)}
+                                prefix="₱"
+                                precision={2}
+                            />
+                        </ProCard>
+                    </Col>
+                    <Col xs={12} md={6}>
+                        <ProCard
+                            bordered
+                            style={{
+                                borderRadius: 0,
+                                height: '100%',
+
+                                backgroundColor: 'transparent',
+                            }}
+                            bodyStyle={{
+                                padding: xs ? 12 : undefined,
+                            }}
+                        >
+                            <Statistic
+                                title="Total Deposits"
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                value={(systemData.bankingPerformance?.totalDeposits || 0).toFixed(2)}
+                                prefix="₱"
+                                precision={2}
+                            />
+                        </ProCard>
+                    </Col>
+                    <Col xs={12} md={6}>
+                        <ProCard
+                            bordered
+                            style={{
+                                backgroundColor: 'transparent',
+                                borderRadius: 0,
+                                height: '100%',
+                            }}
+                            bodyStyle={{
+                                padding: xs ? 12 : undefined,
+                            }}
+                        >
+                            <Statistic
+                                title="Total Withdrawals"
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                }}
+                                value={(systemData.bankingPerformance?.totalWithdrawals || 0).toFixed(2)}
+                                prefix="₱"
+                                precision={2}
+                            />
+                        </ProCard>
+                    </Col>
+                    <Col xs={12} md={6}>
+                        <ProCard
+                            bordered
+                            style={{
+                                backgroundColor: 'transparent',
+                                borderRadius: 0,
+                                height: '100%',
+                            }}
+                            bodyStyle={{
+                                padding: xs ? 12 : undefined,
+                            }}
+                        >
+                            <Statistic
+                                title="Total opened accounts"
+                                valueStyle={{
+                                    fontSize: xs ? 16 : undefined,
+                                    textAlign: 'center'
+                                }}
+                                value={(systemData.bankingPerformance?.totalAccounts || 0)}
+                            />
+                        </ProCard>
+                    </Col>
+                </Row>
+                <br />
                 <Row
                     align={'middle'}
                     gutter={[

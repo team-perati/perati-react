@@ -3,16 +3,17 @@ import { enquireScreen } from 'enquire-js';
 
 import Nav2 from './Nav2';
 import Banner3 from './Banner3';
-import Content10 from './Content10';
 import Footer2 from './Footer2';
 
 import {
   Nav20DataSource,
   Banner30DataSource,
-  Content100DataSource,
   Footer20DataSource,
 } from './data.source';
 import './less/antMotionStyle.less';
+import { useAppSelector } from '../../../store';
+import { shallowEqual } from 'react-redux';
+import Page3 from './Page3';
 
 const { location = {} } = typeof window !== 'undefined' ? window : {};
 
@@ -20,6 +21,15 @@ const ClientLandingPage = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [show, setShow] = useState(!location.port);
 
+  const {
+    selectedTeamData
+  } = useAppSelector(
+    (state) => ({
+      selectedTeamData: state.team.selectedTeamData,
+
+    }),
+    shallowEqual
+  )
   useEffect(() => {
     let unmounted = false;
     enquireScreen((b) => {
@@ -51,13 +61,9 @@ const ClientLandingPage = () => {
       key="Banner3_0"
       dataSource={Banner30DataSource}
       isMobile={isMobile}
+      company={selectedTeamData}
     />,
-    <Content10
-      id="Content10_0"
-      key="Content10_0"
-      dataSource={Content100DataSource}
-      isMobile={isMobile}
-    />,
+    <Page3 key={"page_3"} />,
     <Footer2
       id="Footer2_0"
       key="Footer2_0"

@@ -97,6 +97,7 @@ export interface SystemSettings {
         overallPrincipal: number
         totalExpense: number
         memberShares: number
+        memberPreferredShares: number
     }
     bankingPerformance: {
         totalAccounts: number

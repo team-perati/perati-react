@@ -116,7 +116,7 @@ function UpdateExpense({
                     overallExpenses: expensesSummary,
                 })
             )
-            message.success('Successfully updated expense.')
+            message.success('Success.')
             onSuccess && onSuccess()
             onCancel()
         }

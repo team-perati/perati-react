@@ -60,17 +60,17 @@ export const protectedRoutes: Array<MenuDataItem> = [
     },
 
     {
-        name: 'Financial Statement',
+        name: 'Member Ledger',
         key: 'receivable',
         path: '/receivable',
         icon: <TransactionOutlined style={iconStyle} />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <TeamOutlined style={iconStyle} />,
-        key: 'members',
-        path: '/members',
-    },
+    // {
+    //     name: 'Reports and Analytics',
+    //     icon: <TeamOutlined style={iconStyle} />,
+    //     key: 'members',
+    //     path: '/members',
+    // },
     {
         name: 'Expenses',
         icon: <DollarOutlined style={iconStyle} />,

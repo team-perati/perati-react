@@ -7,6 +7,7 @@ export interface Share extends Actions {
     id: string
     memberUid: string
     displayName?: string
+    type: 'common' | 'preferred'
 }
 
 export interface CalculateShare {

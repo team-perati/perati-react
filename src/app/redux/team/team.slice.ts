@@ -44,7 +44,7 @@ export const initialTeamState: TeamSlice = {
         coreValues: [],
         socialGoals: [],
         registrationNumber: '',
-        registrationDate: '',
+        registrationDate: 0,
         logoUrl: '',
         mission: '',
         vision: '',

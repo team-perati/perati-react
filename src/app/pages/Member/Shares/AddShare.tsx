@@ -59,11 +59,12 @@ function AddShare() {
             isRemoved: false,
             memberUid: member?.memberId as string,
             displayName: member?.displayName,
+            type: data.type
         }
         const paymentRef = collection(db, 'shares')
         const resp = await addDoc(paymentRef, payload)
         if (resp) {
-            message.success(`Share of successfully added`)
+            message.success(`Success`)
         }
         // await dispatch(addShare(payload))
         setLoading(false)
@@ -233,6 +234,26 @@ function AddShare() {
                     ]}
                 />
             </ProForm.Group>
+            <ProFormSelect
+                rules={[
+                    {
+                        required: true,
+                        message: 'This field is required',
+                    },
+                ]}
+                options={[
+                    {
+                        value: "common",
+                        label: "Common Share"
+                    },
+                    {
+                        value: "preferred",
+                        label: "Preferred Share"
+                    },
+                ]}
+                name="type"
+                label={"Type"}
+            />
         </ModalForm>
     )
 }

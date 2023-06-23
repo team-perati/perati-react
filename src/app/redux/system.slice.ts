@@ -96,7 +96,8 @@ export const initialSystemState: SystemSettings = {
         overallIncome: 0,
         overallPrincipal: 0,
         totalExpense: 0,
-        memberShares: 0
+        memberShares: 0,
+        memberPreferredShares: 0
     },
     bankingPerformance: {
         totalAccounts: 0,

@@ -151,12 +151,16 @@ exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const amount = data.amount
-
-
+    const typeOfShare = data.type === 'common' ? 'memberShares' : 'memberPreferredShares'
+    if (data.memberId) {
+        await db.collection("team").doc(data.partnerCode).collection('members').doc(data.memberId).update({
+            [typeOfShare]: FieldValue.increment(amount),
+        })
+    }
     return db
         .collection("team").doc(data.partnerCode)
         .update({
-            [`financialPerformance.memberShares`]: FieldValue.increment(amount),
+            [`financialPerformance.${typeOfShare}`]: FieldValue.increment(amount),
         });
 });
 
@@ -166,12 +170,19 @@ exports.calculateShareMetricOnUpdate = onDocumentUpdated("/shares/{documentId}",
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const newAmount = event.data.after.data().amount
     const prevAmount = event.data.before.data().amount
+    const beforeData = event.data.before.data()
 
+    const beforeTypeOfShare = event.data.before.data().type === 'common' ? 'memberShares' : 'memberPreferredShares'
+    if (beforeData.memberId) {
+        await db.collection("team").doc(beforeData.partnerCode).collection('members').doc(beforeData.memberId).update({
+            [beforeTypeOfShare]: FieldValue.increment(newAmount - prevAmount),
+        })
+    }
     if (newAmount !== prevAmount) {
         return db
             .collection("team").doc(event.data.after.data().partnerCode)
             .update({
-                [`financialPerformance.memberShares`]: FieldValue.increment(newAmount - prevAmount),
+                [`financialPerformance.${beforeTypeOfShare}`]: FieldValue.increment(newAmount - prevAmount),
             });
     }
 });
@@ -182,11 +193,17 @@ exports.calculateShareMetricOnDelete = onDocumentDeleted("/shares/{documentId}",
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const data = event.data.data()
+    const typeOfShare = data.type === 'common' ? 'memberShares' : 'memberPreferredShares'
 
+    if (data.memberId) {
+        await db.collection("team").doc(data.partnerCode).collection('members').doc(data.memberId).update({
+            [typeOfShare]: FieldValue.increment(-data.amount),
+        })
+    }
     return db
         .collection("team").doc(data.partnerCode)
         .update({
-            [`financialPerformance.memberShares`]: FieldValue.increment(-data.amount),
+            [`financialPerformance.${typeOfShare}`]: FieldValue.increment(-data.amount),
         });
 });
 

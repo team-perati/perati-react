@@ -68,9 +68,6 @@ export class TeamFirebaseImplementation implements TeamRepository {
         //     .set('year', parseInt(payload.currentYear))
         //     .startOf('year')
 
-        if (payload.pageName === 'Receivable') {
-            q = query(ref, where('totalShare', '>', 0))
-        }
         const snap = await getDocs(q)
         const data: any = snap.docs.map(async (docSnap) => {
             const memberData = docSnap.data()
@@ -79,9 +76,9 @@ export class TeamFirebaseImplementation implements TeamRepository {
                 ...memberData,
                 id: docSnap.id,
             }
-            if (memberData.memberId) {
+            if (memberData.memberUid) {
                 const userSnap = await getDoc(
-                    doc(db, 'users', memberData.memberId)
+                    doc(db, 'users', memberData.memberUid)
                 )
                 payload = {
                     ...userSnap.data(),

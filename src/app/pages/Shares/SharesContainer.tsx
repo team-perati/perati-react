@@ -4,7 +4,7 @@ import {
     EditOutlined,
     SearchOutlined,
 } from '@ant-design/icons'
-import { ProColumns } from '@ant-design/pro-components'
+import { ProCard, ProColumns } from '@ant-design/pro-components'
 import {
     Row,
     Col,
@@ -15,11 +15,15 @@ import {
     Input,
     Dropdown,
     Menu,
+    // Tooltip,
+    Grid,
 } from 'antd'
+import { collection, query, where, onSnapshot } from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { Share } from '../../../domain/entities/Share'
+import { db } from '../../boot'
 import Table from '../../components/Table'
 import {
     deleteShare,
@@ -29,7 +33,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../store'
 import AddShare from '../Member/Shares/AddShare'
 import UpdateShare from '../Member/Shares/UpdateShare'
-import { MemberReceivableReportSummary } from '../Reports/MembersReceivableReport/MembersReceivableReport'
+// import { MemberReceivableReportSummary } from '../Reports/MembersReceivableReport/MembersReceivableReport'
 const shareColumns: ProColumns<Share>[] = [
     {
         title: 'Date Purchased',
@@ -79,13 +83,17 @@ const shareColumns: ProColumns<Share>[] = [
             )
         },
     },
+    {
+        title: 'Share Type',
+        dataIndex: 'type',
+    },
 ]
 
 const SharesContainer = () => {
     const {
         shares,
         styles,
-        currentYear,
+        // currentYear,
         currentTeamPermission,
         activeTeam,
         systemData,
@@ -97,107 +105,30 @@ const SharesContainer = () => {
             members: state.team.currentTeamMembers,
             styles: state.styles,
             currentTeamPermission: state.team.currentTeamPermission,
-            currentYear: state.systemConfig.currentYear,
+            // currentYear: state.systemConfig.currentYear,
             systemData: state.team.selectedTeamData,
         }),
         shallowEqual
     )
-    const [, setInterestPaidPerUser] = useState(0)
-    const [, setLoanAmount] = useState(0)
-    const [, setCurrentData] =
-        useState<MemberReceivableReportSummary>({
-            totalShares: 0,
-            totalIncome: 0,
-            totalExpenses: 0,
-            totalRemainingBalance: 0,
-            totalUnpaidInterest: 0,
-            totalWeightedShares: 0,
-            totalPrincipalPaid: 0,
-            overallLoan: 0,
-        })
-    const [, setCashInHand] = useState(0)
+    // const [, setInterestPaidPerUser] = useState(0)
+    // const [, setLoanAmount] = useState(0)
+    // const [currentData, setCurrentData] =
+    //     useState<MemberReceivableReportSummary>({
+    //         totalShares: 0,
+    //         totalIncome: 0,
+    //         totalExpenses: 0,
+    //         totalRemainingBalance: 0,
+    //         totalUnpaidInterest: 0,
+    //         totalWeightedShares: 0,
+    //         totalPrincipalPaid: 0,
+    //         overallLoan: 0,
+    //     })
+    // const [, setCashInHand] = useState(0)
     // const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
     // const { xs } = Grid.useBreakpoint()
 
     const dispatch = useAppDispatch()
 
-
-    useEffect(() => {
-        const sysData = systemData
-        const annualData: MemberReceivableReportSummary = {
-            totalExpenses: 0,
-            totalShares: 0,
-            totalIncome: 0,
-            totalRemainingBalance: 0,
-            totalUnpaidInterest: 0,
-            totalWeightedShares: 0,
-            totalPrincipalPaid: 0,
-            overallLoan: 0,
-        }
-        if (
-            sysData.memberShares[currentYear] &&
-            sysData.memberShares[currentYear]['Annual']
-        ) {
-            annualData.totalShares = sysData.memberShares[currentYear]['Annual']
-        }
-
-        if (
-            sysData.overallIncome[currentYear] &&
-            sysData.overallIncome[currentYear]['Annual']
-        ) {
-            annualData.totalIncome =
-                sysData.overallIncome[currentYear]['Annual']
-        }
-
-        if (
-            sysData.remainingBalance[currentYear] &&
-            sysData.remainingBalance[currentYear]['Annual']
-        ) {
-            annualData.totalRemainingBalance =
-                sysData.remainingBalance[currentYear]['Annual']
-        }
-
-        if (
-            sysData.overallUnpaidInterest[currentYear] &&
-            sysData.overallUnpaidInterest[currentYear]['Annual']
-        ) {
-            annualData.totalUnpaidInterest =
-                sysData.overallUnpaidInterest[currentYear]['Annual']
-        }
-
-        if (
-            sysData.weightedMemberShares[currentYear] &&
-            sysData.weightedMemberShares[currentYear]['Annual']
-        ) {
-            annualData.totalWeightedShares =
-                sysData.weightedMemberShares[currentYear]['Annual']
-        }
-
-        if (
-            sysData.overallPrincipal[currentYear] &&
-            sysData.overallPrincipal[currentYear]['Annual']
-        ) {
-            annualData.totalPrincipalPaid =
-                sysData.overallPrincipal[currentYear]['Annual']
-        }
-
-        if (
-            sysData.overallLoan[currentYear] &&
-            sysData.overallLoan[currentYear]['Annual']
-        ) {
-            annualData.overallLoan = sysData.overallLoan[currentYear]['Annual']
-        }
-
-        setInterestPaidPerUser(annualData.totalIncome)
-        setLoanAmount(annualData.overallLoan)
-        setCashInHand(
-            annualData.totalIncome +
-            annualData.totalShares -
-            annualData.totalRemainingBalance -
-            annualData.totalUnpaidInterest
-        )
-        setCurrentData(annualData)
-    }, [systemData, currentYear])
     const [shareData, setShareData] = useState<any>({
         show: false,
     })
@@ -250,6 +181,35 @@ const SharesContainer = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
+
+
+    useEffect(() => {
+        if (!activeTeam) return
+        // dispatch(getTeamSavings(activeTeam))
+        const ref = collection(db, "shares")
+        const q = query(
+            ref,
+            where('partnerCode', '==', activeTeam),
+            where('isRemoved', '==', false)
+        )
+        const unsub = onSnapshot(q, (doc) => {
+            // eslint-disable-next-line no-console
+            console.log("Current data: ", doc.size);
+            const data = doc.docs.map((docSnap) => ({
+                ...docSnap.data(),
+                id: docSnap.id
+            }))
+
+            dispatch(updateSharesState({
+                name: 'shares',
+                value: data
+            }))
+        });
+
+        return () => unsub()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
+
     useEffect(() => {
         let timeout: any
         if (toSearch) {
@@ -274,6 +234,9 @@ const SharesContainer = () => {
         }
     }, [shares, toSearch])
 
+    // eslint-disable-next-line no-console
+    console.log(systemData);
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             {shareData.show && (
@@ -281,96 +244,10 @@ const SharesContainer = () => {
             )}
             <AddShare />
 
-            {/* <Row
+            <Row
                 className="divider-section"
-                justify={xs ? 'start' : 'space-evenly'}
+            // justify={xs ? 'start' : 'space-evenly'}
             >
-                <Col xs={12} md={6}>
-                    <ProCard
-                        bordered
-                        hoverable
-                        style={{
-                            cursor: 'default',
-                            borderRadius: 0,
-                            height: '100%',
-                            backgroundColor: 'transparent',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Tooltip
-                            placement={'rightTop'}
-                            title={
-                                <table cellPadding={'5px 10px'}>
-                                    <tbody>
-                                        <tr>
-                                            <td>income</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalIncome.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                    precision={2}
-                                                />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>contributions</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalShares.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>remaining balance</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalRemainingBalance.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                    precision={2}
-                                                />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>unpaid interest</td>
-                                            <td align={'right'}>
-                                                <Statistic
-                                                    value={currentData.totalUnpaidInterest.toFixed(
-                                                        2
-                                                    )}
-                                                    prefix={'₱'}
-                                                    prefixCls={'₱'}
-                                                    precision={2}
-                                                />
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            }
-                        >
-                            <Statistic
-                                title="Cash in Hand"
-                                valueStyle={{
-                                    fontSize: xs ? 16 : undefined,
-                                }}
-                                value={cashInHand.toFixed(2)}
-                                prefix="₱"
-                                precision={2}
-                            />
-                        </Tooltip>
-                    </ProCard>
-                </Col>
                 <Col xs={12} md={6}>
                     <ProCard
                         bordered
@@ -385,11 +262,11 @@ const SharesContainer = () => {
                         }}
                     >
                         <Statistic
-                            title="Interest Paid"
+                            title="Common Shares"
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
-                            value={interestPaidPerUser}
+                            value={(systemData.financialPerformance?.memberShares || 0).toFixed(2)}
                             prefix="₱"
                             precision={2}
                         />
@@ -397,7 +274,7 @@ const SharesContainer = () => {
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
-                    bordered
+                        bordered
                         style={{
                             backgroundColor: 'transparent',
                             borderRadius: 0,
@@ -408,11 +285,11 @@ const SharesContainer = () => {
                         }}
                     >
                         <Statistic
-                            title="Principal Paid"
+                            title="Preferred Shares"
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
-                            value={currentData.totalPrincipalPaid}
+                            value={(systemData.financialPerformance?.memberPreferredShares || 0).toFixed(2)}
                             prefix="₱"
                             precision={2}
                         />
@@ -420,7 +297,7 @@ const SharesContainer = () => {
                 </Col>
                 {/* <Col xs={12} md={6}>
                     <ProCard
-                    bordered
+                        bordered
                         style={{
                             backgroundColor: 'transparent',
                             borderRadius: 0,
@@ -440,8 +317,8 @@ const SharesContainer = () => {
                             precision={2}
                         />
                     </ProCard>
-                </Col> 
-            </Row> */}
+                </Col> */}
+            </Row>
             {currentTeamPermission.role !== 'viewer' && (
                 <div
                     style={{

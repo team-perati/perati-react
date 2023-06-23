@@ -73,15 +73,15 @@ export const transactionTypesOptions = [
     //     label: 'Transfer',
     //     description: 'Amount transferred between accounts.',
     // },
-    {
-        value: 'interest',
-        label: 'Interest',
-        description: 'Accrued interest credited to the account.',
-    },
-    {
-        value: 'fee',
-        label: 'Fee',
-        description: 'Service fee deducted from the account.',
-    },
+    // {
+    //     value: 'interest',
+    //     label: 'Interest',
+    //     description: 'Accrued interest credited to the account.',
+    // },
+    // {
+    //     value: 'fee',
+    //     label: 'Fee',
+    //     description: 'Service fee deducted from the account.',
+    // },
     // Add more transaction types as needed
 ];

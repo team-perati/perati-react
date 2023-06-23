@@ -6,8 +6,7 @@ import { initialSystemState } from '../../../app/redux/system.slice'
 
 export class SystemLocalImplementation
     extends MemberLocalImplementation
-    implements SystemRepository
-{
+    implements SystemRepository {
     systemInit() {
         const key = 'system-settings'
         const sysSettings = this.getStorage(key)
@@ -43,6 +42,8 @@ export class SystemLocalImplementation
                 modifiedBy: 'system',
                 tags: [],
                 id: 'default',
+                memberPreferredShares: 0,
+                memberShares: 0,
                 totalShare: 0,
                 totalLoan: 0,
                 totalIncomeContribution: 0,

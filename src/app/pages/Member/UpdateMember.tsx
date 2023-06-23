@@ -22,6 +22,8 @@ export const memberStateInitialValues: Member = {
     name: '',
     modified: 0,
     modifiedBy: '',
+    memberPreferredShares: 0,
+    memberShares: 0,
     totalShare: 0,
     totalLoan: 0,
     totalIncomeContribution: 0,

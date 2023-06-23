@@ -24,7 +24,7 @@ export interface Team extends TeamSettings {
   coreValues: string[]
   socialGoals: string[]
   registrationNumber: string
-  registrationDate: string
+  registrationDate: number
   loanInterestType: "straight-line" | "reducing-balance" | "flat" | "compound" | "variable"
   logoUrl: string
   // memberIds: string[]

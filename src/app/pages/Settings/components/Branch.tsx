@@ -1,5 +1,6 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Row, Col, InputNumber, Button, Input, message, Upload } from "antd";
+import { ProFormDatePicker } from "@ant-design/pro-components";
+import { Row, Col, InputNumber, Button, Input, message, Upload, } from "antd";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import moment from "moment";
 import { useEffect, useState } from "react";
@@ -40,7 +41,7 @@ const Branch = () => {
             name: state.team.selectedTeamData.name || '',
             contactInfo: state.team.selectedTeamData.contactInfo || '',
             registrationNumber: state.team.selectedTeamData.registrationNumber || '',
-            registrationDate: state.team.selectedTeamData.registrationDate || '',
+            registrationDate: state.team.selectedTeamData.registrationDate || moment().unix(),
             vision: state.team.selectedTeamData.vision || '',
             mission: state.team.selectedTeamData.mission || '',
             email: state.team.selectedTeamData.email || '',
@@ -64,7 +65,7 @@ const Branch = () => {
         vision: string;
         coreValues: string[];
         registrationNumber: string
-        registrationDate: string
+        registrationDate: number
     }>({
         address,
         name,
@@ -75,7 +76,7 @@ const Branch = () => {
         mission: '',
         vision: '',
         registrationNumber: '',
-        registrationDate: '',
+        registrationDate: 0,
         coreValues: ["", "", ""]
     })
     const handleValuesChange = (name: string, val: any) => {
@@ -390,14 +391,16 @@ const Branch = () => {
                     <Row>
                         <Col span={24}>
                             <SettingsTitle>Registration Date</SettingsTitle>
-                            <Input.TextArea
+                            <ProFormDatePicker
                                 disabled={
                                     currentTeamPermission.role === 'viewer' ||
                                     currentTeamPermission.status !== 'accepted'
                                 }
-                                size={'large'}
-                                value={values.registrationDate}
-                                onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
+                                fieldProps={{
+                                    value: moment.unix(values.registrationDate),
+                                    onChange: (e) => handleValuesChange('registrationDate', e?.unix())
+                                }}
+                            // onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
                             />
                         </Col>
                     </Row>

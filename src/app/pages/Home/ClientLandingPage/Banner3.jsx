@@ -6,7 +6,7 @@ import 'rc-texty/assets/index.css';
 
 class Banner extends React.PureComponent {
   render() {
-    const { ...currentProps } = this.props;
+    const { company, ...currentProps } = this.props;
     const { dataSource } = currentProps;
     delete currentProps.dataSource;
     delete currentProps.isMobile;
@@ -19,6 +19,35 @@ class Banner extends React.PureComponent {
           </Button>
         );
       }
+      if (name.match('slogan')) {
+        return (
+          <div key={company.name} {...$item}>
+            {company.name}
+          </div>
+        );
+      }
+      if (name.match('address')) {
+        return (
+          <div key={company.address} {...$item}>
+            {company.address}
+          </div>
+        );
+      }
+      if (name.match('nameEn')) {
+        return (
+          <div key={name} {...$item}>
+            {company.registrationNumber}
+          </div>
+        );
+      }
+      if (name.match('registrationDate')) {
+        return (
+          <div key={name} {...$item}>
+            {company.registrationDate}
+          </div>
+        );
+      }
+
 
       return (
         <div key={name} {...$item}>
