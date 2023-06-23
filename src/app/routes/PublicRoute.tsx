@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
 import Header from '../pages/Home/Header'
+import { Helmet } from 'react-helmet'
 
 const PublicRoute = () => {
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
@@ -82,6 +83,25 @@ const PublicRoute = () => {
                 width: '100vw',
             }}
         >
+            <Helmet>
+                <meta charSet="utf-8" />
+                <title>Perati</title>
+                <meta name="twitter:title" content="Perati" />
+                <meta property="og:title" content="Perati" />
+                <meta property="og:site_name" content="Perati" />
+
+                <meta name="description" content="The best way to manage your cooperative in one place" />
+                <meta property="og:description" content="The best way to manage your cooperative in one place" />
+                <meta name="twitter:card" content="The best way to manage your cooperative in one place" />
+                <meta name="twitter:description" content="The best way to manage your cooperative in one place" />
+
+                <meta name="twitter:image" content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7" />
+                <meta property="og:image" content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7" />
+                <meta property="og:url" content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7" />
+                {/* <meta property="og:locale" content="en_US" /> */}
+                {/* <meta property="og:type" content="article" /> */}
+                {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
+            </Helmet>
             <Header />
             <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px)", backgroundColor: "white" }}>
                 <Outlet />

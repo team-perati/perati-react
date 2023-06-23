@@ -15,7 +15,7 @@ const App = () => {
     return (
         <Provider store={store}>
             <ConfigProvider locale={en}>
-                <RouteManager />e
+                <RouteManager />
             </ConfigProvider>
         </Provider>
     )
