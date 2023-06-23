@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Layout, message } from 'antd'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { Layout, message, } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
+import Header from '../pages/Home/Header'
 
 const PublicRoute = () => {
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
@@ -18,7 +19,7 @@ const PublicRoute = () => {
         shallowEqual
     )
     const navigate = useNavigate()
-    const location = useLocation()
+    // const location = useLocation()
     const dispatch = useAppDispatch()
     useEffect(() => {
         dispatch(
@@ -67,13 +68,13 @@ const PublicRoute = () => {
         }
     }, [errMessage])
 
-    useEffect(() => {
-        if (!loggedIn && location.pathname === '/') {
-            const search = location.search || ''
-            navigate(`/login${search}`)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [loggedIn])
+    // useEffect(() => {
+    //     if (!loggedIn && location.pathname === '/') {
+    //         const search = location.search || ''
+    //         navigate(`/login${search}`)
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [loggedIn])
     return (
         <Layout
             style={{
@@ -81,7 +82,10 @@ const PublicRoute = () => {
                 width: '100vw',
             }}
         >
-            <Outlet />
+            <Header />
+            <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px)", backgroundColor: "white" }}>
+                <Outlet />
+            </div>
         </Layout>
     )
 }

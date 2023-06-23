@@ -26,6 +26,7 @@ import ForgotPage from './pages/ForgotPasword/ForgotPage'
 import PayLoan from './pages/Member/loans/components/PayLoan'
 import DashboardLayout from './pages/Dashboard/DashboardLayout'
 import SavingsContainer from './pages/Savings/SavingsContainer'
+import LandingHome from './pages/Home/LandingHome'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -38,6 +39,10 @@ const RouteManager = () => {
             path: '/',
             element: <PublicRoute />,
             children: [
+                {
+                    path: '/',
+                    element: <LandingHome />,
+                },
                 {
                     path: 'dashboard',
                     element: <DashboardLayout />,
