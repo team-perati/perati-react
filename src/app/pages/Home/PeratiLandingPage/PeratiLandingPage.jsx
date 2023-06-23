@@ -30,7 +30,7 @@ let isMobile = false;
 enquireScreen((b) => {
   isMobile = b;
 });
-const LandingHome = () => {
+const PeratiLandingPage = () => {
   const [, setIsFirstScreen] = useState(false)
   const onEnterChange = (mode) => {
     setIsFirstScreen(mode === 'enter')
@@ -76,4 +76,4 @@ const LandingHome = () => {
   );
 }
 
-export default LandingHome;
+export default PeratiLandingPage;

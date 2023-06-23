@@ -45,6 +45,7 @@ export const initialTeamState: TeamSlice = {
         socialGoals: [],
         registrationNumber: '',
         registrationDate: '',
+        logoUrl: '',
         mission: '',
         vision: '',
         loanInterestType: "reducing-balance",

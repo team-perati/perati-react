@@ -66,6 +66,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             contactInfo: '',
             email: '',
             phone: '',
+            logoUrl: '',
             retainedEarnings: 0,
             savingsAccount: [],
             coreValues: [],

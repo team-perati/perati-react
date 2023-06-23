@@ -1,13 +1,28 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { Row, Col, Button } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { getMyTeam, } from '../../../redux/team/team.action';
+import { useAppDispatch, useAppSelector } from '../../../store';
+import { shallowEqual } from 'react-redux';
+import { updateTeamState } from '../../../redux/team/team.slice';
 
 // const searchEngine = 'Google';
 
-const Header = ({ isFirstScreen, isMoblie }) => {
+const ClientHeader = ({ isFirstScreen, isMoblie }) => {
   // const [menuVisible, setMenuVisible] = useState(false);
+
+  const {
+    logoUrl
+  } = useAppSelector(
+    (state) => ({
+      logoUrl: state.team.selectedTeamData.logoUrl || '',
+
+    }),
+    shallowEqual
+  )
+
   const navigate = useNavigate()
   // const onMenuVisibleChange = (visible) => {
   //   setMenuVisible(visible);
@@ -33,7 +48,27 @@ const Header = ({ isFirstScreen, isMoblie }) => {
     clearfix: true,
     'home-nav-white': !isFirstScreen,
   });
+  const dispatch = useAppDispatch()
+  useEffect(() => {
+    const split = window.location.hostname.split('.')
+    const host = split[0]
+    // eslint-disable-next-line no-console
+    console.log(host);
+    const listener = getMyTeam(host, (resp) => {
+      // eslint-disable-next-line no-console
+      console.log(resp);
 
+      dispatch(
+        updateTeamState({
+          selectedTeamData: resp,
+        })
+      )
+    })
+    return () => listener()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  // eslint-disable-next-line no-console
+  console.log(logoUrl);
   return (
     <header id="header" className={headerClassName}>
       <nav
@@ -49,7 +84,7 @@ const Header = ({ isFirstScreen, isMoblie }) => {
           <Col>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate("/")}>
               <img
-                src={'/logo192.png'}
+                src={logoUrl ? logoUrl : '/logo192.png'}
                 width={'auto'}
                 height={60}
                 alt={'Company logo'}
@@ -76,9 +111,9 @@ const Header = ({ isFirstScreen, isMoblie }) => {
   );
 };
 
-Header.propTypes = {
+ClientHeader.propTypes = {
   isFirstScreen: PropTypes.bool,
   isMoblie: PropTypes.bool,
 };
 
-export default Header;
+export default ClientHeader;

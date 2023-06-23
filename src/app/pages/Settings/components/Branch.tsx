@@ -1,8 +1,11 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Row, Col, InputNumber, Button, Input, message } from "antd";
+import { Row, Col, InputNumber, Button, Input, message, Upload } from "antd";
+import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
+import moment from "moment";
 import { useEffect, useState } from "react";
 import { FaTrash } from "react-icons/fa";
 import { shallowEqual } from "react-redux";
+import { storage } from "../../../boot";
 import { updateTeam } from "../../../redux/team/team.action";
 import { useAppDispatch, useAppSelector } from "../../../store";
 import { SettingsTitle, SettingsDescription } from "./template";
@@ -26,10 +29,12 @@ const Branch = () => {
         coreValuesTeam,
         registrationNumber,
         registrationDate,
-        socialGoalsTeam
+        socialGoalsTeam,
+        logoUrl
     } = useAppSelector(
         (state) => ({
             address: state.team.selectedTeamData.address || '',
+            logoUrl: state.team.selectedTeamData.logoUrl || '',
             coreValuesTeam: state.team.selectedTeamData.coreValues || ["", "", ""],
             socialGoalsTeam: state.team.selectedTeamData.socialGoals || ["", "", ""],
             name: state.team.selectedTeamData.name || '',
@@ -133,10 +138,108 @@ const Branch = () => {
 
         return () => clearTimeout(time)
     }, [address, name, contactInfo, email, phone, retainedEarnings, vision, mission, registrationNumber, registrationDate, socialGoalsTeam, coreValuesTeam])
+    const [fileUrl, setFileUrl] = useState('')
+
+    const handleUploadChange = async (files: any) => {
+        // eslint-disable-next-line no-console
+        console.log(files);
+
+        const logoRef = ref(storage, `/${activeTeam}/${moment().unix()}/${files.file.name}`);
+        const uploadTask = uploadBytesResumable(logoRef, files.file.originFileObj)
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                // Observe state change events such as progress, pause, and resume
+                // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                // eslint-disable-next-line no-console
+                console.log('Upload is ' + progress + '% done');
+                switch (snapshot.state) {
+                    case 'paused':
+                        // eslint-disable-next-line no-console
+                        console.log('Upload is paused');
+                        break;
+                    case 'running':
+                        // eslint-disable-next-line no-console
+                        console.log('Upload is running');
+                        break;
+                }
+            },
+            (error) => {
+                // Handle unsuccessful uploads
+            },
+            () => {
+                // Handle successful uploads on complete
+                // For instance, get the download URL: https://firebasestorage.googleapis.com/...
+                getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+                    // eslint-disable-next-line no-console
+                    console.log('File available at', downloadURL);
+                    setFileUrl(downloadURL)
+                });
+            }
+        );
+    }
+
+    useEffect(() => {
+
+        const time = setTimeout(() => {
+            dispatch(updateTeam({
+                logoUrl: fileUrl,
+                id: activeTeam
+            }))
+        }, 1000)
+
+        return () => clearTimeout(time)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [fileUrl])
+
+    useEffect(() => {
+        if (!logoUrl) return
+        setFileUrl(logoUrl)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [logoUrl])
+    // eslint-disable-next-line no-console
+    console.log(logoUrl, fileUrl);
 
     return (
         <>
             <div className={'settings-card'}>
+                <div className={'settings-card-content'}>
+                    <Row>
+                        <Col span={24}>
+                            <SettingsTitle>Logo</SettingsTitle>
+                            <SettingsDescription>
+                                Image to be displayed in landing page.
+                            </SettingsDescription>
+                            <img
+                                style={{
+                                    width: "auto",
+                                    maxHeight: 200,
+                                    border: "1px solid #f3f3f3"
+                                }}
+                                src={fileUrl}
+                                alt={"logo company"}
+                            // src={"https://skillings-bucket-sea.s3.ap-southeast-1.amazonaws.com/company/1j1tifokn"}
+                            />
+                            <br />
+                            <Row>
+                                <Upload
+                                    multiple={false}
+                                    accept="image/*"
+                                    onChange={handleUploadChange} listType={'picture'}
+                                    showUploadList={false}
+                                >
+                                    <Button>
+                                        <PlusOutlined /> {fileUrl ? "Replace" : "Upload"}
+                                    </Button>
+                                </Upload>
+                            </Row>
+                        </Col>
+                    </Row>
+                </div>
+
+            </div>
+
+            <br /><div className={'settings-card'}>
                 <div className={'settings-card-content'}>
                     <Row>
                         <Col span={24}>

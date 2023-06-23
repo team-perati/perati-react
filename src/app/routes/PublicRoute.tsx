@@ -4,10 +4,15 @@ import { Layout, message, } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
-import Header from '../pages/Home/Header'
 import { Helmet } from 'react-helmet'
+import PeratiHeader from '../pages/Home/PeratiLandingPage/PeratiHeader'
+import ClientHeader from '../pages/Home/ClientLandingPage/ClientHeader'
 
 const PublicRoute = () => {
+    const split = window.location.hostname.split(".")
+    const hostName = split[0]
+    const isCompany = hostName !== 'perati'
+
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({
             loggedIn: state.auth.isLoggedIn,
@@ -102,7 +107,8 @@ const PublicRoute = () => {
                 {/* <meta property="og:type" content="article" /> */}
                 {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
             </Helmet>
-            <Header />
+            {!isCompany && <PeratiHeader />}
+            {isCompany && <ClientHeader />}
             <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px)", backgroundColor: "white" }}>
                 <Outlet />
             </div>
