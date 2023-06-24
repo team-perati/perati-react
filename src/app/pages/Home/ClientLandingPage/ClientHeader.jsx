@@ -64,7 +64,7 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
   }, [])
 
   return (
-    <header id="header" className={headerClassName}>
+    <header id="header" className={headerClassName} style={{ padding: isMobile ? "0 12px" : undefined }}>
       <nav
         style={{
           height: 80,
@@ -75,13 +75,13 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
         }}
       >
         <Row justify="space-between" style={{ width: '100%' }} wrap={false}>
-          <Col>
+          <Col xs={8}>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate("/")}>
               {logoUrl && (
                 <img
                   src={logoUrl}
-                  height={60}
-                  style={{ maxHeight: 60, width: "100%" }}
+                  width={isMobile ? "100%" : 'auto'}
+                  height={isMobile ? "100%" : 60}
                   alt={'Company logo'}
                 />
               )}

@@ -22,7 +22,7 @@ export const page3 = [
         description: '任何图表，都可以基于图形语法灵活绘制，满足你无限的创意。',
     },
 ];
-export default function Page3() {
+export default function Page3({ isMobile }: any) {
 
     const {
         vision,
@@ -48,9 +48,9 @@ export default function Page3() {
                             {vision}
                         </Typography.Paragraph>
                     </Col>
-                    <Col>
+                    {!isMobile && <Col>
                         <Divider type='horizontal' style={{ border: '2px solid green', height: '200px' }} />
-                    </Col>
+                    </Col>}
                     <Col>
                         <Typography.Title style={{ textAlign: 'center' }}>
                             Mission
