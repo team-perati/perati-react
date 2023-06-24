@@ -66,6 +66,12 @@ exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (ev
     const amount = data.amount
     const amortizationData = data.amortization || {}
 
+    await db
+        .collection("team").doc(data.partnerCode).collection("members").doc(data.memberId).update({
+            remainingBalance: FieldValue.increment(data.remainingBalance),
+            overallLoan: FieldValue.increment(amount),
+            overallUnpaidInterest: FieldValue.increment(amortizationData.totalInterest),
+        })
 
     return db
         .collection("team").doc(data.partnerCode)
@@ -76,6 +82,35 @@ exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (ev
         });
 });
 
+exports.calculateLoanMetricOnUpdate = onDocumentUpdated("/loans/{documentId}", async (event: any) => {
+    // Grab the current value of what was written to Firestore.
+    const afterData = event.data.after.data()
+    const beforeData = event.data.before.data()
+    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+    const amount = afterData.amount - beforeData.amount
+    const remainingBalance = afterData.remainingBalance - beforeData.remainingBalance
+    const totalInterest = afterData.amortization.totalInterest - beforeData.amortization.totalInterest
+
+
+    if (afterData.amount !== beforeData.amount) {
+
+        await db
+            .collection("team").doc(beforeData.partnerCode).collection("members").doc(beforeData.memberId).update({
+                remainingBalance: FieldValue.increment(remainingBalance),
+                overallLoan: FieldValue.increment(amount),
+                overallUnpaidInterest: FieldValue.increment(totalInterest),
+            })
+        return db
+            .collection("team").doc(afterData.partnerCode)
+            .update({
+                [`financialPerformance.remainingBalance`]: FieldValue.increment(remainingBalance),
+                [`financialPerformance.overallLoan`]: FieldValue.increment(amount),
+                [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(totalInterest),
+            });
+    }
+});
+
 exports.calculateLoanMetricOnDelete = onDocumentDeleted("/loans/{documentId}", async (event: any) => {
     // Grab the current value of what was written to Firestore.
     const data = event.data.data()
@@ -84,13 +119,20 @@ exports.calculateLoanMetricOnDelete = onDocumentDeleted("/loans/{documentId}", a
     const amount = data.amount
     const amortizationData = data.amortization || {}
 
+    await db
+        .collection("team").doc(data.partnerCode).collection("members").doc(data.memberId).update({
+            remainingBalance: FieldValue.increment(-data.remainingBalance),
+            overallLoan: FieldValue.increment(-amount),
+            overallUnpaidInterest: FieldValue.increment(-amortizationData.totalInterest),
+        })
+    const remainingInterest = amortizationData.totalInterest - data.totalInterestPaid
 
     return db
         .collection("team").doc(data.partnerCode)
         .update({
             [`financialPerformance.remainingBalance`]: FieldValue.increment(-data.remainingBalance),
             [`financialPerformance.overallLoan`]: FieldValue.increment(-amount),
-            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-amortizationData.totalInterest),
+            [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-remainingInterest),
         });
 });
 
@@ -122,27 +164,6 @@ exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{document
             totalPrincipalPaid: FieldValue.increment(principal),
             numberOfPaymentsMade: FieldValue.increment(-1),
         });
-});
-exports.calculateLoanMetricOnUpdate = onDocumentUpdated("/loans/{documentId}", async (event: any) => {
-    // Grab the current value of what was written to Firestore.
-    const afterData = event.data.after.data()
-    const beforeData = event.data.before.data()
-    // const monthOfLoan = moment.unix(data.creation).format('MMMM')
-    // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-    const amount = afterData.amount - beforeData.amount
-    const remainingBalance = afterData.remainingBalance - beforeData.remainingBalance
-    const totalInterest = afterData.amortization.totalInterest - beforeData.amortization.totalInterest
-
-
-    if (afterData.amount !== beforeData.amount) {
-        return db
-            .collection("team").doc(afterData.partnerCode)
-            .update({
-                [`financialPerformance.remainingBalance`]: FieldValue.increment(remainingBalance),
-                [`financialPerformance.overallLoan`]: FieldValue.increment(amount),
-                [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(totalInterest),
-            });
-    }
 });
 
 exports.calculateShareMetric = onDocumentCreated("/shares/{documentId}", async (event: any) => {
