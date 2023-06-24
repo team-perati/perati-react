@@ -3,6 +3,7 @@ import { Button } from 'antd';
 import QueueAnim from 'rc-queue-anim';
 import Texty from 'rc-texty';
 import 'rc-texty/assets/index.css';
+import moment from 'moment';
 
 class Banner extends React.PureComponent {
   render() {
@@ -12,6 +13,13 @@ class Banner extends React.PureComponent {
     delete currentProps.isMobile;
     const children = dataSource.textWrapper.children.map((item) => {
       const { name, texty, ...$item } = item;
+      // if (name.match('nameEn')) {
+      //   return (
+      //     <div key={company.address} {...$item}>
+      //       {company.address}
+      //     </div>
+      //   );
+      // }
       if (name.match('button')) {
         return (
           <Button type="primary" key={name} {...$item}>
@@ -26,24 +34,42 @@ class Banner extends React.PureComponent {
           </div>
         );
       }
-      if (name.match('address')) {
+      if (name.match('headline')) {
         return (
-          <div key={company.address} {...$item}>
-            {company.address}
+          <div key={company.headline} {...$item}>
+            {company.headline}
           </div>
         );
       }
       if (name.match('nameEn')) {
         return (
           <div key={name} {...$item}>
-            {company.registrationNumber}
+
           </div>
         );
       }
       if (name.match('registrationDate')) {
         return (
           <div key={name} {...$item}>
-            {company.registrationDate}
+            <br />
+            <br />
+
+            <div key={company.address} {...$item}>
+              {company.address}
+            </div>
+            <div>
+              {company.email}
+            </div>
+            <div>
+              {company.phone}
+            </div>
+            <br />
+            <div>
+              {company.registrationNumber}
+            </div>
+            <div>
+              Copyright © {moment.unix(company.registrationDate).format("YYYY")}
+            </div>
           </div>
         );
       }

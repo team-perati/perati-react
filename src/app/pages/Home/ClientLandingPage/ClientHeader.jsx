@@ -86,8 +86,8 @@ const ClientHeader = ({ isFirstScreen, isMoblie }) => {
               {logoUrl && (
                 <img
                   src={logoUrl}
-                  width={'auto'}
                   height={60}
+                  style={{ maxHeight: 60, width: "100%" }}
                   alt={'Company logo'}
                 />
               )}

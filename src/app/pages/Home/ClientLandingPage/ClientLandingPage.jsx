@@ -14,6 +14,7 @@ import './less/antMotionStyle.less';
 import { useAppSelector } from '../../../store';
 import { shallowEqual } from 'react-redux';
 import Page3 from './Page3';
+import Page4 from './Page4';
 
 const { location = {} } = typeof window !== 'undefined' ? window : {};
 
@@ -64,6 +65,7 @@ const ClientLandingPage = () => {
       company={selectedTeamData}
     />,
     <Page3 key={"page_3"} />,
+    <Page4 key={"page_45"} isMobile={isMobile} />,
     <Footer2
       id="Footer2_0"
       key="Footer2_0"

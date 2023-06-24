@@ -93,6 +93,7 @@ function UserRegister() {
             await addTeamMember(
                 {
                     ...teamMemberInitialState,
+                    ...userData,
                     memberId: resp.user.id as string,
                     role: 'viewer',
                     status: 'pending',
@@ -148,10 +149,12 @@ function UserRegister() {
     useEffect(() => {
         const getTeamData = async () => {
             const queryParamsString = location.search.substring(1), // remove the "?" at the start
-                searchParams = new URLSearchParams(queryParamsString),
-                partnerCode = searchParams.get('partnerCode')
+                searchParams = new URLSearchParams(queryParamsString)
+            let partnerCode = searchParams.get('partnerCode')
             // invitedBy = searchParams.get('invitedBy')
-
+            const split = window.location.hostname.split(".")
+            const host = split[0]
+            if (host !== "perati") partnerCode = host
             if (!partnerCode) return
             setInviterLoading(true)
             const teamData = await getTeam(partnerCode)
@@ -178,7 +181,6 @@ function UserRegister() {
                 justifyContent: xs ? 'left' : 'center',
                 alignItems: xs ? 'normal' : 'center',
                 padding: xs ? undefined : 20,
-                height: '100%',
             }}
         >
             <Card
@@ -188,14 +190,14 @@ function UserRegister() {
                 }}
                 bordered
             >
-                <Row justify="center" align="middle">
+                <Row justify="center" align="middle" gutter={[12, 12]}>
                     {inviterLoading ? (
                         <Spin />
                     ) : (
                         <>
                             <Col span={xs ? 10 : undefined}>
                                 <img
-                                    src={logo}
+                                    src={inviter?.logoUrl || logo}
                                     style={{
                                         height: xs ? 48 : 64,
                                     }}
@@ -211,7 +213,7 @@ function UserRegister() {
                                         }}
                                         level={xs ? 4 : 3}
                                     >
-                                        <Typography.Paragraph
+                                        {/* <Typography.Paragraph
                                             style={{
                                                 fontSize: 17,
                                                 marginBottom: 0,
@@ -219,7 +221,7 @@ function UserRegister() {
                                             }}
                                         >
                                             You are invited to:{' '}
-                                        </Typography.Paragraph>
+                                        </Typography.Paragraph> */}
                                         {inviter.name}
                                     </Typography.Title>
                                     {/* <Typography.Paragraph

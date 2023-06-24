@@ -65,11 +65,11 @@ export const Banner30DataSource = {
   textWrapper: {
     className: 'banner3-text-wrapper',
     children: [
-      {
-        name: 'nameEn',
-        className: 'banner3-name-en',
-        children: 'Seeking Experience & Engineering Conference',
-      },
+      // {
+      //   name: 'nameEn',
+      //   className: 'banner3-name-en',
+      //   children: 'Seeking Experience & Engineering Conference',
+      // },
       {
         name: 'slogan',
         className: 'banner3-slogan',
@@ -77,11 +77,11 @@ export const Banner30DataSource = {
         texty: true,
       },
       {
-        name: 'address',
+        name: 'headline',
         className: 'banner3-name',
         children: '探索极致用户体验与最佳工程实践探索',
       },
-      { name: 'button', className: 'banner3-button', children: 'Register' },
+      { name: 'button', className: 'banner3-button', children: 'JOIN US' },
       {
         name: 'registrationDate',
         className: 'banner3-time',

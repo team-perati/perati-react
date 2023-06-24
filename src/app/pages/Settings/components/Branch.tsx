@@ -31,11 +31,13 @@ const Branch = () => {
         registrationNumber,
         registrationDate,
         socialGoalsTeam,
-        logoUrl
+        logoUrl,
+        headline
     } = useAppSelector(
         (state) => ({
             address: state.team.selectedTeamData.address || '',
             logoUrl: state.team.selectedTeamData.logoUrl || '',
+            headline: state.team.selectedTeamData.headline || '',
             coreValuesTeam: state.team.selectedTeamData.coreValues || ["", "", ""],
             socialGoalsTeam: state.team.selectedTeamData.socialGoals || ["", "", ""],
             name: state.team.selectedTeamData.name || '',
@@ -66,6 +68,7 @@ const Branch = () => {
         coreValues: string[];
         registrationNumber: string
         registrationDate: number
+        headline: string
     }>({
         address,
         name,
@@ -75,6 +78,7 @@ const Branch = () => {
         retainedEarnings,
         mission: '',
         vision: '',
+        headline: '',
         registrationNumber: '',
         registrationDate: 0,
         coreValues: ["", "", ""]
@@ -133,12 +137,13 @@ const Branch = () => {
                 mission,
                 coreValues: [],
                 registrationNumber,
-                registrationDate
+                registrationDate,
+                headline
             })
         }, (3000))
 
         return () => clearTimeout(time)
-    }, [address, name, contactInfo, email, phone, retainedEarnings, vision, mission, registrationNumber, registrationDate, socialGoalsTeam, coreValuesTeam])
+    }, [address, name, headline, contactInfo, email, phone, retainedEarnings, vision, mission, registrationNumber, registrationDate, socialGoalsTeam, coreValuesTeam])
     const [fileUrl, setFileUrl] = useState('')
 
     const handleUploadChange = async (files: any) => {
@@ -240,7 +245,8 @@ const Branch = () => {
 
             </div>
 
-            <br /><div className={'settings-card'}>
+            <br />
+            <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
                     <Row>
                         <Col span={24}>
@@ -259,6 +265,58 @@ const Branch = () => {
                                 }}
                                 value={values.name}
                                 onChange={(e) => handleValuesChange('name', e.target.value)}
+                            />
+                        </Col>
+                    </Row>
+                </div>
+                <div className={'settings-card-footer'}>
+
+                    <Row justify={'space-between'} wrap={false}>
+                        <Col>
+
+                        </Col>
+                        <Col>
+                            {currentTeamPermission.role === 'viewer' ||
+                                currentTeamPermission.status !== 'accepted' ? (
+                                <Button disabled>Save</Button>
+                            ) : (
+                                <Button
+                                    loading={loading}
+                                    onClick={handleSave}
+                                    style={{
+                                        backgroundColor: styles.primary,
+                                        color: 'white',
+                                    }}
+                                >
+                                    Save
+                                </Button>
+                            )}
+                        </Col>
+                    </Row>
+                </div>
+            </div>
+
+
+            <br />
+            <div className={'settings-card'}>
+                <div className={'settings-card-content'}>
+                    <Row>
+                        <Col span={24}>
+                            <SettingsTitle>Headline</SettingsTitle>
+                            <SettingsDescription>
+                                Text to be displayed below the name of the cooperative.
+                            </SettingsDescription>
+                            <Input
+                                disabled={
+                                    currentTeamPermission.role === 'viewer' ||
+                                    currentTeamPermission.status !== 'accepted'
+                                }
+                                size={'large'}
+                                style={{
+                                    width: "50%",
+                                }}
+                                value={values.headline}
+                                onChange={(e) => handleValuesChange('headline', e.target.value)}
                             />
                         </Col>
                     </Row>

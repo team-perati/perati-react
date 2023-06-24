@@ -27,6 +27,7 @@ export interface Team extends TeamSettings {
   registrationDate: number
   loanInterestType: "straight-line" | "reducing-balance" | "flat" | "compound" | "variable"
   logoUrl: string
+  headline: string
   // memberIds: string[]
   // members: {
   //     [key: string]: TeamRole

@@ -37,7 +37,7 @@ export default function Page3() {
         shallowEqual
     )
     return (
-        <Row justify={'center'} className="home-page">
+        <Row justify={'center'} className="home-page" style={{ backgroundColor: "#f3f3f3" }}>
             <Col span={18}>
                 <Row justify={'space-evenly'} align='middle'>
                     <Col>

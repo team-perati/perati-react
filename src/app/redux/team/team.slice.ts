@@ -34,6 +34,7 @@ export const initialTeamState: TeamSlice = {
         name: '',
         partnerCode: '',
         owner: '',
+        headline: '',
         avatar: '',
         address: '',
         contactInfo: '',
