@@ -1,6 +1,6 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { ProFormDatePicker } from "@ant-design/pro-components";
-import { Row, Col, InputNumber, Button, Input, message, Upload, } from "antd";
+import { Row, Col, Button, Input, message, Upload, } from "antd";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import moment from "moment";
 import { useEffect, useState } from "react";
@@ -558,7 +558,7 @@ const Branch = () => {
                     </Row>
                 </div>
             </div>
-            <br />
+            {/* <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
                     <Row>
@@ -610,7 +610,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-            </div>
+            </div> */}
             <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
@@ -618,7 +618,7 @@ const Branch = () => {
                         <Col span={24}>
                             <SettingsTitle>Website</SettingsTitle>
                             <SettingsDescription>
-                                Social statement of the branch
+                                Public facing information of the branch.
                             </SettingsDescription>
 
                             <Row><SettingsTitle level={5}>Vision</SettingsTitle></Row>
