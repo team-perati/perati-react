@@ -15,7 +15,7 @@ import { useAppDispatch, useAppSelector } from '../../store'
 import { clearErr, login, setAuthState } from '../../redux/auth/auth.slice'
 import { shallowEqual } from 'react-redux'
 // @ts-ignore
-import logo from '../../../assets/mainicon1280x654.png'
+// import logo from '../../../assets/mainicon1280x654.png'
 import { ProCard } from '@ant-design/pro-components'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Team } from '../../../domain/entities/Team'
@@ -112,7 +112,7 @@ function Login() {
                 }}
             >
                 <Row justify={'center'} align={'middle'}>
-                    <Col span={xs ? 10 : undefined}>
+                    {/* <Col span={xs ? 10 : undefined}>
                         <img
                             src={logo}
                             style={{
@@ -120,7 +120,7 @@ function Login() {
                             }}
                             alt="perati-logo"
                         />
-                    </Col>
+                    </Col> */}
                     {inviter ? (
                         <Col span={xs ? 14 : 12}>
                             <Typography.Title

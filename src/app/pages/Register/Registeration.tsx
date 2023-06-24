@@ -13,7 +13,7 @@ import {
     Typography,
 } from 'antd'
 // @ts-ignore
-import logo from '../../../assets/mainicon1280x654.png'
+// import logo from '../../../assets/mainicon1280x654.png'
 import { register, setAuthState } from '../../redux/auth/auth.slice'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
@@ -195,7 +195,7 @@ function UserRegister() {
                         <Spin />
                     ) : (
                         <>
-                            <Col span={xs ? 10 : undefined}>
+                            {/* <Col span={xs ? 10 : undefined}>
                                 <img
                                     src={inviter?.logoUrl || logo}
                                     style={{
@@ -203,7 +203,7 @@ function UserRegister() {
                                     }}
                                     alt="perati-logo"
                                 />
-                            </Col>
+                            </Col> */}
                             {inviter ? (
                                 <Col span={xs ? 14 : 12}>
                                     <Typography.Title
