@@ -27,7 +27,7 @@ import { db } from '../../boot'
 import Table from '../../components/Table'
 import {
     deleteShare,
-    getTeamShares,
+    // getTeamShares,
     updateSharesState,
 } from '../../redux/shares/shares.slice'
 import { useAppDispatch, useAppSelector } from '../../store'
@@ -175,11 +175,11 @@ const SharesContainer = () => {
         setLoading(false)
     }
 
-    useEffect(() => {
-        if (!activeTeam) return
-        dispatch(getTeamShares(activeTeam))
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    // useEffect(() => {
+    //     if (!activeTeam) return
+    //     dispatch(getTeamShares(activeTeam))
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [activeTeam])
 
 
 

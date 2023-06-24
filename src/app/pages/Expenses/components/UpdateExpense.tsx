@@ -21,10 +21,12 @@ import {
 } from '@ant-design/pro-components'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expense } from '../../../../domain/entities/SystemSettings'
-import { capitalize } from '../../utils'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { updateSystemConfig } from '../../../redux/system.slice'
 import { shallowEqual } from 'react-redux'
+import { doc, updateDoc } from 'firebase/firestore'
+import { EXPENSE_REPOSITORY } from '../../../../data/repositories/constants'
+import { db } from '../../../boot'
 
 interface UpdateExpenseProp {
     data: Expense
@@ -42,12 +44,10 @@ function UpdateExpense({
     const [selectedCategory, setSelectedCategory] = useState(data.category)
     const [name, setName] = useState('')
 
-    const { expenseCategories, expenses, email, styles, overallExpenses } =
+    const { expenseCategories, email, styles } =
         useAppSelector(
             (state) => ({
-                expenseCategories: state.systemConfig.expenseCategories,
-                overallExpenses: state.systemConfig.overallExpenses,
-                expenses: state.systemConfig.expenses,
+                expenseCategories: state.team.selectedTeamData.expenseCategories,
                 email: state.auth.user.email,
                 styles: state.styles,
             }),
@@ -61,64 +61,34 @@ function UpdateExpense({
     }
     const [form] = Form.useForm()
     const handleSubmit = async (dt: Expense) => {
-        const payload: Expense = {
-            ...data,
-            ...dt,
-            requestDate: moment(dt.requestDate).unix(),
-            releaseDate: moment(dt.releaseDate).unix(),
-            modified: moment().unix(),
-            modifiedBy: email,
-        }
-        const expensesCopy = [...expenses]
-        const idx = expensesCopy.findIndex((exp) => exp.id === payload.id)
-        if (idx >= 0) {
-            expensesCopy[idx] = {
-                ...expensesCopy[idx],
-                ...payload,
+        try {
+
+            // eslint-disable-next-line no-console
+            console.log("eh", data, dt);
+            const payload: Expense = {
+                ...data,
+                ...dt,
+                requestDate: moment(dt.requestDate).unix(),
+                releaseDate: moment(dt.releaseDate).unix(),
+                modified: moment().unix(),
+                modifiedBy: email,
             }
 
-            const prevExpense = data.amount
-            const newExpense = dt.amount
-            const prevExpenseYear = moment.unix(data.releaseDate).format('YYYY')
-            const prevExpenseMonth = moment
-                .unix(data.releaseDate)
-                .format('MMMM')
+            // eslint-disable-next-line no-console
+            console.log("eh", data, dt);
 
-            const newExpenseYear = moment
-                .unix(payload.releaseDate)
-                .format('YYYY')
-            const newExpenseMonth = moment
-                .unix(payload.releaseDate)
-                .format('YYYY')
 
-            const expensesSummary = {
-                ...overallExpenses,
-            }
+            await updateDoc(doc(db, EXPENSE_REPOSITORY, data.id as string), {
+                ...payload
+            })
 
-            if (prevExpense !== newExpense) {
-                expensesSummary[prevExpenseYear]['Annual'] -= prevExpense
-                if (!expensesSummary[prevExpenseYear][prevExpenseMonth]) {
-                    expensesSummary[prevExpenseYear][prevExpenseMonth] = 0
-                }
-                expensesSummary[prevExpenseYear][prevExpenseMonth] -=
-                    prevExpense
-
-                expensesSummary[newExpenseYear]['Annual'] += newExpense
-                if (!expensesSummary[newExpenseYear][newExpenseMonth]) {
-                    expensesSummary[newExpenseYear][newExpenseMonth] = 0
-                }
-                expensesSummary[newExpenseYear][newExpenseMonth] += newExpense
-            }
-
-            dispatch(
-                updateSystemConfig({
-                    expenses: expensesCopy,
-                    overallExpenses: expensesSummary,
-                })
-            )
-            message.success('Success.')
+            message.success('Successfully updated expense.')
             onSuccess && onSuccess()
             onCancel()
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err);
+
         }
     }
 
@@ -156,7 +126,7 @@ function UpdateExpense({
 
     useEffect(() => {
         const mapped = expenseCategories.map((expenseCategory: string) => ({
-            label: capitalize(expenseCategory),
+            label: expenseCategory,
             key: expenseCategory,
         }))
         setExpensesLabelKey(mapped)

@@ -72,6 +72,9 @@ function NewExpense() {
             })
         )
     }
+    // eslint-disable-next-line no-console
+    console.log(activeTeam);
+
     const handleSubmit = async (data: any) => {
         setLoading(true)
         const { amount, title, purpose, requestDate, releaseDate, category } =
@@ -154,7 +157,10 @@ function NewExpense() {
     useEffect(() => {
         setExpenseCategories(categories)
     }, [categories])
+    // eslint-disable-next-line no-console
+    console.log(categories, expenseCategories);
 
+    const [categoryOpen, setCategoryOpen] = useState(false)
     return (
         <div>
             <ModalForm<Expense>
@@ -234,8 +240,11 @@ function NewExpense() {
                                 ]}
                                 name={'category'}
                                 options={expensesLabelKey}
+
                                 fieldProps={{
                                     value: selectedCategory,
+                                    open: categoryOpen,
+                                    onDropdownVisibleChange: (val) => setCategoryOpen(val),
                                     dropdownRender: (menu: any) => (
                                         <div style={{ width: 200 }}>
                                             {menu}

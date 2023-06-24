@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { ExpenseFirebaseImplementation } from "../../../data/repositories/expense/expense.firebase"
 import { Expense } from "../../../domain/entities/SystemSettings"
 import { ExpenseService } from "../../../domain/usecases/expense.usecase"
@@ -42,7 +42,18 @@ export const getTeamExpenses = createAsyncThunk(
 export const expenseSlice = createSlice({
     name: 'style',
     initialState,
-    reducers: {},
+    reducers: {
+
+        updateExpenseState: (
+            state: { [key: string]: any },
+            action: PayloadAction<{
+                name: string
+                value: any
+            }>
+        ) => {
+            state[action.payload.name] = action.payload.value
+        },
+    },
     extraReducers: (builder) => {
         builder.addCase(addExpense.fulfilled, (state, action) => {
             if (!action.payload) return
@@ -55,4 +66,4 @@ export const expenseSlice = createSlice({
     }
 })
 
-// export const { updateaddExpenseLoanState } = expenseSlice.actions
+export const { updateExpenseState } = expenseSlice.actions

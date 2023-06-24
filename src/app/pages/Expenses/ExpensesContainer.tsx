@@ -20,7 +20,6 @@ import {
 import NewExpense from './components/NewExpense'
 import {
     // getSystemConfig,
-    updateSystemConfig,
     updateSystemState,
 } from '../../redux/system.slice'
 import NewExpenseCategory from './components/NewExpenseCategory'
@@ -28,18 +27,19 @@ import { expensesColumns } from './utils'
 import { Expense } from '../../../domain/entities/SystemSettings'
 import UpdateExpense from './components/UpdateExpense'
 import Table from '../../components/Table'
-import moment from 'moment'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
-import { getTeamExpenses } from '../../redux/expense/expense.slice'
+import { updateExpenseState } from '../../redux/expense/expense.slice'
+import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore'
+import { db } from '../../boot'
+import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
+// import { updateSharesState } from '../../redux/shares/shares.slice'
 
 function ExpensesContainer() {
-    const { styles, expenses, overallExpenses, currentYear, activeTeam } = useAppSelector(
+    const { styles, expenses, totalExpenses, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            overallExpenses: state.systemConfig.overallExpenses,
-
+            totalExpenses: state.team.selectedTeamData.financialPerformance.totalExpense,
             expenses: state.expense.expenses,
-            currentYear: state.systemConfig.currentYear,
             activeTeam: state.team.selectedTeamData.partnerCode
         }),
         shallowEqual
@@ -48,8 +48,8 @@ function ExpensesContainer() {
         show: false,
     })
 
-    const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
-    const [yearlyExpense, setYearlyExpense] = useState<Expense[]>([])
+    // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
+    // const [yearlyExpense, setYearlyExpense] = useState<Expense[]>([])
     // const [toSearch] = useState('')
     const dispatch = useAppDispatch()
     const handleNewExpense = (e: any) => {
@@ -73,53 +73,69 @@ function ExpensesContainer() {
             show: false,
         })
     }
-    const handleDeleteExpense = (rowData: Expense) => {
-        const expensesCopy = [...expenses]
-        const idx = expensesCopy.findIndex(
-            (expense) => expense.id === rowData.id
-        )
-        if (idx >= 0) {
-            expensesCopy.splice(idx, 1)
+    const handleDeleteExpense = async (rowData: Expense) => {
 
-            const prevExpense = rowData.amount
-            const prevExpenseYear = moment
-                .unix(rowData.releaseDate)
-                .format('YYYY')
-
-            const expensesSummary = {
-                ...overallExpenses,
-            }
-            expensesSummary[prevExpenseYear]['Annual'] -= prevExpense
-
-            dispatch(
-                updateSystemConfig({
-                    expenses: expensesCopy,
-                    overallExpenses: expensesSummary,
-                })
-            )
-            message.success('Expense successfully removed.')
-        }
+        const ref = doc(db, EXPENSE_REPOSITORY, rowData.id as string)
+        // await updateDoc(doc(db, SAVINGS_REPOSITORY, id), {
+        //     isRemoved: true,
+        //     modified: moment().unix(),
+        //     modifiedBy: auth.currentUser?.uid,
+        // })
+        // await this.calculateMemberSaving(payload, true)
+        await deleteDoc(ref)
+        message.success("Successfully deleted")
+        handleCancelUpdateExpense()
     }
 
-    useEffect(() => {
-        setYearlyExpenses(overallExpenses[currentYear]['Annual'] || 0)
-    }, [currentYear, overallExpenses])
+    // useEffect(() => {
+    //     setYearlyExpenses(overallExpenses[currentYear]['Annual'] || 0)
+    // }, [currentYear, overallExpenses])
+
+    // useEffect(() => {
+    //     setYearlyExpense(
+    //         expenses.filter((expense: Expense) => {
+    //             const expenseYear = moment
+    //                 .unix(expense.releaseDate)
+    //                 .format('YYYY')
+    //             if (expenseYear === currentYear) return true
+
+    //             return false
+    //         })
+    //     )
+    // }, [currentYear, expenses])
+
+    // useEffect(() => {
+    //     dispatch(getTeamExpenses(activeTeam))
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [activeTeam])
+
+
+
 
     useEffect(() => {
-        setYearlyExpense(
-            expenses.filter((expense: Expense) => {
-                const expenseYear = moment
-                    .unix(expense.releaseDate)
-                    .format('YYYY')
-                if (expenseYear === currentYear) return true
-
-                return false
-            })
+        if (!activeTeam) return
+        // dispatch(getTeamSavings(activeTeam))
+        const ref = collection(db, "expense")
+        const q = query(
+            ref,
+            where('partnerCode', '==', activeTeam),
+            where('isRemoved', '==', false)
         )
-    }, [currentYear, expenses])
+        const unsub = onSnapshot(q, (doc) => {
+            // eslint-disable-next-line no-console
+            console.log("Current data: ", doc.size);
+            const data = doc.docs.map((docSnap) => ({
+                ...docSnap.data(),
+                id: docSnap.id
+            }))
 
-    useEffect(() => {
-        dispatch(getTeamExpenses(activeTeam))
+            dispatch(updateExpenseState({
+                name: 'expenses',
+                value: data
+            }))
+        });
+
+        return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     const { xs } = Grid.useBreakpoint()
@@ -193,7 +209,7 @@ function ExpensesContainer() {
                 >
                     <Statistic
                         title="Total Expenses"
-                        value={yearlyExpenses}
+                        value={totalExpenses}
                         prefix="₱"
                         precision={2}
                         valueStyle={{
@@ -207,7 +223,7 @@ function ExpensesContainer() {
             {/* <div style={{ overflow: 'auto' }}> */}
             <Table
                 scroll={{ x: 800 }}
-                dataSource={yearlyExpense}
+                dataSource={expenses}
                 columns={[
                     ...expensesColumns,
                     {
