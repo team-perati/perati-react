@@ -101,7 +101,6 @@ function Login() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 padding: xs ? undefined : 20,
-                height: '100%',
             }}
         >
             <ProCard

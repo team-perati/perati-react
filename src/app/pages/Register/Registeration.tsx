@@ -154,7 +154,7 @@ function UserRegister() {
             // invitedBy = searchParams.get('invitedBy')
             const split = window.location.hostname.split(".")
             const host = split[0]
-            if (host !== "perati") partnerCode = host
+            if (!partnerCode && host !== "perati") partnerCode = host
             if (!partnerCode) return
             setInviterLoading(true)
             const teamData = await getTeam(partnerCode)
