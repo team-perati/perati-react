@@ -69,7 +69,6 @@ exports.calculateLoanMetric = onDocumentCreated("/loans/{documentId}", async (ev
     await db
         .collection("team").doc(data.partnerCode).collection("members").doc(data.memberId).update({
             totalRemainingBalance: FieldValue.increment(data.remainingBalance),
-            totalIncomeContribution: FieldValue.increment(amount),
             overallLoan: FieldValue.increment(amount),
             overallUnpaidInterest: FieldValue.increment(amortizationData.totalInterest),
         })
