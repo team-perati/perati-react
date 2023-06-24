@@ -84,15 +84,15 @@ export const interestCalculations = [
     label: "Flat",
     description: "Fixed interest amount added to each installment"
   },
-  {
-    value: "compound",
-    label: "Compound",
-    description: "Interest calculated on the initial loan balance with compounding"
-  },
-  {
-    value: "variable",
-    label: "Variable",
-    description: "Interest rate varies over the loan term"
-  }
+  // {
+  //   value: "compound",
+  //   label: "Compound",
+  //   description: "Interest calculated on the initial loan balance with compounding"
+  // },
+  // {
+  //   value: "variable",
+  //   label: "Variable",
+  //   description: "Interest rate varies over the loan term"
+  // }
 ];
 

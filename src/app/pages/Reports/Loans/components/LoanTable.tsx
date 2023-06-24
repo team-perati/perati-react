@@ -36,6 +36,8 @@ import Table from '../../../../components/Table'
 // import { getSystemConfig } from '../../../../redux/system.slice'
 import SelectMember from './SelectMember'
 import { updateTeamMember } from '../../../../redux/team/team.action'
+import PreviewLoanAmortizationSchedule from '../../../Member/loans/PreviewLoanAmortizationSchedule'
+import { Frequency } from '../../../../../domain/entities/SystemSettings'
 // import { TeamMember } from '../../../../../domain/entities/Team'
 // import { updateTeamMember } from '../../../../redux/team/team.action'
 
@@ -271,8 +273,49 @@ const LoanTable = ({
     //         setFilteredMembers(dataSource)
     //     }
     // }, [activeFilter, dataSource])
+    const [amortization, setAmortization] = useState<{
+
+        amount: number
+        interest: number
+        termYears: number
+        termMonths: number
+        payback: Frequency
+        compound: string
+        creation: number
+    } | undefined>(undefined)
+    const handlePaymentSchedule = (row: any) => {
+        // eslint-disable-next-line no-console
+        console.log(row);
+        setAmortization({
+            amount: row.amount,
+            interest: row.interest,
+            termYears: row.termYears,
+            termMonths: row.termMonths,
+            payback: row.payback,
+            compound: row.compound,
+            creation: row.creation,
+        })
+
+        dispatch(
+            updateMemberState({
+                name: 'previewAmortization',
+                value: true,
+            })
+        )
+    }
+    const handleCloseAmortization = () => {
+        setAmortization(undefined)
+
+        dispatch(
+            updateMemberState({
+                name: 'previewAmortization',
+                value: false,
+            })
+        )
+    }
     return (
         <>
+            {amortization && <PreviewLoanAmortizationSchedule handleClose={handleCloseAmortization} data={amortization} />}
             {updateLoanData.show && (
                 <UpdateLoan
                     id={updateLoanData.id}
@@ -352,6 +395,25 @@ const LoanTable = ({
                 dataSource={filteredMembers}
                 columns={[
                     ...cols,
+                    {
+                        title: '',
+                        valueType: 'option',
+                        hideInTable: !isViewer,
+                        render: (_, row, _index) => {
+                            return [
+                                <Tooltip
+                                    title={'View Amortization'}
+                                    key={'amortization'}
+                                    placement={'topLeft'}
+                                >
+                                    <Typography.Link
+                                        onClick={() => handlePaymentSchedule(row)}
+                                    >
+                                        Payment Schedule
+                                    </Typography.Link>
+                                </Tooltip>]
+                        }
+                    },
                     {
                         title: '',
                         valueType: 'option',
