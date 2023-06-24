@@ -24,7 +24,7 @@ export function calculateAmortizationScheduleV2(loanData: Loan, interestCalculat
 
     let amortizationSchedule: PaymentSchedule[] = [];
 
-    let due: number = loanData.due
+    let due: number = loanData.due || moment.unix(loanData.creation).add(1, "month").unix()
     // numberOfPayments = loanData.termMonths
     let annualInterest = loanAmount * interestRate
     // let yearNumber = 1

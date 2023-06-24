@@ -106,10 +106,10 @@ export const viewerRoutes: Array<MenuDataItem> = [
         path: '/loans',
         icon: <FaHandHoldingUsd style={iconStyle} />,
     },
-    {
-        name: 'My Team',
-        icon: <TeamOutlined style={iconStyle} />,
-        key: 'my-team',
-        path: '/',
-    },
+    // {
+    //     name: 'My Team',
+    //     icon: <TeamOutlined style={iconStyle} />,
+    //     key: 'my-team',
+    //     path: '/',
+    // },
 ]
