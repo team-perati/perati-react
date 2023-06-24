@@ -248,8 +248,8 @@ const MyTotalReceivable = () => {
                         }}
                     >
                         <Statistic
-                            title="Loan Remaining Balance"
-                            value={currentData.totalRemainingBalance}
+                            title="Total Remaining Balance"
+                            value={myData?.totalRemainingBalance || 0}
                             prefix="₱"
                             precision={2}
                             valueStyle={{
@@ -273,7 +273,7 @@ const MyTotalReceivable = () => {
                     >
                         <Statistic
                             title="Loan Interest Paid"
-                            value={currentData.totalIncome}
+                            value={myData?.totalIncomeContribution || 0}
                             prefix="₱"
                             precision={2}
                             valueStyle={{
@@ -296,8 +296,8 @@ const MyTotalReceivable = () => {
                         }}
                     >
                         <Statistic
-                            title="Capital Contributions"
-                            value={currentData.totalShares}
+                            title="Total Common Share"
+                            value={myData?.memberShares}
                             prefix="₱"
                             precision={2}
                             valueStyle={{
@@ -320,8 +320,8 @@ const MyTotalReceivable = () => {
                         }}
                     >
                         <Statistic
-                            title="Member Allocation Ratio"
-                            value={currentData.totalWeightedShares}
+                            title="Total Preferred Share"
+                            value={myData?.memberPreferredShares || 0}
                             prefix="₱"
                             precision={2}
                             valueStyle={{

@@ -68,10 +68,10 @@ export const Banner50DataSource = {
         name: 'button',
         className: 'banner5-button-wrapper',
         children: {
-          href: '#',
+          href: '/register',
           className: 'banner5-button',
           type: 'primary',
-          children: 'BOOK DEMO',
+          children: 'GET STARTED',
         },
       },
     ],

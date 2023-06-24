@@ -22,7 +22,7 @@ class Banner extends React.PureComponent {
       // }
       if (name.match('button')) {
         return (
-          <Button type="primary" key={name} {...$item}>
+          <Button type="primary" key={name} {...$item} href="/register">
             {item.children}
           </Button>
         );
@@ -68,7 +68,7 @@ class Banner extends React.PureComponent {
               {company.registrationNumber}
             </div>
             <div>
-              Copyright © {moment.unix(company.registrationDate).format("YYYY")}
+              Copyright © {company.registrationDate ? moment.unix(company.registrationDate).format("YYYY") : moment().format("YYYY")}
             </div>
           </div>
         );

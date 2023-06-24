@@ -16,7 +16,8 @@ export interface Member extends Actions {
     accountNumber: string
     phoneNumber?: string
     email?: string
-
+    overallUnpaidInterest: number
+    overallLoan: number
     dateOfBirth: number
     gender: "male" | "female"
     phone: string

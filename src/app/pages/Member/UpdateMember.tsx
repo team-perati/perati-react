@@ -65,7 +65,9 @@ export const memberStateInitialValues: Member = {
     dateOfBirth: 0,
     gender: 'male',
     phone: '',
-    presentAddress: ''
+    presentAddress: '',
+    overallUnpaidInterest: 0,
+    overallLoan: 0
 }
 function UpdateMember() {
     const dispatch = useAppDispatch()

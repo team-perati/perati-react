@@ -38,6 +38,7 @@ export interface MemberReceivableReportSummary {
     totalWeightedShares: number
     totalPrincipalPaid: number
     overallLoan: number
+    totalPaymentsReceived: number
 }
 const obj: MonthsObjProp = {}
 keyValueDates.forEach((keyValueDate) => {

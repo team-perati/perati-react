@@ -81,7 +81,7 @@ export const Banner30DataSource = {
         className: 'banner3-name',
         children: '探索极致用户体验与最佳工程实践探索',
       },
-      { name: 'button', className: 'banner3-button', children: 'JOIN US' },
+      { name: 'button', className: 'banner3-button', children: 'GET STARTED' },
       {
         name: 'registrationDate',
         className: 'banner3-time',

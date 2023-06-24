@@ -39,6 +39,7 @@ function LoansReport() {
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
             overallLoan: 0,
+            totalPaymentsReceived: 0
         })
     const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
     const { xs } = Grid.useBreakpoint()
@@ -68,6 +69,7 @@ function LoansReport() {
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
             overallLoan: 0,
+            totalPaymentsReceived: 0
         }
         if (
             sysData.memberShares[currentYear] &&
@@ -141,14 +143,15 @@ function LoansReport() {
 
 
         const annualData = {
-            totalExpenses: systemData.financialPerformance.totalExpense || 0,
-            totalShares: systemData.financialPerformance.memberShares || 0,
-            totalIncome: systemData.financialPerformance.overallIncome || 0,
-            totalRemainingBalance: systemData.financialPerformance.remainingBalance || 0,
-            totalUnpaidInterest: systemData.financialPerformance.overallUnpaidInterest || 0,
+            totalExpenses: systemData?.financialPerformance?.totalExpense || 0,
+            totalShares: systemData?.financialPerformance?.memberShares || 0,
+            totalIncome: systemData?.financialPerformance?.overallIncome || 0,
+            totalRemainingBalance: systemData?.financialPerformance?.remainingBalance || 0,
+            totalUnpaidInterest: systemData?.financialPerformance?.overallUnpaidInterest || 0,
             totalWeightedShares: 0,
-            totalPrincipalPaid: systemData.financialPerformance.overallPrincipal || 0,
-            overallLoan: systemData.financialPerformance.overallLoan || 0,
+            totalPrincipalPaid: systemData?.financialPerformance?.overallPrincipal || 0,
+            overallLoan: systemData?.financialPerformance?.overallLoan || 0,
+            totalPaymentsReceived: systemData?.financialPerformance?.totalPaymentsReceived || 0
         }
 
         setCurrentData(annualData)
@@ -179,7 +182,7 @@ function LoansReport() {
                     >
                         <Statistic
                             title={<Typography.Title level={5}>Total Revenue</Typography.Title>}
-                            value={currentData.totalUnpaidInterest + currentData.totalIncome + currentData.overallLoan}
+                            value={currentData.totalPaymentsReceived}
                             prefix="₱"
                             precision={2}
                             valueStyle={{

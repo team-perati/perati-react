@@ -152,7 +152,7 @@ function Page4({ isMobile }: { isMobile: boolean }) {
                     >
                         <ProCard bordered style={{ height: "100%", }}
 
-                            title={<Typography.Title style={{ color: "#000" }} >Social Statement</Typography.Title>}
+                            title={<Typography.Title style={{ color: "#000" }} >Social Goals</Typography.Title>}
                         >
                             <Timeline>
                                 {socialGoals.map(goal => (

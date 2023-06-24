@@ -83,7 +83,9 @@ export class SystemLocalImplementation
                 dateOfBirth: 0,
                 gender: 'male',
                 phone: '',
-                presentAddress: ''
+                presentAddress: '',
+                overallUnpaidInterest: 0,
+                overallLoan: 0
             }
             const resp = this.AddMember(memberData)
             if (resp) {
