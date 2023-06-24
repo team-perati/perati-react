@@ -9,7 +9,10 @@ import { useNavigate } from 'react-router-dom';
 export default function Page1({ isMobile }) {
   const navigate = useNavigate()
   return (
-    <RcScrollElement id="page1" className="content-wrapper page">
+    <RcScrollElement id="page1" className="content-wrapper page"
+      style={{
+        top: isMobile ? "20%" : undefined
+      }}>
       <TweenOne
         key="image"
         className="image1 image-wrapper"

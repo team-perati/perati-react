@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 // const searchEngine = 'Google';
 
-const PeratiHeader = ({ isFirstScreen, isMoblie }) => {
+const PeratiHeader = ({ isFirstScreen, isMobile }) => {
   // const [menuVisible, setMenuVisible] = useState(false);
   const navigate = useNavigate()
   // const onMenuVisibleChange = (visible) => {
@@ -35,29 +35,29 @@ const PeratiHeader = ({ isFirstScreen, isMoblie }) => {
   });
 
   return (
-    <header id="header" className={headerClassName}>
+    <header id="header" className={headerClassName} style={{ padding: isMobile ? "0 12px" : undefined }}>
       <nav
         style={{
           height: 80,
-          padding: '0 40px',
+          padding: isMobile ? 0 : '0 40px',
           display: 'flex',
           alignItems: 'center',
           width: '100%',
         }}
       >
-        <Row justify="space-between" style={{ width: '100%' }}>
-          <Col>
+        <Row justify="space-between" style={{ width: '100%' }} wrap={false}>
+          <Col xs={8}>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate("/")}>
               <img
                 src={'/logo192.png'}
-                width={'auto'}
-                height={60}
+                width={isMobile ? "100%" : 'auto'}
+                height={isMobile ? "100%" : 60}
                 alt={'Company logo'}
               />
             </div>
           </Col>
           <Col style={{ display: 'flex', alignItems: 'center' }}>
-            <Row align="middle">
+            <Row align="middle" wrap={false}>
               <Col>
                 <Button type="text" size="large" shape="round" onClick={() => navigate('/login')}>
                   Log in

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import { Layout, message, } from 'antd'
+import { Grid, Layout, message, } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
@@ -12,7 +12,7 @@ const PublicRoute = () => {
     const split = window.location.hostname.split(".")
     const hostName = split[0]
     const isCompany = hostName !== 'perati'
-
+    const { xs } = Grid.useBreakpoint()
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({
             loggedIn: state.auth.isLoggedIn,
@@ -107,8 +107,8 @@ const PublicRoute = () => {
                 {/* <meta property="og:type" content="article" /> */}
                 {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
             </Helmet>
-            {!isCompany && <PeratiHeader />}
-            {isCompany && <ClientHeader />}
+            {!isCompany && <PeratiHeader isMobile={xs} />}
+            {isCompany && <ClientHeader isMobile={xs} />}
             <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px)", backgroundColor: "white" }}>
                 <Outlet />
             </div>

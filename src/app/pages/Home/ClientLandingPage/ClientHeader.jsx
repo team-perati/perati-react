@@ -10,7 +10,7 @@ import { updateTeamState } from '../../../redux/team/team.slice';
 
 // const searchEngine = 'Google';
 
-const ClientHeader = ({ isFirstScreen, isMoblie }) => {
+const ClientHeader = ({ isFirstScreen, isMobile }) => {
   // const [menuVisible, setMenuVisible] = useState(false);
 
   const {
@@ -68,13 +68,13 @@ const ClientHeader = ({ isFirstScreen, isMoblie }) => {
       <nav
         style={{
           height: 80,
-          padding: '0 40px',
+          padding: isMobile ? 0 : '0 40px',
           display: 'flex',
           alignItems: 'center',
           width: '100%',
         }}
       >
-        <Row justify="space-between" style={{ width: '100%' }}>
+        <Row justify="space-between" style={{ width: '100%' }} wrap={false}>
           <Col>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate("/")}>
               {logoUrl && (
