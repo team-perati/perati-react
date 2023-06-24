@@ -91,6 +91,7 @@ export interface LoanTerms {
 
 export interface LoanPayment extends Actions {
     loanId: string
+    memberId: string
     beginningBalance: number
     interest: number
     principal: number

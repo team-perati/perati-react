@@ -284,8 +284,6 @@ const LoanTable = ({
         creation: number
     } | undefined>(undefined)
     const handlePaymentSchedule = (row: any) => {
-        // eslint-disable-next-line no-console
-        console.log(row);
         setAmortization({
             amount: row.amount,
             interest: row.interest,

@@ -142,8 +142,6 @@ const MyTeam = () => {
         },
     ]
 
-    // eslint-disable-next-line no-console
-    console.log(currentTeamMembers);
 
     return (
         <div className="page-layout">

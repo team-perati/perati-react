@@ -31,8 +31,6 @@ export function calculateAmortizationScheduleV2(loanData: Loan, interestCalculat
     let currentMonth = 1
     let monthlyPayment = 0;
 
-    // eslint-disable-next-line no-console
-    console.log(due, monthlyPayment);
 
     let interestPayment = 0
     let totalInterest = 0

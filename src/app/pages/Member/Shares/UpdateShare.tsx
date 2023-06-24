@@ -52,9 +52,6 @@ function UpdateShare({
             modifiedBy: user.email,
         }
 
-        // eslint-disable-next-line no-console
-        console.log(payload, dt);
-
         await updateDoc(doc(db, SHARES_REPOSITORY, data.id), payload)
         message.success(`Success`)
         onSuccess && onSuccess()

@@ -63,8 +63,6 @@ function UpdateExpense({
     const handleSubmit = async (dt: Expense) => {
         try {
 
-            // eslint-disable-next-line no-console
-            console.log("eh", data, dt);
             const payload: Expense = {
                 ...data,
                 ...dt,
@@ -74,8 +72,6 @@ function UpdateExpense({
                 modifiedBy: email,
             }
 
-            // eslint-disable-next-line no-console
-            console.log("eh", data, dt);
 
 
             await updateDoc(doc(db, EXPENSE_REPOSITORY, data.id as string), {

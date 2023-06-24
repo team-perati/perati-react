@@ -190,6 +190,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         const payload: LoanPayment = {
             loanId: memberLoanData.id as string,
             interest: totalInterestPayment,
+            memberId: memberLoanData.memberId,
             principal: totalPrincipalPayment,
             amountPaid: data.amount,
             creation: moment().unix(),
@@ -201,7 +202,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             pendingInterest: memberLoanData.pendingInterest,
             currentInterest: totalInterestPayment,
             isRemoved: false,
-            partnerCode: memberLoanData?.partnerCode || '',
+            partnerCode: memberLoanData.partnerCode || '',
             beginningBalance: memberLoanData.remainingBalance,
             endingBalance: memberLoanData.remainingBalance - totalPrincipalPayment,
             loanPenalty: false,

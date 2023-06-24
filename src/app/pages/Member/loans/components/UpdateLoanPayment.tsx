@@ -168,6 +168,7 @@ function UpdateLoanPayment({
         const payload: LoanPayment = {
             beginningBalance: beginningLoanBalance,
             interest: totalInterestPayment,
+            memberId: memberLoanData.memberId,
             principal: principalPayment,
             endingBalance,
             amountPaid: amountToPay,

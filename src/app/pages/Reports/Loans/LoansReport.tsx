@@ -1,7 +1,7 @@
 import { ProCard } from '@ant-design/pro-components'
 import { useEffect, useState } from 'react'
 import { Loan } from '../../../../domain/entities/Loan'
-import { getAllMemberLoans } from '../../../redux/loans/loans.slice'
+import { updateLoanState } from '../../../redux/loans/loans.slice'
 import { Col, Grid, Row, Statistic, Typography } from 'antd'
 import LoanTable from './components/LoanTable'
 import ViewLoanPayments from '../../Member/loans/ViewLoanPayments'
@@ -11,6 +11,8 @@ import { MemberReceivableReportSummary } from '../MembersReceivableReport/Member
 import { shallowEqual } from 'react-redux'
 // import { getSystemConfig } from '../../../redux/system.slice'
 import moment from 'moment'
+import { collection, query, where, onSnapshot } from 'firebase/firestore'
+import { db } from '../../../boot'
 // import { getTeamMembers } from '../../../redux/team/team.action'
 
 export interface MemberLoan extends Loan {
@@ -129,15 +131,38 @@ function LoansReport() {
         setCurrentData(annualData)
     }, [systemData, currentYear])
 
+    // useEffect(() => {
+    //     if (!activeTeam) return
+    //     dispatch(getAllMemberLoans(activeTeam))
+    //     // dispatch(getTeamMembers(activeTeam))
+    //     // dispatch(getSystemConfig())
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [activeTeam])
+
     useEffect(() => {
         if (!activeTeam) return
-        dispatch(getAllMemberLoans(activeTeam))
-        // dispatch(getTeamMembers(activeTeam))
-        // dispatch(getSystemConfig())
+        // dispatch(getTeamSavings(activeTeam))
+        const ref = collection(db, "loans")
+        const q = query(
+            ref,
+            where('partnerCode', '==', activeTeam),
+            where('isRemoved', '==', false)
+        )
+        const unsub = onSnapshot(q, (doc) => {
+            const data = doc.docs.map((docSnap) => ({
+                ...docSnap.data(),
+                id: docSnap.id
+            }))
+
+            dispatch(updateLoanState({
+                name: 'loans',
+                value: data
+            }))
+        });
+
+        return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
-
-
     useEffect(() => {
         if (!systemData.financialPerformance) return
 

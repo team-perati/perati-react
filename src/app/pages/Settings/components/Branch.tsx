@@ -147,8 +147,6 @@ const Branch = () => {
     const [fileUrl, setFileUrl] = useState('')
 
     const handleUploadChange = async (files: any) => {
-        // eslint-disable-next-line no-console
-        console.log(files);
 
         const logoRef = ref(storage, `/${activeTeam}/${moment().unix()}/${files.file.name}`);
         const uploadTask = uploadBytesResumable(logoRef, files.file.originFileObj)
@@ -156,9 +154,6 @@ const Branch = () => {
             (snapshot) => {
                 // Observe state change events such as progress, pause, and resume
                 // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                // eslint-disable-next-line no-console
-                console.log('Upload is ' + progress + '% done');
                 switch (snapshot.state) {
                     case 'paused':
                         // eslint-disable-next-line no-console
@@ -177,8 +172,6 @@ const Branch = () => {
                 // Handle successful uploads on complete
                 // For instance, get the download URL: https://firebasestorage.googleapis.com/...
                 getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
-                    // eslint-disable-next-line no-console
-                    console.log('File available at', downloadURL);
                     setFileUrl(downloadURL)
                 });
             }
@@ -203,8 +196,6 @@ const Branch = () => {
         setFileUrl(logoUrl)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [logoUrl])
-    // eslint-disable-next-line no-console
-    console.log(logoUrl, fileUrl);
 
     return (
         <>

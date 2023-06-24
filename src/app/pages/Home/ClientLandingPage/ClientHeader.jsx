@@ -52,12 +52,7 @@ const ClientHeader = ({ isFirstScreen, isMoblie }) => {
   useEffect(() => {
     const split = window.location.hostname.split('.')
     const host = split[0]
-    // eslint-disable-next-line no-console
-    console.log(host);
     const listener = getMyTeam(host, (resp) => {
-      // eslint-disable-next-line no-console
-      console.log(resp);
-
       dispatch(
         updateTeamState({
           selectedTeamData: resp,
@@ -67,8 +62,7 @@ const ClientHeader = ({ isFirstScreen, isMoblie }) => {
     return () => listener()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  // eslint-disable-next-line no-console
-  console.log(logoUrl);
+
   return (
     <header id="header" className={headerClassName}>
       <nav

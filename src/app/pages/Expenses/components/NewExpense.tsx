@@ -72,8 +72,6 @@ function NewExpense() {
             })
         )
     }
-    // eslint-disable-next-line no-console
-    console.log(activeTeam);
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
@@ -157,8 +155,6 @@ function NewExpense() {
     useEffect(() => {
         setExpenseCategories(categories)
     }, [categories])
-    // eslint-disable-next-line no-console
-    console.log(categories, expenseCategories);
 
     const [categoryOpen, setCategoryOpen] = useState(false)
     return (

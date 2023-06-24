@@ -122,8 +122,6 @@ function ExpensesContainer() {
             where('isRemoved', '==', false)
         )
         const unsub = onSnapshot(q, (doc) => {
-            // eslint-disable-next-line no-console
-            console.log("Current data: ", doc.size);
             const data = doc.docs.map((docSnap) => ({
                 ...docSnap.data(),
                 id: docSnap.id

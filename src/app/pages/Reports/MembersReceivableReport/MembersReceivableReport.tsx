@@ -240,8 +240,6 @@ function MemberReceivableReport() {
         setMembersReceivableBreakdown(memberPayable)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [members, currentYear, deductionFrequency, deductionFormula])
-    // eslint-disable-next-line no-console
-    console.log(members, membersReceivableBreakdown);
 
     useEffect(() => {
         if (!activeTeam) return

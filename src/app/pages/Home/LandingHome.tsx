@@ -7,7 +7,6 @@ const LandingHome = () => {
     useEffect(() => {
         const split = window.location.hostname.split(".")
         const hostName = split[0]
-        // eslint-disable-next-line no-console
         setIsCompany(hostName !== 'perati')
     }, [])
     return (
