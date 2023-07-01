@@ -105,51 +105,51 @@ export class MemberLocalImplementation implements MemberRepository {
             const memberIncomeContribution: Member['incomeContribution'] = {
                 ...member.incomeContribution,
             }
-            const payments = loan.payments
-            payments.forEach((payment) => {
-                const income = payment.interest - payment.paidPendingInterest
-                const principalPayment = payment.principal
+            // const payments = loan.payments
+            // payments.forEach((payment) => {
+            //     const income = payment.interest - payment.paidPendingInterest
+            //     const principalPayment = payment.principal
 
-                const monthOfPayment = moment
-                    .unix(payment.creation)
-                    .format('MMMM')
-                const yearOfPayment = moment
-                    .unix(payment.creation)
-                    .format('YYYY')
-                if (!memberIncomeContribution[yearOfPayment]) {
-                    memberIncomeContribution[yearOfPayment] = {
-                        Annual: 0,
-                    }
-                }
+            //     const monthOfPayment = moment
+            //         .unix(payment.creation)
+            //         .format('MMMM')
+            //     const yearOfPayment = moment
+            //         .unix(payment.creation)
+            //         .format('YYYY')
+            //     if (!memberIncomeContribution[yearOfPayment]) {
+            //         memberIncomeContribution[yearOfPayment] = {
+            //             Annual: 0,
+            //         }
+            //     }
 
-                if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
-                    memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
-                }
+            //     if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
+            //         memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
+            //     }
 
-                if (!remove) {
-                    memberIncomeContribution[yearOfPayment]['Annual'] += income
-                    memberIncomeContribution[yearOfPayment][monthOfPayment] +=
-                        income
-                    member.totalIncomeContribution += income
-                    this.addIncomeToSystem(
-                        yearOfPayment,
-                        income,
-                        principalPayment,
-                        -principalPayment
-                    )
-                } else {
-                    memberIncomeContribution[yearOfPayment]['Annual'] -= income
-                    memberIncomeContribution[yearOfPayment][monthOfPayment] -=
-                        income
-                    member.totalIncomeContribution -= income
-                    this.addIncomeToSystem(
-                        yearOfPayment,
-                        -income,
-                        -principalPayment,
-                        principalPayment
-                    )
-                }
-            })
+            //     if (!remove) {
+            //         memberIncomeContribution[yearOfPayment]['Annual'] += income
+            //         memberIncomeContribution[yearOfPayment][monthOfPayment] +=
+            //             income
+            //         member.totalIncomeContribution += income
+            //         this.addIncomeToSystem(
+            //             yearOfPayment,
+            //             income,
+            //             principalPayment,
+            //             -principalPayment
+            //         )
+            //     } else {
+            //         memberIncomeContribution[yearOfPayment]['Annual'] -= income
+            //         memberIncomeContribution[yearOfPayment][monthOfPayment] -=
+            //             income
+            //         member.totalIncomeContribution -= income
+            //         this.addIncomeToSystem(
+            //             yearOfPayment,
+            //             -income,
+            //             -principalPayment,
+            //             principalPayment
+            //         )
+            //     }
+            // })
 
             member.incomeContribution = memberIncomeContribution
             const resp = this.UpdateMember(member)

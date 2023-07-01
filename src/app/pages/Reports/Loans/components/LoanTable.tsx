@@ -37,7 +37,9 @@ import Table from '../../../../components/Table'
 import SelectMember from './SelectMember'
 import { updateTeamMember } from '../../../../redux/team/team.action'
 import PreviewLoanAmortizationSchedule from '../../../Member/loans/PreviewLoanAmortizationSchedule'
-import { Frequency } from '../../../../../domain/entities/SystemSettings'
+import { deleteDoc, doc } from 'firebase/firestore'
+import { LOANS_REPOSITORY } from '../../../../../data/repositories/constants'
+import { db } from '../../../../boot'
 // import { TeamMember } from '../../../../../domain/entities/Team'
 // import { updateTeamMember } from '../../../../redux/team/team.action'
 
@@ -70,11 +72,12 @@ const LoanTable = ({
         show: false,
     })
 
-    const { styles, uniformLoanInterest, showSelectMember } = useAppSelector(
+    const { styles, uniformLoanInterest, showSelectMember, previewAmortization } = useAppSelector(
         (state) => ({
             styles: state.styles,
             uniformLoanInterest: state.systemConfig.uniformLoanInterest,
             showSelectMember: state.loans.showSelectMember,
+            previewAmortization: state.members.previewAmortization,
         }),
         shallowEqual
     )
@@ -125,7 +128,11 @@ const LoanTable = ({
     }
     const handleDeleteLoan = async (loan: Loan) => {
         setLoading(true)
-        await dispatch(deleteLoan(loan.id as string))
+        if (loan.payments.length) {
+            await dispatch(deleteLoan(loan.id as string))
+        } else {
+            await deleteDoc(doc(db, LOANS_REPOSITORY, loan.id as string))
+        }
         setLoading(false)
         message.success('Successfully deleted loan')
         // getSystemData()
@@ -273,47 +280,38 @@ const LoanTable = ({
     //         setFilteredMembers(dataSource)
     //     }
     // }, [activeFilter, dataSource])
-    const [amortization, setAmortization] = useState<{
-
-        amount: number
-        interest: number
-        termYears: number
-        termMonths: number
-        payback: Frequency
-        compound: string
-        creation: number
-    } | undefined>(undefined)
-    const handlePaymentSchedule = (row: any) => {
-        setAmortization({
-            amount: row.amount,
-            interest: row.interest,
-            termYears: row.termYears,
-            termMonths: row.termMonths,
-            payback: row.payback,
-            compound: row.compound,
-            creation: row.creation,
-        })
-
+    const handlePreviewAmortization = (row: Loan) => {
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
-                value: true,
+                value: row.amortization,
             })
         )
     }
     const handleCloseAmortization = () => {
-        setAmortization(undefined)
-
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
-                value: false,
+                value: undefined,
             })
         )
     }
+
+    // const handlePreviewAmortization = async () => {
+    //     // await form.current.validateFields()
+    //     // const formData = form.current.getFieldsValue()
+
+    //     dispatch(
+    //         updateMemberState({
+    //             name: 'previewAmortization',
+    //             value: true,
+    //         })
+    //     )
+    // }
+
     return (
         <>
-            {amortization && <PreviewLoanAmortizationSchedule handleClose={handleCloseAmortization} data={amortization} />}
+            {previewAmortization && <PreviewLoanAmortizationSchedule handleClose={handleCloseAmortization} data={previewAmortization} />}
             {updateLoanData.show && (
                 <UpdateLoan
                     id={updateLoanData.id}
@@ -393,25 +391,25 @@ const LoanTable = ({
                 dataSource={filteredMembers}
                 columns={[
                     ...cols,
-                    {
-                        title: '',
-                        valueType: 'option',
-                        hideInTable: !isViewer,
-                        render: (_, row, _index) => {
-                            return [
-                                <Tooltip
-                                    title={'View Amortization'}
-                                    key={'amortization'}
-                                    placement={'topLeft'}
-                                >
-                                    <Typography.Link
-                                        onClick={() => handlePaymentSchedule(row)}
-                                    >
-                                        Payment Schedule
-                                    </Typography.Link>
-                                </Tooltip>]
-                        }
-                    },
+                    // {
+                    //     title: '',
+                    //     valueType: 'option',
+                    //     hideInTable: isViewer,
+                    //     render: (_, row, _index) => {
+                    //         return [
+                    //             <Tooltip
+                    //                 title={'View Amortization'}
+                    //                 key={'amortization'}
+                    //                 placement={'topLeft'}
+                    //             >
+                    //                 <Typography.Link
+                    //                     onClick={() => handlePreviewAmortization(row)}
+                    //                 >
+                    //                     Payment Schedule
+                    //                 </Typography.Link>
+                    //             </Tooltip>]
+                    //     }
+                    // },
                     {
                         title: '',
                         valueType: 'option',
@@ -464,6 +462,7 @@ const LoanTable = ({
                                         ),
                                         title: 'Delete Loan',
                                         key: 'delete-loan',
+                                        loading,
                                         onClick: () => {
                                             const title =
                                                 'Are you sure to delete this loan?'
@@ -477,6 +476,10 @@ const LoanTable = ({
                                                 okButtonProps: {
                                                     loading,
                                                 },
+                                                cancelButtonProps: {
+                                                    loading,
+                                                },
+
                                             })
                                         },
                                     },
@@ -554,6 +557,18 @@ const LoanTable = ({
                                         key={'edit-borrow-table-actions-xyz'}
                                     >
                                         Pay
+                                    </Typography.Link>
+                                </Tooltip>,
+                                <Tooltip
+                                    title={'View Amortization Schedule'}
+                                    key={'edit-loan-payment1'}
+                                    placement={'topLeft'}
+                                >
+                                    <Typography.Link
+                                        onClick={() => handlePreviewAmortization(row)}
+                                        key={'edit-borrow-table-actions-xyz'}
+                                    >
+                                        Schedule
                                     </Typography.Link>
                                 </Tooltip>,
                                 <Divider

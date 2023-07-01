@@ -198,7 +198,8 @@ const Branch = () => {
     }, [logoUrl])
 
     return (
-        <>
+        <div className="page-layout">
+            <SettingsTitle level={1} >Content Manager</SettingsTitle>
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
                     <Row>
@@ -607,7 +608,7 @@ const Branch = () => {
                 <div className={'settings-card-content'}>
                     <Row>
                         <Col span={24}>
-                            <SettingsTitle>Website</SettingsTitle>
+                            <SettingsTitle>Social Statement</SettingsTitle>
                             <SettingsDescription>
                                 Public facing information of the branch.
                             </SettingsDescription>
@@ -734,7 +735,7 @@ const Branch = () => {
                     </Row>
                 </div>
             </div>
-        </>
+        </div>
     );
 }
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { loanPayments } from '../utils'
-import { Button, message, Modal, Tooltip } from 'antd'
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
+import { message, Modal, Tooltip } from 'antd'
+import { DeleteOutlined } from '@ant-design/icons'
 import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import UpdateLoanPayment, { MemberLoanData } from './UpdateLoanPayment'
 // import { useAppDispatch } from '../../../../store'
@@ -22,23 +22,23 @@ function LoanPaymentTable({
 }) {
     // const dispatch = useAppDispatch()
     // const [prevPayment, setPrevPayments] = useState(undefined)
-    const [loan, setLoan] = useState<MemberLoanData | undefined>()
+    const [loan,] = useState<MemberLoanData | undefined>()
     // const prevPayment = newPayments.pop()
 
     const [showPayLoan, setShowPayLoanData] = useState(false)
 
-    const handleEditLoanPayment = (row: LoanPayment) => {
-        // const newPayments = [...data]
-        // const prevPayment = newPayments.pop()
-        const newData: MemberLoanData = {
-            ...loanData,
-            payments: [],
-            prevPayment: row,
-            name: '',
-        }
-        setLoan(newData)
-        setShowPayLoanData(true)
-    }
+    // const handleEditLoanPayment = (row: LoanPayment) => {
+    //     // const newPayments = [...data]
+    //     // const prevPayment = newPayments.pop()
+    //     const newData: MemberLoanData = {
+    //         ...loanData,
+    //         payments: [],
+    //         prevPayment: row,
+    //         name: '',
+    //     }
+    //     setLoan(newData)
+    //     setShowPayLoanData(true)
+    // }
     const handleDeleteLoanPayment = async (row: LoanPayment) => {
         // await dispatch(
         //     removeLoanPayment({
@@ -98,22 +98,22 @@ function LoanPaymentTable({
                                 row.modifiedBy === 'automated'
                             )
                                 return null
-
+                            if (loanPayments.length !== idx + 1) return []
                             return [
-                                <Tooltip
-                                    title={'Update loan payment'}
-                                    key={'edit-loan-payment1'}
-                                    placement={'topLeft'}
-                                >
-                                    <Button
-                                        type="link"
-                                        onClick={() =>
-                                            handleEditLoanPayment(row)
-                                        }
-                                    >
-                                        <EditOutlined />
-                                    </Button>
-                                </Tooltip>,
+                                // <Tooltip
+                                //     title={'Update loan payment'}
+                                //     key={'edit-loan-payment1'}
+                                //     placement={'topLeft'}
+                                // >
+                                //     <Button
+                                //         type="link"
+                                //         onClick={() =>
+                                //             handleEditLoanPayment(row)
+                                //         }
+                                //     >
+                                //         <EditOutlined />
+                                //     </Button>
+                                // </Tooltip>,
                                 <Tooltip
                                     title={'Delete loan payment'}
                                     key={'pay-loan'}

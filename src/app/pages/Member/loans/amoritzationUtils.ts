@@ -1,20 +1,20 @@
 import moment from "moment";
 import { Loan } from "../../../../domain/entities/Loan";
 import { Frequency } from "../../../../domain/entities/SystemSettings";
-import { Team } from "../../../../domain/entities/Team";
 import { randomId } from "../../utils";
-import { PaymentSchedule } from "./ApplyLoan";
+import { AmortizationSchedule, PaymentSchedule } from "./ApplyLoan";
 // import { calculateMonthlyPayment } from "./loanHelper";
-interface AmortizationMock {
-    schedules: PaymentSchedule[]
-    totalInterest: number
-    monthlyPayment: number
-    totalPayment: number
-}
-export function calculateAmortizationScheduleV2(loanData: Loan, interestCalculationType: Team['loanInterestType']): AmortizationMock {
+// interface AmortizationMock {
+//     schedules: PaymentSchedule[]
+//     totalInterest: number
+//     monthlyPayment: number
+//     totalPayment: number
+// }
+export function calculateAmortizationScheduleV2(loanData: Loan): AmortizationSchedule {
     // Extract loan data
     const loanAmount = loanData.amount;
     let interestRate = loanData.interest / 100;
+    const interestCalculationType = loanData?.loanInterestType || 'reducing-balance'
     if (interestCalculationType === 'reducing-balance') {
         interestRate = loanData.interest / 1000;
     }
@@ -104,8 +104,12 @@ export function calculateAmortizationScheduleV2(loanData: Loan, interestCalculat
     return {
         schedules: amortizationSchedule,
         totalInterest,
-        monthlyPayment,
+        numberOfPayments: numberOfPayments,
         totalPayment,
+        totalPrincipal: loanAmount,
+        payback: loanData.payback,
+        totalMonthlyPayment: monthlyPayment,
+        creation: moment().unix(),
     };
 }
 

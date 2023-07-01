@@ -106,6 +106,7 @@ function SavingsDeposits({ savingsData, handleCancel }: {
 
     useEffect(() => {
         const main = async () => {
+            setLoading(true)
             const col = collection(db, SAVINGS_REPOSITORY, savingsData.id as string, "deposits")
             const docs = await getDocs(col)
             if (!docs.empty) {
@@ -115,8 +116,15 @@ function SavingsDeposits({ savingsData, handleCancel }: {
                 } as Deposit & {
                     id: string
                 }))
-                setDeposits(data)
+                setDeposits([{
+                    creation: savingsData.openingDate,
+                    transactionType: 'opening',
+                    amount: savingsData.openingBalance,
+                    remarks: 'Initial opening amount',
+                    id: 'Initial opening amount'
+                } as any, ...data])
             }
+            setLoading(false)
 
         }
         main()
@@ -134,6 +142,7 @@ function SavingsDeposits({ savingsData, handleCancel }: {
                 closable: true,
                 centered: true,
             }}
+
             submitter={false}
             title={
                 <>
@@ -147,6 +156,7 @@ function SavingsDeposits({ savingsData, handleCancel }: {
             }
         >
             <Table
+                loading={loading}
                 dataSource={deposits}
                 columns={[
                     ...depositsColumn,
@@ -160,7 +170,7 @@ function SavingsDeposits({ savingsData, handleCancel }: {
                                 row.modifiedBy === 'automated'
                             )
                                 return null
-
+                            if (row.transactionType === 'opening') return null
                             return [
                                 <DeleteOutlined
                                     style={{ color: 'red' }}

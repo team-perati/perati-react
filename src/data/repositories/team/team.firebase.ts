@@ -76,13 +76,15 @@ export class TeamFirebaseImplementation implements TeamRepository {
                 ...memberData,
                 id: docSnap.id,
             }
-            if (memberData.memberUid) {
+            if (memberData.memberId) {
                 const userSnap = await getDoc(
-                    doc(db, 'users', memberData.memberUid)
+                    doc(db, 'users', memberData.memberId)
                 )
-                payload = {
-                    ...userSnap.data(),
-                    ...payload,
+                if (userSnap.exists()) {
+                    payload = {
+                        ...userSnap.data(),
+                        ...payload,
+                    }
                 }
             }
             return payload

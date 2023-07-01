@@ -27,6 +27,8 @@ export const initialLoansState: InitState = {
         payments: [],
         amount: 0,
         interest: 0,
+        unpaidInterest: 0,
+        lastPaymentDate: 0,
         termYears: 0,
         termMonths: 0,
         payback: 'monthly',
@@ -53,6 +55,7 @@ export const initialLoansState: InitState = {
         isRemoved: false,
         type: 'personal',
         numberOfPaymentsMade: 0,
+        loanInterestType: 'reducing-balance',
         amortization: {
             totalPrincipal: 0,
             payback: 'monthly',

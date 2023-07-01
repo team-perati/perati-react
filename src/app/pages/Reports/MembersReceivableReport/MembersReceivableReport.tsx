@@ -108,7 +108,7 @@ function MemberReceivableReport() {
     // const [totalPrincipal, setTotalPrincipal] = useState(0)
     // const [currentShares] = useState<Share[]>([])
     // const [currentLoans] = useState<Loan[]>([])
-    const [membersReceivableBreakdown, setMembersReceivableBreakdown] =
+    const [, setMembersReceivableBreakdown] =
         useState<MemberReceivable[]>([])
 
     const dispatch = useAppDispatch()
@@ -275,7 +275,7 @@ function MemberReceivableReport() {
 
             <MembersReceivableTable
                 currentMonth={keyValueDates[currentMonth].label}
-                data={membersReceivableBreakdown}
+                data={members}
                 shareDividendFrequency={shareDividendFrequency}
             />
         </div>

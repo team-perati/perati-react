@@ -6,6 +6,7 @@ import {
     SettingOutlined,
     // DashboardOutlined,
     DollarOutlined,
+    ContainerOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaHandHoldingUsd } from 'react-icons/fa'
@@ -78,6 +79,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/expenses',
     },
 
+    {
+        name: 'Content Manager',
+        icon: <ContainerOutlined style={iconStyle} />,
+        key: 'web-settings',
+        path: '/web-settings',
+    },
     {
         name: 'Settings',
         icon: <SettingOutlined style={iconStyle} />,

@@ -1,6 +1,5 @@
 import moment from 'moment'
 import { ProColumns } from '@ant-design/pro-components'
-import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import { MemberLoan } from '../LoansReport'
 import { Statistic, Typography } from 'antd'
 import React from 'react'
@@ -135,27 +134,27 @@ export const memberReportColumns: ProColumns<MemberLoan>[] = [
     // },
 ]
 
-export const getOverallMemberInterestAndCapital = () => {
-    // const resp: any = getAllMemberLoans()
-    const resp: any[] = []
-    let totalInterestPaidPerUser = 0
-    let totalPrincipalPaidPerUser = 0
-    resp.forEach((loan: Loan) => {
-        // const filteredPayments = []
-        // let remainingBalance = loan.amount
-        if (loan.payments.length) {
-            loan.payments.forEach((loanPayment: LoanPayment) => {
-                // remainingBalance = loanPayment.endingBalance
-                totalInterestPaidPerUser += loanPayment.interest
-                totalPrincipalPaidPerUser += loanPayment.principal
-            })
-        }
-    })
-    return {
-        totalInterestPaidPerUser,
-        totalPrincipalPaidPerUser,
-    }
-}
+// export const getOverallMemberInterestAndCapital = () => {
+//     // const resp: any = getAllMemberLoans()
+//     const resp: any[] = []
+//     let totalInterestPaidPerUser = 0
+//     let totalPrincipalPaidPerUser = 0
+//     resp.forEach((loan: Loan) => {
+//         // const filteredPayments = []
+//         // let remainingBalance = loan.amount
+//         if (loan.payments.length) {
+//             loan.payments.forEach((loanPayment: LoanPayment) => {
+//                 // remainingBalance = loanPayment.endingBalance
+//                 totalInterestPaidPerUser += loanPayment.interest
+//                 totalPrincipalPaidPerUser += loanPayment.principal
+//             })
+//         }
+//     })
+//     return {
+//         totalInterestPaidPerUser,
+//         totalPrincipalPaidPerUser,
+//     }
+// }
 
 // const getOverallMemberCapital = () => {
 //     const resp: any = getAllMemberLoans()

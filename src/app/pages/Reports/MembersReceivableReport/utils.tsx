@@ -5,34 +5,24 @@ import React from 'react'
 export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
     {
         title: 'Name',
-        dataIndex: 'name',
+        dataIndex: 'displayName',
         order: 3,
     },
     {
-        title: 'Net',
-        key: 'net',
-        dataIndex: 'net',
-        sorter: true,
+        title: 'Preferred S.',
+        dataIndex: 'memberPreferredShares',
         hideInSearch: true,
-        order: 2,
+        sorter: (a: any, b: any) => a.memberPreferredShares - b.memberPreferredShares,
         renderText: (
-            text: any,
-            record: any
+            text: any
+            // record: MemberReceivable,
             // index: number,
             // action: ProCoreActionType
         ) => {
-            const increased = record.net > record.contributions
             return (
                 <Statistic
                     value={text}
-                    valueStyle={{ color: increased ? '#3f8600' : '#cf1322' }}
-                    prefix={
-                        <Typography.Text
-                            style={{ color: increased ? '#3f8600' : '#cf1322' }}
-                        >
-                            ₱
-                        </Typography.Text>
-                    }
+                    prefix={<Typography.Text>₱</Typography.Text>}
                     prefixCls={'₱'}
                     precision={2}
                 />
@@ -40,11 +30,11 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         },
     },
     {
-        title: 'Share',
-        dataIndex: 'contributions',
+        title: 'Common S.',
+        dataIndex: 'memberShares',
         order: 4,
         search: false,
-        sorter: (a: any, b: any) => a.contributions - b.contributions,
+        sorter: (a: any, b: any) => a.memberShares - b.memberShares,
         hideInSearch: true,
         renderText: (
             text: any
@@ -56,7 +46,99 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
                 <Statistic
                     value={text}
                     prefix={<Typography.Text>₱</Typography.Text>}
-                    prefixCls={'₱'} 
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
+    {
+        title: 'Total Loan',
+        dataIndex: 'overallLoan',
+        order: 4,
+        search: false,
+        sorter: (a: any, b: any) => a.overallLoan - b.overallLoan,
+        hideInSearch: true,
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
+    {
+        title: 'Loan Balance',
+        dataIndex: 'totalRemainingBalance',
+        order: 4,
+        search: false,
+        sorter: (a: any, b: any) => a.totalRemainingBalance - b.totalRemainingBalance,
+        hideInSearch: true,
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
+    {
+        title: 'Account Balance',
+        dataIndex: 'currentSavingsBalance',
+        order: 4,
+        search: false,
+        sorter: (a: any, b: any) => a.currentSavingsBalance - b.currentSavingsBalance,
+        hideInSearch: true,
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
+                    precision={2}
+                />
+            )
+        },
+    },
+    {
+        title: 'Interest Paid',
+        dataIndex: 'totalIncomeContribution',
+        order: 4,
+        search: false,
+        sorter: (a: any, b: any) => a.totalIncomeContribution - b.totalIncomeContribution,
+        hideInSearch: true,
+        renderText: (
+            text: any
+            // record: MemberReceivable,
+            // index: number,
+            // action: ProCoreActionType
+        ) => {
+            return (
+                <Statistic
+                    value={text}
+                    prefix={<Typography.Text>₱</Typography.Text>}
+                    prefixCls={'₱'}
                     precision={2}
                 />
             )
@@ -86,26 +168,26 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
     //         )
     //     },
     // },
-    {
-        title: 'Allocation Ratio',
-        key: 'percentage',
-        dataIndex: 'percentage',
-        hideInSearch: true,
-        renderText: (
-            text: number
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={(text * 100).toFixed(1)}
-                    suffix={<Typography.Text>%</Typography.Text>}
-                    prefixCls={'%'}
-                />
-            )
-        },
-    },
+    // {
+    //     title: 'Allocation Ratio',
+    //     key: 'percentage',
+    //     dataIndex: 'percentage',
+    //     hideInSearch: true,
+    //     renderText: (
+    //         text: number
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 value={(text * 100).toFixed(1)}
+    //                 suffix={<Typography.Text>%</Typography.Text>}
+    //                 prefixCls={'%'}
+    //             />
+    //         )
+    //     },
+    // },
     // {
     //     title: 'Gain',
     //     key: 'dividendByWeightedShare',
@@ -130,58 +212,58 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
     //         )
     //     },
     // },
-    {
-        title: 'Gross',
-        key: 'gross',
-        dataIndex: 'gross',
-        sorter: (a: any, b: any) => a.gross - b.gross,
-        hideInSearch: true,
-        order: 7,
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={text}
-                    prefix={<Typography.Text>₱</Typography.Text>}
-                    prefixCls={'₱'}
-                    precision={2}
-                />
-            )
-        },
-    },
+    // {
+    //     title: 'Gross',
+    //     key: 'gross',
+    //     dataIndex: 'gross',
+    //     sorter: (a: any, b: any) => a.gross - b.gross,
+    //     hideInSearch: true,
+    //     order: 7,
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 value={text}
+    //                 prefix={<Typography.Text>₱</Typography.Text>}
+    //                 prefixCls={'₱'}
+    //                 precision={2}
+    //             />
+    //         )
+    //     },
+    // },
 
-    {
-        title: 'Deductions',
-        key: 'totalDeductions',
-        dataIndex: 'totalDeductions',
-        hideInSearch: true,
-        order: 8,
+    // {
+    //     title: 'Deductions',
+    //     key: 'totalDeductions',
+    //     dataIndex: 'totalDeductions',
+    //     hideInSearch: true,
+    //     order: 8,
 
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    valueStyle={{ color: '#cf1322' }}
-                    value={text}
-                    prefix={
-                        <Typography.Text style={{ color: '#cf1322' }}>
-                            -₱
-                        </Typography.Text>
-                    }
-                    prefixCls={'-₱'}
-                    precision={2}
-                />
-            )
-        },
-    },
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 valueStyle={{ color: '#cf1322' }}
+    //                 value={text}
+    //                 prefix={
+    //                     <Typography.Text style={{ color: '#cf1322' }}>
+    //                         -₱
+    //                     </Typography.Text>
+    //                 }
+    //                 prefixCls={'-₱'}
+    //                 precision={2}
+    //             />
+    //         )
+    //     },
+    // },
 ]
 export const membersReceivableColumns: ProColumns<MemberReceivable>[] = [
     {

@@ -56,7 +56,9 @@ function CreateDeposit({ handleCancel, row }: {
         if (resp) {
             message.success("Success")
         }
+        form.resetFields()
         setLoading(false)
+        handleCancel()
     }
 
     return (

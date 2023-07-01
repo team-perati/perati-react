@@ -98,6 +98,9 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                 creation: moment().unix(),
                 modified: moment().unix(),
                 modifiedBy: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                displayName: user.displayName,
             },
             teamPayload.partnerCode
         )

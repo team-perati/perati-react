@@ -1,6 +1,7 @@
 import { Frequency } from './SystemSettings'
 import { Actions } from './default/actions'
 import { AmortizationSchedule } from '../../app/pages/Member/loans/ApplyLoan'
+import { Team } from './Team'
 
 export const loanPayBackValues = [
     // {
@@ -39,7 +40,7 @@ export interface Loan extends Actions {
     amortization: AmortizationSchedule
     memberId: string
     id?: string
-    payments: LoanPayment[]
+    payments: string[]
     amount: number
     interest: number
     termYears: number
@@ -69,6 +70,9 @@ export interface Loan extends Actions {
     files?: any[]
     withInitialLoanPayment: boolean
     type: "personal" | "business" | "agricultural" | "housing" | "emergency" | "microfinance"
+    loanInterestType?: Team['loanInterestType']
+    lastPaymentDate: number
+    unpaidInterest: number
 }
 export type UpdateLoanType = Omit<Loan, 'memberId' | 'id'>
 
@@ -80,6 +84,7 @@ export interface LoanProps {
     payback: Frequency
     compound: string
     creation: number
+    amortization: Loan['amortization']
 }
 
 export interface LoanTerms {
@@ -105,6 +110,7 @@ export interface LoanPayment extends Actions {
     loanPenalty: boolean
     partnerCode: string
     paymentDate: number
+    previousPaymentDate: number
 }
 
 export const paymentMapping = {

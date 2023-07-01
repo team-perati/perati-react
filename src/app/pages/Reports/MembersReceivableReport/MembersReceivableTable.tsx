@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { CSVLink } from 'react-csv'
 import { Button, Col, Grid, Input, Row } from 'antd'
 import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons'
-import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 import { Member } from '../../../../domain/entities/Member'
 import moment from 'moment'
 import { annualDividendColumns, membersReceivableColumns } from './utils'
@@ -12,6 +11,7 @@ import { capitalize } from '../../utils'
 import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import Table from '../../../components/Table'
+import { TeamMember } from '../../../../domain/entities/Team'
 
 const Menu = ({ data, columns }: { data: Member[]; columns: any[] }) => {
     const styles = useAppSelector((state) => state.styles, shallowEqual)
@@ -99,7 +99,7 @@ const MembersReceivableTable = ({
     currentMonth,
     shareDividendFrequency,
 }: {
-    data: Array<MemberReceivable>
+    data: Array<TeamMember>
     currentMonth: string
     shareDividendFrequency: DividendFrequency
 }) => {
@@ -114,8 +114,8 @@ const MembersReceivableTable = ({
         if (toSearch) {
             timeout = setTimeout(() => {
                 const copied = [...data]
-                const filtered = copied.filter((member: MemberReceivable) => {
-                    const splittedTitle = member.name
+                const filtered = copied.filter((member: TeamMember) => {
+                    const splittedTitle = member.displayName as string || member.email as string
                     return (
                         splittedTitle
                             .toLowerCase()

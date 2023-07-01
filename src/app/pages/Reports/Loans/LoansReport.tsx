@@ -10,7 +10,7 @@ import ApplyLoan from '../../Member/loans/ApplyLoan'
 import { MemberReceivableReportSummary } from '../MembersReceivableReport/MembersReceivableReport'
 import { shallowEqual } from 'react-redux'
 // import { getSystemConfig } from '../../../redux/system.slice'
-import moment from 'moment'
+// import moment from 'moment'
 import { collection, query, where, onSnapshot } from 'firebase/firestore'
 import { db } from '../../../boot'
 // import { getTeamMembers } from '../../../redux/team/team.action'
@@ -49,15 +49,8 @@ function LoansReport() {
     const dispatch = useAppDispatch()
 
     useEffect(() => {
-        setFilteredLoans(
-            loans.filter((loan: Loan) => {
-                const loanYear = moment.unix(loan.creation).format('YYYY')
-                if (loanYear === currentYear) return true
-
-                return false
-            })
-        )
-    }, [loans, currentYear])
+        setFilteredLoans(loans)
+    }, [loans])
 
     useEffect(() => {
         if (systemData.financialPerformance) return
@@ -153,10 +146,12 @@ function LoansReport() {
                 ...docSnap.data(),
                 id: docSnap.id
             }))
-
+            const uniqueObjects = data.filter(
+                (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
+            );
             dispatch(updateLoanState({
                 name: 'loans',
-                value: data
+                value: uniqueObjects
             }))
         });
 

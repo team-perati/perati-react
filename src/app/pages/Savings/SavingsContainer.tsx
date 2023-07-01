@@ -1,10 +1,10 @@
-import { DeleteOutlined, HistoryOutlined, IssuesCloseOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined, FilterFilled, HistoryOutlined, IssuesCloseOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { ProCard, ProColumns } from "@ant-design/pro-components";
-import { Row, Col, Button, Input, Dropdown, Menu, Modal, Statistic, Typography, Grid } from "antd";
+import { Row, Col, Button, Input, Dropdown, Menu, Modal, Statistic, Typography, Grid, } from "antd";
 import moment from "moment";
 import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
-import { Saving } from "../../../domain/entities/Saving";
+import { Saving, savingsAccountStatuses } from "../../../domain/entities/Saving";
 import { deleteSaving, updateSavingsState } from "../../redux/savings/savings.slice";
 import { useAppDispatch, useAppSelector } from "../../store";
 import Table from '../../components/Table'
@@ -54,12 +54,16 @@ const savingColumns: ProColumns<Saving>[] = [
             )
         },
     },
+    {
+        title: 'Account Status',
+        dataIndex: 'status',
+    },
 ]
 const SavingsContainer = () => {
 
     const [toSearch, setToSearch] = useState('')
     const [loading, setLoading] = useState(false)
-
+    const [status, setStatus] = useState('active')
     const {
         savings,
         styles,
@@ -189,6 +193,7 @@ const SavingsContainer = () => {
         const ref = collection(db, "savings")
         const q = query(
             ref,
+            where('status', '==', status),
             where('partnerCode', '==', activeTeam),
             where('isRemoved', '==', false)
         )
@@ -206,7 +211,7 @@ const SavingsContainer = () => {
 
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    }, [activeTeam, status])
 
     useEffect(() => {
         let timeout: any
@@ -390,6 +395,23 @@ const SavingsContainer = () => {
                             // addonBefore={xs ? null : <>Search name</>}
                             size="large"
                         />
+                    </Col>
+                    <Col>
+                        <Dropdown menu={{
+                            items: savingsAccountStatuses.map((accountStat) => ({
+                                title: accountStat.label,
+                                label: accountStat.label,
+                                key: accountStat.value,
+                            })),
+                            onClick: (selected) => setStatus(selected.key),
+                            activeKey: status,
+
+                        }}
+                            trigger={['click']}
+
+                        >
+                            <FilterFilled style={{ color: styles.primary, fontSize: 24 }} />
+                        </Dropdown>
                     </Col>
                 </Row>
             </div>

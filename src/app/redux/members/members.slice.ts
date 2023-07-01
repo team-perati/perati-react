@@ -17,7 +17,7 @@ interface InitState {
     applyLoanData: ApplyLoanData
     draftLoanData?: Loan
     draftLoanAmortization?: AmortizationSchedule
-    previewAmortization: boolean
+    previewAmortization?: AmortizationSchedule
     ready: boolean
 }
 const initialState: InitState = {
@@ -32,7 +32,6 @@ const initialState: InitState = {
         memberId: '',
     },
     ready: false,
-    previewAmortization: false
 }
 
 const localImpl = new MemberLocalImplementation()

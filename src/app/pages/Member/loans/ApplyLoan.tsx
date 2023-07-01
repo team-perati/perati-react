@@ -24,13 +24,17 @@ import { memberStateInitialValues } from '../UpdateMember'
 import { updateMemberState } from '../../../redux/members/members.slice'
 import { Loan, LoanProps } from '../../../../domain/entities/Loan'
 import moment from 'moment'
-import { addLoan, updateLoanState } from '../../../redux/loans/loans.slice'
+import { updateLoanState } from '../../../redux/loans/loans.slice'
 import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
 // import { calculateMonthlyPayment } from './loanHelper'
 import { SolutionOutlined } from '@ant-design/icons'
 import { MdQuestionAnswer } from 'react-icons/md'
 import { Frequency } from '../../../../domain/entities/SystemSettings'
 import { capitalize } from '../../utils'
+import { addDoc, collection } from 'firebase/firestore'
+import { LOANS_REPOSITORY } from '../../../../data/repositories/constants'
+import { db } from '../../../boot'
+import { calculateAmortizationScheduleV2 } from './amoritzationUtils'
 
 export interface PaymentSchedule {
     beginningBalance: number
@@ -77,9 +81,10 @@ const AddLoan = () => {
         loanPenalty,
         styles,
         paymentFrequency,
-        draftLoanAmortization
+        loanInterestType
     } = useAppSelector(
         (state) => ({
+            loanInterestType: state.team.selectedTeamData.loanInterestType,
             applyLoanData: state.members.applyLoanData,
             draftLoanData: state.members.draftLoanData,
             draftLoanAmortization: state.members.draftLoanAmortization,
@@ -104,7 +109,17 @@ const AddLoan = () => {
         interest: systemLoanInterest,
         amount: 0,
         compound: 'continuous',
-        creation: 0
+        creation: 0,
+        amortization: {
+            totalPrincipal: 0,
+            payback: 'monthly',
+            totalPayment: 0,
+            totalMonthlyPayment: 0,
+            totalInterest: 0,
+            creation: 0,
+            numberOfPayments: 0,
+            schedules: []
+        }
     })
 
     const [form] = Form.useForm()
@@ -162,70 +177,11 @@ const AddLoan = () => {
     const handleSubmit = async () => {
         if (!draftLoanData) return
         // setLoading(true)
-        const datum = {
-            ...draftLoanData,
-            amortization: draftLoanAmortization as AmortizationSchedule
-        }
-        const creationDate =
-            currentUser.type !== 'staff'
-                // @ts-ignore
-                ? moment(datum.startDate, 'MMMM DD, YYYY').unix()
-                : moment().unix()
-        // // const interestRate = datum.interest / 100
-        // // const interestToPay = interestRate * datum.amount
         const payload: Loan = {
-            ...datum,
-            memberId: applyLoanData.id,
-            creation: creationDate,
-            modified: moment().unix(),
-            payments: [],
-            // payments: withInitialLoanPayment
-            //     ? [
-            //         {
-            //             beginningBalance: datum.amount + interestToPay,
-            //             interest: interestToPay,
-            //             principal: 0,
-            //             endingBalance: datum.amount,
-            //             amountPaid: interestToPay,
-            //             //   id: randomId(10),
-            //             creation: creationDate,
-            //             modified: moment().unix(),
-            //             modifiedBy: 'automated',
-            //             paidPendingInterest: 0,
-            //             due: moment.unix(creationDate).add(1, 'month').unix(),
-            //             pendingInterest: 0,
-            //             currentInterest: interestToPay,
-            //             loanPenalty: datum.loanPenalty,
-            //             isRemoved: false,
-            //             partnerCode: currentUser.activeTeam
-            //         },
-            //     ]
-            //     : [],
-            amount: datum.amount,
-            interest: datum.interest,
-            payback: paymentFrequency || 'monthly',
-            termMonths: datum.termMonths || 0,
-            termYears: datum.termYears || 0,
-            modifiedBy: currentUser.email,
-            monthlyPayment: 0,
-            // id: randomId(10),
-            compound: compoundInterest,
-            title: datum.title || applyLoanData.displayName || '',
-            totalInterestPaid: 0,
-            totalPrincipalPaid: 0,
-            remainingBalance: datum.amount,
-            due: moment.unix(creationDate).add(1, 'month').unix(),
-            pendingInterest: 0,
-            loanPenalty: datum.loanPenalty || true,
-            partnerCode: currentUser.activeTeam,
-            isRemoved: false,
-            approvalDate: datum.approvalDate || 0,
-            disbursementDate: datum.disbursementDate || 0,
-            withInitialLoanPayment: withInitialLoanPayment,
-            numberOfPaymentsMade: 0
-
+            ...draftLoanData,
         }
-        await dispatch(addLoan(payload))
+
+        await addDoc(collection(db, LOANS_REPOSITORY), payload)
         // // await handleLoanPenalties(payload)
         setLoading(false)
 
@@ -254,7 +210,7 @@ const AddLoan = () => {
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
-                value: true,
+                value: draftLoanData?.amortization,
             })
         )
     }
@@ -263,7 +219,7 @@ const AddLoan = () => {
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
-                value: false,
+                value: undefined,
             })
         )
     }
@@ -399,6 +355,7 @@ const AddLoan = () => {
             handleSubmit()
             return
         }
+
         setSteps((step) => step += 1)
         const creationDate =
             currentUser.type !== 'staff'
@@ -455,8 +412,12 @@ const AddLoan = () => {
             approvalDate: datum.approvalDate || 0,
             disbursementDate: datum.disbursementDate || 0,
             withInitialLoanPayment: withInitialLoanPayment,
-
+            numberOfPaymentsMade: 0,
+            loanInterestType,
+            unpaidInterest: datum.amount
         }
+
+        payload.amortization = calculateAmortizationScheduleV2(payload)
         dispatch(
             updateMemberState({
                 name: 'draftLoanData',
@@ -1105,10 +1066,10 @@ const AddLoan = () => {
                     </>) : null}
             </ModalForm>
             {/* {previewAmortization.show && ( */}
-            {draftLoanData && (
+            {draftLoanData && draftLoanData.amortization && (
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
-                    data={draftLoanData as Loan}
+                    data={draftLoanData.amortization}
                     member={applyLoanData}
                 // monthlyPayment={monthlyPayment.toFixed(2)}
                 // numberOfPayments={numberOfPayments}

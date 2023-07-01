@@ -1,30 +1,32 @@
 import './index.css'
 import { ModalForm, ProCard } from '@ant-design/pro-components'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 // import { Loan } from '../../../../domain/entities/Loan'
 // import { randomId } from '../../utils'
 import { amortizationTableColumn, amortizationTableColumnYearly } from './utils'
 import { Col, Divider, Grid, Row, Statistic, Typography } from 'antd'
-import { capitalize } from '../../utils'
+// import { capitalize } from '../../utils'
 import {
     // calculateLoanInterest,
     // calculateMonthlyPayment,
     // calculateTotalPayments,
     // generatePaymentMockSchedule,
 } from './loanHelper'
-import { Loan, LoanProps } from '../../../../domain/entities/Loan'
+import { Loan } from '../../../../domain/entities/Loan'
 import Table from '../../../components/Table'
 import moment from 'moment'
 import { TeamMember } from '../../../../domain/entities/Team'
 import { AmortizationSchedule } from './ApplyLoan'
 import { updateMemberState } from '../../../redux/members/members.slice'
-import { useAppDispatch, useAppSelector } from '../../../store'
+import { useAppDispatch } from '../../../store'
+// import { updateMemberState } from '../../../redux/members/members.slice'
+import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
-import { calculateAmortizationScheduleV2 } from './amoritzationUtils'
+// import { calculateAmortizationScheduleV2 } from './amoritzationUtils'
 
 interface PreviewLoanAmortizationScheduleProps {
     handleClose: () => void
-    data: LoanProps,
+    data: Loan['amortization'],
     member?: TeamMember
     // monthlyPayment: number | string
     // numberOfPayments: number
@@ -52,102 +54,102 @@ function PreviewLoanAmortizationSchedule({
     // const [numberOfPayments, setNumberOfPayments] = useState(0)
 
     const {
-        previewAmortization,
-        loanInterestType
+        previewAmortization
     } = useAppSelector(
         (state) => ({
             previewAmortization: state.members.previewAmortization,
-            loanInterestType: state.team.selectedTeamData.loanInterestType,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
         shallowEqual
     )
-    const [paymentSchedule, setPaymentSchedule] = useState<AmortizationSchedule>({
-        totalPayment: 0,
-        totalMonthlyPayment: 0,
-        totalInterest: 0,
-        schedules: [],
-        totalPrincipal: 0,
-        payback: 'monthly',
-        creation: 0,
-        numberOfPayments: 0
-    })
-    const calculateAmortization = (loan: Loan) => {
-        if (!loan) return
-        // const { termYears, termMonths, amount, interest, payback, compound, creation } =
-        //     loan
-        // const arrayOfArrays = []
-        // const interestRate = interest / 100
-        // const numberOfPayments: number = calculateTotalPayments({
-        //     termYears,
-        //     termMonths,
-        //     payback,
-        //     compound,
-        // })
-        // const numberOfPayments = termMonths
-        // // const monthlyInterestRate = interestRate
-        // const monthlyPayment = calculateMonthlyPayment(amount, interest, {
-        //     termYears,
-        //     termMonths,
-        //     payback,
-        //     compound,
-        // })
+    const [paymentSchedule,] = useState<AmortizationSchedule>(data)
+    // const calculateAmortization = (ln: Loan) => {
+    //     if (!ln) return
+    //     const loan = Object.assign({}, ln)
+    //     if (!loan) return
+    //     // const { termYears, termMonths, amount, interest, payback, compound, creation } =
+    //     //     loan
+    //     // const arrayOfArrays = []
+    //     // const interestRate = interest / 100
+    //     // const numberOfPayments: number = calculateTotalPayments({
+    //     //     termYears,
+    //     //     termMonths,
+    //     //     payback,
+    //     //     compound,
+    //     // })
+    //     // const numberOfPayments = termMonths
+    //     // // const monthlyInterestRate = interestRate
+    //     // const monthlyPayment = calculateMonthlyPayment(amount, interest, {
+    //     //     termYears,
+    //     //     termMonths,
+    //     //     payback,
+    //     //     compound,
+    //     // })
 
-        // // let loanAmount = amount
-        // const totalInterestPayment = calculateLoanInterest(amount, interest, {
-        //     termYears,
-        //     termMonths,
-        //     payback,
-        //     compound,
-        // })
+    //     // // let loanAmount = amount
+    //     // const totalInterestPayment = calculateLoanInterest(amount, interest, {
+    //     //     termYears,
+    //     //     termMonths,
+    //     //     payback,
+    //     //     compound,
+    //     // })
 
-        // const totalPayment = parseFloat((monthlyPayment * numberOfPayments).toFixed(2))
-        // const totalMonthlyPayment = parseFloat(monthlyPayment.toFixed(2))
+    //     // const totalPayment = parseFloat((monthlyPayment * numberOfPayments).toFixed(2))
+    //     // const totalMonthlyPayment = parseFloat(monthlyPayment.toFixed(2))
 
-        // const totalInterest = (parseFloat(totalInterestPayment.toFixed(2)))
-
-        const { schedules, totalInterest, totalPayment, monthlyPayment: totalMonthlyPayment, } = calculateAmortizationScheduleV2(loan, loanInterestType)
-
-        setPaymentSchedule({
-            totalPayment,
-            totalMonthlyPayment,
-            numberOfPayments: loan.termMonths,
-            totalInterest,
-            totalPrincipal: loan.amount,
-            payback: loan.payback,
-            schedules,
-            creation: loan.creation
-        })
-    }
+    //     // const totalInterest = (parseFloat(totalInterestPayment.toFixed(2)))
+    //     const { totalInterest, totalPayment, monthlyPayment: totalMonthlyPayment, } = calculateAmortizationScheduleV2(loan)
+    //     const schedules = loan?.amortization?.schedules || []
+    //     setPaymentSchedule({
+    //         totalPayment,
+    //         totalMonthlyPayment,
+    //         numberOfPayments: loan.termMonths,
+    //         totalInterest,
+    //         totalPrincipal: loan.amount,
+    //         payback: loan.payback,
+    //         schedules,
+    //         creation: loan.creation
+    //     })
+    // }
 
 
-    useEffect(() => {
-        calculateAmortization(data as Loan)
-        // setTableData(arrayOfArrays)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data, loanInterestType])
+    // useEffect(() => {
+    //     calculateAmortization(data as Loan)
+    //     // setTableData(arrayOfArrays)
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [data])
 
+    // const dispatch = useAppDispatch()
+    // useEffect(() => {
+
+    //     // calculateAmortization(data as Loan)
+
+    //     dispatch(
+    //         updateMemberState({
+    //             name: 'draftLoanAmortization',
+    //             value: paymentSchedule,
+    //         })
+    //     )
+    //     // setTableData(arrayOfArrays)
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [paymentSchedule])
+    const { xs } = Grid.useBreakpoint()
     const dispatch = useAppDispatch()
-    useEffect(() => {
-
-        // calculateAmortization(data as Loan)
-
+    const onCancel = () => {
         dispatch(
             updateMemberState({
-                name: 'draftLoanAmortization',
-                value: paymentSchedule,
+                name: 'previewAmortization',
+                value: undefined,
             })
         )
-        // setTableData(arrayOfArrays)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [paymentSchedule])
-    const { xs } = Grid.useBreakpoint()
+        handleClose()
+    }
 
     return (
         <ModalForm
-            open={previewAmortization}
+            open={previewAmortization !== undefined}
             modalProps={{
-                onCancel: handleClose,
+                onCancel: onCancel,
                 centered: true,
             }}
             submitter={false}
@@ -198,6 +200,7 @@ function PreviewLoanAmortizationSchedule({
                             value={paymentSchedule.totalPrincipal}
                             prefix="₱"
                             precision={2}
+                            formatter="number"
                         />
                     </ProCard>
                 </Col>
@@ -224,7 +227,7 @@ function PreviewLoanAmortizationSchedule({
                         />
                     </ProCard>
                 </Col>
-                <Col xs={12} md={6}>
+                {/* <Col xs={12} md={6}>
                     <ProCard
                         bordered
                         style={{
@@ -246,7 +249,7 @@ function PreviewLoanAmortizationSchedule({
                             precision={2}
                         />
                     </ProCard>
-                </Col>
+                </Col> */}
             </Row>
             <br />
             <Row gutter={[12, 0]}>
@@ -419,7 +422,7 @@ function PreviewLoanAmortizationSchedule({
             </Row>
             <br />
             {data.payback === 'yearly' ? (
-                paymentSchedule.schedules.map((table: any, idx: number) => {
+                paymentSchedule?.schedules.map((table: any, idx: number) => {
                     return (
                         <div>
                             <Divider
@@ -447,7 +450,7 @@ function PreviewLoanAmortizationSchedule({
             ) : (
                 <Table
                     size={'large'}
-                    dataSource={paymentSchedule.schedules}
+                    dataSource={paymentSchedule?.schedules || []}
                     columns={amortizationTableColumn}
                     cardBordered
                     bordered

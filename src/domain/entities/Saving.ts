@@ -55,7 +55,7 @@ export interface Deposit extends Actions {
     partnerCode: string
 }
 
-export type DepositTypes = "deposit" | "withdrawal" | "transfer" | "interest" | "fee"
+export type DepositTypes = "deposit" | "withdrawal" | "transfer" | "interest" | "fee" | "opening"
 
 export const transactionTypesOptions = [
     {

@@ -55,25 +55,27 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         data || ({} as MemberLoanData)
     )
 
+    const [amortization, setAmortization] = useState<Loan['amortization'] | undefined>(undefined)
+
     const loans = useAppSelector((state) => state.loans.loans, shallowEqual)
 
-    const handlePreviewAmortization = async () => {
+    const handlePreviewAmortization = () => {
         // await form.current.validateFields()
         // const formData = form.current.getFieldsValue()
-
+        setAmortization(memberLoanData.amortization)
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
-                value: true,
+                value: memberLoanData?.amortization,
             })
         )
     }
     const handleClosePreviewLoanPayment = () => {
-
+        setAmortization(undefined)
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
-                value: false,
+                value: undefined,
             })
         )
     }
@@ -164,6 +166,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             navigate(-1)
         }
         onCancel && onCancel()
+        handleClosePreviewLoanPayment()
     }
 
     const handleSuccess = () => {
@@ -195,6 +198,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             amountPaid: data.amount,
             creation: moment().unix(),
             paymentDate: moment(data.startDate).unix(),
+            previousPaymentDate: memberLoanData?.lastPaymentDate || moment(data.startDate).unix(),
             modified: moment().unix(),
             modifiedBy: currentUser.email,
             due: memberLoanData.due,
@@ -253,7 +257,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             dispatch(getAllMemberLoans(params.teamId as string))
             return
         }
-        const paymentSchedule = memberLoanData.amortization.schedules[memberLoanData.numberOfPaymentsMade]
+        const paymentSchedule = memberLoanData?.amortization?.schedules[memberLoanData.numberOfPaymentsMade] || []
         const days = calculateDaysElapsed(paymentSchedule.due, paymentDate)
         let interest = 0
         if (isSameDay(paymentDate || moment().unix(), paymentSchedule.due)) {
@@ -747,15 +751,17 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                 )}
             </ModalForm>
 
-            <PreviewLoanAmortizationSchedule
-                handleClose={handleClosePreviewLoanPayment}
-                data={memberLoanData}
-            // monthlyPayment={monthlyPayment.toFixed(2)}
-            // numberOfPayments={numberOfPayments}
-            // totalPayment={totalPayment.toFixed(2)}
-            // totalInterest={totalInterest.toFixed(2)}
-            // tableData={tableData}
-            />
+            {amortization && (
+                <PreviewLoanAmortizationSchedule
+                    handleClose={handleClosePreviewLoanPayment}
+                    data={amortization}
+                // monthlyPayment={monthlyPayment.toFixed(2)}
+                // numberOfPayments={numberOfPayments}
+                // totalPayment={totalPayment.toFixed(2)}
+                // totalInterest={totalInterest.toFixed(2)}
+                // tableData={tableData}
+                />
+            )}
         </>
     )
 }

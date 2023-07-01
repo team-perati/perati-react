@@ -27,6 +27,7 @@ import PayLoan from './pages/Member/loans/components/PayLoan'
 import DashboardLayout from './pages/Dashboard/DashboardLayout'
 import SavingsContainer from './pages/Savings/SavingsContainer'
 import LandingHome from './pages/Home/LandingHome'
+import Branch from './pages/Settings/components/Branch'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -132,6 +133,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId',
                     element: <MyTeam />,
+                },
+                {
+                    path: 'teams/:teamId/web-settings',
+                    element: <Branch />,
                 },
 
                 {

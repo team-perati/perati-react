@@ -86,6 +86,43 @@ exports.calculateLoanMetricOnUpdate = onDocumentUpdated("/loans/{documentId}", a
     // Grab the current value of what was written to Firestore.
     const afterData = event.data.after.data()
     const beforeData = event.data.before.data()
+
+
+    if (afterData.isRemoved) {
+        // const paymentIds = afterData.payments
+        // const promises = paymentIds.map(async (id: string) => {
+        //     if (typeof id === 'string') {
+        //         const paymentRef = db.collection("loans").doc(event.data.after.id).collection('payments').doc(id)
+        //         await paymentRef.delete()
+        //     }
+        // })
+        // await Promise.all(promises)
+
+
+        const amortizationData = afterData.amortization || {
+            totalInterest: 0
+        }
+        const remainingInterest = amortizationData.totalInterest - afterData.totalInterestPaid
+        const totalPaymentsMade = afterData.totalInterestPaid + afterData.totalPrincipalPaid
+        // update member metrics
+        await db
+            .collection("team").doc(afterData.partnerCode).collection("members").doc(afterData.memberId).update({
+                totalRemainingBalance: FieldValue.increment(-afterData.remainingBalance),
+                totalIncomeContribution: FieldValue.increment(-afterData.totalInterestPaid),
+                overallUnpaidInterest: FieldValue.increment(-remainingInterest),
+                overallLoan: FieldValue.increment(-afterData.amount),
+            })
+        return db
+            .collection("team").doc(afterData.partnerCode)
+            .update({
+                [`financialPerformance.remainingBalance`]: FieldValue.increment(-afterData.remainingBalance),
+                [`financialPerformance.overallLoan`]: FieldValue.increment(-afterData.amount),
+                [`financialPerformance.overallUnpaidInterest`]: FieldValue.increment(-remainingInterest),
+                [`financialPerformance.overallIncome`]: FieldValue.increment(-afterData.totalInterestPaid),
+                [`financialPerformance.totalPaymentsReceived`]: FieldValue.increment(-totalPaymentsMade),
+                [`financialPerformance.overallPrincipal`]: FieldValue.increment(-afterData.totalPrincipalPaid),
+            });
+    }
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const amount = afterData.amount - beforeData.amount
@@ -152,8 +189,9 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
     await db
         .collection("team").doc(data.partnerCode).collection("members").doc(data.memberId)
         .update({
-            [`totalIncomeContribution`]: FieldValue.increment(data.interest),
-            [`totalRemainingBalance`]: FieldValue.increment(-data.principal),
+            totalIncomeContribution: FieldValue.increment(data.interest),
+            totalRemainingBalance: FieldValue.increment(-data.principal),
+            overallUnpaidInterest: FieldValue.increment(-data.interest),
         })
     await db
         .collection("team").doc(data.partnerCode)
@@ -171,6 +209,8 @@ exports.calculateLoanPayment = onDocumentCreated("/loans/{documentId}/payments/{
             remainingBalance: FieldValue.increment(-data.principal),
             totalInterestPaid: FieldValue.increment(data.interest),
             totalPrincipalPaid: FieldValue.increment(data.principal),
+            unpaidInterest: FieldValue.increment(-data.interest),
+            lastPaymentDate: data.paymentDate
         });
 });
 
@@ -189,8 +229,9 @@ exports.calculateLoanPaymentOnUpdate = onDocumentUpdated("/loans/{documentId}/pa
         await db
             .collection("team").doc(prevData.partnerCode).collection("members").doc(prevData.memberId)
             .update({
-                [`totalIncomeContribution`]: FieldValue.increment(interest),
-                [`totalRemainingBalance`]: FieldValue.increment(-principal),
+                totalIncomeContribution: FieldValue.increment(interest),
+                totalRemainingBalance: FieldValue.increment(-principal),
+                overallUnpaidInterest: FieldValue.increment(interest),
             })
         await db
             .collection("team").doc(prevData.partnerCode)
@@ -226,6 +267,7 @@ exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{document
         .update({
             [`totalIncomeContribution`]: FieldValue.increment(interest),
             [`totalRemainingBalance`]: FieldValue.increment(-principal),
+            overallUnpaidInterest: FieldValue.increment(-interest),
         })
 
     await db
@@ -244,6 +286,8 @@ exports.calculateLoanPaymentMetricOnDelete = onDocumentDeleted("/loans/{document
             totalInterestPaid: FieldValue.increment(interest),
             totalPrincipalPaid: FieldValue.increment(principal),
             numberOfPaymentsMade: FieldValue.increment(-1),
+            lastPaymentDate: data.previousPaymentDate,
+            unpaidInterest: FieldValue.increment(-interest)
         });
 });
 
@@ -314,6 +358,12 @@ exports.calculateSavingsMetrics = onDocumentCreated("/savings/{documentId}", asy
     // const monthOfLoan = moment.unix(data.creation).format('MMMM')
     // const yearOfLoan = moment.unix(data.creation).format('YYYY')
     const data = event.data.data()
+
+    await db.collection("team").doc(data.partnerCode).collection('members').doc(data.memberId).update({
+        currentSavingsBalance: FieldValue.increment(data.openingBalance),
+        // overallWithdrawals: FieldValue.increment(),
+        // overallDeposits: FieldValue.increment(),
+    })
     return db
         .collection("team").doc(data.partnerCode)
         .update({
@@ -346,6 +396,13 @@ exports.calculateSavingsMetricsOnDelete = onDocumentDeleted("/savings/{savingsId
         currentBalance: FieldValue.increment(-amount),
         totalWithdrawals: FieldValue.increment(-withdrawal),
     })
+
+
+    await db.collection("team").doc(data.partnerCode).collection('members').doc(data.memberId).update({
+        overallWithdrawals: FieldValue.increment(-withdrawal),
+        currentSavingsBalance: FieldValue.increment(-amount),
+        overallDeposits: FieldValue.increment(-deposit),
+    })
     return db
         .collection("team").doc(data.partnerCode)
         .update({
@@ -372,6 +429,12 @@ exports.calculateSavingsMetricsOnDepositCreated = onDocumentCreated("/savings/{s
         totalDeposits: FieldValue.increment(deposit),
         currentBalance: FieldValue.increment(amount),
         totalWithdrawals: FieldValue.increment(withdrawal),
+    })
+
+    await db.collection("team").doc(data.partnerCode).collection('members').doc(data.memberId).update({
+        overallWithdrawals: FieldValue.increment(withdrawal),
+        currentSavingsBalance: FieldValue.increment(amount),
+        overallDeposits: FieldValue.increment(deposit),
     })
     return db
         .collection("team").doc(data.partnerCode)

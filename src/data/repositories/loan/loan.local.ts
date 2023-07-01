@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { LoanRepository } from '../../../domain/repositories/loan.repository'
 import { Loan, LoanPayment } from '../../../domain/entities/Loan'
 import { MemberLocalImplementation } from '../team/member.localImp'
@@ -7,8 +8,7 @@ import { Member } from '../../../domain/entities/Member'
 
 export class LoanLocalImplementation
     extends MemberLocalImplementation
-    implements LoanRepository
-{
+    implements LoanRepository {
     setStorage(key: string, data: any) {
         localStorage.setItem(key, JSON.stringify(data))
     }
@@ -357,35 +357,35 @@ export class LoanLocalImplementation
             const loanIdx = loans.findIndex((loan) => loan.id === loanId)
             if (loans[loanIdx]) {
                 try {
-                    const payments = loans[loanIdx].payments
-                    const paymentIdx = payments.findIndex(
-                        (payment) => payment.id === paymentId
-                    )
-                    if (!payments[paymentIdx]) return undefined
-                    const prevPayment = payments[paymentIdx]
-                    payments.splice(paymentIdx, 1)
-                    loans[loanIdx].totalInterestPaid -=
-                        prevPayment.interest - prevPayment.paidPendingInterest
-                    if (
-                        prevPayment.modifiedBy !== 'system' &&
-                        prevPayment.loanPenalty
-                    ) {
-                        loans[loanIdx].pendingInterest += prevPayment.interest
+                    // const payments = loans[loanIdx].payments
+                    // const paymentIdx = payments.findIndex(
+                    //     (payment) => payment.id === paymentId
+                    // )
+                    // if (!payments[paymentIdx]) return undefined
+                    // const prevPayment = payments[paymentIdx]
+                    // payments.splice(paymentIdx, 1)
+                    // loans[loanIdx].totalInterestPaid -=
+                    //     prevPayment.interest - prevPayment.paidPendingInterest
+                    // if (
+                    //     prevPayment.modifiedBy !== 'system' &&
+                    //     prevPayment.loanPenalty
+                    // ) {
+                    //     loans[loanIdx].pendingInterest += prevPayment.interest
 
-                        const newYearOfPay = moment
-                            .unix(prevPayment.creation)
-                            .format('YYYY')
-                        this.addUnpaidInterestToSystem(
-                            newYearOfPay,
-                            prevPayment.interest
-                        )
-                    }
-                    loans[loanIdx].totalPrincipalPaid -= prevPayment.principal
-                    loans[loanIdx].remainingBalance += prevPayment.principal
-                    loans[loanIdx].payments = payments
+                    //     const newYearOfPay = moment
+                    //         .unix(prevPayment.creation)
+                    //         .format('YYYY')
+                    //     this.addUnpaidInterestToSystem(
+                    //         newYearOfPay,
+                    //         prevPayment.interest
+                    //     )
+                    // }
+                    // loans[loanIdx].totalPrincipalPaid -= prevPayment.principal
+                    // loans[loanIdx].remainingBalance += prevPayment.principal
+                    loans[loanIdx].payments = []
                     this.setStorage(loanKey, loans)
 
-                    this.addIncomeToMember(loans[loanIdx], prevPayment, true)
+                    this.addIncomeToMember(loans[loanIdx], {} as LoanPayment, true)
                     return loans[loanIdx]
                 } catch (err) {
                     // eslint-disable-next-line no-console

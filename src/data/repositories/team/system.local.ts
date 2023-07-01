@@ -85,7 +85,10 @@ export class SystemLocalImplementation
                 phone: '',
                 presentAddress: '',
                 overallUnpaidInterest: 0,
-                overallLoan: 0
+                overallLoan: 0,
+                currentSavingsBalance: 0,
+                overallWithdrawals: 0,
+                overallDeposits: 0
             }
             const resp = this.AddMember(memberData)
             if (resp) {

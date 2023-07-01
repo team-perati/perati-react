@@ -69,7 +69,7 @@ function AddMember({
             modified: moment().unix(),
             modifiedBy: email,
             accountNumber: `${moment().year()}${randomId(7)}`,
-            role: 'viewer',
+            role: values.role,
             status: 'accepted',
             dateAccepted: moment().unix(),
             isRemoved: false,

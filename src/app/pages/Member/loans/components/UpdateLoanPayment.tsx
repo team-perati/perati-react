@@ -94,8 +94,7 @@ function UpdateLoanPayment({
             const paymentDate = moment(field[key]).unix()
 
             const interest = calculateInterest(
-                memberLoanData.payments[memberLoanData.payments.length - 1]
-                    .endingBalance,
+                memberLoanData.remainingBalance,
                 memberLoanData.compound,
                 memberLoanData.payback,
                 memberLoanData.interest,
@@ -184,7 +183,8 @@ function UpdateLoanPayment({
             isRemoved: false,
             partnerCode: previousPayment.partnerCode,
             loanId: memberLoanData.id as string,
-            paymentDate: creationDate
+            paymentDate: creationDate,
+            previousPaymentDate: previousPayment.previousPaymentDate
         }
 
         const paymentRef = doc(
@@ -565,7 +565,7 @@ function UpdateLoanPayment({
             {previewAmortization && (
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
-                    data={memberLoanData}
+                    data={memberLoanData.amortization}
                 // monthlyPayment={monthlyPayment.toFixed(2)}
                 // numberOfPayments={numberOfPayments}
                 // totalPayment={totalPayment.toFixed(2)}

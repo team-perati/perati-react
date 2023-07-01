@@ -73,49 +73,7 @@ export class LoanFirebaseImplementation
         // let totalIncome = 0
         // let totalRemainingBalance = 0
         // if (!member) return undefined
-        const { partnerCode, payments } = loan
 
-        const promises = payments.map(async (payment) => {
-            const incomeVal = payment.interest - payment.paidPendingInterest
-            const principalPaymentVal = payment.principal
-
-            const income = remove ? -incomeVal : incomeVal
-            const principalPayment = remove
-                ? -principalPaymentVal
-                : principalPaymentVal
-
-            const monthOfPayment = moment.unix(payment.creation).format('MMMM')
-            const yearOfPayment = moment.unix(payment.creation).format('YYYY')
-            await this.addIncomeToTeam(
-                partnerCode,
-                yearOfPayment,
-                monthOfPayment,
-                income,
-                principalPayment,
-                -principalPayment
-            )
-
-            await this.addIncomeToMember(loan, payment, false, remove)
-            return true
-            // totalIncome += income
-            // totalPrincipalPaid += principalPayment
-            // totalRemainingBalance += -principalPayment
-
-            // if (!memberIncomeContribution[yearOfPayment]) {
-            //     memberIncomeContribution[yearOfPayment] = {
-            //         Annual: 0,
-            //     }
-            // }
-
-            // if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
-            //     memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
-            // }
-
-            // memberIncomeContribution[yearOfPayment]['Annual'] += income
-            // memberIncomeContribution[yearOfPayment][monthOfPayment] += income
-            // member.totalIncomeContribution += income
-        })
-        await Promise.all(promises)
     }
 
     async calculateMemberLoan(payload: Loan, remove?: boolean) {
@@ -525,7 +483,9 @@ export class LoanFirebaseImplementation
             //     return true
             // })
             // await Promise.all(promises)
-            await deleteDoc(doc(db, LOANS_REPOSITORY, id))
+            await updateDoc(doc(db, LOANS_REPOSITORY, id), {
+                isRemoved: true
+            })
             return id
         } catch (err) {
             message.error(getErrorMessage(err))
@@ -602,10 +562,9 @@ export class LoanFirebaseImplementation
         const loansRef = doc(db, LOANS_REPOSITORY, id)
         const snap = await getDoc(loansRef)
         const data = snap.data()
-        const payments = await this.getLoanPayments(id)
+        // const payments = await this.getLoanPayments(id)
         return {
             ...data,
-            payments,
             id,
         } as Loan
         // const key = LOANS_REPOSITORY
@@ -625,11 +584,11 @@ export class LoanFirebaseImplementation
         const snap = await getDocs(q)
         const promises = snap.docs.map(async (docSnap) => {
             // const userSnap = await getDoc(doc(db, 'users', docSnap.id))
-            const payments = await this.getLoanPayments(docSnap.id)
+            // const payments = await this.getLoanPayments(docSnap.id)
             return {
                 // ...userSnap.data(),
                 ...docSnap.data(),
-                payments,
+                // payments,
                 id: docSnap.id,
             } as Loan
         })

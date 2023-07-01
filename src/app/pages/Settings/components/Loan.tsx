@@ -1,4 +1,4 @@
-import { Row, Col, Input, Button, Divider, Switch, message, InputNumber, Select } from "antd";
+import { Row, Col, Input, Button, Divider, Switch, message, Select } from "antd";
 import { SettingsTitle, SettingsDescription, FooterDescription, SettingsFooterDescription } from "./template";
 import { useAppDispatch, useAppSelector } from "../../../store";
 import { useEffect, useState } from "react";
@@ -255,7 +255,7 @@ const Loan = () => {
             </div>
             <br />
 
-            <div className={'settings-card'}>
+            {/* <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
                     <Row>
                         <Col span={24}>
@@ -353,7 +353,7 @@ const Loan = () => {
                         </Col>
                     </Row>
                 </div>
-            </div>
+            </div> */}
         </>
     );
 }
