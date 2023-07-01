@@ -27,9 +27,8 @@ import {
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expense } from '../../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
-import { addExpense } from '../../../redux/expense/expense.slice'
-import { arrayUnion, doc, updateDoc } from 'firebase/firestore'
-import { TEAM_REPOSITORY } from '../../../../data/repositories/constants'
+import { addDoc, arrayUnion, collection, doc, updateDoc } from 'firebase/firestore'
+import { EXPENSE_REPOSITORY, TEAM_REPOSITORY } from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
 
 function NewExpense() {
@@ -90,7 +89,11 @@ function NewExpense() {
             isRemoved: false,
             partnerCode: activeTeam
         }
-        await dispatch(addExpense(payload))
+        await addDoc(
+            collection(db, EXPENSE_REPOSITORY),
+            payload
+        )
+        // await dispatch(addExpense(payload))
         setLoading(false)
         form.resetFields()
         message.success('Expense successfully added')
