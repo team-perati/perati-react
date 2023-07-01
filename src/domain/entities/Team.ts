@@ -28,11 +28,39 @@ export interface Team extends TeamSettings {
   loanInterestType: "reducing-balance" | "straight-line" | "flat" | "compound" | "variable"
   logoUrl: string
   headline: string
+  dividendPayoutRatio: number
+  dividendPayoutDate: number
+  dividendFrequency: DividendPayoutFrequency
   // memberIds: string[]
   // members: {
   //     [key: string]: TeamRole
   // }
 }
+
+export const dividendPayoutFrequencyTypes = [
+  {
+      "value": "annual",
+      "label": "Annual Dividends",
+      "description": "Dividends are paid once a year, typically at the end of the fiscal year."
+  },
+  {
+      "value": "semi-annual",
+      "label": "Semi-Annual Dividends",
+      "description": "Twice a year, usually at regular intervals such as every six months."
+  },
+  {
+      "value": "quarterly",
+      "label": "Quarterly Dividends",
+      "description": "Dividends are paid four times a year, at the end of each quarter."
+  },
+  {
+      "value": "monthly",
+      "label": "Monthly Dividends",
+      "description": "Dividends are paid on a monthly basis."
+  },
+]
+
+export type DividendPayoutFrequency = "annual" | "semi-annual" | "quarterly" | "monthly"
 
 type success = 'accepted'
 type pending = 'pending'

@@ -64,6 +64,8 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             avatar: rainbowColors[randomIdx],
             address: '',
             contactInfo: '',
+            dividendFrequency: 'annual',
+            dividendPayoutRatio: 0,
             email: '',
             phone: '',
             headline: '',
@@ -76,6 +78,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             vision: '',
             registrationNumber: '',
             registrationDate: 0,
+            dividendPayoutDate: 0,
             loanInterestType: "straight-line",
             ...teamInitialState,
         }

@@ -10,6 +10,7 @@ import { getSystemConfig, updateSystemConfig } from '../../redux/system.slice'
 import Loan from './components/Loan'
 // import Savings from './components/Savings'
 import { SettingsTitle } from './components/template'
+import DistributionPolicy from './components/DistributionPolicy'
 function SettingsContainer() {
     const { notice } = useAppSelector(
         (state) => ({
@@ -56,6 +57,11 @@ function SettingsContainer() {
             <div className="page-layout">
                 <SettingsTitle level={1} >Loan</SettingsTitle>
                 <Loan />
+            </div>
+            <br />
+            <div className="page-layout">
+                <SettingsTitle level={1} >Distribution Policy</SettingsTitle>
+                <DistributionPolicy />
             </div>
             {/* <br />
             <br /> */}
