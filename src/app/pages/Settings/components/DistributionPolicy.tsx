@@ -154,7 +154,7 @@ const DistributionPolicy = () => {
                             </Row>
                             <br />
                             <SettingsDescription>
-                                Distribution date
+                                Annual general assembly date
                             </SettingsDescription>
                             <DatePicker
                                 disabled={
