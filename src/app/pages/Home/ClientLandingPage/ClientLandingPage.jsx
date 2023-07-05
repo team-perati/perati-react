@@ -3,11 +3,11 @@ import { enquireScreen } from 'enquire-js';
 
 import Nav2 from './Nav2';
 import Banner3 from './Banner3';
-// import Footer2 from './Footer2';
 
 import {
   Nav20DataSource,
   Banner30DataSource,
+  Footer20DataSource,
   // Footer20DataSource,
 } from './data.source';
 import './less/antMotionStyle.less';
@@ -15,6 +15,7 @@ import { useAppSelector } from '../../../store';
 import { shallowEqual } from 'react-redux';
 import Page3 from './Page3';
 import Page4 from './Page4';
+import Footer2 from './Footer2';
 
 const { location = {} } = typeof window !== 'undefined' ? window : {};
 
@@ -66,12 +67,7 @@ const ClientLandingPage = () => {
     />,
     <Page3 key={"page_3"} isMobile={isMobile} />,
     <Page4 key={"page_45"} isMobile={isMobile} />,
-    // <Footer2
-    //   id="Footer2_0"
-    //   key="Footer2_0"
-    //   dataSource={Footer20DataSource}
-    //   isMobile={isMobile}
-    // />,
+
   ];
 
   return (
@@ -79,6 +75,10 @@ const ClientLandingPage = () => {
       className="templates-wrapper"
     >
       {show && children}
+      <Footer2
+        dataSource={Footer20DataSource}
+        isMobile={isMobile}
+      />
     </div>
   );
 };

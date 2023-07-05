@@ -85,6 +85,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         key: 'web-settings',
         path: '/web-settings',
     },
+
+    {
+        name: 'Text Blast',
+        icon: <ContainerOutlined style={iconStyle} />,
+        key: 'textblast',
+        path: '/textblast',
+    },
     {
         name: 'Settings',
         icon: <SettingOutlined style={iconStyle} />,

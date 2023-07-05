@@ -28,6 +28,7 @@ import DashboardLayout from './pages/Dashboard/DashboardLayout'
 import SavingsContainer from './pages/Savings/SavingsContainer'
 import LandingHome from './pages/Home/LandingHome'
 import Branch from './pages/Settings/components/Branch'
+import TextBlast from './pages/Settings/components/TextBlast'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -137,6 +138,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/web-settings',
                     element: <Branch />,
+                },
+                {
+                    path: 'teams/:teamId/textblast',
+                    element: <TextBlast />,
                 },
 
                 {

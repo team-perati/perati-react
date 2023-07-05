@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Grid, Layout, message, } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
@@ -7,12 +7,18 @@ import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
 import { Helmet } from 'react-helmet'
 import PeratiHeader from '../pages/Home/PeratiLandingPage/PeratiHeader'
 import ClientHeader from '../pages/Home/ClientLandingPage/ClientHeader'
+import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
+import Footer2 from '../pages/Home/ClientLandingPage/Footer2'
 
 const PublicRoute = () => {
     const split = window.location.hostname.split(".")
     const hostName = split[0]
     const isCompany = hostName !== 'perati'
     const { xs } = Grid.useBreakpoint()
+    const location = useLocation()
+    // eslint-disable-next-line no-console
+    console.log(location);
+
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({
             loggedIn: state.auth.isLoggedIn,
@@ -109,9 +115,14 @@ const PublicRoute = () => {
             </Helmet>
             {!isCompany && <PeratiHeader isMobile={xs} />}
             {isCompany && <ClientHeader isMobile={xs} />}
-            <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px)", backgroundColor: "white" }}>
+            <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px-80px)", backgroundColor: "white" }}>
                 <Outlet />
             </div>
+
+            {location.pathname !== '/' && <Footer2
+                dataSource={Footer20DataSource}
+                isMobile={xs}
+            />}
         </Layout>
     )
 }
