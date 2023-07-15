@@ -114,12 +114,20 @@ const LoanTable = ({
             show: true,
         })
     }
-    const handlePayLoan = async (loan: Loan) => {
+    const handlePayLoan = async (loan?: Loan) => {
         // const member = members.find((member) => member.id === loan.memberId)
         // if (!member) {
         //     message.error('Cant find member.')
         //     return
         // }
+        if (!loan) {
+            setPayLoanData({
+                ...payLoanData,
+                show: true,
+                name: undefined,
+            })
+            return
+        }
         setPayLoanData({
             ...loan,
             name: loan.title,
@@ -321,7 +329,7 @@ const LoanTable = ({
             )}
             {payLoanData.show && (
                 <PayLoan
-                    data={payLoanData}
+                    data={payLoanData.name ? payLoanData : undefined}
                     onCancel={handleClosePayLoan}
                     handleSuccess={handlePaySuccess}
                 />
@@ -360,6 +368,19 @@ const LoanTable = ({
                                 onClick={() => handleShowMemberSelection()}
                             >
                                 <PlusOutlined /> Loan
+                            </Button>
+                        </Col>
+                        <Col>
+                            <Button
+                                size="large"
+                                shape={'round'}
+                                style={{
+                                    borderColor: styles.primary,
+                                    color: styles.primary,
+                                }}
+                                onClick={() => handlePayLoan()}
+                            >
+                                Pay Loan
                             </Button>
                         </Col>
                         <Col>

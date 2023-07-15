@@ -7,9 +7,10 @@ import {
     // DashboardOutlined,
     DollarOutlined,
     ContainerOutlined,
+    DeploymentUnitOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
-import { FaHandHoldingUsd } from 'react-icons/fa'
+import { FaCreativeCommonsShare, FaHandHoldingUsd } from 'react-icons/fa'
 import { MdCardMembership, MdOutlineSavings } from 'react-icons/md'
 const iconStyle = {
     fontSize: 16,
@@ -30,26 +31,21 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/',
     },
     {
-        name: 'Loan Manager',
-        flatMenu: true,
-        children: [
-            {
-                name: 'Loans',
-                icon: <MdCardMembership style={iconStyle} />,
-                key: 'loans',
-                path: '/loans',
-            },
-            {
-                name: 'Pay Loan',
-                icon: <MdCardMembership style={iconStyle} />,
-                key: 'pay-loan',
-                path: '/loans/pay',
-            },
-        ]
+        name: 'Vehicles & Drivers',
+        icon: <DeploymentUnitOutlined style={iconStyle} />,
+        key: 'vehicles-drivers',
+        path: '/vehicles-drivers',
+    },
+
+    {
+        name: 'Loans',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'loans',
+        path: '/loans',
     },
     {
         name: 'Shares',
-        icon: <MdCardMembership style={iconStyle} />,
+        icon: <FaCreativeCommonsShare style={iconStyle} />,
         key: 'shares',
         path: '/shares',
     },

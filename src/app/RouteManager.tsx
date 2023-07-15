@@ -29,6 +29,9 @@ import SavingsContainer from './pages/Savings/SavingsContainer'
 import LandingHome from './pages/Home/LandingHome'
 import Branch from './pages/Settings/components/Branch'
 import TextBlast from './pages/Settings/components/TextBlast'
+import VehiclesDriversContainer from './pages/VehiclesDriver/VehiclesDriverContainer'
+import Vehicle from './pages/VehiclesDriver/Vehicle'
+import Driver from './pages/VehiclesDriver/Driver'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -86,6 +89,18 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/expenses',
                     element: <ExpensesContainer />,
+                },
+                {
+                    path: 'teams/:teamId/vehicles-drivers',
+                    element: <VehiclesDriversContainer />,
+                },
+                {
+                    path: 'teams/:teamId/vehicles-drivers/new-vehicle',
+                    element: <Vehicle />,
+                },
+                {
+                    path: 'teams/:teamId/vehicles-drivers/new-driver',
+                    element: <Driver />,
                 },
                 {
                     path: 'teams/:teamId/settings',

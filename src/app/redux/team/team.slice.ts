@@ -1,6 +1,7 @@
 import { Team, TeamMember, TeamPermission } from '@/domain/entities/Team'
 import { createSlice } from '@reduxjs/toolkit'
 import { Borrow } from '../../../domain/entities/Borrow'
+import { Driver } from '../../../domain/entities/Transport'
 import { initialSystemState } from '../system.slice'
 import {
     getMyTeams,
@@ -22,9 +23,11 @@ interface TeamSlice {
     currentTeamMembers: TeamMember[]
     loading: boolean
     currentTeamPermission: TeamPermission
+    drivers: Driver[]
 }
 
 export const initialTeamState: TeamSlice = {
+    drivers: [],
     showPayBorrower: false,
     showCreateModal: false,
     showBorrowersForm: false,
