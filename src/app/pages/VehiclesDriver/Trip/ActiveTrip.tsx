@@ -48,7 +48,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         } else {
             setIsAvailable(false)
         }
-    }, [data?.activeTrip])
+    }, [data?.activeTrip, data.status, data.id])
     // const calculateActiveVehicleTripButtons = (activeTrip: Trip) => {
     //     // if(activeTrip.status === 'active')
     // }
