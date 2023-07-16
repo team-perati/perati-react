@@ -115,7 +115,7 @@ function ExpensesContainer() {
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
-        const ref = collection(db, "expense")
+        const ref = collection(db, EXPENSE_REPOSITORY)
         const q = query(
             ref,
             where('partnerCode', '==', activeTeam),

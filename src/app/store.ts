@@ -10,6 +10,7 @@ import { teamSlice } from './redux/team/team.slice'
 import { borrowSlice } from './redux/borrow/borrow.slice'
 import { expenseSlice } from './redux/expense/expense.slice'
 import { savingSlice } from './redux/savings/savings.slice'
+import { transportSlice } from './redux/transport/transport.slice'
 
 export const store = configureStore({
     reducer: {
@@ -22,7 +23,8 @@ export const store = configureStore({
         team: teamSlice.reducer,
         borrow: borrowSlice.reducer,
         expense: expenseSlice.reducer,
-        savings: savingSlice.reducer
+        savings: savingSlice.reducer,
+        transport: transportSlice.reducer,
     },
 })
 

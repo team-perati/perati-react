@@ -75,9 +75,9 @@ function TripContainer({ data }: {
         const payload: Trip = {
             creation: moment().unix(),
             modified: moment().unix(),
-            timeOut: 0,
-            startOvertime: 0,
-            endOvertime: 0,
+            timeOut: '',
+            startOvertime: '',
+            endOvertime: '',
             totalRoundTrips: 0,
             paymentStatus: 'pending',
             status: status || 'active',
@@ -85,7 +85,7 @@ function TripContainer({ data }: {
             isRemoved: false,
             modifiedBy: email,
             partnerCode: activeTeam,
-            timeIn: status === 'waiting' ? 0 : moment(date).unix(),
+            timeIn: status === 'waiting' ? '' : moment(date).format("h:mm A"),
             date: isMoment(date) ? date.format("ddd, MMMM DD, YYYY") : moment(date).format("ddd, MMMM DD, YYYY"),
             driverId,
             assistantId,
@@ -102,7 +102,8 @@ function TripContainer({ data }: {
         )
         if (payload.vehicleId) {
             await updateDoc(doc(db, VEHICLE_REPOSITORY, payload.vehicleId), {
-                activeTripId: resp.id
+                activeTripId: resp.id,
+                status: 'occupied'
             })
         }
         // await dispatch(addExpense(payload))

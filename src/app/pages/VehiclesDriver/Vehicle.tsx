@@ -1,9 +1,9 @@
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { ProForm, ProFormDatePicker, ProFormText } from "@ant-design/pro-components";
 import { Button, Card, Col, message, Row } from "antd";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc, } from "firebase/firestore";
 import moment from "moment";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { VEHICLE_REPOSITORY } from "../../../data/repositories/constants";
@@ -11,7 +11,12 @@ import { Vehicle } from "../../../domain/entities/Transport";
 import { db } from "../../boot";
 import { useAppSelector } from "../../store";
 
-const VehicleContainer = () => {
+interface VehicleContainerProps {
+    data?: Vehicle
+}
+
+
+const VehicleContainer = ({ data }: VehicleContainerProps) => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const { styles, activeTeam, email } = useAppSelector(
@@ -39,7 +44,8 @@ const VehicleContainer = () => {
             running: false,
             title: data.title,
             plate: data.plate,
-            routeName: data.routeName
+            routeName: data.routeName,
+            status: 'available'
         }
         // eslint-disable-next-line no-console
         console.log(payload);
@@ -54,11 +60,46 @@ const VehicleContainer = () => {
         navigate(-1)
     }
 
+    const handleUpdate = async (datum: any) => {
+        // eslint-disable-next-line no-console
+        console.log(datum);
+        setLoading(true)
+        if (!data) return
+        try {
+            const ref = doc(db, VEHICLE_REPOSITORY, data.id as string)
+
+            await updateDoc(ref, {
+                modified: moment().unix(),
+                modifiedBy: email,
+                title: datum.title,
+                plate: datum.plate,
+                routeName: datum.routeName,
+                serviceStartDate: moment(datum.serviceStartDate).unix(),
+            })
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err, email);
+
+        }
+        setLoading(false)
+    }
+
+    useEffect(() => {
+        if (!data) return
+
+        form.setFieldsValue({
+            title: data.title,
+            plate: data.plate,
+            routeName: data.routeName,
+            serviceStartDate: moment.unix(data.serviceStartDate),
+        })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data])
     return (
         <div style={{ paddingTop: 24 }}>
             <Card
 
-                title={
+                title={!data &&
                     <Row>
                         <Col span={8}>
                             <Button
@@ -75,7 +116,7 @@ const VehicleContainer = () => {
             >
                 <ProForm<Vehicle>
                     form={form}
-                    onFinish={handleFinish}
+                    onFinish={data ? handleUpdate : handleFinish}
                     // initialValues={{
                     //     ...memberStateInitialValues,
                     //     startDate: moment(),
@@ -166,7 +207,7 @@ const VehicleContainer = () => {
                                     backgroundColor: styles.primary,
                                 }}
                             >
-                                Submit
+                                {data ? "Update" : "Submit"}
                             </Button>
                         </Col>
                     </Row>

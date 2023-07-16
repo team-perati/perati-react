@@ -30,6 +30,8 @@ import { Driver, Vehicle } from '../../../domain/entities/Transport'
 import ActiveTrip from './Trip/ActiveTrip'
 import { DRIVERS_REPOSITORY, TRIPS_REPOSITORY, VEHICLE_REPOSITORY, } from '../../../data/repositories/constants'
 import { updateTeamState } from '../../redux/team/team.slice'
+import TripSchedules from './Trip/TripSchedules'
+import VehicleContainer from './Vehicle'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 // const headerStyle: React.CSSProperties = {
 //     paddingInline: 24,
@@ -292,8 +294,17 @@ function VehiclesDriversContainer() {
                                 };
                             })}
                         />
-                        {currentTab === 'Active Trip' && (
+                        {selectedVehicle && currentTab === 'Active Trip' && (
                             <ActiveTrip data={selectedVehicle} />
+                        )}
+                        {selectedVehicle && currentTab === 'Schedule' && (
+                            <TripSchedules data={selectedVehicle} status="waiting" />
+                        )}
+                        {selectedVehicle && currentTab === 'Recent trips' && (
+                            <TripSchedules data={selectedVehicle} status="done" />
+                        )}
+                        {selectedVehicle && currentTab === 'Vehicle Settings' && (
+                            <VehicleContainer data={selectedVehicle} />
                         )}
                     </Layout.Content>
                 </Layout>

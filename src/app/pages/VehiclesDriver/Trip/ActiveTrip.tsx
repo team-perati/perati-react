@@ -10,7 +10,7 @@ import { db } from "../../../boot";
 import TripContainer from "./Trip";
 
 interface ActiveTripProps {
-    data?: Vehicle
+    data: Vehicle
 }
 const ActiveTrip = ({ data }: ActiveTripProps) => {
 
@@ -73,13 +73,24 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
 
     const onSubmitEndTrip = async (values: any) => {
         // eslint-disable-next-line no-console
-        console.log(data);
+        console.log(data, values);
 
         // eslint-disable-next-line no-console
         console.log(driverData, assistantData);
         await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
             activeTripId: '',
-            ...values
+            status: 'available'
+        })
+        await updateDoc(doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string), {
+            // timeI
+            status: 'done',
+            amountCollected: values.amountCollected,
+            assistantPayoutStatus: values.assistantPayoutStatus,
+            driverPayoutStatus: values.driverPayoutStatus,
+            timeOut: values.timeOut,
+            notes: values.notes,
+            driver: data.activeTrip?.driver,
+            assistant: assistantData,
         })
         closeEndDrawer()
         message.success("Successfully end trip")
@@ -90,21 +101,29 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         console.log(data, moment().format("ddd, MMMM DD, YYYY"));
 
         form.setFieldValue("date", data?.activeTrip?.date)
+        form.setFieldValue("notes", data?.activeTrip?.notes)
         setStartDrawerOpen(true)
     }
 
     const onSubmitStartTrip = async (datum: any) => {
         setLoading(true)
         // eslint-disable-next-line no-console
-        console.log(data);
+        console.log(datum);
 
         await updateDoc(doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string), {
             // timeI
-            ...datum
+            timeIn: datum.timeIn,
+            status: 'active'
         })
         setLoading(false)
         message.success("Successfully started trip.")
+        setStartDrawerOpen(false)
     }
+
+    useEffect(() => {
+        if (!startDrawerOpen) return
+
+    }, [startDrawerOpen])
     return isAvailable ? (
         <div style={containerStyle}>
             <Modal
@@ -157,7 +176,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                     use12Hours: true,
                                 }}
                                 width={216}
-                                initialValue={moment()}
                                 name={"timeIn"}
                                 label={"Clock Start Time"}
                                 rules={[
@@ -203,14 +221,17 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                     form={form}
                     onFinish={onSubmitEndTrip}
                 >
-                    <Row>
+                    <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormTimePicker
                                 fieldProps={{
                                     format: 'h:mm A',
                                     use12Hours: true,
+                                    style: {
+                                        width: '100%'
+                                    }
                                 }}
-                                width={216}
+
                                 initialValue={moment()}
                                 name={data?.activeTrip?.status === 'overtime' ? "endOvertime" : "timeOut"}
                                 label={data?.activeTrip?.status === 'overtime' ? "End Overtime" : "Clock-out Time"}
@@ -237,6 +258,16 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                             />
                         </Col>
                     </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                name="totalRoundTrips"
+                                label="Total Round Trips"
+                            />
+                        </Col>
+                        <Col span={12}></Col>
+                    </Row>
+
                     <ProFormCheckbox
                         name="driverPayoutStatus"
                     >
@@ -261,8 +292,20 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 </Button>,
             ]}>
                 <Typography.Title level={4} type='secondary'><Typography.Text style={{ fontWeight: "bold" }}>{data?.activeTrip?.date}</Typography.Text></Typography.Title>
+                <p style={{ margin: 0, fontSize: 18 }}>
+                    {data.title}
+                </p>
 
-                <Typography.Title level={5} style={{ margin: 0 }} type='secondary'>Total round trips: {" "}<Typography.Text style={{ fontWeight: "bold" }}>5</Typography.Text></Typography.Title>
+                <Typography.Paragraph>
+                    <Typography.Text >
+                        {data.plate}
+                    </Typography.Text>  {" | "}
+                    <Typography.Text >
+                        {data.routeName}
+                    </Typography.Text>
+                </Typography.Paragraph>
+                {/* <Typography.Title level={5} style={{ margin: 0 }} type='secondary'>Total round trips: {" "}<Typography.Text style={{ fontWeight: "bold" }}>{data.activeTrip?.totalRoundTrips}</Typography.Text></Typography.Title> */}
+                <Divider />
                 <Row>
                     <Col span={12}>
 
@@ -328,10 +371,10 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                     </Col>
                 </Row>
                 <Row>
-                    <Col span={6}>{data?.activeTrip?.timeIn ? moment.unix(data?.activeTrip?.timeIn as number).format("h:mm a") : "--"}</Col>
-                    {<Col span={6}>{data?.activeTrip?.timeOut ? moment(data?.activeTrip?.timeOut).format("h:mm a") : "--"}</Col>}
-                    {<Col span={6}>{data?.activeTrip?.startOvertime ? moment(data?.activeTrip?.startOvertime).format("h:mm a") : "--"}</Col>}
-                    {<Col span={6}>{data?.activeTrip?.endOvertime ? moment(data?.activeTrip?.endOvertime).format("h:mm a") : "--"}</Col>}
+                    <Col span={6}>{data?.activeTrip?.timeIn ? data?.activeTrip?.timeIn : "--"}</Col>
+                    {<Col span={6}>{data?.activeTrip?.timeOut ? data?.activeTrip?.timeOut : "--"}</Col>}
+                    {<Col span={6}>{data?.activeTrip?.startOvertime ? data?.activeTrip?.startOvertime : "--"}</Col>}
+                    {<Col span={6}>{data?.activeTrip?.endOvertime ? data?.activeTrip?.endOvertime : "--"}</Col>}
                 </Row>
             </Card>
         </div >

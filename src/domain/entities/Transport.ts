@@ -10,6 +10,7 @@ export interface Vehicle extends Actions {
     partnerCode: string
     activeTripId?: string
     activeTrip?: Trip
+    status: 'available' | 'occupied' | 'repair'
 }
 
 export interface Driver extends Actions {
@@ -28,10 +29,10 @@ export interface Driver extends Actions {
 
 export interface Trip extends Actions {
     id?: string
-    timeIn: number
-    timeOut: number
-    startOvertime: number
-    endOvertime: number
+    timeIn: string
+    timeOut: string
+    startOvertime: string
+    endOvertime: string
     date: string
     totalRoundTrips: number
     driverId: string
