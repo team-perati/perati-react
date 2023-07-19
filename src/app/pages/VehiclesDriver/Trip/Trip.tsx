@@ -103,7 +103,9 @@ function TripContainer({ data }: {
         if (payload.vehicleId) {
             await updateDoc(doc(db, VEHICLE_REPOSITORY, payload.vehicleId), {
                 activeTripId: resp.id,
-                status: 'occupied'
+                status: 'occupied',
+                modified: moment().unix(),
+                modifiedBy: email
             })
         }
         // await dispatch(addExpense(payload))
@@ -113,64 +115,6 @@ function TripContainer({ data }: {
         handleCancel()
     }
 
-    // const handleAddExpenseCategory = (data: any) => {
-    //     setName(data.target.value)
-    // }
-
-    // const handleAddItem = async (e: {
-    //     preventDefault: () => void
-    //     stopPropagation: () => void
-    // }) => {
-    //     e.preventDefault()
-    //     e.stopPropagation()
-    //     if (!name) return
-    //     if (tripCategories.includes(name)) {
-    //         message.error(`${name} already exists in trip categories.`)
-    //         return
-    //     }
-
-    //     await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-    //         tripCategories: arrayUnion(name.toLowerCase())
-    //     })
-    //     const tripCategoriesCopy = [...tripCategories, name.toLowerCase()]
-    //     dispatch(
-    //         updateSystemConfig({
-    //             tripCategories: tripCategoriesCopy,
-    //         })
-    //     )
-
-    //     setExpenseCategories(tripCategoriesCopy)
-    //     setName('')
-    // }
-
-    // const handleDeleteCategory = (e: any, key: string) => {
-    //     e.preventDefault()
-    //     e.stopPropagation()
-    //     const newExpenseCategories = [...tripCategories]
-    //     const keyIdx = newExpenseCategories.indexOf(key)
-    //     if (keyIdx >= 0) {
-    //         newExpenseCategories.splice(keyIdx, 1)
-    //         dispatch(
-    //             updateSystemConfig({
-    //                 tripCategories: newExpenseCategories,
-    //             })
-    //         )
-    //         message.success('Successfully delete category.')
-    //         setExpenseCategories(newExpenseCategories)
-    //     }
-    // }
-
-    // useEffect(() => {
-    //     const mapped = tripCategories.map((tripCategory: string) => ({
-    //         label: tripCategory,
-    //         key: tripCategory,
-    //     }))
-    //     setExpensesLabelKey(mapped)
-    // }, [tripCategories])
-
-    // useEffect(() => {
-    //     setExpenseCategories(categories)
-    // }, [categories])
     const [open, setOpen] = useState(false)
     const handleReserve = async () => {
         await form.validateFields()

@@ -8,12 +8,20 @@ import { DRIVERS_REPOSITORY, TRIPS_REPOSITORY, VEHICLE_REPOSITORY, } from "../..
 import { Driver, Vehicle } from "../../../../domain/entities/Transport";
 import { db } from "../../../boot";
 import TripContainer from "./Trip";
+import { shallowEqual } from "react-redux";
+import { useAppSelector } from "../../../../app/store";
 
 interface ActiveTripProps {
     data: Vehicle
 }
 const ActiveTrip = ({ data }: ActiveTripProps) => {
 
+    const { email} = useAppSelector(
+        (state) => ({
+            email: state.auth.user.email
+        }),
+        shallowEqual
+    )
     const [isAvailable, setIsAvailable] = useState(false)
     const [, setLoading] = useState(false)
     const [driverData, setDriverData] = useState<Driver | undefined>(undefined)
@@ -53,6 +61,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     //     // if(activeTrip.status === 'active')
     // }
     const endVehicleTrip = async () => {
+        endForm.setFieldValue("notes", data?.activeTrip?.notes)
         setEndDrawerOpen(true)
     }
 
@@ -64,12 +73,19 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         setStartDrawerOpen(false)
     }
 
+    const closeOvertimeDrawer = () => {
+        setOvertimeDrawerOpen(false)
+    }
+
     const [endDrawerOpen, setEndDrawerOpen] = useState(false)
     const [startDrawerOpen, setStartDrawerOpen] = useState(false)
+    const [overtimeDrawerOpen, setOvertimeDrawerOpen] = useState(false)
     const containerStyle: any = {
         position: 'relative',
     };
-    const [form] = ProForm.useForm()
+    const [startForm] = ProForm.useForm()
+    const [overtimeForm] = ProForm.useForm()
+    const [endForm] = ProForm.useForm()
 
     const onSubmitEndTrip = async (values: any) => {
         // eslint-disable-next-line no-console
@@ -79,20 +95,32 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         console.log(driverData, assistantData);
         await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
             activeTripId: '',
-            status: 'available'
+            status: 'available',
+            modified: moment().unix(),
+            modifiedBy: email
         })
+
+        const fieldName = data?.activeTrip?.status === 'overtime' ? {
+            'endOvertime': values.endOvertime,
+        } : {
+            'timeOut': values.timeOut,
+        }
         await updateDoc(doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string), {
             // timeI
             status: 'done',
             amountCollected: values.amountCollected,
             assistantPayoutStatus: values.assistantPayoutStatus,
             driverPayoutStatus: values.driverPayoutStatus,
-            timeOut: values.timeOut,
+            totalRoundTrips: values.totalRoundTrips,
             notes: values.notes,
             driver: data.activeTrip?.driver,
             assistant: assistantData,
+            modified: moment().unix(),
+            modifiedBy: email,
+            ...fieldName
         })
         closeEndDrawer()
+        endForm.resetFields()
         message.success("Successfully end trip")
     }
 
@@ -100,9 +128,18 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         // eslint-disable-next-line no-console
         console.log(data, moment().format("ddd, MMMM DD, YYYY"));
 
-        form.setFieldValue("date", data?.activeTrip?.date)
-        form.setFieldValue("notes", data?.activeTrip?.notes)
+        startForm.setFieldValue("date", data?.activeTrip?.date)
+        startForm.setFieldValue("notes", data?.activeTrip?.notes)
         setStartDrawerOpen(true)
+    }
+
+    const handleShowOvertime = async () => {
+        // eslint-disable-next-line no-console
+        console.log(data, moment().format("ddd, MMMM DD, YYYY"));
+
+        // form.setFieldValue("date", data?.activeTrip?.date)
+        overtimeForm.setFieldValue("notes", data?.activeTrip?.notes)
+        setOvertimeDrawerOpen(true)
     }
 
     const onSubmitStartTrip = async (datum: any) => {
@@ -110,14 +147,40 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         // eslint-disable-next-line no-console
         console.log(datum);
 
+        await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
+            status: 'occupied',
+            modified: moment().unix(),
+            modifiedBy: email
+        })
         await updateDoc(doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string), {
             // timeI
             timeIn: datum.timeIn,
-            status: 'active'
+            status: 'active',
+            modified: moment().unix(),
+            modifiedBy: email
         })
         setLoading(false)
         message.success("Successfully started trip.")
         setStartDrawerOpen(false)
+    }
+
+    const onSubmitOvertimeTrip = async (datum: any) => {
+        setLoading(true)
+        // eslint-disable-next-line no-console
+        console.log(datum);
+
+        await updateDoc(doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string), {
+            // timeI
+            timeOut: datum.timeOut,
+            startOvertime: datum.startOvertime,
+            notes: datum.notes,
+            status: 'overtime',
+            modified: moment().unix(),
+            modifiedBy: email
+        })
+        setLoading(false)
+        message.success("Successfully started overtime.")
+        setOvertimeDrawerOpen(false)
     }
 
     useEffect(() => {
@@ -128,7 +191,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         <div style={containerStyle}>
             <Modal
                 footer={false}
-                title="Are you sure you want to start this trip?"
+                title={`Are you sure you want to start this trip: ${data.title} | ${data.plate}?`}
                 onCancel={closeStartDrawer}
                 open={startDrawerOpen}
                 getContainer={false}
@@ -140,7 +203,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         assistantPayoutStatus: false,
                         notes: ''
                     }}
-                    form={form}
+                    form={startForm}
                     onFinish={onSubmitStartTrip}
                     submitter={{
                         resetButtonProps: {
@@ -207,7 +270,81 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
             </Modal>
             <Modal
                 footer={false}
-                title="Are you sure you want to end this trip?"
+                title={`Setup Overtime for: ${data.title} | ${data.plate}`}
+                onCancel={closeOvertimeDrawer}
+                open={overtimeDrawerOpen}
+                getContainer={false}
+
+            >
+                <ProForm
+                    form={overtimeForm}
+                    onFinish={onSubmitOvertimeTrip}
+                    submitter={{
+                        resetButtonProps: {
+                            style: {
+                                display: 'none'
+                            }
+                        }
+                    }}
+                >
+                    <Row>
+                        <Col span={12}>
+                            <ProFormTimePicker
+                                fieldProps={{
+                                    format: 'h:mm A',
+                                    use12Hours: true,
+                                }}
+                                width={216}
+                                name={"timeOut"}
+                                label={"Time out"}
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                            />
+                            {/* <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="amountCollected"
+                                label="Daily Remittance/Collection"
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                            /> */}
+                            </Col>
+                        <Col span={12}>
+                        <ProFormTimePicker
+                                fieldProps={{
+                                    format: 'h:mm A',
+                                    use12Hours: true,
+                                }}
+                                width={216}
+                                name={"startOvertime"}
+                                label={"Start Overtime"}
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                            />
+                        </Col>
+                        
+                    </Row>
+                    <ProFormTextArea
+                        name="notes"
+                        label="Notes"
+                    />
+
+                </ProForm>
+            </Modal>
+            <Modal
+                footer={false}
+                title={`Are you sure you want to end this trip: ${data.title}-${data.plate}?`}
                 onCancel={closeEndDrawer}
                 open={endDrawerOpen}
                 getContainer={false}
@@ -218,7 +355,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         driverPayoutStatus: false,
                         assistantPayoutStatus: false,
                     }}
-                    form={form}
+                    form={endForm}
                     onFinish={onSubmitEndTrip}
                 >
                     <Row gutter={[12, 12]}>
@@ -232,7 +369,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                     }
                                 }}
 
-                                initialValue={moment()}
                                 name={data?.activeTrip?.status === 'overtime' ? "endOvertime" : "timeOut"}
                                 label={data?.activeTrip?.status === 'overtime' ? "End Overtime" : "Clock-out Time"}
                                 rules={[
@@ -258,6 +394,12 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                             />
                         </Col>
                     </Row>
+
+                    <ProFormTextArea
+                        name="notes"
+                        label="Notes"
+                    />
+                    
                     <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
@@ -267,7 +409,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         </Col>
                         <Col span={12}></Col>
                     </Row>
-
                     <ProFormCheckbox
                         name="driverPayoutStatus"
                     >
@@ -281,10 +422,15 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 </ProForm>
             </Modal>
             <Card actions={[
-                <Button onClick={handleStartActiveTrip} disabled={data?.activeTrip?.status === 'active'} shape='round' size='large' key='start' style={{ color: '#52c41a', borderColor: '#52c41a' }}>
+                <Button 
+                    onClick={handleStartActiveTrip} 
+                    disabled={data?.activeTrip?.status !== 'waiting'} 
+                    shape='round' size='large' key='start' 
+                    style={data?.activeTrip?.status !== 'waiting' ? {} : { color: '#52c41a', borderColor: '#52c41a' }}
+                >
                     Start
                 </Button>,
-                <Button shape='round' size='large' key='overtime'>
+                <Button onClick={handleShowOvertime} disabled={data?.activeTrip?.status === 'overtime' || data?.activeTrip?.status === 'waiting'} shape='round' size='large' key='overtime'>
                     Overtime
                 </Button>,
                 <Button disabled={data?.activeTrip?.status === 'done'} shape='round' size='large' key='end' danger onClick={endVehicleTrip} >

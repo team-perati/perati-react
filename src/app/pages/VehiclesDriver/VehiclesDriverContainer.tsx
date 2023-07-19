@@ -57,8 +57,6 @@ function VehiclesDriversContainer() {
     const { styles, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            totalExpenses: state.team.selectedTeamData?.financialPerformance?.totalExpense || 0,
-            expenses: state.expense.expenses,
             activeTeam: state.team.selectedTeamData.partnerCode
         }),
         shallowEqual

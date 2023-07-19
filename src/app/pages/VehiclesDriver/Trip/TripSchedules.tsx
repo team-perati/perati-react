@@ -1,7 +1,7 @@
 import { UserOutlined } from "@ant-design/icons";
 import { ProList } from "@ant-design/pro-components";
 import { Card, Button, Typography, Row, Col, List, Avatar, Divider, Tag, Space } from "antd";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
 import { useEffect, useState, } from "react";
 import { TRIPS_REPOSITORY } from "../../../../data/repositories/constants";
 import { Trip, Vehicle } from "../../../../domain/entities/Transport";
@@ -28,7 +28,8 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
             const q = query(
                 ref,
                 where('vehicleId', '==', data.id),
-                where('status', '==', status)
+                where('status', '==', status),
+                orderBy("modified", "desc")
             )
 
             const doc = await getDocs(q)
@@ -72,13 +73,13 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                     },
                     subTitle: {
                         dataIndex: 'driverPayoutStatus',
-                        render: (text, record) => {
-                            return (
+                        render: (isPaid, record) => {
+                            return typeof isPaid === 'boolean' ? (
                                 <Space>
-                                    <Tag color={text === 'pending' ? "warning" : "#5BD8A6"}>Driver: {text === 'pending' ? 'unpaid' : 'paid'}</Tag>
-                                    {record.assistantPayoutStatus ? <Tag color={record.assistantPayoutStatus === 'pending' ? "warning" : "#5BD8A6"}>Assistant: {text === 'pending' ? 'unpaid' : 'paid'}</Tag> : null}
+                                    <Tag color={!isPaid  ? "warning" : "#5BD8A6"}>Driver: {!isPaid ? 'unpaid' : 'paid'}</Tag>
+                                    {typeof record.assistantPayoutStatus ==='boolean' ? <Tag color={ record.assistantPayoutStatus ? "#5BD8A6" : "warning"}>Assistant: {!record.assistantPayoutStatus ? 'unpaid' : 'paid'}</Tag> : null}
                                 </Space>
-                            );
+                            ) : null;
                         },
                     },
                     // description: {
@@ -93,6 +94,9 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                 <Typography.Title level={4} type='secondary'><Typography.Text style={{ fontWeight: "bold" }}>{schedule.date}</Typography.Text></Typography.Title>
 
                                 <Typography.Title level={5} style={{ margin: 0 }} type='secondary'>Total round trips: {" "}<Typography.Text style={{ fontWeight: "bold" }}>{schedule.totalRoundTrips}</Typography.Text></Typography.Title>
+                                <Typography.Title level={5} style={{ margin: 0 }} type='secondary'>Collection Amount: {" "}<Typography.Text style={{ fontWeight: "bold" }}>{schedule.amountCollected}</Typography.Text></Typography.Title>
+                                <Typography.Title level={5} style={{ margin: 0 }} type='secondary'>Notes: {" "}<Typography.Text style={{ fontWeight: "bold" }}></Typography.Text></Typography.Title>
+                                <Typography.Title level={5} style={{ margin: 0 }} type='secondary'><Typography.Text style={{ fontWeight: "bold" }}>{schedule.notes}</Typography.Text></Typography.Title>
                                 <br />
 
                                 <Row>
