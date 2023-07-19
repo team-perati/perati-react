@@ -476,7 +476,7 @@ const AddLoan = () => {
         e.stopPropagation()
         if (!name) return
         if (expenseCategories.includes(name)) {
-            message.error(`${name} already exists in expense categories.`)
+            message.error(`${name} already exists.`)
             return
         }
 
