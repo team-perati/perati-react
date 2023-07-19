@@ -38,7 +38,7 @@ function ExpensesContainer() {
     const { styles, expenses, totalExpenses, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            totalExpenses: state.team.selectedTeamData.financialPerformance.totalExpense,
+            totalExpenses: state.team.selectedTeamData?.financialPerformance?.totalExpense,
             expenses: state.expense.expenses,
             activeTeam: state.team.selectedTeamData.partnerCode
         }),
