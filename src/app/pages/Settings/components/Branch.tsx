@@ -208,7 +208,7 @@ const Branch = () => {
                             <SettingsDescription>
                                 Image to be displayed in landing page.
                             </SettingsDescription>
-                            <img
+                            {fileUrl && <img
                                 style={{
                                     width: "auto",
                                     maxHeight: 200,
@@ -217,7 +217,7 @@ const Branch = () => {
                                 src={fileUrl}
                                 alt={"logo company"}
                             // src={"https://skillings-bucket-sea.s3.ap-southeast-1.amazonaws.com/company/1j1tifokn"}
-                            />
+                            />}
                             <br />
                             <Row>
                                 <Upload
