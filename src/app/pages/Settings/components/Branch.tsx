@@ -1,15 +1,14 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { ProFormDatePicker } from "@ant-design/pro-components";
-import { Row, Col, Button, Input, message, Upload, } from "antd";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
+import { Row, Col, Button, Input, message, Typography, } from "antd";
 import moment from "moment";
 import { useEffect, useState } from "react";
 import { FaTrash } from "react-icons/fa";
 import { shallowEqual } from "react-redux";
-import { storage } from "../../../boot";
 import { updateTeam } from "../../../redux/team/team.action";
 import { useAppDispatch, useAppSelector } from "../../../store";
 import { SettingsTitle, SettingsDescription } from "./template";
+import ChangeBranchLogo from "./ChangeBranchLogo";
 
 const Branch = () => {
     const dispatch = useAppDispatch()
@@ -19,39 +18,29 @@ const Branch = () => {
         activeTeam,
         styles,
         currentTeamPermission,
-        address,
-        name,
-        contactInfo,
+        // retainedEarnings,
+        team,
+        // address,
+        // name,
+        // contactInfo,
         email,
-        phone,
-        retainedEarnings,
-        vision,
-        mission,
-        coreValuesTeam,
-        registrationNumber,
-        registrationDate,
-        socialGoalsTeam,
-        logoUrl,
-        headline
+        // phone,
+        // vision,
+        // mission,
+        // coreValuesTeam,
+        // registrationNumber,
+        // registrationDate,
+        // socialGoalsTeam,
+        // logoUrl,
+        // headline,
     } = useAppSelector(
         (state) => ({
-            address: state.team.selectedTeamData.address || '',
-            logoUrl: state.team.selectedTeamData.logoUrl || '',
-            headline: state.team.selectedTeamData.headline || '',
-            coreValuesTeam: state.team.selectedTeamData.coreValues || ["", "", ""],
-            socialGoalsTeam: state.team.selectedTeamData.socialGoals || ["", "", ""],
-            name: state.team.selectedTeamData.name || '',
-            contactInfo: state.team.selectedTeamData.contactInfo || '',
-            registrationNumber: state.team.selectedTeamData.registrationNumber || '',
-            registrationDate: state.team.selectedTeamData.registrationDate || moment().unix(),
-            vision: state.team.selectedTeamData.vision || '',
-            mission: state.team.selectedTeamData.mission || '',
-            email: state.team.selectedTeamData.email || '',
-            phone: state.team.selectedTeamData.phone || '',
-            retainedEarnings: state.team.selectedTeamData.retainedEarnings || 0,
+            team: state.team.selectedTeamData,
+            // retainedEarnings: state.team.selectedTeamData.retainedEarnings || 0,
             styles: state.styles,
             currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
+            email: state.auth.user.email,
         }),
         shallowEqual
     )
@@ -65,25 +54,28 @@ const Branch = () => {
         retainedEarnings: number
         mission: string;
         vision: string;
-        coreValues: string[];
+        // coreValues: string[];
         registrationNumber: string
         registrationDate: number
         headline: string
     }>({
-        address,
-        name,
-        contactInfo,
-        email,
-        phone,
-        retainedEarnings,
+        address: '',
+        name: '',
+        contactInfo: '',
+        email: '',
+        phone: '',
+        retainedEarnings: 0,
         mission: '',
         vision: '',
         headline: '',
         registrationNumber: '',
         registrationDate: 0,
-        coreValues: ["", "", ""]
+        // coreValues: ["", "", ""]
     })
     const handleValuesChange = (name: string, val: any) => {
+        if(!changed){
+            setChanged(true)
+        }
         setValues({
             ...values,
             [name]: val
@@ -95,15 +87,37 @@ const Branch = () => {
         const newVals = [...coreValues]
         newVals[idx] = val
         setCoreValues(newVals)
+        
+        if(!changed){
+            setChanged(true)
+        }
     }
     const handleSocialGoalsChange = (val: any, idx: number) => {
         const newVals = [...socialGoals]
         newVals[idx] = val
         setSocialGoals(newVals)
+        
+        if(!changed){
+            setChanged(true)
+        }
     }
 
     const addCoreValue = () => {
         setCoreValues([...coreValues, ""])
+        
+        if(!changed){
+            setChanged(true)
+        }
+    }
+
+    const handleReset = () => {
+        
+        setSocialGoals(team.socialGoals)
+        setCoreValues(team.coreValues)
+        setValues({
+            ...team
+        })
+        setChanged(false)
     }
 
     const handleSave = async () => {
@@ -115,128 +129,55 @@ const Branch = () => {
                     ...values,
                     coreValues,
                     socialGoals,
+                    modified: moment().unix(),
+                    modifiedBy: email,
                     id: activeTeam
                 }
             )
         )
         message.success('Successfully updated branch settings.')
         setLoading(false)
+        setChanged(false)
     }
+    const [changed, setChanged] = useState<any>(undefined)
+    // const [ready, setReady] = useState(false)
     useEffect(() => {
-        setSocialGoals(socialGoalsTeam)
-        setCoreValues(coreValuesTeam)
-        const time = setTimeout(() => {
-            setValues({
-                address,
-                name,
-                contactInfo,
-                email,
-                phone,
-                retainedEarnings,
-                vision,
-                mission,
-                coreValues: [],
-                registrationNumber,
-                registrationDate,
-                headline
-            })
-        }, (3000))
+        if(changed) return
+        setSocialGoals(team.socialGoals)
+        setCoreValues(team.coreValues)
+        setValues({
+            ...team
+        })
+        // setFileUrl(team.logoUrl)
 
-        return () => clearTimeout(time)
-    }, [address, name, headline, contactInfo, email, phone, retainedEarnings, vision, mission, registrationNumber, registrationDate, socialGoalsTeam, coreValuesTeam])
-    const [fileUrl, setFileUrl] = useState('')
+        // return () => clearTimeout(time)
+    }, [team, changed])
+    
 
-    const handleUploadChange = async (files: any) => {
+    // useEffect(() => {
 
-        const logoRef = ref(storage, `/${activeTeam}/${moment().unix()}/${files.file.name}`);
-        const uploadTask = uploadBytesResumable(logoRef, files.file.originFileObj)
-        uploadTask.on('state_changed',
-            (snapshot) => {
-                // Observe state change events such as progress, pause, and resume
-                // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
-                switch (snapshot.state) {
-                    case 'paused':
-                        // eslint-disable-next-line no-console
-                        console.log('Upload is paused');
-                        break;
-                    case 'running':
-                        // eslint-disable-next-line no-console
-                        console.log('Upload is running');
-                        break;
-                }
-            },
-            (error) => {
-                // Handle unsuccessful uploads
-            },
-            () => {
-                // Handle successful uploads on complete
-                // For instance, get the download URL: https://firebasestorage.googleapis.com/...
-                getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
-                    setFileUrl(downloadURL)
-                });
-            }
-        );
-    }
+    //     const time = setTimeout(() => {
+    //         dispatch(updateTeam({
+    //             logoUrl: fileUrl,
+    //             id: activeTeam
+    //         }))
+    //     }, 1000)
 
-    useEffect(() => {
+    //     return () => clearTimeout(time)
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [fileUrl])
 
-        const time = setTimeout(() => {
-            dispatch(updateTeam({
-                logoUrl: fileUrl,
-                id: activeTeam
-            }))
-        }, 1000)
-
-        return () => clearTimeout(time)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [fileUrl])
-
-    useEffect(() => {
-        if (!logoUrl) return
-        setFileUrl(logoUrl)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [logoUrl])
+    // useEffect(() => {
+    //     if (!team.logoUrl) return
+    //     setFileUrl(team.logoUrl)
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [team.logoUrl])
 
     return (
         <div className="page-layout">
             <SettingsTitle level={1} >Content Manager</SettingsTitle>
-            <div className={'settings-card'}>
-                <div className={'settings-card-content'}>
-                    <Row>
-                        <Col span={24}>
-                            <SettingsTitle>Logo</SettingsTitle>
-                            <SettingsDescription>
-                                Image to be displayed in landing page.
-                            </SettingsDescription>
-                            {fileUrl && <img
-                                style={{
-                                    width: "auto",
-                                    maxHeight: 200,
-                                    border: "1px solid #f3f3f3"
-                                }}
-                                src={fileUrl}
-                                alt={"logo company"}
-                            // src={"https://skillings-bucket-sea.s3.ap-southeast-1.amazonaws.com/company/1j1tifokn"}
-                            />}
-                            <br />
-                            <Row>
-                                <Upload
-                                    multiple={false}
-                                    accept="image/*"
-                                    onChange={handleUploadChange} listType={'picture'}
-                                    showUploadList={false}
-                                >
-                                    <Button>
-                                        <PlusOutlined /> {fileUrl ? "Replace" : "Upload"}
-                                    </Button>
-                                </Upload>
-                            </Row>
-                        </Col>
-                    </Row>
-                </div>
-
-            </div>
-
+            
+        <ChangeBranchLogo activeTeam={activeTeam} />
             <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
@@ -261,7 +202,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
+                {/* <div className={'settings-card-footer'}>
 
                     <Row justify={'space-between'} wrap={false}>
                         <Col>
@@ -274,7 +215,7 @@ const Branch = () => {
                             ) : (
                                 <Button
                                     loading={loading}
-                                    onClick={handleSave}
+                                    onClick={() => handleSave({name: values.name})}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
@@ -285,7 +226,7 @@ const Branch = () => {
                             )}
                         </Col>
                     </Row>
-                </div>
+                </div> */}
             </div>
 
 
@@ -313,7 +254,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
+                {/* <div className={'settings-card-footer'}>
 
                     <Row justify={'space-between'} wrap={false}>
                         <Col>
@@ -326,7 +267,7 @@ const Branch = () => {
                             ) : (
                                 <Button
                                     loading={loading}
-                                    onClick={handleSave}
+                                    onClick={() => handleSave({headline: values.headline})}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
@@ -337,7 +278,7 @@ const Branch = () => {
                             )}
                         </Col>
                     </Row>
-                </div>
+                </div> */}
             </div>
 
             <br />
@@ -361,7 +302,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
+                {/* <div className={'settings-card-footer'}>
 
                     <Row justify={'space-between'} wrap={false}>
                         <Col>
@@ -374,7 +315,7 @@ const Branch = () => {
                             ) : (
                                 <Button
                                     loading={loading}
-                                    onClick={handleSave}
+                                    onClick={() => handleSave({address: values.address})}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
@@ -385,7 +326,7 @@ const Branch = () => {
                             )}
                         </Col>
                     </Row>
-                </div>
+                </div> */}
             </div>
 
 
@@ -407,7 +348,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
+                {/* <div className={'settings-card-footer'}>
 
                     <Row justify={'space-between'} wrap={false}>
                         <Col>
@@ -420,7 +361,7 @@ const Branch = () => {
                             ) : (
                                 <Button
                                     loading={loading}
-                                    onClick={handleSave}
+                                    onClick={() => handleSave({registrationNumber: values.registrationNumber})}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
@@ -431,7 +372,7 @@ const Branch = () => {
                             )}
                         </Col>
                     </Row>
-                </div>
+                </div> */}
             </div>
 
 
@@ -447,7 +388,7 @@ const Branch = () => {
                                     currentTeamPermission.status !== 'accepted'
                                 }
                                 fieldProps={{
-                                    value: moment.unix(values.registrationDate),
+                                    value: values.registrationDate ? moment.unix(values.registrationDate) : undefined,
                                     onChange: (e) => handleValuesChange('registrationDate', e?.unix())
                                 }}
                             // onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
@@ -455,7 +396,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
+                {/* <div className={'settings-card-footer'}>
 
                     <Row justify={'space-between'} wrap={false}>
                         <Col>
@@ -468,7 +409,7 @@ const Branch = () => {
                             ) : (
                                 <Button
                                     loading={loading}
-                                    onClick={handleSave}
+                                    onClick={() => handleSave({registrationDate: values.registrationDate})}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
@@ -479,7 +420,7 @@ const Branch = () => {
                             )}
                         </Col>
                     </Row>
-                </div>
+                </div> */}
             </div>
 
             <br />
@@ -524,7 +465,7 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
+                {/* <div className={'settings-card-footer'}>
 
                     <Row justify={'space-between'} wrap={false}>
                         <Col>
@@ -537,7 +478,10 @@ const Branch = () => {
                             ) : (
                                 <Button
                                     loading={loading}
-                                    onClick={handleSave}
+                                    onClick={() => handleSave({
+                                        phone: values.phone,
+                                        email: values.email,
+                                    })}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
@@ -548,7 +492,7 @@ const Branch = () => {
                             )}
                         </Col>
                     </Row>
-                </div>
+                </div> */}
             </div>
             {/* <br />
             <div className={'settings-card'}>
@@ -658,11 +602,16 @@ const Branch = () => {
                                         />
                                     </Col>
                                     <Col span={2}>
-                                        <Button size="small" type="text" onClick={() => {
-                                            const newVals = [...coreValues]
-                                            newVals.splice(idx, 1)
-                                            setCoreValues(newVals)
-                                        }} icon={<FaTrash style={{ color: "red" }} />} />
+                                        <Button 
+                                            size="small" 
+                                            type="text" 
+                                            onClick={() => {
+                                                const newVals = [...coreValues]
+                                                newVals.splice(idx, 1)
+                                                setCoreValues(newVals)
+                                            }} 
+                                            icon={<FaTrash style={{ color: "red" }} />} 
+                                        />
                                     </Col>
                                 </Row>
                             ))}
@@ -709,11 +658,29 @@ const Branch = () => {
                         </Col>
                     </Row>
                 </div>
-                <div className={'settings-card-footer'}>
-
-                    <Row justify={'space-between'} wrap={false}>
+            </div>
+            
+            {changed && <Row justify={'space-between'} align={'middle'} wrap={false} style={{position: 'sticky', bottom: 10, backgroundColor: "black", padding: "12px 24px", borderRadius: 8}}>
+                <Col>
+                            <Typography.Title level={4} style={{color: 'white', marginBottom: 0}}>
+                                Careful -- You have unsaved changes!
+                            </Typography.Title>
+                </Col>
+                <Col>
+                    <Row gutter={[12, 12]}>
                         <Col>
-
+                            <Button
+                                    size='large'
+                                    loading={loading}
+                                    onClick={handleReset}
+                                    style={{
+                                        width: 100,
+                                        color: 'white'
+                                    }}
+                                    type='link'
+                                >
+                                    Reset
+                                </Button>
                         </Col>
                         <Col>
                             {currentTeamPermission.role === 'viewer' ||
@@ -721,20 +688,23 @@ const Branch = () => {
                                 <Button disabled>Save</Button>
                             ) : (
                                 <Button
+                                    size='large'
                                     loading={loading}
                                     onClick={handleSave}
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
+                                        width: 150,
+                                        border: 'none'
                                     }}
                                 >
-                                    Save
+                                    Save Changes
                                 </Button>
                             )}
                         </Col>
                     </Row>
-                </div>
-            </div>
+                </Col>
+            </Row>}
         </div>
     );
 }

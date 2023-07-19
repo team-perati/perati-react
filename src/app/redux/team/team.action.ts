@@ -60,6 +60,8 @@ export const updateTeam = createAsyncThunk(
     async (
         payload: Partial<Team> & {
             id: string
+            modified?: number
+            modifiedBy?: string
         }
     ) => {
         const teamService = new TeamService(localImpl)
