@@ -279,7 +279,7 @@ function VehiclesDriversContainer() {
                             activeKey={currentTab}
                             size='large'
                             onChange={handleTabChange}
-                            items={["Active Trip", "Schedule", "Recent trips", "Vehicle Settings"].map((tabName) => {
+                            items={["Active Trip", "Reserved Schedule", "Recent trips", "Vehicle Settings"].map((tabName) => {
                                 // const id = String(i + 1);
 
                                 return {
@@ -295,7 +295,7 @@ function VehiclesDriversContainer() {
                         {selectedVehicle && currentTab === 'Active Trip' && (
                             <ActiveTrip data={selectedVehicle} />
                         )}
-                        {selectedVehicle && currentTab === 'Schedule' && (
+                        {selectedVehicle && currentTab === 'Reserved Schedule' && (
                             <TripSchedules data={selectedVehicle} status="waiting" />
                         )}
                         {selectedVehicle && currentTab === 'Recent trips' && (
