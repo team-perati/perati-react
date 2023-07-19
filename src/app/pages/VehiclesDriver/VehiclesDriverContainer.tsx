@@ -12,6 +12,7 @@ import {
     Layout,
     Menu,
     Row,
+    Segmented,
     Tabs,
     Typography,
 } from 'antd'
@@ -66,6 +67,7 @@ function VehiclesDriversContainer() {
     const navigate = useNavigate()
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
+    const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
     const [currentTab, setCurrentTab] = useState('Active Trip')
     // const dispatch = useAppDispatch()
     const handleNewVehicle = (e: any) => {
@@ -88,6 +90,12 @@ function VehiclesDriversContainer() {
         // eslint-disable-next-line no-console
         console.log(data);
         setSelectedVehicle(data)
+    }
+    const [vehicleTypes, setVehicleType] = useState('All')
+    const handleSelectVehicleType = (type: any) => {
+        // eslint-disable-next-line no-console
+        console.log(type);
+        setVehicleType(type)
     }
     const dispatch = useAppDispatch()
     useEffect(() => {
@@ -124,7 +132,6 @@ function VehiclesDriversContainer() {
             ref,
             where('partnerCode', '==', activeTeam),
             where('isRemoved', '==', false),
-            limit(10)
         )
         const unsub = onSnapshot(q, async (docSnap) => {
 
@@ -165,6 +172,16 @@ function VehiclesDriversContainer() {
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+
+    useEffect(() => {
+        if(vehicleTypes === 'All'){
+            setFilterVehicles(vehicles)
+            return
+        }
+        const data = [...vehicles].filter(vehicle => vehicle.status === vehicleTypes.toLowerCase())
+        setFilterVehicles(data)
+
+    }, [vehicles, vehicleTypes])
     const { xs } = Grid.useBreakpoint()
 
     return (
@@ -255,8 +272,9 @@ function VehiclesDriversContainer() {
             <Divider />
             <Layout>
                 <Layout.Sider style={siderStyle} title="Vehicles">
+                    <Segmented value={vehicleTypes} onChange={handleSelectVehicleType} options={['All', 'Available', 'Occupied']} />
                     <Menu selectedKeys={selectedVehicle ? [selectedVehicle.id as string] : undefined}>
-                        {vehicles.map((vehicle) => (
+                        {filterVehicles.map((vehicle) => (
 
                             <Menu.Item title={vehicle.title} onClick={() => handleSelectVehicle(vehicle)} key={vehicle.id} style={{ height: 80, paddingBottom: "8px", borderBottom: "1px solid #f3f3f3" }}>
                                 <p style={{ margin: 0, fontSize: 16 }}>
