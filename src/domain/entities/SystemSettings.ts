@@ -27,6 +27,7 @@ export interface SystemSettings {
     currency: string
     showNewExpense: boolean
     expenseState: any
+    loanCategories: string[]
     expenseCategories: string[]
     currentYear: string
     expenses: Expense[]

@@ -107,7 +107,8 @@ export const initialSystemState: SystemSettings = {
         averageBalance: 0,
         highestBalance: 0,
         lowestBalance: 0
-    }
+    },
+    loanCategories: []
 }
 
 const localImpl = new SystemLocalImplementation()
