@@ -1,14 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import {
     Button,
     Col,
     Divider,
     Form,
     Grid,
-    Input,
     message,
     Row,
-    Space,
     Statistic,
     Steps,
     Typography,
@@ -29,15 +27,14 @@ import moment from 'moment'
 import { updateLoanState } from '../../../redux/loans/loans.slice'
 import PreviewLoanAmortizationSchedule from './PreviewLoanAmortizationSchedule'
 // import { calculateMonthlyPayment } from './loanHelper'
-import { DeleteOutlined, PlusOutlined, SolutionOutlined } from '@ant-design/icons'
+import { SolutionOutlined } from '@ant-design/icons'
 import { MdQuestionAnswer } from 'react-icons/md'
 import { Frequency } from '../../../../domain/entities/SystemSettings'
 import { capitalize } from '../../utils'
-import { addDoc, arrayRemove, arrayUnion, collection, doc, updateDoc } from 'firebase/firestore'
-import { LOANS_REPOSITORY, TEAM_REPOSITORY } from '../../../../data/repositories/constants'
+import { addDoc, collection } from 'firebase/firestore'
+import { LOANS_REPOSITORY } from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
 import { calculateAmortizationScheduleV2 } from './amoritzationUtils'
-import { updateSystemConfig } from '../../../../app/redux/system.slice'
 
 export interface PaymentSchedule {
     beginningBalance: number
@@ -84,13 +81,9 @@ const AddLoan = () => {
         loanPenalty,
         styles,
         paymentFrequency,
-        loanInterestType,
-        loanCategories,
-        activeTeam
+        loanInterestType
     } = useAppSelector(
         (state) => ({
-            activeTeam: state.team.selectedTeamData.partnerCode,
-            loanCategories: state.team.selectedTeamData?.loanCategories || [],
             loanInterestType: state.team.selectedTeamData.loanInterestType,
             applyLoanData: state.members.applyLoanData,
             draftLoanData: state.members.draftLoanData,
@@ -438,77 +431,6 @@ const AddLoan = () => {
     const handlePrev = async (datum: any) => {
         setSteps((step) => step -= 1)
     }
-    const [selectedCategory, setSelectedCategory] = useState('')
-    const [name, setName] = useState<any>('')
-    const [expensesLabelKey, setExpensesLabelKey] = useState<any>([])
-    const [categoryOpen, setCategoryOpen] = useState(false)
-    const [expenseCategories, setExpenseCategories] = useState(loanCategories)
-    
-
-    const handleDeleteCategory = async (e: any, key: string) => {
-        e.preventDefault()
-        e.stopPropagation()
-        const newExpenseCategories = [...expenseCategories]
-        const keyIdx = newExpenseCategories.indexOf(key)
-        if (keyIdx >= 0) {
-            
-            await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-                loanCategories: arrayRemove(key)
-            })
-            newExpenseCategories.splice(keyIdx, 1)
-            dispatch(
-                updateSystemConfig({
-                    loanCategories: newExpenseCategories,
-                })
-            )
-            message.success('Successfully deleted loan type.')
-            setExpenseCategories(newExpenseCategories)
-        }
-    }
-    const handleAddExpenseCategory = (data: any) => {
-        setName(data.target.value)
-    }
-    const handleAddItem = async (e: {
-        preventDefault: () => void
-        stopPropagation: () => void
-    }) => {
-        e.preventDefault()
-        e.stopPropagation()
-        if (!name) return
-        if (expenseCategories.includes(name)) {
-            message.error(`${name} already exists.`)
-            return
-        }
-
-        await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-            loanCategories: arrayUnion(name.toLowerCase())
-        })
-        const expenseCategoriesCopy = [...expenseCategories, name.toLowerCase()]
-        dispatch(
-            updateSystemConfig({
-                loanCategories: expenseCategoriesCopy,
-            })
-        )
-        message.success('Successfully added loan type.')
-
-        setExpenseCategories(expenseCategoriesCopy)
-        setName('')
-    }
-
-    
-
-    useEffect(() => {
-        const mapped = expenseCategories.map((expenseCategory: string) => ({
-            label: expenseCategory,
-            key: expenseCategory,
-        }))
-        setExpensesLabelKey(mapped)
-    }, [expenseCategories])
-    
-
-    useEffect(() => {
-        setExpenseCategories(loanCategories)
-    }, [loanCategories])
     return (
         <>
             <ModalForm<Loan>
@@ -844,7 +766,7 @@ const AddLoan = () => {
                                                     color: 'white',
                                                 }}
                                             >
-                                                Submit
+                                                Save as Draft
                                             </Button>
                                         </Col>
                                     </Row>
@@ -973,91 +895,6 @@ const AddLoan = () => {
                                     <Row wrap={false} gutter={[12, 0]}>
                                         <Col span={12}>
                                             <ProFormSelect
-                                                placeholder={'Select loan type'}
-                                                label={'Loan Type'}
-                                                rules={[
-                                                    {
-                                                        required: true,
-                                                        message: 'This field is required',
-                                                    },
-                                                ]}
-                                                name={'type'}
-                                                options={expensesLabelKey}
-
-                                                fieldProps={{
-                                                    value: selectedCategory,
-                                                    open: categoryOpen,
-                                                    onDropdownVisibleChange: (val) => setCategoryOpen(val),
-                                                    dropdownRender: (menu: any) => (
-                                                        <div style={{ width: "100%" }}>
-                                                            {menu}
-                                                            <Divider
-                                                                style={{
-                                                                    margin: '8px 0',
-                                                                }}
-                                                            />
-                                                            <Space
-                                                                align="center"
-                                                                style={{
-                                                                    padding: '0 8px 4px',
-                                                                }}
-                                                            >
-                                                                <Input
-                                                                    placeholder="Enter here"
-                                                                    value={name}
-                                                                    onChange={
-                                                                        handleAddExpenseCategory
-                                                                    }
-                                                                />
-                                                                <Typography.Link
-                                                                    onClick={handleAddItem}
-                                                                    style={{
-                                                                        whiteSpace: 'nowrap',
-                                                                    }}
-                                                                    disabled={name === ''}
-                                                                >
-                                                                    <PlusOutlined /> Add item
-                                                                </Typography.Link>
-                                                            </Space>
-                                                        </div>
-                                                    ),
-                                                    optionItemRender: (item: any) => {
-                                                        return (
-                                                            <>
-                                                                <Row
-                                                                    wrap={false}
-                                                                    justify={'space-between'}
-                                                                >
-                                                                    <Col
-                                                                        span={22}
-                                                                        onClick={() =>
-                                                                            setSelectedCategory(
-                                                                                item.key
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {item.label}
-                                                                    </Col>
-                                                                    <Col span={2}>
-                                                                        <DeleteOutlined
-                                                                            onClick={(e) =>
-                                                                                handleDeleteCategory(
-                                                                                    e,
-                                                                                    item.key
-                                                                                )
-                                                                            }
-                                                                            style={{
-                                                                                color: 'red',
-                                                                            }}
-                                                                        />
-                                                                    </Col>
-                                                                </Row>
-                                                            </>
-                                                        )
-                                                    },
-                                                }}
-                                            />
-                                            {/* <ProFormSelect
                                                 rules={[
                                                     {
                                                         required: true,
@@ -1098,7 +935,7 @@ const AddLoan = () => {
                                                         "value": "microfinance"
                                                     }
                                                 ]}
-                                            /> */}
+                                            />
                                             {/* <ProFormSelect
                                 width={'sm'}
                                 rules={[
