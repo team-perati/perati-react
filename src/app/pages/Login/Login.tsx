@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import {
     Button,
     Col,
-    Divider,
+    // Divider,
     Form,
     Grid,
     Input,
@@ -211,11 +211,11 @@ function Login() {
                     </Form.Item>
                     {/*{errMessage !== null && showAuthError ? <Alert message={errMessage}></Alert> : null}*/}
                 </Form>
-                <Divider>
+                {/* <Divider>
                     <Typography.Text type="secondary">
                         You don't have an account?{' '}
                     </Typography.Text>
-                </Divider>
+                </Divider> */}
 
                 {/* <Button
                     size="large"
@@ -231,8 +231,6 @@ function Login() {
                 >
                     REGISTER
                 </Button> */}
-                <br />
-                <br />
                 <Row justify="center">
                     <Col>
                         <Typography.Link onClick={() => navigate('/forgot')}>

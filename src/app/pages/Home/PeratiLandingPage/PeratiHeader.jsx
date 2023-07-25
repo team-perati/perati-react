@@ -59,8 +59,8 @@ const PeratiHeader = ({ isFirstScreen, isMobile }) => {
           <Col style={{ display: 'flex', alignItems: 'center' }}>
             <Row align="middle" wrap={false}>
               <Col>
-                <Button type="text" size="large" shape="round" onClick={() => navigate('/login')}>
-                  Log in
+                <Button size="large" shape="round" onClick={() => navigate('/login')}>
+                  Log In
                 </Button>
               </Col>
               {/* <Col>

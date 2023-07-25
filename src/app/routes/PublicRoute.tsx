@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Grid, Layout, message, } from 'antd'
+import { Grid, message, } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
@@ -88,8 +88,9 @@ const PublicRoute = () => {
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [loggedIn])
     return (
-        <Layout
+        <div
             style={{
+                position: 'relative',
                 height: '100vh',
                 width: '100vw',
             }}
@@ -115,15 +116,19 @@ const PublicRoute = () => {
             </Helmet>
             {!isCompany && <PeratiHeader isMobile={xs} />}
             {isCompany && <ClientHeader isMobile={xs} />}
-            <div style={{ overflowY: 'auto', marginTop: 80, height: "calc(100vh-80px-80px)", backgroundColor: "white" }}>
+            <div style={{ position: 'relative', overflowY: 'auto', top: 80, height: location.pathname !== '/' ? "calc(100% - 80px - 80px)" : "calc(100% - 80px)", backgroundColor: "white" }}>
                 <Outlet />
             </div>
 
-            {location.pathname !== '/' && <Footer2
-                dataSource={Footer20DataSource}
-                isMobile={xs}
-            />}
-        </Layout>
+            {location.pathname !== '/' && (
+                <div style={{position: 'absolute', width: "100%", bottom: 0, borderTop: "1px solid #ebedee"}}>
+                    <Footer2
+                        dataSource={Footer20DataSource}
+                        isMobile={xs}
+                    />
+                </div>
+            )}
+        </div>
     )
 }
 

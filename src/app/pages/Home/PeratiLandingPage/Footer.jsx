@@ -4,7 +4,7 @@ import { Row, Col } from 'antd';
 
 function Footer() {
   return (
-    <footer id="footer" className="dark">
+    <footer id="footer" >
       {/* <div className="footer-wrap">
         <Row>
           <Col lg={6} sm={24} xs={24}>

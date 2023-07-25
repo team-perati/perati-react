@@ -118,6 +118,7 @@ function ProtectedRoute() {
     }
 
     const handleLogout = async () => {
+        // @ts-ignore
         await dispatch(logout())
         // navigate(`/login${search}`)
 

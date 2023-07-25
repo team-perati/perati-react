@@ -1,58 +1,61 @@
 .footer2-wrapper {
-  background-color: #0d1a26;
-  height: 80px;
-  max-height: 80px;
-  .footer2 {
-    height: 100%;
-    padding: 0 24px;
-    line-height: 80px;
-    text-align: center;
-    position: relative;
-  }
-  .copyright {
-    float: right;
-    >* {
-      display: inline-block;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background-color: red;
+    height: 80px;
+    max-height: 80px;
+    .footer2 {
+        height: 100%;
+        padding: 0 24px;
+        line-height: 80px;
+        text-align: center;
+        position: relative;
     }
-    &-logo {
-      width: 16px;
-      margin-right: 8px;
-      img {
-        width: 100%;
-      }
+    .copyright {
+        float: right;
+        > * {
+            display: inline-block;
+        }
+        &-logo {
+            width: 16px;
+            margin-right: 8px;
+            img {
+                width: 100%;
+            }
+        }
+        &-line {
+            padding: 0 12px;
+            margin: 0 12px;
+        }
     }
-    &-line {
-      padding: 0 12px;
-      margin: 0 12px;
+    .links {
+        float: left;
+        display: flex;
+        align-items: center;
+        height: 100%;
+        a {
+            height: 21px;
+            display: inline-block;
+            margin-right: 32px;
+            img {
+                display: block;
+            }
+        }
     }
-  }
-  .links {
-    float: left;
-    display: flex;
-    align-items: center;
-    height: 100%;
-    a {
-      height: 21px;
-      display: inline-block;
-      margin-right: 32px;
-      img {
-        display: block;
-      }
-    }
-  }
 }
 
 @media screen and (max-width: 767px) {
-  .footer2-wrapper {
-    .footer2 {
-      font-size: 12px;
-      &.home-page {
-        padding: 0;
-      }
-      >div {
-        width: 90%;
-        margin: auto;
-      }
+    .footer2-wrapper {
+        .footer2 {
+            font-size: 12px;
+            &.home-page {
+                padding: 0;
+            }
+            > div {
+                width: 90%;
+                margin: auto;
+            }
+        }
     }
-  }
 }
