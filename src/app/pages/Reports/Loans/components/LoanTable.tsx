@@ -59,7 +59,7 @@ const LoanTable = ({
     isDefault,
     isViewer,
 }: // onUpdateLoanSuccess,
-    LoanTableProps) => {
+LoanTableProps) => {
     const [toSearch, setToSearch] = useState('')
     // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<any>(dataSource)
@@ -72,7 +72,12 @@ const LoanTable = ({
         show: false,
     })
 
-    const { styles, uniformLoanInterest, showSelectMember, previewAmortization } = useAppSelector(
+    const {
+        styles,
+        uniformLoanInterest,
+        showSelectMember,
+        previewAmortization,
+    } = useAppSelector(
         (state) => ({
             styles: state.styles,
             uniformLoanInterest: state.systemConfig.uniformLoanInterest,
@@ -224,12 +229,11 @@ const LoanTable = ({
     const handleFinishMemberSelection = async (member: any) => {
         try {
             await updateTeamMember({
-                ...member
+                ...member,
             })
         } catch (err) {
             // eslint-disable-next-line no-console
-            console.log(err);
-
+            console.log(err)
         }
 
         dispatch(
@@ -319,7 +323,12 @@ const LoanTable = ({
 
     return (
         <>
-            {previewAmortization && <PreviewLoanAmortizationSchedule handleClose={handleCloseAmortization} data={previewAmortization} />}
+            {previewAmortization && (
+                <PreviewLoanAmortizationSchedule
+                    handleClose={handleCloseAmortization}
+                    data={previewAmortization}
+                />
+            )}
             {updateLoanData.show && (
                 <UpdateLoan
                     id={updateLoanData.id}
@@ -500,7 +509,6 @@ const LoanTable = ({
                                                 cancelButtonProps: {
                                                     loading,
                                                 },
-
                                             })
                                         },
                                     },
@@ -586,7 +594,9 @@ const LoanTable = ({
                                     placement={'topLeft'}
                                 >
                                     <Typography.Link
-                                        onClick={() => handlePreviewAmortization(row)}
+                                        onClick={() =>
+                                            handlePreviewAmortization(row)
+                                        }
                                         key={'edit-borrow-table-actions-xyz'}
                                     >
                                         Schedule

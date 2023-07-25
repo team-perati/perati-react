@@ -55,7 +55,7 @@ export const initialTeamState: TeamSlice = {
         dividendFrequency: 'annual',
         dividendPayoutDate: 0,
         dividendPayoutRatio: 0,
-        loanInterestType: "reducing-balance",
+        loanInterestType: 'reducing-balance',
         ...initialSystemState,
         // members: {},
         // memberIds: [],

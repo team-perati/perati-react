@@ -1,14 +1,14 @@
-import { PlusOutlined } from "@ant-design/icons";
-import { ProFormDatePicker } from "@ant-design/pro-components";
-import { Row, Col, Button, Input, message, Typography, } from "antd";
-import moment from "moment";
-import { useEffect, useState } from "react";
-import { FaTrash } from "react-icons/fa";
-import { shallowEqual } from "react-redux";
-import { updateTeam } from "../../../redux/team/team.action";
-import { useAppDispatch, useAppSelector } from "../../../store";
-import { SettingsTitle, SettingsDescription } from "./template";
-import ChangeBranchLogo from "./ChangeBranchLogo";
+import { PlusOutlined } from '@ant-design/icons'
+import { ProFormDatePicker } from '@ant-design/pro-components'
+import { Row, Col, Button, Input, message, Typography } from 'antd'
+import moment from 'moment'
+import { useEffect, useState } from 'react'
+import { FaTrash } from 'react-icons/fa'
+import { shallowEqual } from 'react-redux'
+import { updateTeam } from '../../../redux/team/team.action'
+import { useAppDispatch, useAppSelector } from '../../../store'
+import { SettingsTitle, SettingsDescription } from './template'
+import ChangeBranchLogo from './ChangeBranchLogo'
 
 const Branch = () => {
     const dispatch = useAppDispatch()
@@ -46,14 +46,14 @@ const Branch = () => {
     )
 
     const [values, setValues] = useState<{
-        address: string;
-        name: string;
-        contactInfo: string;
-        email: string;
-        phone: string;
+        address: string
+        name: string
+        contactInfo: string
+        email: string
+        phone: string
         retainedEarnings: number
-        mission: string;
-        vision: string;
+        mission: string
+        vision: string
         // coreValues: string[];
         registrationNumber: string
         registrationDate: number
@@ -73,12 +73,12 @@ const Branch = () => {
         // coreValues: ["", "", ""]
     })
     const handleValuesChange = (name: string, val: any) => {
-        if(!changed){
+        if (!changed) {
             setChanged(true)
         }
         setValues({
             ...values,
-            [name]: val
+            [name]: val,
         })
     }
     const [coreValues, setCoreValues] = useState(['', '', ''])
@@ -87,8 +87,8 @@ const Branch = () => {
         const newVals = [...coreValues]
         newVals[idx] = val
         setCoreValues(newVals)
-        
-        if(!changed){
+
+        if (!changed) {
             setChanged(true)
         }
     }
@@ -96,44 +96,40 @@ const Branch = () => {
         const newVals = [...socialGoals]
         newVals[idx] = val
         setSocialGoals(newVals)
-        
-        if(!changed){
+
+        if (!changed) {
             setChanged(true)
         }
     }
 
     const addCoreValue = () => {
-        setCoreValues([...coreValues, ""])
-        
-        if(!changed){
+        setCoreValues([...coreValues, ''])
+
+        if (!changed) {
             setChanged(true)
         }
     }
 
     const handleReset = () => {
-        
         setSocialGoals(team.socialGoals)
         setCoreValues(team.coreValues)
         setValues({
-            ...team
+            ...team,
         })
         setChanged(false)
     }
 
     const handleSave = async () => {
-
         setLoading(true)
         await dispatch(
-            updateTeam(
-                {
-                    ...values,
-                    coreValues,
-                    socialGoals,
-                    modified: moment().unix(),
-                    modifiedBy: email,
-                    id: activeTeam
-                }
-            )
+            updateTeam({
+                ...values,
+                coreValues,
+                socialGoals,
+                modified: moment().unix(),
+                modifiedBy: email,
+                id: activeTeam,
+            })
         )
         message.success('Successfully updated branch settings.')
         setLoading(false)
@@ -142,17 +138,16 @@ const Branch = () => {
     const [changed, setChanged] = useState<any>(undefined)
     // const [ready, setReady] = useState(false)
     useEffect(() => {
-        if(changed) return
+        if (changed) return
         setSocialGoals(team.socialGoals)
         setCoreValues(team.coreValues)
         setValues({
-            ...team
+            ...team,
         })
         // setFileUrl(team.logoUrl)
 
         // return () => clearTimeout(time)
     }, [team, changed])
-    
 
     // useEffect(() => {
 
@@ -175,9 +170,9 @@ const Branch = () => {
 
     return (
         <div className="page-layout">
-            <SettingsTitle level={1} >Content Manager</SettingsTitle>
-            
-        <ChangeBranchLogo activeTeam={activeTeam} />
+            <SettingsTitle level={1}>Content Manager</SettingsTitle>
+
+            <ChangeBranchLogo activeTeam={activeTeam} />
             <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
@@ -194,10 +189,12 @@ const Branch = () => {
                                 }
                                 size={'large'}
                                 style={{
-                                    width: "50%",
+                                    width: '50%',
                                 }}
                                 value={values.name}
-                                onChange={(e) => handleValuesChange('name', e.target.value)}
+                                onChange={(e) =>
+                                    handleValuesChange('name', e.target.value)
+                                }
                             />
                         </Col>
                     </Row>
@@ -229,7 +226,6 @@ const Branch = () => {
                 </div> */}
             </div>
 
-
             <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
@@ -237,7 +233,8 @@ const Branch = () => {
                         <Col span={24}>
                             <SettingsTitle>Headline</SettingsTitle>
                             <SettingsDescription>
-                                Text to be displayed below the name of the cooperative.
+                                Text to be displayed below the name of the
+                                cooperative.
                             </SettingsDescription>
                             <Input
                                 disabled={
@@ -246,10 +243,15 @@ const Branch = () => {
                                 }
                                 size={'large'}
                                 style={{
-                                    width: "50%",
+                                    width: '50%',
                                 }}
                                 value={values.headline}
-                                onChange={(e) => handleValuesChange('headline', e.target.value)}
+                                onChange={(e) =>
+                                    handleValuesChange(
+                                        'headline',
+                                        e.target.value
+                                    )
+                                }
                             />
                         </Col>
                     </Row>
@@ -297,7 +299,12 @@ const Branch = () => {
                                 }
                                 size={'large'}
                                 value={values.address}
-                                onChange={(e) => handleValuesChange('address', e.target.value)}
+                                onChange={(e) =>
+                                    handleValuesChange(
+                                        'address',
+                                        e.target.value
+                                    )
+                                }
                             />
                         </Col>
                     </Row>
@@ -329,7 +336,6 @@ const Branch = () => {
                 </div> */}
             </div>
 
-
             <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
@@ -343,7 +349,12 @@ const Branch = () => {
                                 }
                                 size={'large'}
                                 value={values.registrationNumber}
-                                onChange={(e) => handleValuesChange('registrationNumber', e.target.value)}
+                                onChange={(e) =>
+                                    handleValuesChange(
+                                        'registrationNumber',
+                                        e.target.value
+                                    )
+                                }
                             />
                         </Col>
                     </Row>
@@ -375,7 +386,6 @@ const Branch = () => {
                 </div> */}
             </div>
 
-
             <br />
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
@@ -388,10 +398,16 @@ const Branch = () => {
                                     currentTeamPermission.status !== 'accepted'
                                 }
                                 fieldProps={{
-                                    value: values.registrationDate ? moment.unix(values.registrationDate) : undefined,
-                                    onChange: (e) => handleValuesChange('registrationDate', e?.unix())
+                                    value: values.registrationDate
+                                        ? moment.unix(values.registrationDate)
+                                        : undefined,
+                                    onChange: (e) =>
+                                        handleValuesChange(
+                                            'registrationDate',
+                                            e?.unix()
+                                        ),
                                 }}
-                            // onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
+                                // onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
                             />
                         </Col>
                     </Row>
@@ -430,36 +446,55 @@ const Branch = () => {
                         <Col span={24}>
                             <SettingsTitle>Contact Info</SettingsTitle>
                             <SettingsDescription>
-                                Contact information for the branch (phone, email, etc.)
+                                Contact information for the branch (phone,
+                                email, etc.)
                             </SettingsDescription>
-                            <Row><SettingsTitle level={5}>Phone</SettingsTitle></Row>
+                            <Row>
+                                <SettingsTitle level={5}>Phone</SettingsTitle>
+                            </Row>
                             <Row>
                                 <Input
                                     disabled={
-                                        currentTeamPermission.role === 'viewer' ||
-                                        currentTeamPermission.status !== 'accepted'
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
                                     }
                                     size={'large'}
                                     style={{
                                         width: 200,
                                     }}
                                     value={values.phone}
-                                    onChange={(e) => handleValuesChange('phone', e.target.value)}
+                                    onChange={(e) =>
+                                        handleValuesChange(
+                                            'phone',
+                                            e.target.value
+                                        )
+                                    }
                                 />
                             </Row>
-                            <Row><SettingsTitle level={5}>Email</SettingsTitle></Row>
+                            <Row>
+                                <SettingsTitle level={5}>Email</SettingsTitle>
+                            </Row>
                             <Row>
                                 <Input
                                     disabled={
-                                        currentTeamPermission.role === 'viewer' ||
-                                        currentTeamPermission.status !== 'accepted'
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
                                     }
                                     size={'large'}
                                     style={{
                                         width: 200,
                                     }}
                                     value={values.email}
-                                    onChange={(e) => handleValuesChange('email', e.target.value)}
+                                    onChange={(e) =>
+                                        handleValuesChange(
+                                            'email',
+                                            e.target.value
+                                        )
+                                    }
                                 />
                             </Row>
                         </Col>
@@ -557,156 +592,242 @@ const Branch = () => {
                                 Public facing information of the branch.
                             </SettingsDescription>
 
-                            <Row><SettingsTitle level={5}>Vision</SettingsTitle></Row>
                             <Row>
-
+                                <SettingsTitle level={5}>Vision</SettingsTitle>
+                            </Row>
+                            <Row>
                                 <Input.TextArea
                                     disabled={
-                                        currentTeamPermission.role === 'viewer' ||
-                                        currentTeamPermission.status !== 'accepted'
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
                                     }
                                     size={'large'}
                                     value={values.vision}
-                                    onChange={(e) => handleValuesChange('vision', e.target.value)}
+                                    onChange={(e) =>
+                                        handleValuesChange(
+                                            'vision',
+                                            e.target.value
+                                        )
+                                    }
                                 />
                             </Row>
                             <br />
-                            <Row><SettingsTitle level={5}>Mission</SettingsTitle></Row>
+                            <Row>
+                                <SettingsTitle level={5}>Mission</SettingsTitle>
+                            </Row>
                             <Row>
                                 <Input.TextArea
                                     disabled={
-                                        currentTeamPermission.role === 'viewer' ||
-                                        currentTeamPermission.status !== 'accepted'
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
                                     }
                                     size={'large'}
                                     value={values.mission}
-                                    onChange={(e) => handleValuesChange('mission', e.target.value)}
+                                    onChange={(e) =>
+                                        handleValuesChange(
+                                            'mission',
+                                            e.target.value
+                                        )
+                                    }
                                 />
                             </Row>
                             <br />
-                            <Row><SettingsTitle level={5}>Core Values</SettingsTitle></Row>
-                            {coreValues && coreValues.map((value, idx) => (
-                                <Row align='middle' style={{ marginBottom: 10 }} wrap={false}>
-                                    <Col span={22}>
-                                        <Input
-                                            disabled={
-                                                currentTeamPermission.role === 'viewer' ||
-                                                currentTeamPermission.status !== 'accepted'
-                                            }
-                                            size={'large'}
-                                            style={{
-                                                width: "100%",
-                                            }}
-                                            value={value}
-                                            onChange={(e) => handleCoreValuesChange(e.target.value, idx)}
-                                        />
-                                    </Col>
-                                    <Col span={2}>
-                                        <Button 
-                                            size="small" 
-                                            type="text" 
-                                            onClick={() => {
-                                                const newVals = [...coreValues]
-                                                newVals.splice(idx, 1)
-                                                setCoreValues(newVals)
-                                            }} 
-                                            icon={<FaTrash style={{ color: "red" }} />} 
-                                        />
-                                    </Col>
-                                </Row>
-                            ))}
+                            <Row>
+                                <SettingsTitle level={5}>
+                                    Core Values
+                                </SettingsTitle>
+                            </Row>
+                            {coreValues &&
+                                coreValues.map((value, idx) => (
+                                    <Row
+                                        align="middle"
+                                        style={{ marginBottom: 10 }}
+                                        wrap={false}
+                                    >
+                                        <Col span={22}>
+                                            <Input
+                                                disabled={
+                                                    currentTeamPermission.role ===
+                                                        'viewer' ||
+                                                    currentTeamPermission.status !==
+                                                        'accepted'
+                                                }
+                                                size={'large'}
+                                                style={{
+                                                    width: '100%',
+                                                }}
+                                                value={value}
+                                                onChange={(e) =>
+                                                    handleCoreValuesChange(
+                                                        e.target.value,
+                                                        idx
+                                                    )
+                                                }
+                                            />
+                                        </Col>
+                                        <Col span={2}>
+                                            <Button
+                                                size="small"
+                                                type="text"
+                                                onClick={() => {
+                                                    const newVals = [
+                                                        ...coreValues,
+                                                    ]
+                                                    newVals.splice(idx, 1)
+                                                    setCoreValues(newVals)
+                                                }}
+                                                icon={
+                                                    <FaTrash
+                                                        style={{ color: 'red' }}
+                                                    />
+                                                }
+                                            />
+                                        </Col>
+                                    </Row>
+                                ))}
 
-                            <Button icon={<PlusOutlined />} onClick={addCoreValue}>
-
+                            <Button
+                                icon={<PlusOutlined />}
+                                onClick={addCoreValue}
+                            >
                                 Add More
                             </Button>
                             <br />
                             <br />
-                            <Row><SettingsTitle level={5}>Social Goals</SettingsTitle></Row>
-                            {socialGoals && socialGoals.map((value, idx) => (
-                                <Row align='middle' style={{ marginBottom: 10 }} wrap={false}>
-                                    <Col span={22}>
-                                        <Input
-                                            disabled={
-                                                currentTeamPermission.role === 'viewer' ||
-                                                currentTeamPermission.status !== 'accepted'
-                                            }
-                                            size={'large'}
-                                            style={{
-                                                width: "100%",
-                                            }}
-                                            value={value}
-                                            onChange={(e) => handleSocialGoalsChange(e.target.value, idx)}
-                                        />
-                                    </Col>
-                                    <Col span={2}>
-                                        <Button size="small" type="text" onClick={() => {
-                                            const newVals = [...socialGoals]
-                                            newVals.splice(idx, 1)
-                                            setSocialGoals(newVals)
-                                        }} icon={<FaTrash style={{ color: "red" }} />} />
-                                    </Col>
-                                </Row>
-                            ))}
+                            <Row>
+                                <SettingsTitle level={5}>
+                                    Social Goals
+                                </SettingsTitle>
+                            </Row>
+                            {socialGoals &&
+                                socialGoals.map((value, idx) => (
+                                    <Row
+                                        align="middle"
+                                        style={{ marginBottom: 10 }}
+                                        wrap={false}
+                                    >
+                                        <Col span={22}>
+                                            <Input
+                                                disabled={
+                                                    currentTeamPermission.role ===
+                                                        'viewer' ||
+                                                    currentTeamPermission.status !==
+                                                        'accepted'
+                                                }
+                                                size={'large'}
+                                                style={{
+                                                    width: '100%',
+                                                }}
+                                                value={value}
+                                                onChange={(e) =>
+                                                    handleSocialGoalsChange(
+                                                        e.target.value,
+                                                        idx
+                                                    )
+                                                }
+                                            />
+                                        </Col>
+                                        <Col span={2}>
+                                            <Button
+                                                size="small"
+                                                type="text"
+                                                onClick={() => {
+                                                    const newVals = [
+                                                        ...socialGoals,
+                                                    ]
+                                                    newVals.splice(idx, 1)
+                                                    setSocialGoals(newVals)
+                                                }}
+                                                icon={
+                                                    <FaTrash
+                                                        style={{ color: 'red' }}
+                                                    />
+                                                }
+                                            />
+                                        </Col>
+                                    </Row>
+                                ))}
 
-                            <Button icon={<PlusOutlined />} onClick={() => {
-                                setSocialGoals([...socialGoals, ''])
-                            }}>
-
+                            <Button
+                                icon={<PlusOutlined />}
+                                onClick={() => {
+                                    setSocialGoals([...socialGoals, ''])
+                                }}
+                            >
                                 Add More
                             </Button>
                         </Col>
                     </Row>
                 </div>
             </div>
-            
-            {changed && <Row justify={'space-between'} align={'middle'} wrap={false} style={{position: 'sticky', bottom: 10, backgroundColor: "black", padding: "12px 24px", borderRadius: 8}}>
-                <Col>
-                            <Typography.Title level={4} style={{color: 'white', marginBottom: 0}}>
-                                Careful -- You have unsaved changes!
-                            </Typography.Title>
-                </Col>
-                <Col>
-                    <Row gutter={[12, 12]}>
-                        <Col>
-                            <Button
-                                    size='large'
+
+            {changed && (
+                <Row
+                    justify={'space-between'}
+                    align={'middle'}
+                    wrap={false}
+                    style={{
+                        position: 'sticky',
+                        bottom: 10,
+                        backgroundColor: 'black',
+                        padding: '12px 24px',
+                        borderRadius: 8,
+                    }}
+                >
+                    <Col>
+                        <Typography.Title
+                            level={4}
+                            style={{ color: 'white', marginBottom: 0 }}
+                        >
+                            Careful -- You have unsaved changes!
+                        </Typography.Title>
+                    </Col>
+                    <Col>
+                        <Row gutter={[12, 12]}>
+                            <Col>
+                                <Button
+                                    size="large"
                                     loading={loading}
                                     onClick={handleReset}
                                     style={{
                                         width: 100,
-                                        color: 'white'
+                                        color: 'white',
                                     }}
-                                    type='link'
+                                    type="link"
                                 >
                                     Reset
                                 </Button>
-                        </Col>
-                        <Col>
-                            {currentTeamPermission.role === 'viewer' ||
+                            </Col>
+                            <Col>
+                                {currentTeamPermission.role === 'viewer' ||
                                 currentTeamPermission.status !== 'accepted' ? (
-                                <Button disabled>Save</Button>
-                            ) : (
-                                <Button
-                                    size='large'
-                                    loading={loading}
-                                    onClick={handleSave}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                        width: 150,
-                                        border: 'none'
-                                    }}
-                                >
-                                    Save Changes
-                                </Button>
-                            )}
-                        </Col>
-                    </Row>
-                </Col>
-            </Row>}
+                                    <Button disabled>Save</Button>
+                                ) : (
+                                    <Button
+                                        size="large"
+                                        loading={loading}
+                                        onClick={handleSave}
+                                        style={{
+                                            backgroundColor: styles.primary,
+                                            color: 'white',
+                                            width: 150,
+                                            border: 'none',
+                                        }}
+                                    >
+                                        Save Changes
+                                    </Button>
+                                )}
+                            </Col>
+                        </Row>
+                    </Col>
+                </Row>
+            )}
         </div>
-    );
+    )
 }
 
-export default Branch;
+export default Branch

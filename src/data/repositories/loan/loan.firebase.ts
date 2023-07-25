@@ -33,7 +33,8 @@ import { TeamFirebaseImplementation } from '../team/team.firebase'
 
 export class LoanFirebaseImplementation
     extends TeamFirebaseImplementation
-    implements LoanFirebaseRepository {
+    implements LoanFirebaseRepository
+{
     // setStorage(key: string, data: any) {
     //     localStorage.setItem(key, JSON.stringify(data))
     // }
@@ -73,7 +74,6 @@ export class LoanFirebaseImplementation
         // let totalIncome = 0
         // let totalRemainingBalance = 0
         // if (!member) return undefined
-
     }
 
     async calculateMemberLoan(payload: Loan, remove?: boolean) {
@@ -484,7 +484,7 @@ export class LoanFirebaseImplementation
             // })
             // await Promise.all(promises)
             await updateDoc(doc(db, LOANS_REPOSITORY, id), {
-                isRemoved: true
+                isRemoved: true,
             })
             return id
         } catch (err) {
@@ -786,12 +786,12 @@ export class LoanFirebaseImplementation
                     increment(prevPayment.principal - payment.principal),
                 [`overallUnpaidInterest.${yearOfPayment}.Annual`]: increment(
                     prevPayment.paidPendingInterest -
-                    payment.paidPendingInterest
+                        payment.paidPendingInterest
                 ),
                 [`overallUnpaidInterest.${yearOfPayment}.${monthOfPayment}`]:
                     increment(
                         prevPayment.paidPendingInterest -
-                        payment.paidPendingInterest
+                            payment.paidPendingInterest
                     ),
             })
             const memberRef = doc(
@@ -894,12 +894,12 @@ export class LoanFirebaseImplementation
         // prevPayment: LoanPayment
     ): Promise<
         | {
-            totalInterestPaid: number
-            totalPrincipalPaid: number
-            remainingBalance: number
-            pendingInterest: number
-            id: string
-        }
+              totalInterestPaid: number
+              totalPrincipalPaid: number
+              remainingBalance: number
+              pendingInterest: number
+              id: string
+          }
         | false
     > {
         try {
@@ -1080,10 +1080,10 @@ export class LoanFirebaseImplementation
 
         return doc.docs.map(
             (docSnap) =>
-            ({
-                ...docSnap.data(),
-                id: docSnap.id,
-            } as LoanPayment)
+                ({
+                    ...docSnap.data(),
+                    id: docSnap.id,
+                } as LoanPayment)
         )
     }
 }

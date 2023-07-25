@@ -44,15 +44,14 @@ function UpdateExpense({
     const [selectedCategory, setSelectedCategory] = useState(data.category)
     const [name, setName] = useState('')
 
-    const { expenseCategories, email, styles } =
-        useAppSelector(
-            (state) => ({
-                expenseCategories: state.team.selectedTeamData.expenseCategories,
-                email: state.auth.user.email,
-                styles: state.styles,
-            }),
-            shallowEqual
-        )
+    const { expenseCategories, email, styles } = useAppSelector(
+        (state) => ({
+            expenseCategories: state.team.selectedTeamData.expenseCategories,
+            email: state.auth.user.email,
+            styles: state.styles,
+        }),
+        shallowEqual
+    )
 
     const dispatch = useAppDispatch()
 
@@ -62,7 +61,6 @@ function UpdateExpense({
     const [form] = Form.useForm()
     const handleSubmit = async (dt: Expense) => {
         try {
-
             const payload: Expense = {
                 ...data,
                 ...dt,
@@ -72,10 +70,8 @@ function UpdateExpense({
                 modifiedBy: email,
             }
 
-
-
             await updateDoc(doc(db, EXPENSE_REPOSITORY, data.id as string), {
-                ...payload
+                ...payload,
             })
 
             message.success('Successfully updated expense.')
@@ -83,8 +79,7 @@ function UpdateExpense({
             onCancel()
         } catch (err) {
             // eslint-disable-next-line no-console
-            console.log(err);
-
+            console.log(err)
         }
     }
 
@@ -156,7 +151,7 @@ function UpdateExpense({
                 },
             }}
             width={500}
-        // onValuesChange={handleFieldChange}
+            // onValuesChange={handleFieldChange}
         >
             <ProFormText
                 rules={[
@@ -285,14 +280,14 @@ function UpdateExpense({
                     name={'requestDate'}
                     label={'Request Date'}
                     fieldProps={{
-                        format: 'MMMM DD, YYYY'
+                        format: 'MMMM DD, YYYY',
                     }}
                 />
                 <ProFormDatePicker
                     name={'releaseDate'}
                     label={'Release Date'}
                     fieldProps={{
-                        format: 'MMMM DD, YYYY'
+                        format: 'MMMM DD, YYYY',
                     }}
                 />
             </ProForm.Group>

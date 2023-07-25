@@ -22,7 +22,7 @@ export interface Member extends Actions {
     overallWithdrawals: number
     overallDeposits: number
     dateOfBirth: number
-    gender: "male" | "female"
+    gender: 'male' | 'female'
     phone: string
     presentAddress: string
     weightedMemberShare: {

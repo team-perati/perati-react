@@ -52,7 +52,10 @@ const depositsColumn: ProColumns<Deposit>[] = [
         dataIndex: 'remarks',
     },
 ]
-function SavingsDeposits({ savingsData, handleCancel }: {
+function SavingsDeposits({
+    savingsData,
+    handleCancel,
+}: {
     savingsData: Saving
     handleCancel: () => void
 }) {
@@ -90,7 +93,13 @@ function SavingsDeposits({ savingsData, handleCancel }: {
     const handleDeleteDeposit = async (data: Deposit, idx: number) => {
         setLoading(true)
 
-        const paymentRef = doc(db, SAVINGS_REPOSITORY, data.savingsAccountId as string, 'deposits', data.id as string)
+        const paymentRef = doc(
+            db,
+            SAVINGS_REPOSITORY,
+            data.savingsAccountId as string,
+            'deposits',
+            data.id as string
+        )
         await deleteDoc(paymentRef)
         const newDeposits = [...deposits]
         newDeposits.splice(idx, 1)
@@ -107,25 +116,35 @@ function SavingsDeposits({ savingsData, handleCancel }: {
     useEffect(() => {
         const main = async () => {
             setLoading(true)
-            const col = collection(db, SAVINGS_REPOSITORY, savingsData.id as string, "deposits")
+            const col = collection(
+                db,
+                SAVINGS_REPOSITORY,
+                savingsData.id as string,
+                'deposits'
+            )
             const docs = await getDocs(col)
             if (!docs.empty) {
-                const data = docs.docs.map(snap => ({
-                    ...snap.data(),
-                    id: snap.id
-                } as Deposit & {
-                    id: string
-                }))
-                setDeposits([{
-                    creation: savingsData.openingDate,
-                    transactionType: 'opening',
-                    amount: savingsData.openingBalance,
-                    remarks: 'Initial opening amount',
-                    id: 'Initial opening amount'
-                } as any, ...data])
+                const data = docs.docs.map(
+                    (snap) =>
+                        ({
+                            ...snap.data(),
+                            id: snap.id,
+                        } as Deposit & {
+                            id: string
+                        })
+                )
+                setDeposits([
+                    {
+                        creation: savingsData.openingDate,
+                        transactionType: 'opening',
+                        amount: savingsData.openingBalance,
+                        remarks: 'Initial opening amount',
+                        id: 'Initial opening amount',
+                    } as any,
+                    ...data,
+                ])
             }
             setLoading(false)
-
         }
         main()
         // if (addData.showUserSavingsBreakdown) {}
@@ -142,7 +161,6 @@ function SavingsDeposits({ savingsData, handleCancel }: {
                 closable: true,
                 centered: true,
             }}
-
             submitter={false}
             title={
                 <>
@@ -182,11 +200,8 @@ function SavingsDeposits({ savingsData, handleCancel }: {
                                             centered: true,
                                             title,
                                             onOk: () =>
-                                                handleDeleteDeposit(
-                                                    row, idx
-                                                ),
-                                            autoFocusButton:
-                                                'cancel',
+                                                handleDeleteDeposit(row, idx),
+                                            autoFocusButton: 'cancel',
                                             okButtonProps: {
                                                 loading,
                                             },

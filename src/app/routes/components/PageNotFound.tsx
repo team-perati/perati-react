@@ -12,7 +12,7 @@ const PageNotFound = () => {
         (state) => ({
             activeTeam: state.auth.user.activeTeam,
             isLoggedIn: state.auth.isLoggedIn,
-            styles: state.styles
+            styles: state.styles,
         }),
         shallowEqual
     )

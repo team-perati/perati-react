@@ -13,7 +13,7 @@ import { Share } from '../../../../domain/entities/Share'
 import moment from 'moment'
 import { updateDoc, doc } from 'firebase/firestore'
 import { SHARES_REPOSITORY } from '../../../../data/repositories/constants'
-import { db, } from '../../../boot'
+import { db } from '../../../boot'
 
 interface UpdateShareProp extends Share {
     memberName: string
@@ -97,7 +97,7 @@ function UpdateShare({
             initialValues={{
                 creation: moment.unix(data.creation),
                 amount: data.amount,
-                type: data.type
+                type: data.type,
             }}
             submitter={{
                 submitButtonProps: {
@@ -107,7 +107,7 @@ function UpdateShare({
                     },
                 },
             }}
-        // @ts-ignore
+            // @ts-ignore
         >
             <ProForm.Group>
                 <ProFormDigit
@@ -128,7 +128,7 @@ function UpdateShare({
                     label={'Date added'}
                     width={'sm'}
                     fieldProps={{
-                        format: 'MMM D, YYYY'
+                        format: 'MMM D, YYYY',
                     }}
                     rules={[
                         {
@@ -150,16 +150,16 @@ function UpdateShare({
                 ]}
                 options={[
                     {
-                        value: "common",
-                        label: "Common Share"
+                        value: 'common',
+                        label: 'Common Share',
                     },
                     {
-                        value: "preferred",
-                        label: "Preferred Share"
+                        value: 'preferred',
+                        label: 'Preferred Share',
                     },
                 ]}
                 name="type"
-                label={"Type"}
+                label={'Type'}
             />
         </ModalForm>
     )

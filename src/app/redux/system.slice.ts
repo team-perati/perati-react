@@ -97,7 +97,7 @@ export const initialSystemState: SystemSettings = {
         overallPrincipal: 0,
         totalExpense: 0,
         memberShares: 0,
-        memberPreferredShares: 0
+        memberPreferredShares: 0,
     },
     bankingPerformance: {
         totalAccounts: 0,
@@ -106,9 +106,9 @@ export const initialSystemState: SystemSettings = {
         totalInterestEarned: 0,
         averageBalance: 0,
         highestBalance: 0,
-        lowestBalance: 0
+        lowestBalance: 0,
     },
-    loanCategories: []
+    loanCategories: [],
 }
 
 const localImpl = new SystemLocalImplementation()

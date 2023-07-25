@@ -22,13 +22,10 @@ import {
 import moment from 'moment'
 import PreviewLoanAmortizationSchedule from '../PreviewLoanAmortizationSchedule'
 import { useAppDispatch, useAppSelector } from '../../../../store'
-import { calculateDaysElapsed, isSameDay, } from '../loanHelper'
+import { calculateDaysElapsed, isSameDay } from '../loanHelper'
 // import { randomId } from '../../../utils'
 import { shallowEqual } from 'react-redux'
-import {
-    getAllMemberLoans,
-    getLoan,
-} from '../../../../redux/loans/loans.slice'
+import { getAllMemberLoans, getLoan } from '../../../../redux/loans/loans.slice'
 import { useNavigate, useParams } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
 import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
@@ -55,7 +52,9 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         data || ({} as MemberLoanData)
     )
 
-    const [amortization, setAmortization] = useState<Loan['amortization'] | undefined>(undefined)
+    const [amortization, setAmortization] = useState<
+        Loan['amortization'] | undefined
+    >(undefined)
 
     const loans = useAppSelector((state) => state.loans.loans, shallowEqual)
 
@@ -141,7 +140,6 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         }
 
         if (key === 'startDate') {
-
             const paymentDate = moment(field[key]).unix()
             // const due = isDue(memberLoanData.due, paymentDate)
             // if (due) {
@@ -198,7 +196,9 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             amountPaid: data.amount,
             creation: moment().unix(),
             paymentDate: moment(data.startDate).unix(),
-            previousPaymentDate: memberLoanData?.lastPaymentDate || moment(data.startDate).unix(),
+            previousPaymentDate:
+                memberLoanData?.lastPaymentDate ||
+                moment(data.startDate).unix(),
             modified: moment().unix(),
             modifiedBy: currentUser.email,
             due: memberLoanData.due,
@@ -208,9 +208,10 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             isRemoved: false,
             partnerCode: memberLoanData.partnerCode || '',
             beginningBalance: memberLoanData.remainingBalance,
-            endingBalance: memberLoanData.remainingBalance - totalPrincipalPayment,
+            endingBalance:
+                memberLoanData.remainingBalance - totalPrincipalPayment,
             loanPenalty: false,
-            ...data
+            ...data,
         }
 
         // const daysElapsed = calculateDaysElapsed(
@@ -222,14 +223,16 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
         //     .unix(payload.due)
         //     .add(numberOfMonths + 1, 'month')
         //     .unix()
-        const paymentRef = collection(db, 'loans', memberLoanData.id as string, 'payments')
+        const paymentRef = collection(
+            db,
+            'loans',
+            memberLoanData.id as string,
+            'payments'
+        )
         const loanRef = doc(db, 'loans', memberLoanData.id as string)
         const resp = await addDoc(paymentRef, payload)
         await updateDoc(loanRef, {
-            due: moment
-                .unix(payload.due)
-                .add(1, 'months')
-                .unix()
+            due: moment.unix(payload.due).add(1, 'months').unix(),
         })
 
         // await dispatch(
@@ -257,15 +260,18 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
             dispatch(getAllMemberLoans(params.teamId as string))
             return
         }
-        const paymentSchedule = memberLoanData?.amortization?.schedules[memberLoanData.numberOfPaymentsMade] || []
+        const paymentSchedule =
+            memberLoanData?.amortization?.schedules[
+                memberLoanData.numberOfPaymentsMade
+            ] || []
         const days = calculateDaysElapsed(paymentSchedule.due, paymentDate)
         let interest = 0
         if (isSameDay(paymentDate || moment().unix(), paymentSchedule.due)) {
             interest = paymentSchedule.interest
         }
         if (days < 0) {
-            const daysInMonth = moment.unix(paymentDate).daysInMonth(); // Number of days in the current month
-            const daysElapsed = daysInMonth - (days * -1)
+            const daysInMonth = moment.unix(paymentDate).daysInMonth() // Number of days in the current month
+            const daysElapsed = daysInMonth - days * -1
             interest = (paymentSchedule.interest / daysInMonth) * daysElapsed
         }
 
@@ -406,7 +412,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                         return toReturn
                     },
                 }}
-            // submitter={false}
+                // submitter={false}
             >
                 {isOpen ? (
                     <Row>
@@ -426,23 +432,31 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 .format('MMM DD, YYYY')}
                                         </td>
                                     </tr>
-                                    {memberLoanData.approvalDate ? <tr>
-                                        <td>Approval Date</td>
-                                        <td align={'right'}>
-                                            {moment
-                                                .unix(memberLoanData.approvalDate)
-                                                .format('MMM DD, YYYY')}
-                                        </td>
-                                    </tr> : null}
+                                    {memberLoanData.approvalDate ? (
+                                        <tr>
+                                            <td>Approval Date</td>
+                                            <td align={'right'}>
+                                                {moment
+                                                    .unix(
+                                                        memberLoanData.approvalDate
+                                                    )
+                                                    .format('MMM DD, YYYY')}
+                                            </td>
+                                        </tr>
+                                    ) : null}
 
-                                    {memberLoanData.disbursementDate ? <tr>
-                                        <td>Disbursement Date</td>
-                                        <td align={'right'}>
-                                            {moment
-                                                .unix(memberLoanData.disbursementDate)
-                                                .format('MMM DD, YYYY')}
-                                        </td>
-                                    </tr> : null}
+                                    {memberLoanData.disbursementDate ? (
+                                        <tr>
+                                            <td>Disbursement Date</td>
+                                            <td align={'right'}>
+                                                {moment
+                                                    .unix(
+                                                        memberLoanData.disbursementDate
+                                                    )
+                                                    .format('MMM DD, YYYY')}
+                                            </td>
+                                        </tr>
+                                    ) : null}
                                     <tr>
                                         <td>Percentage</td>
                                         <td align={'right'}>
@@ -487,8 +501,7 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                 precision={2}
                                                 valueStyle={{
                                                     color:
-                                                        interest >
-                                                            0
+                                                        interest > 0
                                                             ? '#cf1322'
                                                             : 'unset',
                                                 }}
@@ -541,15 +554,18 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                 </tbody>
                             </table>
 
-
-                            <Button block
+                            <Button
+                                block
                                 onClick={handlePreviewAmortization}
                                 disabled={
-                                    memberLoanData && memberLoanData.id ? false : true
+                                    memberLoanData && memberLoanData.id
+                                        ? false
+                                        : true
                                 }
                                 style={{
-                                    color: "#1890ff"
-                                }}>
+                                    color: '#1890ff',
+                                }}
+                            >
                                 View Amortization Schedule
                             </Button>
                             {/*<br />*/}
@@ -685,10 +701,10 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                                                     memberLoanData.loanPenalty &&
                                                     date &&
                                                     date >
-                                                    moment(
-                                                        customDate,
-                                                        'YYYY-MM-DD'
-                                                    )
+                                                        moment(
+                                                            customDate,
+                                                            'YYYY-MM-DD'
+                                                        )
                                                 )
                                             },
                                             format: 'MMMM DD, YYYY',
@@ -755,11 +771,11 @@ function PayLoan({ data, onCancel, handleSuccess: onSuccess }: PayLoanProp) {
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
                     data={amortization}
-                // monthlyPayment={monthlyPayment.toFixed(2)}
-                // numberOfPayments={numberOfPayments}
-                // totalPayment={totalPayment.toFixed(2)}
-                // totalInterest={totalInterest.toFixed(2)}
-                // tableData={tableData}
+                    // monthlyPayment={monthlyPayment.toFixed(2)}
+                    // numberOfPayments={numberOfPayments}
+                    // totalPayment={totalPayment.toFixed(2)}
+                    // totalInterest={totalInterest.toFixed(2)}
+                    // tableData={tableData}
                 />
             )}
         </>

@@ -142,7 +142,6 @@ const MyTeam = () => {
         },
     ]
 
-
     return (
         <div className="page-layout">
             <Row align="middle" justify="space-between" gutter={[24, 24]}>

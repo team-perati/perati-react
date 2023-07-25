@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../../store'
 // import { getMembers } from '../../../../redux/members/members.slice'
-import { ModalForm, ProFormDatePicker, ProFormSelect, ProFormText } from '@ant-design/pro-components'
+import {
+    ModalForm,
+    ProFormDatePicker,
+    ProFormSelect,
+    ProFormText,
+} from '@ant-design/pro-components'
 import { shallowEqual } from 'react-redux'
 import { Col, Form, message, Row } from 'antd'
 import { getTeamMembers } from '../../../../redux/team/team.action'
 import { TeamMember } from '../../../../../domain/entities/Team'
 import { useLocation } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
-import moment, { } from 'moment'
+import moment from 'moment'
 
 interface SelectMemberProp {
     onCancel: () => void
-    handleSuccess: (prop: TeamMember & {
-        id: string
-        partnerCode: string
-    }) => Promise<void>
+    handleSuccess: (
+        prop: TeamMember & {
+            id: string
+            partnerCode: string
+        }
+    ) => Promise<void>
 }
 
 function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
@@ -36,7 +43,9 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             value: string
         }[]
     >([])
-    const [selectedMember, setSelectedMember] = useState<null | TeamMember>(null)
+    const [selectedMember, setSelectedMember] = useState<null | TeamMember>(
+        null
+    )
 
     const onSubmit = async (data: any) => {
         const member = members.find((member) => member.id === data.member)
@@ -46,21 +55,25 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
         }
         data.dateOfBirth = moment(data.dateOfBirth).unix()
         data.partnerCode = activeTeam
-        data.displayName = data.firstName + " " + data.lastName
+        data.displayName = data.firstName + ' ' + data.lastName
         data.id = member.id
         await handleSuccess(data)
         onCancel()
     }
 
     const handleSelect = (data: any) => {
-        const memberData = members.find(member => member.id === data || member.memberId === data)
+        const memberData = members.find(
+            (member) => member.id === data || member.memberId === data
+        )
         if (memberData) {
             form.setFieldsValue({
                 ...memberData,
-                dateOfBirth: typeof memberData.dateOfBirth === 'number' ? moment.unix(memberData.dateOfBirth) : memberData.dateOfBirth
+                dateOfBirth:
+                    typeof memberData.dateOfBirth === 'number'
+                        ? moment.unix(memberData.dateOfBirth)
+                        : memberData.dateOfBirth,
             })
-            setSelectedMember(memberData);
-
+            setSelectedMember(memberData)
         }
     }
 
@@ -139,7 +152,6 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                             </Col>
                             <Col span={12}>
                                 <ProFormText
-
                                     rules={[
                                         {
                                             required: true,
@@ -149,7 +161,6 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                                     label="Last Name"
                                     name="lastName"
                                 />
-
                             </Col>
                         </Row>
                         <Row wrap={false} gutter={[12, 0]}>
@@ -165,15 +176,15 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                                     name="gender"
                                     options={[
                                         {
-                                            key: "",
+                                            key: '',
                                             value: 'male',
-                                            label: 'Male'
+                                            label: 'Male',
                                         },
                                         {
-                                            key: "",
+                                            key: '',
                                             value: 'female',
-                                            label: 'Female'
-                                        }
+                                            label: 'Female',
+                                        },
                                     ]}
                                 />
                             </Col>
@@ -188,15 +199,13 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                                     label={'Birthday'}
                                     name="dateOfBirth"
                                     fieldProps={{
-                                        format: 'MMMM DD, YYYY'
+                                        format: 'MMMM DD, YYYY',
                                     }}
                                 />
                             </Col>
-
                         </Row>
 
                         <ProFormText
-
                             rules={[
                                 {
                                     required: true,
@@ -208,15 +217,9 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                         />
                         <Row wrap={false} gutter={[12, 0]}>
                             <Col span={12}>
-
-                                <ProFormText
-                                    label={'Email'}
-                                    name="email"
-                                />
+                                <ProFormText label={'Email'} name="email" />
                             </Col>
                             <Col>
-
-
                                 <ProFormText
                                     label={'Phone number'}
                                     name="phone"
@@ -226,11 +229,6 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                     </>
                 )}
             </SelectList>
-
-
-
-
-
 
             {/* <div
                 style={{

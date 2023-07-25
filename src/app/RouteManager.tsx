@@ -32,6 +32,7 @@ import TextBlast from './pages/Settings/components/TextBlast'
 import VehiclesDriversContainer from './pages/VehiclesDriver/VehiclesDriverContainer'
 import Vehicle from './pages/VehiclesDriver/Vehicle'
 import Driver from './pages/VehiclesDriver/Driver'
+import PersonnelContainer from './pages/Personnel/PersonnelContainer'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -91,8 +92,12 @@ const RouteManager = () => {
                     element: <ExpensesContainer />,
                 },
                 {
-                    path: 'teams/:teamId/employees',
-                    element: <VehiclesDriversContainer />,
+                    path: 'teams/:teamId/personnel',
+                    element: <PersonnelContainer />,
+                },
+                {
+                    path: 'teams/:teamId/personnel/new-driver',
+                    element: <Driver />,
                 },
                 {
                     path: 'teams/:teamId/vehicles-drivers',
@@ -101,10 +106,6 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/vehicles-drivers/new-vehicle',
                     element: <Vehicle />,
-                },
-                {
-                    path: 'teams/:teamId/vehicles-drivers/new-driver',
-                    element: <Driver />,
                 },
                 {
                     path: 'teams/:teamId/settings',

@@ -181,12 +181,10 @@ const SharesContainer = () => {
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [activeTeam])
 
-
-
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
-        const ref = collection(db, "shares")
+        const ref = collection(db, 'shares')
         const q = query(
             ref,
             where('partnerCode', '==', activeTeam),
@@ -195,14 +193,16 @@ const SharesContainer = () => {
         const unsub = onSnapshot(q, (doc) => {
             const data = doc.docs.map((docSnap) => ({
                 ...docSnap.data(),
-                id: docSnap.id
+                id: docSnap.id,
             }))
 
-            dispatch(updateSharesState({
-                name: 'shares',
-                value: data
-            }))
-        });
+            dispatch(
+                updateSharesState({
+                    name: 'shares',
+                    value: data,
+                })
+            )
+        })
 
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -242,7 +242,7 @@ const SharesContainer = () => {
 
             <Row
                 className="divider-section"
-            // justify={xs ? 'start' : 'space-evenly'}
+                // justify={xs ? 'start' : 'space-evenly'}
             >
                 <Col xs={12} md={6}>
                     <ProCard
@@ -262,7 +262,10 @@ const SharesContainer = () => {
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
-                            value={(systemData.financialPerformance?.memberShares || 0).toFixed(2)}
+                            value={(
+                                systemData.financialPerformance?.memberShares ||
+                                0
+                            ).toFixed(2)}
                             prefix="₱"
                             precision={2}
                         />
@@ -285,7 +288,10 @@ const SharesContainer = () => {
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
-                            value={(systemData.financialPerformance?.memberPreferredShares || 0).toFixed(2)}
+                            value={(
+                                systemData.financialPerformance
+                                    ?.memberPreferredShares || 0
+                            ).toFixed(2)}
                             prefix="₱"
                             precision={2}
                         />

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Grid, message, } from 'antd'
+import { Grid, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
@@ -11,13 +11,13 @@ import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
 import Footer2 from '../pages/Home/ClientLandingPage/Footer2'
 
 const PublicRoute = () => {
-    const split = window.location.hostname.split(".")
+    const split = window.location.hostname.split('.')
     const hostName = split[0]
     const isCompany = hostName !== 'perati'
     const { xs } = Grid.useBreakpoint()
     const location = useLocation()
     // eslint-disable-next-line no-console
-    console.log(location);
+    console.log(location)
 
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({
@@ -102,30 +102,66 @@ const PublicRoute = () => {
                 <meta property="og:title" content="Perati" />
                 <meta property="og:site_name" content="Perati" />
 
-                <meta name="description" content="The best way to manage your cooperative in one place" />
-                <meta property="og:description" content="The best way to manage your cooperative in one place" />
-                <meta name="twitter:card" content="The best way to manage your cooperative in one place" />
-                <meta name="twitter:description" content="The best way to manage your cooperative in one place" />
+                <meta
+                    name="description"
+                    content="The best way to manage your cooperative in one place"
+                />
+                <meta
+                    property="og:description"
+                    content="The best way to manage your cooperative in one place"
+                />
+                <meta
+                    name="twitter:card"
+                    content="The best way to manage your cooperative in one place"
+                />
+                <meta
+                    name="twitter:description"
+                    content="The best way to manage your cooperative in one place"
+                />
 
-                <meta name="twitter:image" content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7" />
-                <meta property="og:image" content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7" />
-                <meta property="og:url" content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7" />
+                <meta
+                    name="twitter:image"
+                    content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7"
+                />
+                <meta
+                    property="og:image"
+                    content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7"
+                />
+                <meta
+                    property="og:url"
+                    content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7"
+                />
                 {/* <meta property="og:locale" content="en_US" /> */}
                 {/* <meta property="og:type" content="article" /> */}
                 {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
             </Helmet>
             {!isCompany && <PeratiHeader isMobile={xs} />}
             {isCompany && <ClientHeader isMobile={xs} />}
-            <div style={{ position: 'relative', overflowY: 'auto', top: 80, height: location.pathname !== '/' ? "calc(100% - 80px - 80px)" : "calc(100% - 80px)", backgroundColor: "white" }}>
+            <div
+                style={{
+                    position: 'relative',
+                    overflowY: 'auto',
+                    top: 80,
+                    height:
+                        location.pathname !== '/'
+                            ? 'calc(100% - 80px - 80px)'
+                            : 'calc(100% - 80px)',
+                    backgroundColor: 'white',
+                }}
+            >
                 <Outlet />
             </div>
 
             {location.pathname !== '/' && (
-                <div style={{position: 'absolute', width: "100%", bottom: 0, borderTop: "1px solid #ebedee"}}>
-                    <Footer2
-                        dataSource={Footer20DataSource}
-                        isMobile={xs}
-                    />
+                <div
+                    style={{
+                        position: 'absolute',
+                        width: '100%',
+                        bottom: 0,
+                        borderTop: '1px solid #ebedee',
+                    }}
+                >
+                    <Footer2 dataSource={Footer20DataSource} isMobile={xs} />
                 </div>
             )}
         </div>

@@ -10,32 +10,37 @@ import {
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
 import { collection, addDoc } from 'firebase/firestore'
-import { Deposit, Saving, transactionTypesOptions } from '../../../domain/entities/Saving'
+import {
+    Deposit,
+    Saving,
+    transactionTypesOptions,
+} from '../../../domain/entities/Saving'
 import { db } from '../../boot'
 import { useAppSelector } from '../../store'
 import { SAVINGS_REPOSITORY } from '../../../data/repositories/constants'
 
-function CreateDeposit({ handleCancel, row }: {
+function CreateDeposit({
+    handleCancel,
+    row,
+}: {
     handleCancel: () => void
     row: Saving
-
 }) {
     // const dispatch = useAppDispatch()
 
     const [form] = Form.useForm()
 
     const [loading, setLoading] = useState(false)
-    const { user, styles, } =
-        useAppSelector(
-            (state) => ({
-                activeTeam: state.auth.user.activeTeam,
-                user: state.auth.user,
-                styles: state.styles,
-                // dueDate: 'sat',
-                // frequency: 'weekly'
-            }),
-            shallowEqual
-        )
+    const { user, styles } = useAppSelector(
+        (state) => ({
+            activeTeam: state.auth.user.activeTeam,
+            user: state.auth.user,
+            styles: state.styles,
+            // dueDate: 'sat',
+            // frequency: 'weekly'
+        }),
+        shallowEqual
+    )
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
@@ -49,12 +54,17 @@ function CreateDeposit({ handleCancel, row }: {
             modified: moment().unix(),
             modifiedBy: user.email,
             isRemoved: false,
-            partnerCode: row.partnerCode
+            partnerCode: row.partnerCode,
         }
-        const paymentRef = collection(db, SAVINGS_REPOSITORY, row.id as string, 'deposits')
+        const paymentRef = collection(
+            db,
+            SAVINGS_REPOSITORY,
+            row.id as string,
+            'deposits'
+        )
         const resp = await addDoc(paymentRef, payload)
         if (resp) {
-            message.success("Success")
+            message.success('Success')
         }
         form.resetFields()
         setLoading(false)
@@ -137,12 +147,11 @@ function CreateDeposit({ handleCancel, row }: {
                                 message: 'This field is required.',
                             },
                         ]}
-                        label={"Type"}
-                        name={"transactionType"}
+                        label={'Type'}
+                        name={'transactionType'}
                         options={transactionTypesOptions}
                     />
                 </Col>
-
             </Row>
             <Row>
                 <Col lg={12} xs={24}>
@@ -150,10 +159,10 @@ function CreateDeposit({ handleCancel, row }: {
                         name={'creation'}
                         label={'Transaction Date'}
                         fieldProps={{
-                            format: "MMMM DD, YYYY",
+                            format: 'MMMM DD, YYYY',
                             style: {
-                                width: '100%'
-                            }
+                                width: '100%',
+                            },
                         }}
                         rules={[
                             {
@@ -164,11 +173,7 @@ function CreateDeposit({ handleCancel, row }: {
                     />
                 </Col>
             </Row>
-            <ProFormTextArea
-
-                name={'remarks'}
-                label={'Remarks/Notes'}
-            />
+            <ProFormTextArea name={'remarks'} label={'Remarks/Notes'} />
         </ModalForm>
     )
 }

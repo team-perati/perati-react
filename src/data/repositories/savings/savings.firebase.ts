@@ -17,8 +17,7 @@ import { SavingFirebaseRepository } from '../../../domain/repositories/saving.re
 import { SAVINGS_REPOSITORY } from '../constants'
 import { getErrorMessage } from '../default'
 
-export class SavingFirebaseImplementation
-    implements SavingFirebaseRepository {
+export class SavingFirebaseImplementation implements SavingFirebaseRepository {
     async AddSaving(payload: Saving) {
         // try {
         //     // const res = this.addSavingToMember(payload.memberId, payload.amount)
@@ -59,14 +58,14 @@ export class SavingFirebaseImplementation
             ref,
             where('partnerCode', '==', partnerCode),
             where('isRemoved', '==', false),
-            where('status', '==', "active"),
+            where('status', '==', 'active')
         )
 
         const snap = await getDocs(q)
         const data = snap.docs.map((docSnap) => {
             return {
                 ...docSnap.data(),
-                id: docSnap.id
+                id: docSnap.id,
             } as Saving
             // let savingData = docSnap.data()
             // let user = {}
@@ -110,11 +109,11 @@ export class SavingFirebaseImplementation
         await deleteDoc(ref)
         return id
     }
-    async UpdateSaving(payload: Saving & {
-        id: string
-    }) {
-
-
+    async UpdateSaving(
+        payload: Saving & {
+            id: string
+        }
+    ) {
         await updateDoc(doc(db, SAVINGS_REPOSITORY, payload.id), {
             ...payload,
             modified: moment().unix(),

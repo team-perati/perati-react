@@ -1,20 +1,23 @@
-import { ArrowLeftOutlined } from "@ant-design/icons";
-import { ProForm, ProFormDatePicker, ProFormText } from "@ant-design/pro-components";
-import { Button, Card, Col, message, Row } from "antd";
-import { addDoc, collection, doc, updateDoc, } from "firebase/firestore";
-import moment from "moment";
-import { useEffect, useState } from "react";
-import { shallowEqual } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { VEHICLE_REPOSITORY } from "../../../data/repositories/constants";
-import { Vehicle } from "../../../domain/entities/Transport";
-import { db } from "../../boot";
-import { useAppSelector } from "../../store";
+import { ArrowLeftOutlined } from '@ant-design/icons'
+import {
+    ProForm,
+    ProFormDatePicker,
+    ProFormText,
+} from '@ant-design/pro-components'
+import { Button, Card, Col, message, Row } from 'antd'
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
+import moment from 'moment'
+import { useEffect, useState } from 'react'
+import { shallowEqual } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+import { Vehicle } from '../../../domain/entities/Transport'
+import { db } from '../../boot'
+import { useAppSelector } from '../../store'
 
 interface VehicleContainerProps {
     data?: Vehicle
 }
-
 
 const VehicleContainer = ({ data }: VehicleContainerProps) => {
     const [form] = ProForm.useForm()
@@ -24,12 +27,10 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
             styles: state.styles,
             email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
-
         }),
         shallowEqual
     )
     const navigate = useNavigate()
-
 
     const handleFinish = async (data: Vehicle) => {
         setLoading(true)
@@ -45,14 +46,11 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
             title: data.title,
             plate: data.plate,
             routeName: data.routeName,
-            status: 'available'
+            status: 'available',
         }
         // eslint-disable-next-line no-console
-        console.log(payload);
-        await addDoc(
-            collection(db, VEHICLE_REPOSITORY),
-            payload
-        )
+        console.log(payload)
+        await addDoc(collection(db, VEHICLE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
         form.resetFields()
         message.success('Expense successfully added')
@@ -62,7 +60,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
 
     const handleUpdate = async (datum: any) => {
         // eslint-disable-next-line no-console
-        console.log(datum);
+        console.log(datum)
         setLoading(true)
         if (!data) return
         try {
@@ -78,8 +76,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
             })
         } catch (err) {
             // eslint-disable-next-line no-console
-            console.log(err, email);
-
+            console.log(err, email)
         }
         setLoading(false)
     }
@@ -98,20 +95,23 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
     return (
         <div style={{ paddingTop: 24 }}>
             <Card
-
-                title={!data &&
-                    <Row>
-                        <Col span={8}>
-                            <Button
-                                type="text"
-                                onClick={() => navigate(-1)}
-                            >
-                                <ArrowLeftOutlined style={{ fontSize: 18 }} />
-                            </Button>
-                        </Col>
-                        <Col span={8}>New Vehicle</Col>
-                        <Col span={8}></Col>
-                    </Row>
+                title={
+                    !data && (
+                        <Row>
+                            <Col span={8}>
+                                <Button
+                                    type="text"
+                                    onClick={() => navigate(-1)}
+                                >
+                                    <ArrowLeftOutlined
+                                        style={{ fontSize: 18 }}
+                                    />
+                                </Button>
+                            </Col>
+                            <Col span={8}>New Vehicle</Col>
+                            <Col span={8}></Col>
+                        </Row>
+                    )
                 }
             >
                 <ProForm<Vehicle>
@@ -207,14 +207,14 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                                     backgroundColor: styles.primary,
                                 }}
                             >
-                                {data ? "Update" : "Submit"}
+                                {data ? 'Update' : 'Submit'}
                             </Button>
                         </Col>
                     </Row>
                 </ProForm>
             </Card>
         </div>
-    );
+    )
 }
 
-export default VehicleContainer;
+export default VehicleContainer

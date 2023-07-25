@@ -6,7 +6,8 @@ import { initialSystemState } from '../../../app/redux/system.slice'
 
 export class SystemLocalImplementation
     extends MemberLocalImplementation
-    implements SystemRepository {
+    implements SystemRepository
+{
     systemInit() {
         const key = 'system-settings'
         const sysSettings = this.getStorage(key)
@@ -88,7 +89,7 @@ export class SystemLocalImplementation
                 overallLoan: 0,
                 currentSavingsBalance: 0,
                 overallWithdrawals: 0,
-                overallDeposits: 0
+                overallDeposits: 0,
             }
             const resp = this.AddMember(memberData)
             if (resp) {

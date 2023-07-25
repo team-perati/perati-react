@@ -1,34 +1,35 @@
-import { Actions } from "./default/actions";
-import { Frequency } from "./SystemSettings";
+import { Actions } from './default/actions'
+import { Frequency } from './SystemSettings'
 
 export const savingsAccountStatuses = [
     {
-        label: "Active",
-        description: "The savings account is active and in good standing.",
-        value: "active",
+        label: 'Active',
+        description: 'The savings account is active and in good standing.',
+        value: 'active',
     },
     {
-        label: "Inactive",
-        description: "The savings account is temporarily inactive.",
-        value: "inactive",
+        label: 'Inactive',
+        description: 'The savings account is temporarily inactive.',
+        value: 'inactive',
     },
     {
-        label: "Dormant",
-        description: "The savings account has been inactive for an extended period of time.",
-        value: "dormant",
+        label: 'Dormant',
+        description:
+            'The savings account has been inactive for an extended period of time.',
+        value: 'dormant',
     },
     {
-        label: "Closed",
-        description: "The savings account has been permanently closed.",
-        value: "closed",
+        label: 'Closed',
+        description: 'The savings account has been permanently closed.',
+        value: 'closed',
     },
-];
+]
 
-type SavingAccountStatus = "active" | "inactive" | "dormant" | "closed"
+type SavingAccountStatus = 'active' | 'inactive' | 'dormant' | 'closed'
 export interface Saving extends Actions {
-    accountNumber: string;
-    accountHolder: string;
-    openingDate: number;
+    accountNumber: string
+    accountHolder: string
+    openingDate: number
     openingBalance: number
     currentBalance: number
     interestRate: number
@@ -40,22 +41,27 @@ export interface Saving extends Actions {
     memberId: string
     id?: string
     status: SavingAccountStatus
-
 }
 
-export interface CalculateSaving { }
+export interface CalculateSaving {}
 
 export interface Deposit extends Actions {
-    id?: string;
-    savingsAccountId: string;
-    memberId: string;
-    amount: number;
-    transactionType: DepositTypes;
-    remarks: string;
+    id?: string
+    savingsAccountId: string
+    memberId: string
+    amount: number
+    transactionType: DepositTypes
+    remarks: string
     partnerCode: string
 }
 
-export type DepositTypes = "deposit" | "withdrawal" | "transfer" | "interest" | "fee" | "opening"
+export type DepositTypes =
+    | 'deposit'
+    | 'withdrawal'
+    | 'transfer'
+    | 'interest'
+    | 'fee'
+    | 'opening'
 
 export const transactionTypesOptions = [
     {
@@ -84,4 +90,4 @@ export const transactionTypesOptions = [
     //     description: 'Service fee deducted from the account.',
     // },
     // Add more transaction types as needed
-];
+]

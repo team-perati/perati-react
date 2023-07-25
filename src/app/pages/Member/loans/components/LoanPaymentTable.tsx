@@ -6,7 +6,7 @@ import { Loan, LoanPayment } from '../../../../../domain/entities/Loan'
 import UpdateLoanPayment, { MemberLoanData } from './UpdateLoanPayment'
 // import { useAppDispatch } from '../../../../store'
 import Table from '../../../../components/Table'
-import { collection, deleteDoc, doc, } from 'firebase/firestore'
+import { collection, deleteDoc, doc } from 'firebase/firestore'
 import { db } from '../../../../boot'
 
 function LoanPaymentTable({
@@ -22,7 +22,7 @@ function LoanPaymentTable({
 }) {
     // const dispatch = useAppDispatch()
     // const [prevPayment, setPrevPayments] = useState(undefined)
-    const [loan,] = useState<MemberLoanData | undefined>()
+    const [loan] = useState<MemberLoanData | undefined>()
     // const prevPayment = newPayments.pop()
 
     const [showPayLoan, setShowPayLoanData] = useState(false)
@@ -52,10 +52,15 @@ function LoanPaymentTable({
         //     })
         // )
 
-        const paymentsCol = collection(db, 'loans', row.loanId as string, 'payments')
+        const paymentsCol = collection(
+            db,
+            'loans',
+            row.loanId as string,
+            'payments'
+        )
         const paymentRef = doc(paymentsCol, row.id)
         await deleteDoc(paymentRef)
-        message.success("Successfully deleted payment.")
+        message.success('Successfully deleted payment.')
         onRemove(row.id as string)
     }
     const handleCloseEditLoan = () => {

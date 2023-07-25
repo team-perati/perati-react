@@ -23,7 +23,7 @@ const initialState: InitState = {
         activeTeam: '',
         firstName: '',
         lastName: '',
-        dontShowWelcomeMessage: false
+        dontShowWelcomeMessage: false,
     },
     errMessage: '',
 }

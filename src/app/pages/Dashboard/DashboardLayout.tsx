@@ -1,9 +1,5 @@
 const DashboardLayout = () => {
-    return ( 
-        <>
-        
-        </>
-     );
+    return <></>
 }
- 
-export default DashboardLayout;
+
+export default DashboardLayout

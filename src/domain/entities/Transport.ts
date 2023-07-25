@@ -1,4 +1,4 @@
-import { Actions } from "./default/actions"
+import { Actions } from './default/actions'
 
 export interface Vehicle extends Actions {
     id?: string
@@ -25,6 +25,9 @@ export interface Driver extends Actions {
     paidTrips: []
     startDate: number
     partnerCode: string
+    gender: 'female' | 'male'
+    isPWD: boolean
+    isSeniorCitizen: boolean
 }
 
 export interface Trip extends Actions {

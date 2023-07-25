@@ -17,8 +17,7 @@ const OnboardTeam = () => {
     )
 
     useEffect(() => {
-        if (user.activeTeam === "" && showCreateModal === false) {
-
+        if (user.activeTeam === '' && showCreateModal === false) {
             dispatch(
                 updateTeamState({
                     showCreateModal: true,

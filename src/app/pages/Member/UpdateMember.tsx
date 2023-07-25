@@ -70,7 +70,7 @@ export const memberStateInitialValues: Member = {
     phone: '',
     presentAddress: '',
     overallUnpaidInterest: 0,
-    overallLoan: 0
+    overallLoan: 0,
 }
 function UpdateMember() {
     const dispatch = useAppDispatch()
@@ -142,30 +142,30 @@ function UpdateMember() {
                         ...values,
                     }}
                     submitter={false}
-                // submitter={{
-                //     render: ({ form, onSubmit }) => {
-                //         return [
-                //             <Button
-                //                 key="next"
-                //                 loading={loading}
-                //                 type="primary"
-                //                 onClick={() => {
-                //                     onSubmit?.(form.getFieldsValue())
-                //                 }}
-                //             >
-                //                 Update
-                //             </Button>,
-                //             <Button
-                //                 key="reset"
-                //                 onClick={() => {
-                //                     form?.resetFields()
-                //                 }}
-                //             >
-                //                 Reset
-                //             </Button>
-                //         ]
-                //     }
-                // }}
+                    // submitter={{
+                    //     render: ({ form, onSubmit }) => {
+                    //         return [
+                    //             <Button
+                    //                 key="next"
+                    //                 loading={loading}
+                    //                 type="primary"
+                    //                 onClick={() => {
+                    //                     onSubmit?.(form.getFieldsValue())
+                    //                 }}
+                    //             >
+                    //                 Update
+                    //             </Button>,
+                    //             <Button
+                    //                 key="reset"
+                    //                 onClick={() => {
+                    //                     form?.resetFields()
+                    //                 }}
+                    //             >
+                    //                 Reset
+                    //             </Button>
+                    //         ]
+                    //     }
+                    // }}
                 >
                     {/*<ProForm.Group>*/}
                     {/*    <ProFormSelect*/}
@@ -245,7 +245,7 @@ function UpdateMember() {
                         placeholder="May 23, 1990"
                         width={'sm'}
                         fieldProps={{
-                            format: 'MMMM DD, YYYY'
+                            format: 'MMMM DD, YYYY',
                         }}
                     />
 

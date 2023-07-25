@@ -1,9 +1,5 @@
 const EndTrip = () => {
-    return ( 
-        <div>
-            
-        </div>
-     );
+    return <div></div>
 }
- 
-export default EndTrip;
+
+export default EndTrip

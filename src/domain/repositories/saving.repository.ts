@@ -11,9 +11,11 @@ export interface SavingRepository {
 
 export interface SavingFirebaseRepository {
     AddSaving(payload: Omit<Saving, 'id'>): Promise<Saving | false>
-    UpdateSaving(payload: Saving & {
-        id: string
-    }): Promise<Saving | undefined>
+    UpdateSaving(
+        payload: Saving & {
+            id: string
+        }
+    ): Promise<Saving | undefined>
     GetAllMemberSaving(payload: {
         memberId: string
         partnerCode: string

@@ -29,7 +29,7 @@ export const teamRoleOptions = [
 export const getRoleValue = (role: string) => {
     let value = role
 
-    const found = teamRoleOptions.find(opt => opt.value === role)
+    const found = teamRoleOptions.find((opt) => opt.value === role)
     if (found) {
         value = found.label
     }

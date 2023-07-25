@@ -1,15 +1,21 @@
-import { ArrowLeftOutlined } from "@ant-design/icons";
-import { ProForm, ProFormDatePicker, ProFormSelect, ProFormText } from "@ant-design/pro-components";
-import { Button, Card, Col, message, Row } from "antd";
-import { addDoc, collection } from "firebase/firestore";
-import moment from "moment";
-import { useState } from "react";
-import { shallowEqual } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { DRIVERS_REPOSITORY } from "../../../data/repositories/constants";
-import { Driver } from "../../../domain/entities/Transport";
-import { db } from "../../boot";
-import { useAppSelector } from "../../store";
+import { ArrowLeftOutlined } from '@ant-design/icons'
+import {
+    ProForm,
+    ProFormCheckbox,
+    ProFormDatePicker,
+    ProFormSelect,
+    ProFormText,
+} from '@ant-design/pro-components'
+import { Button, Card, Col, message, Row } from 'antd'
+import { addDoc, collection } from 'firebase/firestore'
+import moment from 'moment'
+import { useState } from 'react'
+import { shallowEqual } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { DRIVERS_REPOSITORY } from '../../../data/repositories/constants'
+import { Driver } from '../../../domain/entities/Transport'
+import { db } from '../../boot'
+import { useAppSelector } from '../../store'
 
 const DriverContainer = () => {
     const [form] = ProForm.useForm()
@@ -24,26 +30,23 @@ const DriverContainer = () => {
     )
     const navigate = useNavigate()
 
-
     const handleFinish = async (data: Driver) => {
         setLoading(true)
         const payload = {
             ...data,
+            isPWD: data.isPWD || false,
+            isSeniorCitizen: data.isSeniorCitizen || false,
             startDate: moment(data.startDate).unix(),
             partnerCode: activeTeam,
             creation: moment().unix(),
             modified: moment().unix(),
             modifiedBy: email,
             isRemoved: false,
-            displayName: data.firstName + " " + data.lastName
-
+            displayName: data.firstName + ' ' + data.lastName,
         }
         // eslint-disable-next-line no-console
-        console.log(payload);
-        await addDoc(
-            collection(db, DRIVERS_REPOSITORY),
-            payload
-        )
+        console.log(payload)
+        await addDoc(collection(db, DRIVERS_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
         form.resetFields()
         message.success('Expense successfully added')
@@ -53,19 +56,15 @@ const DriverContainer = () => {
     return (
         <div style={{ paddingTop: 24 }}>
             <Card
-                bodyStyle={{
-                }}
+                bodyStyle={{}}
                 title={
                     <Row>
                         <Col span={8}>
-                            <Button
-                                type="text"
-                                onClick={() => navigate(-1)}
-                            >
+                            <Button type="text" onClick={() => navigate(-1)}>
                                 <ArrowLeftOutlined style={{ fontSize: 18 }} />
                             </Button>
                         </Col>
-                        <Col span={8}>New Driver</Col>
+                        <Col span={8}>New Personnel</Col>
                         <Col span={8}></Col>
                     </Row>
                 }
@@ -117,7 +116,23 @@ const DriverContainer = () => {
                             },
                             {
                                 label: 'Assistant',
-                                value: 'Assistant',
+                                value: 'assistant',
+                            },
+                            {
+                                label: 'Helper',
+                                value: 'helper',
+                            },
+                            {
+                                label: 'Dispatcher',
+                                value: 'dispatcher',
+                            },
+                            {
+                                label: 'Mechanic',
+                                value: 'mechanic',
+                            },
+                            {
+                                label: 'Management Staff',
+                                value: 'management-staff',
                             },
                         ]}
                         name="role"
@@ -128,24 +143,50 @@ const DriverContainer = () => {
                         rules={[
                             {
                                 required: true,
-                                message: 'Phone is required for text notifications',
+                                message:
+                                    'Phone is required for text notifications',
                             },
                         ]}
                         label={'Phone Number'}
                         name="phone"
                         width={'md'}
                     />
-
-                    <ProFormDatePicker
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        name={'startDate'}
-                        label="Start Date"
-                    />
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormSelect
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'Missing gender',
+                                    },
+                                ]}
+                                options={[
+                                    {
+                                        label: 'Male',
+                                        value: 'male',
+                                    },
+                                    {
+                                        label: 'Female',
+                                        value: 'female',
+                                    },
+                                ]}
+                                name="gender"
+                                label={'Gender'}
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDatePicker
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required.',
+                                    },
+                                ]}
+                                name={'startDate'}
+                                label="Start Date"
+                            />
+                        </Col>
+                    </Row>
                     {/* <ProFormDatePicker
                         rules={[
                             {
@@ -157,11 +198,14 @@ const DriverContainer = () => {
                         label="Start Date"
                         width={'sm'}
                     /> */}
-                    {/* <ProFormCheckbox.Group
-                        name="sendEmail"
-                        layout="horizontal"
-                        options={['Send email invitation']}
-                    /> */}
+                    <ProFormCheckbox
+                        name="isPWD"
+                        
+                    >Person With Disablity (PWD)</ProFormCheckbox>
+                    <ProFormCheckbox
+                        name="isSeniorCitizen"
+                        
+                    >Senior Citizen</ProFormCheckbox>
 
                     <Row gutter={[24, 24]}>
                         <Col span={12}>
@@ -198,7 +242,7 @@ const DriverContainer = () => {
                 </ProForm>
             </Card>
         </div>
-    );
+    )
 }
 
-export default DriverContainer;
+export default DriverContainer

@@ -83,7 +83,7 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
             return setCanEdit(false)
         setCanEdit(
             currentTeamPermission.role !== 'viewer' &&
-            currentTeamPermission.status === 'accepted'
+                currentTeamPermission.status === 'accepted'
         )
     }, [
         currentTeamPermission.role,
@@ -115,15 +115,17 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                 row.status === 'pending'
                                     ? 'warning'
                                     : row.status === 'accepted'
-                                        ? undefined
-                                        : 'danger'
+                                    ? undefined
+                                    : 'danger'
                             }
                             className="primary-text"
                             style={{
                                 textTransform: 'capitalize',
                             }}
                         >
-                            {row.status === 'accepted' ? getRoleValue(row.role) : row.status}
+                            {row.status === 'accepted'
+                                ? getRoleValue(row.role)
+                                : row.status}
                         </Typography.Text>
                     </Col>
                     {row.email !== selectedTeamData.owner && (
@@ -159,11 +161,11 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                         }}
                                                     >
                                                         {row.status ===
-                                                            'pending'
+                                                        'pending'
                                                             ? 'Accept as'
                                                             : !canEdit
-                                                                ? 'Roles'
-                                                                : 'Update role'}
+                                                            ? 'Roles'
+                                                            : 'Update role'}
                                                     </Typography.Paragraph>
                                                     <Select
                                                         onSelect={

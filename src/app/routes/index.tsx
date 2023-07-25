@@ -11,14 +11,15 @@ import {
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaCreativeCommonsShare, FaHandHoldingUsd } from 'react-icons/fa'
-import { MdCardMembership, MdOutlineSavings } from 'react-icons/md'
-import { GrUserManager } from 'react-icons/gr'
+import {
+    MdCardMembership,
+    MdOutlineSavings,
+    MdOutlineVerifiedUser,
+} from 'react-icons/md'
 const iconStyle = {
     fontSize: 16,
 }
 export const protectedRoutes: Array<MenuDataItem> = [
-
-
     // {
     //     name: 'Dashboard',
     //     key: 'my-dashboard',
@@ -32,13 +33,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/',
     },
     {
-        name: 'Employee',
-        icon: <GrUserManager style={iconStyle} />,
-        key: 'employee',
-        path: '/employee',
+        name: 'Human Resource',
+        icon: <MdOutlineVerifiedUser style={iconStyle} />,
+        key: 'personnel',
+        path: '/personnel',
     },
     {
-        name: 'Vehicles & Drivers',
+        name: 'Vehicles',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',

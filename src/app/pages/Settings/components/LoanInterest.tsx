@@ -47,7 +47,7 @@ function LoanInterest() {
                 notice: {
                     type: 'info',
                     description:
-                        "This will affect to all incoming loan application, it will NOT affect PREVIOUS loans.",
+                        'This will affect to all incoming loan application, it will NOT affect PREVIOUS loans.',
                     message: 'Loan interest was changed.',
                     show: true,
                 },
@@ -147,7 +147,7 @@ function LoanInterest() {
                     </Col>
                     <Col>
                         {currentTeamPermission.role === 'viewer' ||
-                            currentTeamPermission.status !== 'accepted' ? (
+                        currentTeamPermission.status !== 'accepted' ? (
                             <Button disabled>Save</Button>
                         ) : (
                             <Button

@@ -8,7 +8,8 @@ import { Member } from '../../../domain/entities/Member'
 
 export class LoanLocalImplementation
     extends MemberLocalImplementation
-    implements LoanRepository {
+    implements LoanRepository
+{
     setStorage(key: string, data: any) {
         localStorage.setItem(key, JSON.stringify(data))
     }
@@ -385,7 +386,11 @@ export class LoanLocalImplementation
                     loans[loanIdx].payments = []
                     this.setStorage(loanKey, loans)
 
-                    this.addIncomeToMember(loans[loanIdx], {} as LoanPayment, true)
+                    this.addIncomeToMember(
+                        loans[loanIdx],
+                        {} as LoanPayment,
+                        true
+                    )
                     return loans[loanIdx]
                 } catch (err) {
                     // eslint-disable-next-line no-console

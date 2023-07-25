@@ -29,7 +29,14 @@ import UpdateExpense from './components/UpdateExpense'
 import Table from '../../components/Table'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
 import { updateExpenseState } from '../../redux/expense/expense.slice'
-import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore'
+import {
+    collection,
+    query,
+    where,
+    onSnapshot,
+    doc,
+    deleteDoc,
+} from 'firebase/firestore'
 import { db } from '../../boot'
 import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
@@ -38,9 +45,10 @@ function ExpensesContainer() {
     const { styles, expenses, totalExpenses, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            totalExpenses: state.team.selectedTeamData?.financialPerformance?.totalExpense,
+            totalExpenses:
+                state.team.selectedTeamData?.financialPerformance?.totalExpense,
             expenses: state.expense.expenses,
-            activeTeam: state.team.selectedTeamData.partnerCode
+            activeTeam: state.team.selectedTeamData.partnerCode,
         }),
         shallowEqual
     )
@@ -74,7 +82,6 @@ function ExpensesContainer() {
         })
     }
     const handleDeleteExpense = async (rowData: Expense) => {
-
         const ref = doc(db, EXPENSE_REPOSITORY, rowData.id as string)
         // await updateDoc(doc(db, SAVINGS_REPOSITORY, id), {
         //     isRemoved: true,
@@ -83,7 +90,7 @@ function ExpensesContainer() {
         // })
         // await this.calculateMemberSaving(payload, true)
         await deleteDoc(ref)
-        message.success("Successfully deleted")
+        message.success('Successfully deleted')
         handleCancelUpdateExpense()
     }
 
@@ -109,9 +116,6 @@ function ExpensesContainer() {
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [activeTeam])
 
-
-
-
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
@@ -124,14 +128,16 @@ function ExpensesContainer() {
         const unsub = onSnapshot(q, (doc) => {
             const data = doc.docs.map((docSnap) => ({
                 ...docSnap.data(),
-                id: docSnap.id
+                id: docSnap.id,
             }))
 
-            dispatch(updateExpenseState({
-                name: 'expenses',
-                value: data
-            }))
-        });
+            dispatch(
+                updateExpenseState({
+                    name: 'expenses',
+                    value: data,
+                })
+            )
+        })
 
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps

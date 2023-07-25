@@ -18,21 +18,22 @@ import {
 } from 'antd'
 import moment, { isMoment } from 'moment'
 import { shallowEqual } from 'react-redux'
-import { addDoc, collection, doc, updateDoc, } from 'firebase/firestore'
-import { TRIPS_REPOSITORY, VEHICLE_REPOSITORY } from '../../../../data/repositories/constants'
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
+import {
+    TRIPS_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
-import { useAppSelector, } from '../../../store'
+import { useAppSelector } from '../../../store'
 import { Trip, Vehicle } from '../../../../domain/entities/Transport'
 
-function TripContainer({ data }: {
-    data?: Vehicle
-}) {
+function TripContainer({ data }: { data?: Vehicle }) {
     const {
         // categories,
         email,
         styles,
         activeTeam,
-        drivers
+        drivers,
     } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
@@ -70,8 +71,7 @@ function TripContainer({ data }: {
 
     const handleSubmit = async (datum: Trip, status?: Trip['status']) => {
         setLoading(true)
-        const { driverId, assistantId, notes, date } =
-            datum
+        const { driverId, assistantId, notes, date } = datum
         const payload: Trip = {
             creation: moment().unix(),
             modified: moment().unix(),
@@ -85,8 +85,10 @@ function TripContainer({ data }: {
             isRemoved: false,
             modifiedBy: email,
             partnerCode: activeTeam,
-            timeIn: status === 'waiting' ? '' : moment(date).format("h:mm A"),
-            date: isMoment(date) ? date.format("ddd, MMMM DD, YYYY") : moment(date).format("ddd, MMMM DD, YYYY"),
+            timeIn: status === 'waiting' ? '' : moment(date).format('h:mm A'),
+            date: isMoment(date)
+                ? date.format('ddd, MMMM DD, YYYY')
+                : moment(date).format('ddd, MMMM DD, YYYY'),
             driverId,
             assistantId,
             vehicleId: data?.id as string,
@@ -95,17 +97,14 @@ function TripContainer({ data }: {
             assistantPayoutStatus: 'pending',
         }
         // eslint-disable-next-line no-console
-        console.log(payload);
-        const resp = await addDoc(
-            collection(db, TRIPS_REPOSITORY),
-            payload
-        )
+        console.log(payload)
+        const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId) {
             await updateDoc(doc(db, VEHICLE_REPOSITORY, payload.vehicleId), {
                 activeTripId: resp.id,
                 status: 'occupied',
                 modified: moment().unix(),
-                modifiedBy: email
+                modifiedBy: email,
             })
         }
         // await dispatch(addExpense(payload))
@@ -123,45 +122,51 @@ function TripContainer({ data }: {
             ...values,
         }
         // eslint-disable-next-line no-console
-        console.log(payload);
-        handleSubmit(payload, "waiting")
+        console.log(payload)
+        handleSubmit(payload, 'waiting')
     }
     return (
         <div>
-            <Card actions={[
-                <Skeleton.Button shape='round' size='large' key='start' style={{ color: '#52c41a', borderColor: '#52c41a' }} />,
-                <Skeleton.Button shape='round' size='large' key='start' />,
-                <Skeleton.Button shape='round' size='large' key='start' />,
-
-            ]}>
+            <Card
+                actions={[
+                    <Skeleton.Button
+                        shape="round"
+                        size="large"
+                        key="start"
+                        style={{ color: '#52c41a', borderColor: '#52c41a' }}
+                    />,
+                    <Skeleton.Button shape="round" size="large" key="start" />,
+                    <Skeleton.Button shape="round" size="large" key="start" />,
+                ]}
+            >
                 <Row>
                     <Col span={12}>
-                        <List.Item >
+                        <List.Item>
                             <List.Item.Meta
-                                avatar={<Skeleton.Avatar size='large' />}
+                                avatar={<Skeleton.Avatar size="large" />}
                                 title={<Skeleton.Input />}
-                                description={(
+                                description={
                                     <div>
                                         <Row>
-                                            <Skeleton.Input size='small' />
+                                            <Skeleton.Input size="small" />
                                         </Row>
                                     </div>
-                                )}
+                                }
                             />
                         </List.Item>
                     </Col>
                     <Col span={12}>
-                        <List.Item >
+                        <List.Item>
                             <List.Item.Meta
-                                avatar={<Skeleton.Avatar size='large' />}
+                                avatar={<Skeleton.Avatar size="large" />}
                                 title={<Skeleton.Input />}
-                                description={(
+                                description={
                                     <div>
                                         <Row>
-                                            <Skeleton.Input size='small' />
+                                            <Skeleton.Input size="small" />
                                         </Row>
                                     </div>
-                                )}
+                                }
                             />
                         </List.Item>
                     </Col>
@@ -169,16 +174,25 @@ function TripContainer({ data }: {
             </Card>
             <br />
             <Typography.Title style={{ textAlign: 'center', marginBottom: 5 }}>
-                Assign a driver to this vehicle!
+                Assign a personnel to this vehicle!
             </Typography.Title>
             <Typography.Paragraph style={{ textAlign: 'center' }}>
-                Assigning a driver is essential for maintaining efficient transportation services.
+                Assigning a personnel is essential for maintaining efficient
+                transportation services.
             </Typography.Paragraph>
             <br />
             <Row justify={'center'}>
                 <Col>
-                    <Button size='large' onClick={() => setOpen(true)} shape='round' style={{ backgroundColor: styles.primary, color: 'white' }}>
-                        Assign driver
+                    <Button
+                        size="large"
+                        onClick={() => setOpen(true)}
+                        shape="round"
+                        style={{
+                            backgroundColor: styles.primary,
+                            color: 'white',
+                        }}
+                    >
+                        Assign personnel
                     </Button>
                 </Col>
             </Row>
@@ -187,7 +201,9 @@ function TripContainer({ data }: {
                 form={form}
                 title={
                     <div>
-                        <Typography.Title level={3}>{data?.title} | {data?.plate} </Typography.Title>
+                        <Typography.Title level={3}>
+                            {data?.title} | {data?.plate}{' '}
+                        </Typography.Title>
                     </div>
                 }
                 open={open}
@@ -198,7 +214,7 @@ function TripContainer({ data }: {
                     centered: true,
                     onOk: () => {
                         form.submit()
-                    }
+                    },
                 }}
                 onFinish={handleSubmit}
                 initialValues={{
@@ -214,11 +230,11 @@ function TripContainer({ data }: {
                         loading: loading,
                         onClick: () => {
                             form.submit()
-                        }
+                        },
                     },
                     resetButtonProps: {
                         type: 'text',
-                        danger: true
+                        danger: true,
                     },
                     render(props, dom) {
                         const cancel = dom[0]
@@ -228,12 +244,12 @@ function TripContainer({ data }: {
                             <Button loading={loading} onClick={handleReserve}>
                                 Save as Reservation
                             </Button>,
-                            submit
+                            submit,
                         ]
-                    }
+                    },
                 }}
 
-            // onValuesChange={handleFieldChange}
+                // onValuesChange={handleFieldChange}
             >
                 {/* <ProFormText
                     rules={[
@@ -251,7 +267,7 @@ function TripContainer({ data }: {
                     <Col span={12}>
                         <ProFormSelect
                             style={{
-                                width: "100%",
+                                width: '100%',
                             }}
                             placeholder={'Select driver'}
                             label={'Driver'}
@@ -264,25 +280,26 @@ function TripContainer({ data }: {
                             name={'driverId'}
                             options={drivers.map((driver) => ({
                                 value: driver.id,
-                                label: driver.displayName || driver.firstName + " " + driver.lastName
+                                label:
+                                    driver.displayName ||
+                                    driver.firstName + ' ' + driver.lastName,
                             }))}
-
                         />
                     </Col>
                     <Col span={12}>
                         <ProFormSelect
                             style={{
-                                width: "100%",
+                                width: '100%',
                             }}
-
                             placeholder={'Select Assistant'}
                             label={'Assistant'}
                             name={'assistantId'}
                             options={drivers.map((driver) => ({
                                 value: driver.id,
-                                label: driver.displayName || driver.firstName + " " + driver.lastName
+                                label:
+                                    driver.displayName ||
+                                    driver.firstName + ' ' + driver.lastName,
                             }))}
-
                         />
                     </Col>
                 </Row>
@@ -298,10 +315,9 @@ function TripContainer({ data }: {
                     fieldProps={{
                         format: 'MMMM DD, YYYY h:mm A',
                         style: {
-                            width: "100%"
-                        }
+                            width: '100%',
+                        },
                     }}
-
                 />
                 <ProFormTextArea
                     name={'notes'}

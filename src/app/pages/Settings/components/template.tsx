@@ -1,7 +1,6 @@
 import React from 'react'
-import { Typography, } from 'antd'
+import { Typography } from 'antd'
 import { TitleProps } from 'antd/lib/typography/Title'
-
 
 interface TemplateProp {
     children: React.ReactNode

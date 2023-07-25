@@ -375,12 +375,7 @@ export const loanPayments: ProColumns<any>[] = [
             return (
                 <Statistic
                     value={text}
-                    prefix={
-                        <Typography.Text
-                        >
-                            ₱
-                        </Typography.Text>
-                    }
+                    prefix={<Typography.Text>₱</Typography.Text>}
                     prefixCls={'₱'}
                     precision={2}
                 />
@@ -462,10 +457,10 @@ export const calculateAmortization = (
     monthsToPay: number
 ):
     | {
-        monthlyPayment: number
-        totalPayment: number
-        totalInterest: number
-    }
+          monthlyPayment: number
+          totalPayment: number
+          totalInterest: number
+      }
     | undefined => {
     if (!(monthsToPay && amount && interest)) return
     let loanAmount = amount

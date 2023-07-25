@@ -27,28 +27,32 @@ import {
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expense } from '../../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
-import { addDoc, arrayUnion, collection, doc, updateDoc } from 'firebase/firestore'
-import { EXPENSE_REPOSITORY, TEAM_REPOSITORY } from '../../../../data/repositories/constants'
+import {
+    addDoc,
+    arrayUnion,
+    collection,
+    doc,
+    updateDoc,
+} from 'firebase/firestore'
+import {
+    EXPENSE_REPOSITORY,
+    TEAM_REPOSITORY,
+} from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
 
 function NewExpense() {
-    const {
-        showNewExpense,
-        categories,
-        email,
-        styles,
-        activeTeam,
-    } = useAppSelector(
-        (state) => ({
-            showNewExpense: state.systemConfig.showNewExpense,
-            // categories: state.systemConfig.expenseCategories,
-            email: state.auth.user.email,
-            styles: state.styles,
-            activeTeam: state.team.selectedTeamData.partnerCode,
-            categories: state.team.selectedTeamData.expenseCategories,
-        }),
-        shallowEqual
-    )
+    const { showNewExpense, categories, email, styles, activeTeam } =
+        useAppSelector(
+            (state) => ({
+                showNewExpense: state.systemConfig.showNewExpense,
+                // categories: state.systemConfig.expenseCategories,
+                email: state.auth.user.email,
+                styles: state.styles,
+                activeTeam: state.team.selectedTeamData.partnerCode,
+                categories: state.team.selectedTeamData.expenseCategories,
+            }),
+            shallowEqual
+        )
     const [expenseCategories, setExpenseCategories] = useState(categories)
 
     const [expensesLabelKey, setExpensesLabelKey] = useState<any>([])
@@ -87,12 +91,9 @@ function NewExpense() {
             modified: moment().unix(),
             modifiedBy: email,
             isRemoved: false,
-            partnerCode: activeTeam
+            partnerCode: activeTeam,
         }
-        await addDoc(
-            collection(db, EXPENSE_REPOSITORY),
-            payload
-        )
+        await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
         setLoading(false)
         form.resetFields()
@@ -117,7 +118,7 @@ function NewExpense() {
         }
 
         await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-            expenseCategories: arrayUnion(name.toLowerCase())
+            expenseCategories: arrayUnion(name.toLowerCase()),
         })
         const expenseCategoriesCopy = [...expenseCategories, name.toLowerCase()]
         dispatch(
@@ -175,7 +176,7 @@ function NewExpense() {
                     centered: true,
                     onOk: () => {
                         form.submit()
-                    }
+                    },
                 }}
                 onFinish={handleSubmit}
                 initialValues={{
@@ -192,10 +193,10 @@ function NewExpense() {
                         loading: loading,
                         onClick: () => {
                             form.submit()
-                        }
+                        },
                     },
                 }}
-            // onValuesChange={handleFieldChange}
+                // onValuesChange={handleFieldChange}
             >
                 <ProFormText
                     rules={[
@@ -239,11 +240,11 @@ function NewExpense() {
                                 ]}
                                 name={'category'}
                                 options={expensesLabelKey}
-
                                 fieldProps={{
                                     value: selectedCategory,
                                     open: categoryOpen,
-                                    onDropdownVisibleChange: (val) => setCategoryOpen(val),
+                                    onDropdownVisibleChange: (val) =>
+                                        setCategoryOpen(val),
                                     dropdownRender: (menu: any) => (
                                         <div style={{ width: 200 }}>
                                             {menu}
@@ -329,12 +330,12 @@ function NewExpense() {
                         label={'Request Date'}
                         initialValue={moment()}
                         fieldProps={{
-                            format: 'MMMM DD, YYYY'
+                            format: 'MMMM DD, YYYY',
                         }}
                     />
                     <ProFormDatePicker
                         fieldProps={{
-                            format: 'MMMM DD, YYYY'
+                            format: 'MMMM DD, YYYY',
                         }}
                         name={'releaseDate'}
                         label={'Release Date'}

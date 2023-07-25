@@ -1,13 +1,13 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { ExpenseFirebaseImplementation } from "../../../data/repositories/expense/expense.firebase"
-import { Expense } from "../../../domain/entities/SystemSettings"
-import { ExpenseService } from "../../../domain/usecases/expense.usecase"
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { ExpenseFirebaseImplementation } from '../../../data/repositories/expense/expense.firebase'
+import { Expense } from '../../../domain/entities/SystemSettings'
+import { ExpenseService } from '../../../domain/usecases/expense.usecase'
 
 interface InitState {
     expenses: Expense[]
 }
 const initialState: InitState = {
-    expenses: []
+    expenses: [],
 }
 
 const localImpl = new ExpenseFirebaseImplementation()
@@ -28,8 +28,6 @@ export const createCategory = createAsyncThunk(
     }
 )
 
-
-
 export const getTeamExpenses = createAsyncThunk(
     'expense/getTeamExpenses',
     async (payload: string) => {
@@ -38,12 +36,10 @@ export const getTeamExpenses = createAsyncThunk(
     }
 )
 
-
 export const expenseSlice = createSlice({
     name: 'style',
     initialState,
     reducers: {
-
         updateExpenseState: (
             state: { [key: string]: any },
             action: PayloadAction<{
@@ -63,7 +59,7 @@ export const expenseSlice = createSlice({
             if (!action.payload) return
             state.expenses = action.payload
         })
-    }
+    },
 })
 
 export const { updateExpenseState } = expenseSlice.actions

@@ -1,24 +1,29 @@
-import { Row, Col, Input, Button, Divider, Switch, message, Select } from "antd";
-import { SettingsTitle, SettingsDescription, FooterDescription, SettingsFooterDescription } from "./template";
-import { useAppDispatch, useAppSelector } from "../../../store";
-import { useEffect, useState } from "react";
-import { shallowEqual } from "react-redux";
-import { updateSystemConfig } from "../../../redux/system.slice";
-import { updateTeam } from "../../../redux/team/team.action";
-import { interestCalculations, Team } from "../../../../domain/entities/Team";
+import { Row, Col, Input, Button, Divider, Switch, message, Select } from 'antd'
+import {
+    SettingsTitle,
+    SettingsDescription,
+    FooterDescription,
+    SettingsFooterDescription,
+} from './template'
+import { useAppDispatch, useAppSelector } from '../../../store'
+import { useEffect, useState } from 'react'
+import { shallowEqual } from 'react-redux'
+import { updateSystemConfig } from '../../../redux/system.slice'
+import { updateTeam } from '../../../redux/team/team.action'
+import { interestCalculations, Team } from '../../../../domain/entities/Team'
 
 const Loan = () => {
     const [value, setValue] = useState(0)
     const [values, setValues] = useState<{
-        loanInterestRate: number;
-        minimumLoanAmount: number;
-        maximumLoanAmount: number;
+        loanInterestRate: number
+        minimumLoanAmount: number
+        maximumLoanAmount: number
         loanInterestType: Team['loanInterestType']
     }>({
         loanInterestRate: 0,
         minimumLoanAmount: 0,
         maximumLoanAmount: 0,
-        loanInterestType: 'straight-line'
+        loanInterestType: 'straight-line',
     })
     const [loading, setLoading] = useState(false)
     const dispatch = useAppDispatch()
@@ -31,7 +36,7 @@ const Loan = () => {
         styles,
         uniformLoanInterest,
         currentTeamPermission,
-        loanInterestType
+        loanInterestType,
     } = useAppSelector(
         (state) => ({
             loanInterestRate: state.team.selectedTeamData.loanInterestRate,
@@ -47,28 +52,24 @@ const Loan = () => {
         shallowEqual
     )
 
-
     const handleChange = (val: string) => {
         setValue(parseFloat(val))
     }
 
-
     const handleValuesChange = (name: string, val: any) => {
         setValues({
             ...values,
-            [name]: val
+            [name]: val,
         })
     }
 
     const handleSave = async () => {
         setLoading(true)
         await dispatch(
-            updateTeam(
-                {
-                    ...values,
-                    id: activeTeam
-                }
-            )
+            updateTeam({
+                ...values,
+                id: activeTeam,
+            })
         )
         message.success('Successfully updated loan settings.')
         setLoading(false)
@@ -121,15 +122,19 @@ const Loan = () => {
         setLoading(false)
     }
 
-
     useEffect(() => {
         setValues({
             minimumLoanAmount,
             maximumLoanAmount,
             loanInterestRate,
-            loanInterestType
+            loanInterestType,
         })
-    }, [minimumLoanAmount, maximumLoanAmount, loanInterestRate, loanInterestType])
+    }, [
+        minimumLoanAmount,
+        maximumLoanAmount,
+        loanInterestRate,
+        loanInterestType,
+    ])
 
     return (
         <>
@@ -139,7 +144,8 @@ const Loan = () => {
                         <Col span={24}>
                             <SettingsTitle>Loan Interest Rate</SettingsTitle>
                             <SettingsDescription>
-                                Default interest to be used for loan applications
+                                Default interest to be used for loan
+                                applications
                             </SettingsDescription>
                             <Input
                                 disabled={
@@ -167,8 +173,10 @@ const Loan = () => {
                                     onChange={handleToggleUniformLoanInterest}
                                     loading={loading}
                                     disabled={
-                                        currentTeamPermission.role === 'viewer' ||
-                                        currentTeamPermission.status !== 'accepted'
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
                                     }
                                 />
                             </SettingsFooterDescription>
@@ -180,15 +188,16 @@ const Loan = () => {
                             <Row>
                                 <Col span={24}>
                                     <FooterDescription>
-                                        Please use whole numbers only. The system
-                                        will automatically calculate it for you.
+                                        Please use whole numbers only. The
+                                        system will automatically calculate it
+                                        for you.
                                     </FooterDescription>
                                 </Col>
                             </Row>
                         </Col>
                         <Col>
                             {currentTeamPermission.role === 'viewer' ||
-                                currentTeamPermission.status !== 'accepted' ? (
+                            currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
                             ) : (
                                 <Button
@@ -214,28 +223,28 @@ const Loan = () => {
                         <Col span={24}>
                             <SettingsTitle>Loan Interest Formula</SettingsTitle>
                             <SettingsDescription>
-                                Formula to be used when generating the amortization schedule of a loan.
+                                Formula to be used when generating the
+                                amortization schedule of a loan.
                             </SettingsDescription>
 
                             <Select
                                 options={interestCalculations}
-                                size='large'
-                                style={{ width: "50%" }}
+                                size="large"
+                                style={{ width: '50%' }}
                                 value={values.loanInterestType}
-                                onSelect={(val: any) => handleValuesChange('loanInterestType', val)}
+                                onSelect={(val: any) =>
+                                    handleValuesChange('loanInterestType', val)
+                                }
                             />
                         </Col>
                     </Row>
                 </div>
                 <div className={'settings-card-footer'}>
-
                     <Row justify={'space-between'} wrap={false}>
-                        <Col>
-
-                        </Col>
+                        <Col></Col>
                         <Col>
                             {currentTeamPermission.role === 'viewer' ||
-                                currentTeamPermission.status !== 'accepted' ? (
+                            currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
                             ) : (
                                 <Button
@@ -355,7 +364,7 @@ const Loan = () => {
                 </div>
             </div> */}
         </>
-    );
+    )
 }
 
-export default Loan;
+export default Loan

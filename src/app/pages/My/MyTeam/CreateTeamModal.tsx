@@ -79,7 +79,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             registrationNumber: '',
             registrationDate: 0,
             dividendPayoutDate: 0,
-            loanInterestType: "straight-line",
+            loanInterestType: 'straight-line',
             ...teamInitialState,
         }
         const resp = await createTeam(teamPayload)
@@ -96,7 +96,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
                 status: 'accepted',
                 role: 'owner',
                 dateAccepted: moment().unix(),
-                memberId: params?.userId || user.id as string,
+                memberId: params?.userId || (user.id as string),
                 isRemoved: false,
                 creation: moment().unix(),
                 modified: moment().unix(),
@@ -111,7 +111,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         await dispatch(
             updateUser({
                 myTeams: [...myTeams, teamPayload.partnerCode],
-                id: params?.userId || user.id as string,
+                id: params?.userId || (user.id as string),
                 activeTeam: teamPayload.partnerCode,
             })
         )
@@ -129,7 +129,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             updateTeamState({
                 showCreateModal: false,
                 selectedTeamId: teamPayload.partnerCode,
-                selectedTeamData: teamPayload
+                selectedTeamData: teamPayload,
             })
         )
         setName('')

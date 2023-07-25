@@ -52,14 +52,14 @@ function AddShare() {
         const payload: Omit<Share, 'id'> = {
             memberId: data.memberId,
             amount: data.amount,
-            creation: moment(data.creation, "MMMM DD, YYYY").unix(),
+            creation: moment(data.creation, 'MMMM DD, YYYY').unix(),
             modified: moment().unix(),
             modifiedBy: user.email,
             partnerCode: activeTeam,
             isRemoved: false,
             memberUid: member?.memberId as string,
             displayName: member?.displayName,
-            type: data.type
+            type: data.type,
         }
         const paymentRef = collection(db, 'shares')
         const resp = await addDoc(paymentRef, payload)
@@ -166,7 +166,7 @@ function AddShare() {
                     loading,
                 },
             }}
-        // @ts-ignore
+            // @ts-ignore
         >
             <ProFormSelect
                 name={'memberId'}
@@ -224,7 +224,7 @@ function AddShare() {
                     label={'Date added'}
                     width={'sm'}
                     fieldProps={{
-                        format: "MMMM DD, YYYY"
+                        format: 'MMMM DD, YYYY',
                     }}
                     rules={[
                         {
@@ -243,16 +243,16 @@ function AddShare() {
                 ]}
                 options={[
                     {
-                        value: "common",
-                        label: "Common Share"
+                        value: 'common',
+                        label: 'Common Share',
                     },
                     {
-                        value: "preferred",
-                        label: "Preferred Share"
+                        value: 'preferred',
+                        label: 'Preferred Share',
                     },
                 ]}
                 name="type"
-                label={"Type"}
+                label={'Type'}
             />
         </ModalForm>
     )

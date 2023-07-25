@@ -1,26 +1,36 @@
-import { Row, Col, Button, InputNumber, Select, message, DatePicker } from "antd";
-import moment from "moment";
-import { useEffect, useState } from "react";
-import { shallowEqual } from "react-redux";
-import { DividendPayoutFrequency, dividendPayoutFrequencyTypes } from "../../../../domain/entities/Team";
-import { updateTeam } from "../../../redux/team/team.action";
-import { useAppDispatch, useAppSelector } from "../../../store";
-import { SettingsTitle, SettingsDescription, } from "./template";
+import {
+    Row,
+    Col,
+    Button,
+    InputNumber,
+    Select,
+    message,
+    DatePicker,
+} from 'antd'
+import moment from 'moment'
+import { useEffect, useState } from 'react'
+import { shallowEqual } from 'react-redux'
+import {
+    DividendPayoutFrequency,
+    dividendPayoutFrequencyTypes,
+} from '../../../../domain/entities/Team'
+import { updateTeam } from '../../../redux/team/team.action'
+import { useAppDispatch, useAppSelector } from '../../../store'
+import { SettingsTitle, SettingsDescription } from './template'
 const DistributionPolicy = () => {
-
     const dispatch = useAppDispatch()
 
     const [loading, setLoading] = useState(false)
     const [values, setValues] = useState<{
-        dividendPayoutRatio: number;
-        retainedEarnings: number;
-        dividendFrequency: DividendPayoutFrequency;
+        dividendPayoutRatio: number
+        retainedEarnings: number
+        dividendFrequency: DividendPayoutFrequency
         dividendPayoutDate: number
     }>({
         dividendPayoutRatio: 0,
         retainedEarnings: 0,
         dividendFrequency: 'annual',
-        dividendPayoutDate: 0
+        dividendPayoutDate: 0,
     })
     const {
         activeTeam,
@@ -29,21 +39,24 @@ const DistributionPolicy = () => {
         dividendPayoutRatio,
         retainedEarnings,
         dividendFrequency,
-        dividendPayoutDate
+        dividendPayoutDate,
     } = useAppSelector(
         (state) => ({
             styles: state.styles,
             currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
-            dividendPayoutRatio: state.team.selectedTeamData?.dividendPayoutRatio || 0,
-            dividendPayoutDate: state.team.selectedTeamData?.dividendPayoutDate || moment().unix(),
-            retainedEarnings: state.team.selectedTeamData?.retainedEarnings || 0,
-            dividendFrequency: state.team.selectedTeamData?.dividendFrequency || 'annual',
+            dividendPayoutRatio:
+                state.team.selectedTeamData?.dividendPayoutRatio || 0,
+            dividendPayoutDate:
+                state.team.selectedTeamData?.dividendPayoutDate ||
+                moment().unix(),
+            retainedEarnings:
+                state.team.selectedTeamData?.retainedEarnings || 0,
+            dividendFrequency:
+                state.team.selectedTeamData?.dividendFrequency || 'annual',
         }),
         shallowEqual
     )
-
-
 
     useEffect(() => {
         setValues({
@@ -52,34 +65,34 @@ const DistributionPolicy = () => {
             dividendFrequency,
             dividendPayoutDate,
         })
-    }, [dividendPayoutRatio,
+    }, [
+        dividendPayoutRatio,
         retainedEarnings,
         dividendFrequency,
-        dividendPayoutDate])
+        dividendPayoutDate,
+    ])
 
     const handleValuesChange = (name: string, val: any) => {
         setValues({
             ...values,
-            [name]: val
+            [name]: val,
         })
     }
 
     const handleSave = async () => {
         setLoading(true)
         await dispatch(
-            updateTeam(
-                {
-                    ...values,
-                    id: activeTeam
-                }
-            )
+            updateTeam({
+                ...values,
+                id: activeTeam,
+            })
         )
         message.success('Successfully updated Dividend Policy settings.')
         setLoading(false)
     }
 
     // eslint-disable-next-line no-console
-    console.log(values);
+    console.log(values)
 
     return (
         <>
@@ -87,9 +100,13 @@ const DistributionPolicy = () => {
                 <div className={'settings-card-content'}>
                     <Row>
                         <Col span={24}>
-                            <SettingsTitle>Retained Earnings Ratio</SettingsTitle>
+                            <SettingsTitle>
+                                Retained Earnings Ratio
+                            </SettingsTitle>
                             <SettingsDescription>
-                                Portion of earnings or profits to be allocated for retained earnings before distributions can be made
+                                Portion of earnings or profits to be allocated
+                                for retained earnings before distributions can
+                                be made
                             </SettingsDescription>
                             <InputNumber
                                 disabled={
@@ -97,12 +114,14 @@ const DistributionPolicy = () => {
                                     currentTeamPermission.status !== 'accepted'
                                 }
                                 size={'large'}
-                                addonAfter={"%"}
+                                addonAfter={'%'}
                                 style={{
                                     width: 100,
                                 }}
                                 value={values.retainedEarnings}
-                                onChange={(e) => handleValuesChange("retainedEarnings", e)}
+                                onChange={(e) =>
+                                    handleValuesChange('retainedEarnings', e)
+                                }
                             />
                         </Col>
                     </Row>
@@ -111,7 +130,8 @@ const DistributionPolicy = () => {
                         <Col span={24}>
                             <SettingsTitle>Dividend Payout Ratio</SettingsTitle>
                             <SettingsDescription>
-                                Portion of earnings or profits to be distributed as dividends
+                                Portion of earnings or profits to be distributed
+                                as dividends
                             </SettingsDescription>
                             <InputNumber
                                 disabled={
@@ -119,19 +139,23 @@ const DistributionPolicy = () => {
                                     currentTeamPermission.status !== 'accepted'
                                 }
                                 size={'large'}
-                                addonAfter={"%"}
+                                addonAfter={'%'}
                                 style={{
                                     width: 100,
                                 }}
                                 value={values.dividendPayoutRatio}
-                                onChange={(e) => handleValuesChange("dividendPayoutRatio", e)}
+                                onChange={(e) =>
+                                    handleValuesChange('dividendPayoutRatio', e)
+                                }
                             />
                         </Col>
                     </Row>
                     <br />
                     <Row>
                         <Col span={24}>
-                            <SettingsTitle>Dividend Payout Frequency</SettingsTitle>
+                            <SettingsTitle>
+                                Dividend Payout Frequency
+                            </SettingsTitle>
                             <SettingsDescription>
                                 Number of payouts to be made
                             </SettingsDescription>
@@ -139,8 +163,10 @@ const DistributionPolicy = () => {
                                 <Select
                                     options={dividendPayoutFrequencyTypes}
                                     disabled={
-                                        currentTeamPermission.role === 'viewer' ||
-                                        currentTeamPermission.status !== 'accepted'
+                                        currentTeamPermission.role ===
+                                            'viewer' ||
+                                        currentTeamPermission.status !==
+                                            'accepted'
                                     }
                                     size={'large'}
                                     style={{
@@ -148,8 +174,12 @@ const DistributionPolicy = () => {
                                     }}
                                     value={values.dividendFrequency}
                                     dropdownRender={(prop) => prop}
-                                    onChange={(e) => handleValuesChange("dividendFrequency", e)}
-
+                                    onChange={(e) =>
+                                        handleValuesChange(
+                                            'dividendFrequency',
+                                            e
+                                        )
+                                    }
                                 />
                             </Row>
                             <br />
@@ -161,23 +191,28 @@ const DistributionPolicy = () => {
                                     currentTeamPermission.role === 'viewer' ||
                                     currentTeamPermission.status !== 'accepted'
                                 }
-                                onChange={(e) => handleValuesChange('dividendPayoutDate', moment.isMoment(e) ? e.unix() : moment(e).unix())}
+                                onChange={(e) =>
+                                    handleValuesChange(
+                                        'dividendPayoutDate',
+                                        moment.isMoment(e)
+                                            ? e.unix()
+                                            : moment(e).unix()
+                                    )
+                                }
                                 value={moment.unix(values.dividendPayoutDate)}
                                 format="MMMM DD, YYYY"
                                 size="large"
-                            // onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
+                                // onChange={(e) => handleValuesChange('registrationDate', e.target.value)}
                             />
                         </Col>
                     </Row>
-
                 </div>
                 <div className={'settings-card-footer'}>
                     <Row justify={'space-between'} wrap={false}>
-                        <Col>
-                        </Col>
+                        <Col></Col>
                         <Col>
                             {currentTeamPermission.role === 'viewer' ||
-                                currentTeamPermission.status !== 'accepted' ? (
+                            currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
                             ) : (
                                 <Button
@@ -196,7 +231,7 @@ const DistributionPolicy = () => {
                 </div>
             </div>
         </>
-    );
+    )
 }
 
-export default DistributionPolicy;
+export default DistributionPolicy

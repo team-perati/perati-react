@@ -70,7 +70,7 @@ function UserRegister() {
             lastName: data.displayName.lastName || '',
             myTeams,
             activeTeam: team,
-            dontShowWelcomeMessage: false
+            dontShowWelcomeMessage: false,
         }
         const resp = await register(userData)
 
@@ -109,13 +109,15 @@ function UserRegister() {
             return
         }
         if (resp.user) {
-            localStorage.setItem("uid", resp.user.id as string)
-            dispatch(setAuthState({
-                user: {
-                    ...userData,
-                    id: resp.user.id,
-                }
-            }))
+            localStorage.setItem('uid', resp.user.id as string)
+            dispatch(
+                setAuthState({
+                    user: {
+                        ...userData,
+                        id: resp.user.id,
+                    },
+                })
+            )
             navigate(`/team/${resp.user.id}/onboard`)
             dispatch(
                 updateTeamState({
@@ -152,9 +154,9 @@ function UserRegister() {
                 searchParams = new URLSearchParams(queryParamsString)
             let partnerCode = searchParams.get('partnerCode')
             // invitedBy = searchParams.get('invitedBy')
-            const split = window.location.hostname.split(".")
+            const split = window.location.hostname.split('.')
             const host = split[0]
-            if (!partnerCode && host !== "perati") partnerCode = host
+            if (!partnerCode && host !== 'perati') partnerCode = host
             if (!partnerCode) return
             setInviterLoading(true)
             const teamData = await getTeam(partnerCode)
@@ -306,8 +308,8 @@ function UserRegister() {
                                 type: 'email',
                             },
                         ]}
-                    // validateStatus={values.email}
-                    // help={values.email ? 'email already exists' : ''}
+                        // validateStatus={values.email}
+                        // help={values.email ? 'email already exists' : ''}
                     >
                         <Input
                             size="large"
@@ -317,11 +319,11 @@ function UserRegister() {
                             autoCapitalize="off"
                             spellCheck={false}
                             onInput={(e: any) =>
-                            (e.target.value = e.target.value
-                                .toLowerCase()
-                                .trim())
+                                (e.target.value = e.target.value
+                                    .toLowerCase()
+                                    .trim())
                             }
-                        // onChange={(event) => setEmail(event.currentTarget.value)}
+                            // onChange={(event) => setEmail(event.currentTarget.value)}
                         />
                     </Form.Item>
                     <Form.Item
@@ -333,13 +335,13 @@ function UserRegister() {
                                 message: `Password can't be blank`,
                             },
                         ]}
-                    // validateStatus={
-                    //     values.verifyPassword || values.password
-                    // }
-                    // hasFeedback
-                    // help={
-                    //     values.verifyPassword ? 'Password do not match' : ''
-                    // }
+                        // validateStatus={
+                        //     values.verifyPassword || values.password
+                        // }
+                        // hasFeedback
+                        // help={
+                        //     values.verifyPassword ? 'Password do not match' : ''
+                        // }
                     >
                         <Input.Password
                             className="changeB"
@@ -349,8 +351,8 @@ function UserRegister() {
                             autoCorrect="off"
                             autoCapitalize="off"
                             spellCheck={false}
-                        // onChange={(event) => setPassword(event.currentTarget.value)}
-                        // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                            // onChange={(event) => setPassword(event.currentTarget.value)}
+                            // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
                     </Form.Item>
                     <Form.Item
@@ -362,12 +364,12 @@ function UserRegister() {
                                 message: 'Password do not match',
                             },
                         ]}
-                    // validateStatus={values.verifyPassword}
-                    // validateStatus={values.verifyPassword}
-                    // hasFeedback
-                    // help={
-                    //     values.verifyPassword ? 'Password not matched' : ''
-                    // }
+                        // validateStatus={values.verifyPassword}
+                        // validateStatus={values.verifyPassword}
+                        // hasFeedback
+                        // help={
+                        //     values.verifyPassword ? 'Password not matched' : ''
+                        // }
                     >
                         <Input.Password
                             className="changeBa"
@@ -377,8 +379,8 @@ function UserRegister() {
                             autoCorrect="off"
                             autoCapitalize="off"
                             spellCheck={false}
-                        // onChange={(event) => setPassword(event.currentTarget.value)}
-                        // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                            // onChange={(event) => setPassword(event.currentTarget.value)}
+                            // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
                     </Form.Item>
                     <Form.Item>

@@ -1,10 +1,5 @@
 const WebsiteSetup = () => {
-    return (
-        <div>
-
-
-        </div>
-    );
+    return <div></div>
 }
 
-export default WebsiteSetup;
+export default WebsiteSetup

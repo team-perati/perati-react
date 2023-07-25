@@ -22,7 +22,8 @@ import { TeamFirebaseImplementation } from '../team/team.firebase'
 
 export class ShareFirebaseImplementation
     extends TeamFirebaseImplementation
-    implements ShareFirebaseRepository {
+    implements ShareFirebaseRepository
+{
     async AddShare(payload: Share) {
         // try {
         //     // const res = this.addShareToMember(payload.memberId, payload.amount)
@@ -76,7 +77,7 @@ export class ShareFirebaseImplementation
         const data = snap.docs.map((docSnap) => {
             return {
                 ...docSnap.data(),
-                id: docSnap.id
+                id: docSnap.id,
             } as Share
             // let shareData = docSnap.data()
             // let user = {}

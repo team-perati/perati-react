@@ -14,13 +14,13 @@ import moment from 'moment'
 import { auth, db } from '../../../app/boot'
 import { Expense } from '../../../domain/entities/SystemSettings'
 import { ExpenseFirebaseRepository } from '../../../domain/repositories/expense.repository'
-import { EXPENSE_REPOSITORY, } from '../constants'
+import { EXPENSE_REPOSITORY } from '../constants'
 import { getErrorMessage } from '../default'
 
 export class ExpenseFirebaseImplementation
-    implements ExpenseFirebaseRepository {
+    implements ExpenseFirebaseRepository
+{
     async AddExpense(payload: Expense) {
-
         try {
             const resp = await addDoc(
                 collection(db, EXPENSE_REPOSITORY),
@@ -47,21 +47,20 @@ export class ExpenseFirebaseImplementation
             let expenseData = docSnap.data()
             return {
                 ...expenseData,
-                id: docSnap.id
+                id: docSnap.id,
             }
         })
-
     }
-    async DeleteExpense(
-        id: string
-    ) {
+    async DeleteExpense(id: string) {
         const ref = doc(db, EXPENSE_REPOSITORY, id)
         await deleteDoc(ref)
         return id
     }
-    async UpdateExpense(payload: Expense & {
-        id: string
-    }) {
+    async UpdateExpense(
+        payload: Expense & {
+            id: string
+        }
+    ) {
         const { id, ...rest } = payload
         await updateDoc(doc(db, EXPENSE_REPOSITORY, id), {
             ...rest,
@@ -81,14 +80,8 @@ export class ExpenseFirebaseImplementation
     }
 
     async createCategory(payload: any) {
-        const resp = await addDoc(
-            collection(db, EXPENSE_REPOSITORY),
-            payload
-        )
+        const resp = await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
 
         return resp.id
-
     }
-
-
 }

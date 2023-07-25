@@ -1,8 +1,8 @@
-import moment from "moment";
-import { Loan } from "../../../../domain/entities/Loan";
-import { Frequency } from "../../../../domain/entities/SystemSettings";
-import { randomId } from "../../utils";
-import { AmortizationSchedule, PaymentSchedule } from "./ApplyLoan";
+import moment from 'moment'
+import { Loan } from '../../../../domain/entities/Loan'
+import { Frequency } from '../../../../domain/entities/SystemSettings'
+import { randomId } from '../../utils'
+import { AmortizationSchedule, PaymentSchedule } from './ApplyLoan'
 // import { calculateMonthlyPayment } from "./loanHelper";
 // interface AmortizationMock {
 //     schedules: PaymentSchedule[]
@@ -10,31 +10,33 @@ import { AmortizationSchedule, PaymentSchedule } from "./ApplyLoan";
 //     monthlyPayment: number
 //     totalPayment: number
 // }
-export function calculateAmortizationScheduleV2(loanData: Loan): AmortizationSchedule {
+export function calculateAmortizationScheduleV2(
+    loanData: Loan
+): AmortizationSchedule {
     // Extract loan data
-    const loanAmount = loanData.amount;
-    let interestRate = loanData.interest / 100;
-    const interestCalculationType = loanData?.loanInterestType || 'reducing-balance'
+    const loanAmount = loanData.amount
+    let interestRate = loanData.interest / 100
+    const interestCalculationType =
+        loanData?.loanInterestType || 'reducing-balance'
     if (interestCalculationType === 'reducing-balance') {
-        interestRate = loanData.interest / 1000;
+        interestRate = loanData.interest / 1000
     }
     // const loanTerm = loanData.termMonths;
-    const numberOfPayments = loanData.termMonths;
+    const numberOfPayments = loanData.termMonths
 
+    let amortizationSchedule: PaymentSchedule[] = []
 
-    let amortizationSchedule: PaymentSchedule[] = [];
-
-    let due: number = loanData.due || moment.unix(loanData.creation).add(1, "month").unix()
+    let due: number =
+        loanData.due || moment.unix(loanData.creation).add(1, 'month').unix()
     // numberOfPayments = loanData.termMonths
     let annualInterest = loanAmount * interestRate
     // let yearNumber = 1
     let currentMonth = 1
-    let monthlyPayment = 0;
-
+    let monthlyPayment = 0
 
     let interestPayment = 0
     let totalInterest = 0
-    let totalPayment = 0;
+    let totalPayment = 0
     let principalPayment = loanAmount / numberOfPayments
     let remainingBalance = loanAmount
     let beginningBalance = loanAmount
@@ -67,18 +69,18 @@ export function calculateAmortizationScheduleV2(loanData: Loan): AmortizationSch
 
         if (interestCalculationType === 'reducing-balance') {
             // const monthlyInterest = interestRate / 12
-            interestPayment = remainingBalance * interestRate;
+            interestPayment = remainingBalance * interestRate
             principalPayment = monthlyPayment - interestPayment
         }
 
         if (interestCalculationType === 'flat') {
             // const years = numberOfPayments / 12
-            interestPayment = (loanAmount * interestRate / 12)
-            monthlyPayment = (loanAmount + (loanAmount * interestRate)) / numberOfPayments;
-            principalPayment = (loanAmount) / numberOfPayments
+            interestPayment = (loanAmount * interestRate) / 12
+            monthlyPayment =
+                (loanAmount + loanAmount * interestRate) / numberOfPayments
+            principalPayment = loanAmount / numberOfPayments
             loanDue = monthlyPayment + interestPayment
         }
-
 
         remainingBalance -= principalPayment
         totalInterest += interestPayment
@@ -91,11 +93,10 @@ export function calculateAmortizationScheduleV2(loanData: Loan): AmortizationSch
             beginningBalance,
             loanDue: loanDue,
             due,
-            id: randomId(5)
-        });
+            id: randomId(5),
+        })
         beginningBalance = remainingBalance
-        due = moment.unix(due).add(1, "month").unix()
-
+        due = moment.unix(due).add(1, 'month').unix()
     }
 
     if (interestCalculationType === 'straight-line') {
@@ -110,19 +111,33 @@ export function calculateAmortizationScheduleV2(loanData: Loan): AmortizationSch
         payback: loanData.payback,
         totalMonthlyPayment: monthlyPayment,
         creation: moment().unix(),
-    };
+    }
 }
 
 export function calculateAmortizationSchedule(loan: Loan) {
-    const { amount: loanAmount, interest, creation, termMonths, payback: paymentFrequency } = loan;
-    const schedule = [];
+    const {
+        amount: loanAmount,
+        interest,
+        creation,
+        termMonths,
+        payback: paymentFrequency,
+    } = loan
+    const schedule = []
     const interestRate = interest / 100
-    const numberOfPayments = calculateTotalPayments(termMonths, paymentFrequency)
-    const paymentAmount = calculatePaymentAmount(loanAmount, interestRate, termMonths, paymentFrequency);
+    const numberOfPayments = calculateTotalPayments(
+        termMonths,
+        paymentFrequency
+    )
+    const paymentAmount = calculatePaymentAmount(
+        loanAmount,
+        interestRate,
+        termMonths,
+        paymentFrequency
+    )
     // const payments: any = []
-    let remainingBalance = loanAmount;
-    let dueDate = moment.unix(creation).add(1, "M").unix()
-    const interestRatePerPeriod = interestRate / numberOfPayments;
+    let remainingBalance = loanAmount
+    let dueDate = moment.unix(creation).add(1, 'M').unix()
+    const interestRatePerPeriod = interestRate / numberOfPayments
     let paymentDate = dueDate
     for (let i = 1; i <= numberOfPayments || remainingBalance <= 0; i++) {
         // const dueDate = paymentDate
@@ -133,32 +148,32 @@ export function calculateAmortizationSchedule(loan: Loan) {
         //     paymentDate = payments[i - 1].date;
         // }
 
-        const currentInterest = remainingBalance * interestRatePerPeriod;
-        const principal = paymentAmount - currentInterest;
-        remainingBalance -= principal;
+        const currentInterest = remainingBalance * interestRatePerPeriod
+        const principal = paymentAmount - currentInterest
+        remainingBalance -= principal
         schedule.push({
             paymentNumber: i,
-            dueDate: moment.unix(dueDate).format("MMMM DD, YYYY"),
-            paymentDate: moment.unix(paymentDate).format("MMMM DD, YYYY"),
+            dueDate: moment.unix(dueDate).format('MMMM DD, YYYY'),
+            paymentDate: moment.unix(paymentDate).format('MMMM DD, YYYY'),
             paymentAmount,
             principal,
             interest: currentInterest,
-            remainingBalance
-        });
+            remainingBalance,
+        })
 
-        dueDate = moment.unix(paymentDate).add(1, "M").unix()
+        dueDate = moment.unix(paymentDate).add(1, 'M').unix()
         paymentDate = dueDate
     }
 
-    return schedule;
+    return schedule
 }
 
 const calculateTotalPayments = (termMonths: number, payback: Frequency) => {
     let numberOfRepayments = 0
     switch (payback) {
         case 'monthly':
-            numberOfRepayments = termMonths;
-            break;
+            numberOfRepayments = termMonths
+            break
         // case 'quarterly':
         //     numberOfRepayments = Math.ceil(termMonths / 3);
         //     break;
@@ -166,12 +181,12 @@ const calculateTotalPayments = (termMonths: number, payback: Frequency) => {
         //     numberOfRepayments = Math.ceil(termMonths / 6);
         //     break;
         case 'yearly':
-            numberOfRepayments = Math.ceil(termMonths / 12);
-            break;
+            numberOfRepayments = Math.ceil(termMonths / 12)
+            break
         default:
             // Handle unsupported payment frequency
             // eslint-disable-next-line no-console
-            console.error('Unsupported payment frequency:', payback);
+            console.error('Unsupported payment frequency:', payback)
     }
 
     return numberOfRepayments
@@ -257,11 +272,11 @@ function getNumberOfMonths(paymentFrequency: Frequency) {
         yearly: 12,
         semiannually: 6,
         quarterly: 3,
-        monthly: 1
+        monthly: 1,
         // Add more mappings if needed for other payment frequencies
-    };
+    }
 
-    return paymentFrequencyMapping[paymentFrequency];
+    return paymentFrequencyMapping[paymentFrequency]
 }
 // function calculateDueDate(paymentNumber: number, loanTerm: number, paymentFrequency: Frequency) {
 //     const paymentInterval = 12 / getNumberOfMonths(paymentFrequency); // Calculate the interval between payments (e.g., monthly, quarterly)
@@ -283,14 +298,20 @@ function getNumberOfMonths(paymentFrequency: Frequency) {
 //     return numerator / denominator;
 // }
 
-function calculatePaymentAmount(loanAmount: number, interestRate: number, loanTerm: number, paymentFrequency: Frequency): number {
-    const numberOfMonths = getNumberOfMonths(paymentFrequency);
-    const monthlyInterestRate = interestRate / 100 / 12;
-    const exponent = -numberOfMonths * loanTerm;
-    const discountFactor = (1 - Math.pow(1 + monthlyInterestRate, exponent)) / monthlyInterestRate;
+function calculatePaymentAmount(
+    loanAmount: number,
+    interestRate: number,
+    loanTerm: number,
+    paymentFrequency: Frequency
+): number {
+    const numberOfMonths = getNumberOfMonths(paymentFrequency)
+    const monthlyInterestRate = interestRate / 100 / 12
+    const exponent = -numberOfMonths * loanTerm
+    const discountFactor =
+        (1 - Math.pow(1 + monthlyInterestRate, exponent)) / monthlyInterestRate
 
-    const paymentAmount = loanAmount / discountFactor;
-    return parseInt(paymentAmount.toFixed(2));
+    const paymentAmount = loanAmount / discountFactor
+    return parseInt(paymentAmount.toFixed(2))
 }
 
 // function addPaymentInterval(date: number, paymentFrequency: Frequency) {

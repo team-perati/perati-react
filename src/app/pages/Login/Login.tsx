@@ -172,7 +172,7 @@ function Login() {
                             size="large"
                             name="username"
                             placeholder={'user@example.com'}
-                        // onChange={(event) => setEmail(event.currentTarget.value)}
+                            // onChange={(event) => setEmail(event.currentTarget.value)}
                         />
                     </Form.Item>
                     <Form.Item
@@ -189,8 +189,8 @@ function Login() {
                         <Input.Password
                             className="changeB"
                             size="large"
-                        // onChange={(event) => setPassword(event.currentTarget.value)}
-                        // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+                            // onChange={(event) => setPassword(event.currentTarget.value)}
+                            // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
                     </Form.Item>
                     <Form.Item>

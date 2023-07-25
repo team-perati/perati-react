@@ -1,20 +1,47 @@
-import { DeleteOutlined, FilterFilled, HistoryOutlined, IssuesCloseOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { ProCard, ProColumns } from "@ant-design/pro-components";
-import { Row, Col, Button, Input, Dropdown, Menu, Modal, Statistic, Typography, Grid, } from "antd";
-import moment from "moment";
-import { useEffect, useState } from "react";
-import { shallowEqual } from "react-redux";
-import { Saving, savingsAccountStatuses } from "../../../domain/entities/Saving";
-import { deleteSaving, updateSavingsState } from "../../redux/savings/savings.slice";
-import { useAppDispatch, useAppSelector } from "../../store";
+import {
+    DeleteOutlined,
+    FilterFilled,
+    HistoryOutlined,
+    IssuesCloseOutlined,
+    PlusOutlined,
+    SearchOutlined,
+} from '@ant-design/icons'
+import { ProCard, ProColumns } from '@ant-design/pro-components'
+import {
+    Row,
+    Col,
+    Button,
+    Input,
+    Dropdown,
+    Menu,
+    Modal,
+    Statistic,
+    Typography,
+    Grid,
+} from 'antd'
+import moment from 'moment'
+import { useEffect, useState } from 'react'
+import { shallowEqual } from 'react-redux'
+import { Saving, savingsAccountStatuses } from '../../../domain/entities/Saving'
+import {
+    deleteSaving,
+    updateSavingsState,
+} from '../../redux/savings/savings.slice'
+import { useAppDispatch, useAppSelector } from '../../store'
 import Table from '../../components/Table'
-import CreateSavings from "./CreateSavings";
-import CreateDeposit from "./CreateDeposit";
-import SavingsDeposits from "./SavingsDeposits";
-import { updateDoc, doc, onSnapshot, query, where, collection } from "firebase/firestore";
-import { SAVINGS_REPOSITORY } from "../../../data/repositories/constants";
-import { db } from "../../boot";
-
+import CreateSavings from './CreateSavings'
+import CreateDeposit from './CreateDeposit'
+import SavingsDeposits from './SavingsDeposits'
+import {
+    updateDoc,
+    doc,
+    onSnapshot,
+    query,
+    where,
+    collection,
+} from 'firebase/firestore'
+import { SAVINGS_REPOSITORY } from '../../../data/repositories/constants'
+import { db } from '../../boot'
 
 const savingColumns: ProColumns<Saving>[] = [
     {
@@ -60,7 +87,6 @@ const savingColumns: ProColumns<Saving>[] = [
     },
 ]
 const SavingsContainer = () => {
-
     const [toSearch, setToSearch] = useState('')
     const [loading, setLoading] = useState(false)
     const [status, setStatus] = useState('active')
@@ -69,7 +95,7 @@ const SavingsContainer = () => {
         styles,
         currentTeamPermission,
         activeTeam,
-        systemData
+        systemData,
         // members
     } = useAppSelector(
         (state) => ({
@@ -80,7 +106,6 @@ const SavingsContainer = () => {
             currentTeamPermission: state.team.currentTeamPermission,
             currentYear: state.systemConfig.currentYear,
             systemData: state.team.selectedTeamData,
-
         }),
         shallowEqual
     )
@@ -94,7 +119,7 @@ const SavingsContainer = () => {
         data: Saving | undefined
     }>({
         show: false,
-        data: undefined
+        data: undefined,
     })
 
     const [showDepositList, setDepositList] = useState<{
@@ -102,7 +127,7 @@ const SavingsContainer = () => {
         data: Saving | undefined
     }>({
         show: false,
-        data: undefined
+        data: undefined,
     })
 
     const dispatch = useAppDispatch()
@@ -146,10 +171,9 @@ const SavingsContainer = () => {
     // }
 
     const handleCloseAccount = async (row: Saving) => {
-
         const paymentRef = doc(db, SAVINGS_REPOSITORY, row.id as string)
         await updateDoc(paymentRef, {
-            status: "closed"
+            status: 'closed',
         })
     }
     const handleDeleteSaving = async (row: Saving) => {
@@ -161,36 +185,35 @@ const SavingsContainer = () => {
     const handleDeposits = (data: any) => {
         setShowAddDeposit({
             show: true,
-            data
+            data,
         })
     }
 
     const handleCancelAddDeposits = () => {
         setShowAddDeposit({
             show: false,
-            data: undefined
+            data: undefined,
         })
     }
 
     const handleShowDeposits = (data: any) => {
         setDepositList({
             show: true,
-            data
+            data,
         })
     }
-
 
     const handleCancelDeposits = () => {
         setDepositList({
             show: false,
-            data: undefined
+            data: undefined,
         })
     }
 
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
-        const ref = collection(db, "savings")
+        const ref = collection(db, 'savings')
         const q = query(
             ref,
             where('status', '==', status),
@@ -200,14 +223,16 @@ const SavingsContainer = () => {
         const unsub = onSnapshot(q, (doc) => {
             const data = doc.docs.map((docSnap) => ({
                 ...docSnap.data(),
-                id: docSnap.id
+                id: docSnap.id,
             }))
 
-            dispatch(updateSavingsState({
-                name: 'savings',
-                value: data
-            }))
-        });
+            dispatch(
+                updateSavingsState({
+                    name: 'savings',
+                    value: data,
+                })
+            )
+        })
 
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -242,10 +267,16 @@ const SavingsContainer = () => {
         <div className="page-layout">
             <CreateSavings />
             {showAddDeposit.show && (
-                <CreateDeposit row={showAddDeposit.data as Saving} handleCancel={handleCancelAddDeposits} />
+                <CreateDeposit
+                    row={showAddDeposit.data as Saving}
+                    handleCancel={handleCancelAddDeposits}
+                />
             )}
             {showDepositList.show && (
-                <SavingsDeposits savingsData={showDepositList.data as Saving} handleCancel={handleCancelDeposits} />
+                <SavingsDeposits
+                    savingsData={showDepositList.data as Saving}
+                    handleCancel={handleCancelDeposits}
+                />
             )}
             <div
                 style={{
@@ -254,7 +285,7 @@ const SavingsContainer = () => {
             >
                 <Row
                     className="divider-section"
-                // justify={xs ? 'start' : 'space-evenly'}
+                    // justify={xs ? 'start' : 'space-evenly'}
                 >
                     <Col xs={12} md={6}>
                         <ProCard
@@ -274,7 +305,12 @@ const SavingsContainer = () => {
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
                                 }}
-                                value={(systemData.bankingPerformance?.totalDeposits || 0) - (systemData.bankingPerformance?.totalWithdrawals || 0)}
+                                value={
+                                    (systemData.bankingPerformance
+                                        ?.totalDeposits || 0) -
+                                    (systemData.bankingPerformance
+                                        ?.totalWithdrawals || 0)
+                                }
                                 prefix="₱"
                                 precision={2}
                             />
@@ -298,7 +334,10 @@ const SavingsContainer = () => {
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
                                 }}
-                                value={(systemData.bankingPerformance?.totalDeposits || 0).toFixed(2)}
+                                value={(
+                                    systemData.bankingPerformance
+                                        ?.totalDeposits || 0
+                                ).toFixed(2)}
                                 prefix="₱"
                                 precision={2}
                             />
@@ -321,7 +360,10 @@ const SavingsContainer = () => {
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
                                 }}
-                                value={(systemData.bankingPerformance?.totalWithdrawals || 0).toFixed(2)}
+                                value={(
+                                    systemData.bankingPerformance
+                                        ?.totalWithdrawals || 0
+                                ).toFixed(2)}
                                 prefix="₱"
                                 precision={2}
                             />
@@ -343,9 +385,12 @@ const SavingsContainer = () => {
                                 title="Total opened accounts"
                                 valueStyle={{
                                     fontSize: xs ? 16 : undefined,
-                                    textAlign: 'center'
+                                    textAlign: 'center',
                                 }}
-                                value={(systemData.bankingPerformance?.totalAccounts || 0)}
+                                value={
+                                    systemData.bankingPerformance
+                                        ?.totalAccounts || 0
+                                }
                             />
                         </ProCard>
                     </Col>
@@ -387,30 +432,30 @@ const SavingsContainer = () => {
                             allowClear
                             placeholder={'Search by title'}
                             suffix={
-                                <Button
-                                    icon={<SearchOutlined />}
-                                    type="link"
-                                />
+                                <Button icon={<SearchOutlined />} type="link" />
                             }
                             // addonBefore={xs ? null : <>Search name</>}
                             size="large"
                         />
                     </Col>
                     <Col>
-                        <Dropdown menu={{
-                            items: savingsAccountStatuses.map((accountStat) => ({
-                                title: accountStat.label,
-                                label: accountStat.label,
-                                key: accountStat.value,
-                            })),
-                            onClick: (selected) => setStatus(selected.key),
-                            activeKey: status,
-
-                        }}
+                        <Dropdown
+                            menu={{
+                                items: savingsAccountStatuses.map(
+                                    (accountStat) => ({
+                                        title: accountStat.label,
+                                        label: accountStat.label,
+                                        key: accountStat.value,
+                                    })
+                                ),
+                                onClick: (selected) => setStatus(selected.key),
+                                activeKey: status,
+                            }}
                             trigger={['click']}
-
                         >
-                            <FilterFilled style={{ color: styles.primary, fontSize: 24 }} />
+                            <FilterFilled
+                                style={{ color: styles.primary, fontSize: 24 }}
+                            />
                         </Dropdown>
                     </Col>
                 </Row>
@@ -447,7 +492,7 @@ const SavingsContainer = () => {
                                             key={'close-saving-payment'}
                                             style={{
                                                 fontSize: 16,
-                                                color: "gold"
+                                                color: 'gold',
                                             }}
                                         />
                                     ),
@@ -455,33 +500,37 @@ const SavingsContainer = () => {
                                     key: 'close-saving',
                                     onClick: () => handleCloseAccount(row),
                                 },
-                                showDepositList.data && showDepositList.data.currentBalance <= 0 ? {
-                                    icon: (
-                                        <DeleteOutlined
-                                            key={'del-saving'}
-                                            style={{
-                                                color: 'red',
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    ),
-                                    title: 'Delete Saving',
-                                    key: 'delete-saving',
-                                    onClick: () => {
-                                        const title =
-                                            'Are you sure to delete this saving? This cannot be undone.'
+                                showDepositList.data &&
+                                showDepositList.data.currentBalance <= 0
+                                    ? {
+                                          icon: (
+                                              <DeleteOutlined
+                                                  key={'del-saving'}
+                                                  style={{
+                                                      color: 'red',
+                                                      fontSize: 16,
+                                                  }}
+                                              />
+                                          ),
+                                          title: 'Delete Saving',
+                                          key: 'delete-saving',
+                                          onClick: () => {
+                                              const title =
+                                                  'Are you sure to delete this saving? This cannot be undone.'
 
-                                        Modal.confirm({
-                                            centered: true,
-                                            title,
-                                            onOk: () => handleDeleteSaving(row),
-                                            autoFocusButton: 'cancel',
-                                            okButtonProps: {
-                                                loading,
-                                            },
-                                        })
-                                    },
-                                } : {},
+                                              Modal.confirm({
+                                                  centered: true,
+                                                  title,
+                                                  onOk: () =>
+                                                      handleDeleteSaving(row),
+                                                  autoFocusButton: 'cancel',
+                                                  okButtonProps: {
+                                                      loading,
+                                                  },
+                                              })
+                                          },
+                                      }
+                                    : {},
                             ]
 
                             return [
@@ -519,7 +568,7 @@ const SavingsContainer = () => {
                 toolBarRender={false}
             />
         </div>
-    );
+    )
 }
 
-export default SavingsContainer;
+export default SavingsContainer

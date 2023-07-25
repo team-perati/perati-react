@@ -115,7 +115,9 @@ const MembersReceivableTable = ({
             timeout = setTimeout(() => {
                 const copied = [...data]
                 const filtered = copied.filter((member: TeamMember) => {
-                    const splittedTitle = member.displayName as string || member.email as string
+                    const splittedTitle =
+                        (member.displayName as string) ||
+                        (member.email as string)
                     return (
                         splittedTitle
                             .toLowerCase()

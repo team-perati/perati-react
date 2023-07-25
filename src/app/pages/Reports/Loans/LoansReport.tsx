@@ -41,7 +41,7 @@ function LoansReport() {
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
             overallLoan: 0,
-            totalPaymentsReceived: 0
+            totalPaymentsReceived: 0,
         })
     const [filteredLoans, setFilteredLoans] = useState<Loan[]>([])
     const { xs } = Grid.useBreakpoint()
@@ -64,7 +64,7 @@ function LoansReport() {
             totalWeightedShares: 0,
             totalPrincipalPaid: 0,
             overallLoan: 0,
-            totalPaymentsReceived: 0
+            totalPaymentsReceived: 0,
         }
         if (
             sysData.memberShares[currentYear] &&
@@ -135,7 +135,7 @@ function LoansReport() {
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
-        const ref = collection(db, "loans")
+        const ref = collection(db, 'loans')
         const q = query(
             ref,
             where('partnerCode', '==', activeTeam),
@@ -144,16 +144,19 @@ function LoansReport() {
         const unsub = onSnapshot(q, (doc) => {
             const data = doc.docs.map((docSnap) => ({
                 ...docSnap.data(),
-                id: docSnap.id
+                id: docSnap.id,
             }))
             const uniqueObjects = data.filter(
-                (obj, index, self) => index === self.findIndex((o) => o.id === obj.id)
-            );
-            dispatch(updateLoanState({
-                name: 'loans',
-                value: uniqueObjects
-            }))
-        });
+                (obj, index, self) =>
+                    index === self.findIndex((o) => o.id === obj.id)
+            )
+            dispatch(
+                updateLoanState({
+                    name: 'loans',
+                    value: uniqueObjects,
+                })
+            )
+        })
 
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,17 +164,20 @@ function LoansReport() {
     useEffect(() => {
         if (!systemData.financialPerformance) return
 
-
         const annualData = {
             totalExpenses: systemData?.financialPerformance?.totalExpense || 0,
             totalShares: systemData?.financialPerformance?.memberShares || 0,
             totalIncome: systemData?.financialPerformance?.overallIncome || 0,
-            totalRemainingBalance: systemData?.financialPerformance?.remainingBalance || 0,
-            totalUnpaidInterest: systemData?.financialPerformance?.overallUnpaidInterest || 0,
+            totalRemainingBalance:
+                systemData?.financialPerformance?.remainingBalance || 0,
+            totalUnpaidInterest:
+                systemData?.financialPerformance?.overallUnpaidInterest || 0,
             totalWeightedShares: 0,
-            totalPrincipalPaid: systemData?.financialPerformance?.overallPrincipal || 0,
+            totalPrincipalPaid:
+                systemData?.financialPerformance?.overallPrincipal || 0,
             overallLoan: systemData?.financialPerformance?.overallLoan || 0,
-            totalPaymentsReceived: systemData?.financialPerformance?.totalPaymentsReceived || 0
+            totalPaymentsReceived:
+                systemData?.financialPerformance?.totalPaymentsReceived || 0,
         }
 
         setCurrentData(annualData)
@@ -185,9 +191,7 @@ function LoansReport() {
                 className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
-
                 <Col xs={12} md={6}>
-
                     <ProCard
                         hoverable
                         bordered
@@ -201,7 +205,11 @@ function LoansReport() {
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Total Revenue</Typography.Title>}
+                            title={
+                                <Typography.Title level={5}>
+                                    Total Revenue
+                                </Typography.Title>
+                            }
                             value={currentData.totalPaymentsReceived}
                             prefix="₱"
                             precision={2}
@@ -225,8 +233,15 @@ function LoansReport() {
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Net Income</Typography.Title>}
-                            value={currentData.totalIncome - currentData.totalExpenses}
+                            title={
+                                <Typography.Title level={5}>
+                                    Net Income
+                                </Typography.Title>
+                            }
+                            value={
+                                currentData.totalIncome -
+                                currentData.totalExpenses
+                            }
                             prefix="+₱"
                             precision={2}
                             valueStyle={{
@@ -250,7 +265,11 @@ function LoansReport() {
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Unpaid Interest</Typography.Title>}
+                            title={
+                                <Typography.Title level={5}>
+                                    Unpaid Interest
+                                </Typography.Title>
+                            }
                             value={currentData.totalUnpaidInterest}
                             prefix="₱"
                             precision={2}
@@ -274,7 +293,11 @@ function LoansReport() {
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Loans Disbursed</Typography.Title>}
+                            title={
+                                <Typography.Title level={5}>
+                                    Loans Disbursed
+                                </Typography.Title>
+                            }
                             value={currentData.overallLoan}
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
@@ -284,7 +307,6 @@ function LoansReport() {
                         />
                     </ProCard>
                 </Col>
-
             </Row>
 
             {/* </ProCard.Group> */}

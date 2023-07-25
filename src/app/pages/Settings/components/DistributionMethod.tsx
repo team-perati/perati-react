@@ -1,9 +1,5 @@
 const DistributionMethod = () => {
-    return (
-        <>
-            DistributionMethod
-        </>
-    );
+    return <>DistributionMethod</>
 }
 
-export default DistributionMethod;
+export default DistributionMethod

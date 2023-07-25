@@ -191,11 +191,11 @@ const ForgotPage = () => {
                                 style={
                                     status !== 'error'
                                         ? {
-                                            fontWeight: 'bold',
-                                            color: 'white',
-                                            backgroundColor: styles.primary,
-                                            borderRadius: 6,
-                                        }
+                                              fontWeight: 'bold',
+                                              color: 'white',
+                                              backgroundColor: styles.primary,
+                                              borderRadius: 6,
+                                          }
                                         : {}
                                 }
                                 disabled={status === 'error'}

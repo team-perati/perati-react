@@ -47,7 +47,7 @@ export interface Loan extends Actions {
     termMonths: number
     payback: Frequency
     monthlyPayment: number
-    compound: "fix" | "continuous"
+    compound: 'fix' | 'continuous'
     title: string
     name?: string
     totalInterestPaid: number
@@ -65,11 +65,17 @@ export interface Loan extends Actions {
             interestPaid?: number
         }
     }
-    approvalDate: number;
-    disbursementDate: number;
+    approvalDate: number
+    disbursementDate: number
     files?: any[]
     withInitialLoanPayment: boolean
-    type: "personal" | "business" | "agricultural" | "housing" | "emergency" | "microfinance"
+    type:
+        | 'personal'
+        | 'business'
+        | 'agricultural'
+        | 'housing'
+        | 'emergency'
+        | 'microfinance'
     loanInterestType?: Team['loanInterestType']
     lastPaymentDate: number
     unpaidInterest: number

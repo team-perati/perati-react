@@ -12,7 +12,8 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         title: 'Preferred S.',
         dataIndex: 'memberPreferredShares',
         hideInSearch: true,
-        sorter: (a: any, b: any) => a.memberPreferredShares - b.memberPreferredShares,
+        sorter: (a: any, b: any) =>
+            a.memberPreferredShares - b.memberPreferredShares,
         renderText: (
             text: any
             // record: MemberReceivable,
@@ -80,7 +81,8 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         dataIndex: 'totalRemainingBalance',
         order: 4,
         search: false,
-        sorter: (a: any, b: any) => a.totalRemainingBalance - b.totalRemainingBalance,
+        sorter: (a: any, b: any) =>
+            a.totalRemainingBalance - b.totalRemainingBalance,
         hideInSearch: true,
         renderText: (
             text: any
@@ -103,7 +105,8 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         dataIndex: 'currentSavingsBalance',
         order: 4,
         search: false,
-        sorter: (a: any, b: any) => a.currentSavingsBalance - b.currentSavingsBalance,
+        sorter: (a: any, b: any) =>
+            a.currentSavingsBalance - b.currentSavingsBalance,
         hideInSearch: true,
         renderText: (
             text: any
@@ -126,7 +129,8 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         dataIndex: 'totalIncomeContribution',
         order: 4,
         search: false,
-        sorter: (a: any, b: any) => a.totalIncomeContribution - b.totalIncomeContribution,
+        sorter: (a: any, b: any) =>
+            a.totalIncomeContribution - b.totalIncomeContribution,
         hideInSearch: true,
         renderText: (
             text: any

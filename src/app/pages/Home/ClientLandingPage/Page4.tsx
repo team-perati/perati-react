@@ -1,8 +1,8 @@
-import React from 'react';
-import { Row, Col, Typography, Timeline } from 'antd';
-import { ProCard } from '@ant-design/pro-components';
-import { shallowEqual } from 'react-redux';
-import { useAppSelector } from '../../../store';
+import React from 'react'
+import { Row, Col, Typography, Timeline } from 'antd'
+import { ProCard } from '@ant-design/pro-components'
+import { shallowEqual } from 'react-redux'
+import { useAppSelector } from '../../../store'
 // import ScrollOverPack from 'rc-scroll-anim/lib/ScrollOverPack';
 
 // import { FormattedMessage } from 'react-intl';
@@ -89,15 +89,10 @@ import { useAppSelector } from '../../../store';
 //     return React.cloneElement(item, { children: svgBgToParallax(props.children, i) });
 // });
 function Page4({ isMobile }: { isMobile: boolean }) {
-
-    const {
-        coreValues,
-        socialGoals
-    } = useAppSelector(
+    const { coreValues, socialGoals } = useAppSelector(
         (state) => ({
             coreValues: state.team.selectedTeamData.coreValues || [],
             socialGoals: state.team.selectedTeamData.socialGoals || [],
-
         }),
         shallowEqual
     )
@@ -132,31 +127,50 @@ function Page4({ isMobile }: { isMobile: boolean }) {
     //     );
     // });
     return (
-        <div style={{ padding: "64px 24px", height: "100%" }}>
+        <div style={{ padding: '64px 24px', height: '100%' }}>
             <div>
                 <Row justify={'center'}>
-                    <Col xs={24} md={10} >
+                    <Col xs={24} md={10}>
                         <ProCard
-                            style={{ height: "100%", }}
-                            title={<Typography.Title style={{ color: "white" }} >Core Values</Typography.Title>}
-                            className="page4-content">
-
+                            style={{ height: '100%' }}
+                            title={
+                                <Typography.Title style={{ color: 'white' }}>
+                                    Core Values
+                                </Typography.Title>
+                            }
+                            className="page4-content"
+                        >
                             <Timeline>
-                                {coreValues.map(goal => (
-                                    <Timeline.Item key={goal} style={{ color: "white", fontSize: 20, lineHeight: 1 }}>{goal}</Timeline.Item>
+                                {coreValues.map((goal) => (
+                                    <Timeline.Item
+                                        key={goal}
+                                        style={{
+                                            color: 'white',
+                                            fontSize: 20,
+                                            lineHeight: 1,
+                                        }}
+                                    >
+                                        {goal}
+                                    </Timeline.Item>
                                 ))}
                             </Timeline>
                         </ProCard>
                     </Col>
-                    <Col xs={24} md={10}
-                    >
-                        <ProCard bordered style={{ height: "100%", }}
-
-                            title={<Typography.Title style={{ color: "#000" }} >Social Goals</Typography.Title>}
+                    <Col xs={24} md={10}>
+                        <ProCard
+                            bordered
+                            style={{ height: '100%' }}
+                            title={
+                                <Typography.Title style={{ color: '#000' }}>
+                                    Social Goals
+                                </Typography.Title>
+                            }
                         >
                             <Timeline>
-                                {socialGoals.map(goal => (
-                                    <Timeline.Item key={goal}>{goal}</Timeline.Item>
+                                {socialGoals.map((goal) => (
+                                    <Timeline.Item key={goal}>
+                                        {goal}
+                                    </Timeline.Item>
                                 ))}
                             </Timeline>
                         </ProCard>
@@ -169,8 +183,8 @@ function Page4({ isMobile }: { isMobile: boolean }) {
             <div className="parallax-bg top" >
                 {svgBgChildArray[1]}
             </div> */}
-        </div >
-    );
+        </div>
+    )
 }
 
 export default Page4

@@ -24,9 +24,11 @@ export class SavingService {
         return await this.savingRepo.GetSaving(id)
     }
 
-    async UpdateSaving(payload: Saving & {
-        id: string
-    }) {
+    async UpdateSaving(
+        payload: Saving & {
+            id: string
+        }
+    ) {
         return await this.savingRepo.UpdateSaving(payload)
     }
     async GetAllMemberSaving(payload: {

@@ -10,7 +10,7 @@ const SelectList = ({
     name,
     onSelect,
     value,
-    children
+    children,
 }: {
     dataSource: {
         value: any
@@ -60,8 +60,9 @@ const SelectList = ({
                     {
                         required: true,
                         type: 'string',
-                        message: `${name ? name : 'Item'} not found. Select ${name || 'item'
-                            } in the list.`,
+                        message: `${name ? name : 'Item'} not found. Select ${
+                            name || 'item'
+                        } in the list.`,
                     },
                 ]}
                 fieldProps={{

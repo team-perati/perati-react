@@ -108,8 +108,7 @@ function MemberReceivableReport() {
     // const [totalPrincipal, setTotalPrincipal] = useState(0)
     // const [currentShares] = useState<Share[]>([])
     // const [currentLoans] = useState<Loan[]>([])
-    const [, setMembersReceivableBreakdown] =
-        useState<MemberReceivable[]>([])
+    const [, setMembersReceivableBreakdown] = useState<MemberReceivable[]>([])
 
     const dispatch = useAppDispatch()
     // const handleMonthChange = (payload: number) => {
@@ -223,7 +222,7 @@ function MemberReceivableReport() {
             const net = 0
             memberPayable.push({
                 id: member.id,
-                name: member?.displayName as string || '',
+                name: (member?.displayName as string) || '',
                 weightedContributions: member?.memberPreferredShares || 0,
                 contributions: member?.memberShares || 0,
                 percentage: 0,
@@ -254,7 +253,6 @@ function MemberReceivableReport() {
 
     // useEffect(() => {
     //     if (!systemData.financialPerformance) return
-
 
     //     // const annualData = {
     //     //     totalExpenses: systemData.financialPerformance.totalExpense || 0,

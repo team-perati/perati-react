@@ -64,8 +64,8 @@ export const initialLoansState: InitState = {
             totalInterest: 0,
             creation: 0,
             numberOfPayments: 0,
-            schedules: []
-        }
+            schedules: [],
+        },
     },
     memberLoans: [],
     ready: false,

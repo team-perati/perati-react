@@ -14,7 +14,10 @@ import { calculateInterest } from '../loanHelper'
 import { shallowEqual } from 'react-redux'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../../../../boot'
-import { LOANS_REPOSITORY, PAYMENTS_REPOSITORY } from '../../../../../data/repositories/constants'
+import {
+    LOANS_REPOSITORY,
+    PAYMENTS_REPOSITORY,
+} from '../../../../../data/repositories/constants'
 
 export interface MemberLoanData extends Loan {
     prevPayment: LoanPayment
@@ -184,7 +187,7 @@ function UpdateLoanPayment({
             partnerCode: previousPayment.partnerCode,
             loanId: memberLoanData.id as string,
             paymentDate: creationDate,
-            previousPaymentDate: previousPayment.previousPaymentDate
+            previousPaymentDate: previousPayment.previousPaymentDate,
         }
 
         const paymentRef = doc(
@@ -195,7 +198,7 @@ function UpdateLoanPayment({
             previousPayment.id as string
         )
         await updateDoc(paymentRef, {
-            ...payload
+            ...payload,
         })
         // await dispatch(
         //     updateLoanPayment({
@@ -324,23 +327,31 @@ function UpdateLoanPayment({
                                             .format('MMM DD, YYYY')}
                                     </td>
                                 </tr>
-                                {memberLoanData.approvalDate && <tr>
-                                    <td>Approval Date</td>
-                                    <td align={'right'}>
-                                        {moment
-                                            .unix(memberLoanData.approvalDate)
-                                            .format('MMM DD, YYYY')}
-                                    </td>
-                                </tr>}
+                                {memberLoanData.approvalDate && (
+                                    <tr>
+                                        <td>Approval Date</td>
+                                        <td align={'right'}>
+                                            {moment
+                                                .unix(
+                                                    memberLoanData.approvalDate
+                                                )
+                                                .format('MMM DD, YYYY')}
+                                        </td>
+                                    </tr>
+                                )}
 
-                                {memberLoanData.disbursementDate && <tr>
-                                    <td>Disbursement Date</td>
-                                    <td align={'right'}>
-                                        {moment
-                                            .unix(memberLoanData.disbursementDate)
-                                            .format('MMM DD, YYYY')}
-                                    </td>
-                                </tr>}
+                                {memberLoanData.disbursementDate && (
+                                    <tr>
+                                        <td>Disbursement Date</td>
+                                        <td align={'right'}>
+                                            {moment
+                                                .unix(
+                                                    memberLoanData.disbursementDate
+                                                )
+                                                .format('MMM DD, YYYY')}
+                                        </td>
+                                    </tr>
+                                )}
                                 <tr>
                                     <td>Percentage</td>
                                     <td align={'right'}>
@@ -389,7 +400,7 @@ function UpdateLoanPayment({
                                             valueStyle={{
                                                 color:
                                                     previousPayment.pendingInterest >
-                                                        0
+                                                    0
                                                         ? '#cf1322'
                                                         : 'unset',
                                             }}
@@ -548,10 +559,10 @@ function UpdateLoanPayment({
                                                 previousPayment.loanPenalty &&
                                                 date &&
                                                 date >
-                                                moment(
-                                                    customDate,
-                                                    'YYYY-MM-DD'
-                                                )
+                                                    moment(
+                                                        customDate,
+                                                        'YYYY-MM-DD'
+                                                    )
                                             )
                                         },
                                     }}
@@ -566,11 +577,11 @@ function UpdateLoanPayment({
                 <PreviewLoanAmortizationSchedule
                     handleClose={handleClosePreviewLoanPayment}
                     data={memberLoanData.amortization}
-                // monthlyPayment={monthlyPayment.toFixed(2)}
-                // numberOfPayments={numberOfPayments}
-                // totalPayment={totalPayment.toFixed(2)}
-                // totalInterest={totalInterest.toFixed(2)}
-                // tableData={tableData}
+                    // monthlyPayment={monthlyPayment.toFixed(2)}
+                    // numberOfPayments={numberOfPayments}
+                    // totalPayment={totalPayment.toFixed(2)}
+                    // totalInterest={totalInterest.toFixed(2)}
+                    // tableData={tableData}
                 />
             )}
         </>

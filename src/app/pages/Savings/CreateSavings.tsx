@@ -9,10 +9,19 @@ import {
 } from '@ant-design/pro-components'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import { collection, addDoc, updateDoc, doc, arrayUnion } from 'firebase/firestore'
+import {
+    collection,
+    addDoc,
+    updateDoc,
+    doc,
+    arrayUnion,
+} from 'firebase/firestore'
 import { Saving } from '../../../domain/entities/Saving'
 import { db } from '../../boot'
-import { updateSavingsState, initialSavingState } from '../../redux/savings/savings.slice'
+import {
+    updateSavingsState,
+    initialSavingState,
+} from '../../redux/savings/savings.slice'
 import { getTeamMembers } from '../../redux/team/team.action'
 import { useAppDispatch, useAppSelector } from '../../store'
 
@@ -37,7 +46,7 @@ function CreateSavings() {
                 user: state.auth.user,
                 styles: state.styles,
                 currentYear: state.systemConfig.currentYear,
-                teamData: state.team.selectedTeamData
+                teamData: state.team.selectedTeamData,
                 // dueDate: 'sat',
                 // frequency: 'weekly'
             }),
@@ -65,15 +74,14 @@ function CreateSavings() {
                 totalDeposits: 0,
                 totalWithdrawals: 0,
                 interestPostingFrequency: 'monthly',
-                status: 'active'
+                status: 'active',
             }
             const paymentRef = collection(db, 'savings')
             const resp = await addDoc(paymentRef, payload)
             if (resp) {
-
                 const teamRef = doc(db, 'team', activeTeam)
                 await updateDoc(teamRef, {
-                    savingsAccount: arrayUnion(member.id)
+                    savingsAccount: arrayUnion(member.id),
                 })
                 message.success(`Savings successfully opened.`)
             }
@@ -103,7 +111,11 @@ function CreateSavings() {
             value: string
         }[] = []
         members.forEach((member) => {
-            if (teamData.savingsAccount && teamData.savingsAccount.includes(member.id)) return
+            if (
+                teamData.savingsAccount &&
+                teamData.savingsAccount.includes(member.id)
+            )
+                return
             newMembers.push({
                 label: member.displayName as string,
                 value: member.id,
@@ -179,7 +191,7 @@ function CreateSavings() {
                     loading,
                 },
             }}
-        // @ts-ignore
+            // @ts-ignore
         >
             <ProFormSelect
                 name={'memberId'}
@@ -235,7 +247,7 @@ function CreateSavings() {
                     name={'openingDate'}
                     label={'Date opened'}
                     fieldProps={{
-                        format: "MMMM DD, YYYY"
+                        format: 'MMMM DD, YYYY',
                     }}
                     rules={[
                         {

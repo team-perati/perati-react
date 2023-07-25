@@ -12,7 +12,7 @@ interface InitState {
 const initialState: InitState = {
     tripSchedules: [],
     drivers: [],
-    vehicles: []
+    vehicles: [],
 }
 
 export const transportSlice = createSlice({

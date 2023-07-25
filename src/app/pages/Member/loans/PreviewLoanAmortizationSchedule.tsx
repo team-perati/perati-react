@@ -6,12 +6,11 @@ import React, { useState } from 'react'
 import { amortizationTableColumn, amortizationTableColumnYearly } from './utils'
 import { Col, Divider, Grid, Row, Statistic, Typography } from 'antd'
 // import { capitalize } from '../../utils'
-import {
-    // calculateLoanInterest,
-    // calculateMonthlyPayment,
-    // calculateTotalPayments,
-    // generatePaymentMockSchedule,
-} from './loanHelper'
+import // calculateLoanInterest,
+// calculateMonthlyPayment,
+// calculateTotalPayments,
+// generatePaymentMockSchedule,
+'./loanHelper'
 import { Loan } from '../../../../domain/entities/Loan'
 import Table from '../../../components/Table'
 import moment from 'moment'
@@ -26,7 +25,7 @@ import { shallowEqual } from 'react-redux'
 
 interface PreviewLoanAmortizationScheduleProps {
     handleClose: () => void
-    data: Loan['amortization'],
+    data: Loan['amortization']
     member?: TeamMember
     // monthlyPayment: number | string
     // numberOfPayments: number
@@ -38,13 +37,13 @@ interface PreviewLoanAmortizationScheduleProps {
 function PreviewLoanAmortizationSchedule({
     handleClose,
     data,
-    member
+    member,
 }: // monthlyPayment,
-    // numberOfPayments,
-    // totalPayment,
-    // totalInterest,
-    // tableData,
-    PreviewLoanAmortizationScheduleProps) {
+// numberOfPayments,
+// totalPayment,
+// totalInterest,
+// tableData,
+PreviewLoanAmortizationScheduleProps) {
     // console.log(data);
 
     // const [tableData, setTableData] = useState<any>([])
@@ -53,16 +52,14 @@ function PreviewLoanAmortizationSchedule({
     // const [monthlyPayment, setMonthlyPayment] = useState(0)
     // const [numberOfPayments, setNumberOfPayments] = useState(0)
 
-    const {
-        previewAmortization
-    } = useAppSelector(
+    const { previewAmortization } = useAppSelector(
         (state) => ({
             previewAmortization: state.members.previewAmortization,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
         shallowEqual
     )
-    const [paymentSchedule,] = useState<AmortizationSchedule>(data)
+    const [paymentSchedule] = useState<AmortizationSchedule>(data)
     // const calculateAmortization = (ln: Loan) => {
     //     if (!ln) return
     //     const loan = Object.assign({}, ln)
@@ -112,7 +109,6 @@ function PreviewLoanAmortizationSchedule({
     //     })
     // }
 
-
     // useEffect(() => {
     //     calculateAmortization(data as Loan)
     //     // setTableData(arrayOfArrays)
@@ -154,9 +150,7 @@ function PreviewLoanAmortizationSchedule({
             }}
             submitter={false}
         >
-            <Row
-                justify={'start'}
-            >
+            <Row justify={'start'}>
                 <Col xs={12} md={6}>
                     <ProCard
                         bordered
@@ -170,7 +164,11 @@ function PreviewLoanAmortizationSchedule({
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Total Payment</Typography.Title>}
+                            title={
+                                <Typography.Title level={5}>
+                                    Total Payment
+                                </Typography.Title>
+                            }
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
@@ -193,7 +191,11 @@ function PreviewLoanAmortizationSchedule({
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Total Principal</Typography.Title>}
+                            title={
+                                <Typography.Title level={5}>
+                                    Total Principal
+                                </Typography.Title>
+                            }
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
@@ -217,7 +219,11 @@ function PreviewLoanAmortizationSchedule({
                         }}
                     >
                         <Statistic
-                            title={<Typography.Title level={5}>Total Interest</Typography.Title>}
+                            title={
+                                <Typography.Title level={5}>
+                                    Total Interest
+                                </Typography.Title>
+                            }
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
@@ -255,10 +261,8 @@ function PreviewLoanAmortizationSchedule({
             <Row gutter={[12, 0]}>
                 {member && (
                     <Col md={12} xs={24}>
-
-                        <Row justify='center'>
+                        <Row justify="center">
                             <Col>
-
                                 <Typography.Paragraph
                                     style={{
                                         textAlign: 'right',
@@ -270,45 +274,33 @@ function PreviewLoanAmortizationSchedule({
                         </Row>
                         <Row align={'top'} wrap={false} gutter={[12, 0]}>
                             <Col span={5}>
-                                <Typography.Text>
-                                    Name:
-                                </Typography.Text>
+                                <Typography.Text>Name:</Typography.Text>
                             </Col>
                             <Col>
-                                <Typography.Title
-                                    level={5}
-                                >
-
-                                    {member?.lastName},{" "}
-                                    {member?.firstName}
+                                <Typography.Title level={5}>
+                                    {member?.lastName}, {member?.firstName}
                                 </Typography.Title>
                             </Col>
                         </Row>
                         <Row align={'top'}>
                             <Col span={5}>
-                                <Typography.Text>
-                                    Address:
-                                </Typography.Text>
+                                <Typography.Text>Address:</Typography.Text>
                             </Col>
                             <Col>
-                                <Typography.Title
-                                    level={5}
-                                >
+                                <Typography.Title level={5}>
                                     {member?.presentAddress}
                                 </Typography.Title>
                             </Col>
                         </Row>
                         <Row align={'top'}>
                             <Col span={5}>
-                                <Typography.Text>
-                                    Contact:
-                                </Typography.Text>
+                                <Typography.Text>Contact:</Typography.Text>
                             </Col>
                             <Col>
                                 <Typography.Title
                                     level={5}
                                     style={{
-                                        margin: 0
+                                        margin: 0,
                                     }}
                                 >
                                     {member?.email}
@@ -317,7 +309,7 @@ function PreviewLoanAmortizationSchedule({
                                 <Typography.Title
                                     level={5}
                                     style={{
-                                        margin: 0
+                                        margin: 0,
                                     }}
                                 >
                                     {member?.phone}
@@ -328,20 +320,16 @@ function PreviewLoanAmortizationSchedule({
                 )}
 
                 <Col md={12} xs={24}>
-                    <Row justify='center'>
+                    <Row justify="center">
                         <Col>
-
-                            <Typography.Paragraph
-                            >
+                            <Typography.Paragraph>
                                 Installment Schedule
                             </Typography.Paragraph>
                         </Col>
                     </Row>
-                    <Row align={'top'} justify='space-between'>
+                    <Row align={'top'} justify="space-between">
                         <Col span={12}>
-                            <Typography.Paragraph>
-                                Terms:
-                            </Typography.Paragraph>
+                            <Typography.Paragraph>Terms:</Typography.Paragraph>
                         </Col>
                         <Col span={12}>
                             <Typography.Title
@@ -354,7 +342,7 @@ function PreviewLoanAmortizationSchedule({
                             </Typography.Title>
                         </Col>
                     </Row>
-                    <Row align={'middle'} justify='space-between'>
+                    <Row align={'middle'} justify="space-between">
                         <Col span={12}>
                             <Typography.Paragraph>
                                 Date granted:
@@ -367,11 +355,13 @@ function PreviewLoanAmortizationSchedule({
                                     textAlign: 'right',
                                 }}
                             >
-                                {moment.unix(data.creation).format("MMMM DD, YYYY")}
+                                {moment
+                                    .unix(data.creation)
+                                    .format('MMMM DD, YYYY')}
                             </Typography.Title>
                         </Col>
                     </Row>
-                    <Row align={'middle'} justify='space-between'>
+                    <Row align={'middle'} justify="space-between">
                         <Col span={12}>
                             <Typography.Paragraph>
                                 Maturity:
@@ -384,7 +374,10 @@ function PreviewLoanAmortizationSchedule({
                                     textAlign: 'right',
                                 }}
                             >
-                                {moment.unix(data.creation).add(paymentSchedule.numberOfPayments, "M").format("MMMM DD, YYYY")}
+                                {moment
+                                    .unix(data.creation)
+                                    .add(paymentSchedule.numberOfPayments, 'M')
+                                    .format('MMMM DD, YYYY')}
                             </Typography.Title>
                         </Col>
                     </Row>
@@ -430,7 +423,7 @@ function PreviewLoanAmortizationSchedule({
                                     margin: '10px 0',
                                 }}
                             />
-                            {(paymentSchedule.totalPayment / 12) > 0 && (
+                            {paymentSchedule.totalPayment / 12 > 0 && (
                                 <Typography.Title level={3}>
                                     Year {idx + 1}
                                 </Typography.Title>
@@ -461,8 +454,8 @@ function PreviewLoanAmortizationSchedule({
                     style={{
                         fontSize: 24,
                     }}
-                // rowClassName={'large-rows'}
-                // tableClassName={'large-columns'}
+                    // rowClassName={'large-rows'}
+                    // tableClassName={'large-columns'}
                 />
             )}
         </ModalForm>

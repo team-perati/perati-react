@@ -81,7 +81,7 @@ const AddLoan = () => {
         loanPenalty,
         styles,
         paymentFrequency,
-        loanInterestType
+        loanInterestType,
     } = useAppSelector(
         (state) => ({
             loanInterestType: state.team.selectedTeamData.loanInterestType,
@@ -118,8 +118,8 @@ const AddLoan = () => {
             totalInterest: 0,
             creation: 0,
             numberOfPayments: 0,
-            schedules: []
-        }
+            schedules: [],
+        },
     })
 
     const [form] = Form.useForm()
@@ -215,7 +215,6 @@ const AddLoan = () => {
         )
     }
     const handleClosePreviewLoanPayment = () => {
-
         dispatch(
             updateMemberState({
                 name: 'previewAmortization',
@@ -356,7 +355,7 @@ const AddLoan = () => {
             return
         }
 
-        setSteps((step) => step += 1)
+        setSteps((step) => (step += 1))
         const creationDate =
             currentUser.type !== 'staff'
                 ? moment(datum.startDate, 'MMMM DD, YYYY').unix()
@@ -414,7 +413,7 @@ const AddLoan = () => {
             withInitialLoanPayment: withInitialLoanPayment,
             numberOfPaymentsMade: 0,
             loanInterestType,
-            unpaidInterest: datum.amount
+            unpaidInterest: datum.amount,
         }
 
         payload.amortization = calculateAmortizationScheduleV2(payload)
@@ -429,7 +428,7 @@ const AddLoan = () => {
     }
 
     const handlePrev = async (datum: any) => {
-        setSteps((step) => step -= 1)
+        setSteps((step) => (step -= 1))
     }
     return (
         <>
@@ -452,16 +451,15 @@ const AddLoan = () => {
                     closable: !xs,
                     cancelButtonProps: {
                         style: {
-                            display: 'none'
-                        }
+                            display: 'none',
+                        },
                     },
                     bodyStyle: {
                         paddingBottom: 0,
                         paddingLeft: 0,
-                        paddingRight: 0
-                    }
+                        paddingRight: 0,
+                    },
                 }}
-
                 // onKeyDown={(event) => {
                 //     if (event.key === 'Enter') {
                 //         form.submit()
@@ -469,7 +467,6 @@ const AddLoan = () => {
                 // }}
                 submitTimeout={2000}
                 onFinish={handleNext}
-
                 submitter={false}
                 initialValues={{
                     interest: systemLoanInterest,
@@ -527,87 +524,132 @@ const AddLoan = () => {
                 </>
                 {steps === 2 && draftLoanData ? (
                     <div>
-                        <div style={{ padding: "0 24px 32px 24px" }}>
+                        <div style={{ padding: '0 24px 32px 24px' }}>
                             <Row>
                                 <Col span={24}>
-                                    <Row justify='center' gutter={[24, 0]}>
+                                    <Row justify="center" gutter={[24, 0]}>
                                         <Col md={12} xs={24}>
-                                            <table cellPadding={'5px 10px'} style={{ width: "100%" }}>
+                                            <table
+                                                cellPadding={'5px 10px'}
+                                                style={{ width: '100%' }}
+                                            >
                                                 <tbody>
                                                     <tr>
-                                                        <th colSpan={2} align={'center'}>
-                                                            BORROWER'S INFORMATION
+                                                        <th
+                                                            colSpan={2}
+                                                            align={'center'}
+                                                        >
+                                                            BORROWER'S
+                                                            INFORMATION
                                                         </th>
                                                     </tr>
                                                     <tr>
                                                         <td>Name:</td>
                                                         <td align={'right'}>
-                                                            {applyLoanData?.lastName},{" "}
-                                                            {applyLoanData?.firstName}
+                                                            {
+                                                                applyLoanData?.lastName
+                                                            }
+                                                            ,{' '}
+                                                            {
+                                                                applyLoanData?.firstName
+                                                            }
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td> Address:</td>
                                                         <td align={'right'}>
-                                                            {applyLoanData?.presentAddress}
+                                                            {
+                                                                applyLoanData?.presentAddress
+                                                            }
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td>Email:</td>
                                                         <td align={'right'}>
-                                                            {applyLoanData?.email}
+                                                            {
+                                                                applyLoanData?.email
+                                                            }
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td>Phone:</td>
                                                         <td align={'right'}>
-                                                            {applyLoanData?.phone}
+                                                            {
+                                                                applyLoanData?.phone
+                                                            }
                                                         </td>
                                                     </tr>
-
                                                 </tbody>
-
                                             </table>
                                         </Col>
 
                                         <Col md={12} xs={24}>
-                                            <table cellPadding={'5px 10px'} style={{ width: "100%" }}>
+                                            <table
+                                                cellPadding={'5px 10px'}
+                                                style={{ width: '100%' }}
+                                            >
                                                 <tbody>
                                                     <tr>
-                                                        <th colSpan={2} align={'center'}>
+                                                        <th
+                                                            colSpan={2}
+                                                            align={'center'}
+                                                        >
                                                             INSTALLMENT SCHEDULE
                                                         </th>
                                                     </tr>
                                                     <tr>
-                                                        <td>Number of payments:</td>
+                                                        <td>
+                                                            Number of payments:
+                                                        </td>
                                                         <td align={'right'}>
-                                                            {draftLoanData.termMonths}
+                                                            {
+                                                                draftLoanData.termMonths
+                                                            }
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td>First payment due:</td>
+                                                        <td>
+                                                            First payment due:
+                                                        </td>
                                                         <td align={'right'}>
-                                                            {moment.unix(draftLoanData.creation).format("MMMM DD, YYYY")}
+                                                            {moment
+                                                                .unix(
+                                                                    draftLoanData.creation
+                                                                )
+                                                                .format(
+                                                                    'MMMM DD, YYYY'
+                                                                )}
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Estimated last due:</td>
+                                                        <td>
+                                                            Estimated last due:
+                                                        </td>
                                                         <td align={'right'}>
-                                                            {moment.unix(draftLoanData.creation).add(draftLoanData.termMonths, "M").format("MMMM DD, YYYY")}
+                                                            {moment
+                                                                .unix(
+                                                                    draftLoanData.creation
+                                                                )
+                                                                .add(
+                                                                    draftLoanData.termMonths,
+                                                                    'M'
+                                                                )
+                                                                .format(
+                                                                    'MMMM DD, YYYY'
+                                                                )}
                                                         </td>
                                                     </tr>
-
                                                 </tbody>
-
                                             </table>
 
-
-
-                                            <Button block
-                                                onClick={handlePreviewAmortization}
+                                            <Button
+                                                block
+                                                onClick={
+                                                    handlePreviewAmortization
+                                                }
                                                 style={{
-                                                    color: "#1890ff",
-                                                    marginTop: 10
+                                                    color: '#1890ff',
+                                                    marginTop: 10,
                                                 }}
                                                 size="large"
                                                 shape="round"
@@ -618,74 +660,155 @@ const AddLoan = () => {
                                         <Col span={24}>
                                             <Row>
                                                 <Col span={12}>
-                                                    <table cellPadding={'5px 10px'} style={{ width: "100%" }}>
+                                                    <table
+                                                        cellPadding={'5px 10px'}
+                                                        style={{
+                                                            width: '100%',
+                                                        }}
+                                                    >
                                                         <tbody>
                                                             <tr>
-                                                                <th colSpan={2} align={'center'}>
+                                                                <th
+                                                                    colSpan={2}
+                                                                    align={
+                                                                        'center'
+                                                                    }
+                                                                >
                                                                     LOAN DETAILS
                                                                 </th>
                                                             </tr>
                                                             <tr>
-                                                                <td>Loan Type</td>
-                                                                <td align={'right'}>
-                                                                    {capitalize(draftLoanData.type)}
+                                                                <td>
+                                                                    Loan Type
+                                                                </td>
+                                                                <td
+                                                                    align={
+                                                                        'right'
+                                                                    }
+                                                                >
+                                                                    {capitalize(
+                                                                        draftLoanData.type
+                                                                    )}
                                                                 </td>
                                                             </tr>
                                                             {draftLoanData.approvalDate ? (
                                                                 <tr>
-                                                                    <td>Approval Date</td>
-                                                                    <td align={'right'}>
+                                                                    <td>
+                                                                        Approval
+                                                                        Date
+                                                                    </td>
+                                                                    <td
+                                                                        align={
+                                                                            'right'
+                                                                        }
+                                                                    >
                                                                         {moment
-                                                                            .unix(draftLoanData.approvalDate)
-                                                                            .format('MMM DD, YYYY')}
+                                                                            .unix(
+                                                                                draftLoanData.approvalDate
+                                                                            )
+                                                                            .format(
+                                                                                'MMM DD, YYYY'
+                                                                            )}
                                                                     </td>
                                                                 </tr>
                                                             ) : null}
 
                                                             {draftLoanData.disbursementDate ? (
                                                                 <tr>
-                                                                    <td>Disbursement Date</td>
-                                                                    <td align={'right'}>
+                                                                    <td>
+                                                                        Disbursement
+                                                                        Date
+                                                                    </td>
+                                                                    <td
+                                                                        align={
+                                                                            'right'
+                                                                        }
+                                                                    >
                                                                         {moment
-                                                                            .unix(draftLoanData.disbursementDate)
-                                                                            .format('MMM DD, YYYY')}
+                                                                            .unix(
+                                                                                draftLoanData.disbursementDate
+                                                                            )
+                                                                            .format(
+                                                                                'MMM DD, YYYY'
+                                                                            )}
                                                                     </td>
                                                                 </tr>
                                                             ) : null}
                                                             <tr>
-                                                                <td>Percentage</td>
-                                                                <td align={'right'}>
+                                                                <td>
+                                                                    Percentage
+                                                                </td>
+                                                                <td
+                                                                    align={
+                                                                        'right'
+                                                                    }
+                                                                >
                                                                     <Statistic
-                                                                        value={draftLoanData.interest}
-                                                                        suffix={'%'}
-                                                                        prefixCls={'%'}
+                                                                        value={
+                                                                            draftLoanData.interest
+                                                                        }
+                                                                        suffix={
+                                                                            '%'
+                                                                        }
+                                                                        prefixCls={
+                                                                            '%'
+                                                                        }
                                                                     />
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <td>Loan Amount</td>
-                                                                <td align={'right'}>
+                                                                <td>
+                                                                    Loan Amount
+                                                                </td>
+                                                                <td
+                                                                    align={
+                                                                        'right'
+                                                                    }
+                                                                >
                                                                     <Statistic
-                                                                        value={draftLoanData.amount}
-                                                                        prefix={'₱'}
-                                                                        prefixCls={'₱'}
-                                                                        precision={2}
+                                                                        value={
+                                                                            draftLoanData.amount
+                                                                        }
+                                                                        prefix={
+                                                                            '₱'
+                                                                        }
+                                                                        prefixCls={
+                                                                            '₱'
+                                                                        }
+                                                                        precision={
+                                                                            2
+                                                                        }
                                                                     />
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <td>Loan Terms</td>
-                                                                <td align={'right'}>
+                                                                <td>
+                                                                    Loan Terms
+                                                                </td>
+                                                                <td
+                                                                    align={
+                                                                        'right'
+                                                                    }
+                                                                >
                                                                     <Statistic
                                                                         value={
                                                                             draftLoanData.termMonths
                                                                         }
-                                                                        prefixCls={'₱'}
-                                                                        valueRender={(nd) => {
-
+                                                                        prefixCls={
+                                                                            '₱'
+                                                                        }
+                                                                        valueRender={(
+                                                                            nd
+                                                                        ) => {
                                                                             return (
                                                                                 <>
-                                                                                    {nd} {draftLoanData.payback === 'monthly' ? 'months' : null}
+                                                                                    {
+                                                                                        nd
+                                                                                    }{' '}
+                                                                                    {draftLoanData.payback ===
+                                                                                    'monthly'
+                                                                                        ? 'months'
+                                                                                        : null}
                                                                                 </>
                                                                             )
                                                                         }}
@@ -693,28 +816,34 @@ const AddLoan = () => {
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <td>Application Date</td>
-                                                                <td align={'right'}>
-
+                                                                <td>
+                                                                    Application
+                                                                    Date
+                                                                </td>
+                                                                <td
+                                                                    align={
+                                                                        'right'
+                                                                    }
+                                                                >
                                                                     {moment
-                                                                        .unix(draftLoanData.creation)
-                                                                        .format('MMMM DD, YYYY')}
+                                                                        .unix(
+                                                                            draftLoanData.creation
+                                                                        )
+                                                                        .format(
+                                                                            'MMMM DD, YYYY'
+                                                                        )}
                                                                 </td>
                                                             </tr>
                                                         </tbody>
-
                                                     </table>
                                                 </Col>
                                             </Row>
                                         </Col>
                                     </Row>
-
                                 </Col>
                             </Row>
                             <Row>
-
                                 <Col xs={24} sm={12} md={8}>
-
                                     {/*<br />*/}
                                     {/*<Row justify={'center'}>*/}
                                     {/*    <Col>*/}
@@ -731,19 +860,21 @@ const AddLoan = () => {
                                 </Col>
                             </Row>
                         </div>
-                        <div style={{ backgroundColor: "rgba(170, 170, 170, 0.1)", }}>
+                        <div
+                            style={{
+                                backgroundColor: 'rgba(170, 170, 170, 0.1)',
+                            }}
+                        >
                             <Divider style={{ margin: 0 }} />
-                            <Row style={{ padding: "18px 24px" }}>
+                            <Row style={{ padding: '18px 24px' }}>
                                 <Col span={12}>
                                     <Row gutter={[12, 0]}>
-                                        <Col>
-                                        </Col>
+                                        <Col></Col>
                                     </Row>
                                 </Col>
                                 <Col span={12}>
-                                    <Row justify='end' gutter={[12, 0]}>
+                                    <Row justify="end" gutter={[12, 0]}>
                                         <Col>
-
                                             <Button
                                                 loading={loading}
                                                 key={'back-to-member'}
@@ -753,7 +884,6 @@ const AddLoan = () => {
                                             </Button>
                                         </Col>
                                         <Col>
-
                                             <Button
                                                 loading={loading}
                                                 key={'save-as-draft'}
@@ -762,7 +892,8 @@ const AddLoan = () => {
                                                 }}
                                                 type="primary"
                                                 style={{
-                                                    backgroundColor: styles.primary,
+                                                    backgroundColor:
+                                                        styles.primary,
                                                     color: 'white',
                                                 }}
                                             >
@@ -776,17 +907,14 @@ const AddLoan = () => {
                     </div>
                 ) : null}
                 {steps === 1 ? (
-
                     <>
                         <div
                             style={{
                                 padding: xs ? 0 : '24px 24px 0 24px',
                             }}
                         >
-
-                            <Row justify='center'>
+                            <Row justify="center">
                                 <Col xs={24} sm={18}>
-
                                     <ProFormText
                                         placeholder={applyLoanData.displayName}
                                         name="title"
@@ -800,7 +928,8 @@ const AddLoan = () => {
                                                     {
                                                         required: true,
                                                         type: 'number',
-                                                        message: 'This field is required',
+                                                        message:
+                                                            'This field is required',
                                                     },
                                                 ]}
                                                 name="amount"
@@ -898,42 +1027,49 @@ const AddLoan = () => {
                                                 rules={[
                                                     {
                                                         required: true,
-                                                        message: 'This field is required.',
+                                                        message:
+                                                            'This field is required.',
                                                     },
                                                 ]}
-                                                label={"Loan Type"}
-                                                name={"type"}
+                                                label={'Loan Type'}
+                                                name={'type'}
                                                 options={[
                                                     {
-                                                        "label": "Personal Loan",
-                                                        "description": "Loan for personal expenses",
-                                                        "value": "personal"
+                                                        label: 'Personal Loan',
+                                                        description:
+                                                            'Loan for personal expenses',
+                                                        value: 'personal',
                                                     },
                                                     {
-                                                        "label": "Business Loan",
-                                                        "description": "Loan for business purposes",
-                                                        "value": "business"
+                                                        label: 'Business Loan',
+                                                        description:
+                                                            'Loan for business purposes',
+                                                        value: 'business',
                                                     },
                                                     {
-                                                        "label": "Agricultural Loan",
-                                                        "description": "Loan for agricultural needs",
-                                                        "value": "agricultural"
+                                                        label: 'Agricultural Loan',
+                                                        description:
+                                                            'Loan for agricultural needs',
+                                                        value: 'agricultural',
                                                     },
                                                     {
-                                                        "label": "Housing Loan",
-                                                        "description": "Loan for housing-related purposes",
-                                                        "value": "housing"
+                                                        label: 'Housing Loan',
+                                                        description:
+                                                            'Loan for housing-related purposes',
+                                                        value: 'housing',
                                                     },
                                                     {
-                                                        "label": "Emergency Loan",
-                                                        "description": "Loan for unforeseen financial needs",
-                                                        "value": "emergency"
+                                                        label: 'Emergency Loan',
+                                                        description:
+                                                            'Loan for unforeseen financial needs',
+                                                        value: 'emergency',
                                                     },
                                                     {
-                                                        "label": "Microfinance Loan",
-                                                        "description": "Small loan for income-generating activities",
-                                                        "value": "microfinance"
-                                                    }
+                                                        label: 'Microfinance Loan',
+                                                        description:
+                                                            'Small loan for income-generating activities',
+                                                        value: 'microfinance',
+                                                    },
                                                 ]}
                                             />
                                             {/* <ProFormSelect
@@ -957,20 +1093,22 @@ const AddLoan = () => {
                                                     {
                                                         required: true,
                                                         type: 'number',
-                                                        message: 'This field is required',
+                                                        message:
+                                                            'This field is required',
                                                     },
                                                 ]}
                                                 fieldProps={{
                                                     addonAfter: (
-                                                        <Typography.Text>months</Typography.Text>
+                                                        <Typography.Text>
+                                                            months
+                                                        </Typography.Text>
                                                     ),
                                                 }}
                                                 min={1}
                                                 width={216}
-                                                label={"Loan Terms"}
+                                                label={'Loan Terms'}
                                             />
                                         </Col>
-
                                     </Row>
                                     <Row wrap={false} gutter={[12, 0]}>
                                         <Col span={12}>
@@ -978,7 +1116,8 @@ const AddLoan = () => {
                                                 rules={[
                                                     {
                                                         required: true,
-                                                        message: 'This field is required.',
+                                                        message:
+                                                            'This field is required.',
                                                     },
                                                 ]}
                                                 name={'startDate'}
@@ -986,20 +1125,15 @@ const AddLoan = () => {
                                                 fieldProps={{
                                                     format: 'MMMM DD, YYYY',
                                                     style: {
-                                                        width: "100%"
-                                                    }
+                                                        width: '100%',
+                                                    },
                                                 }}
-
                                             />
                                         </Col>
-                                        <Col span={12}>
-
-                                        </Col>
+                                        <Col span={12}></Col>
                                     </Row>
                                 </Col>
                             </Row>
-
-
 
                             {/* </ProForm.Group> */}
                             {/* <ProForm.Group title={''}>
@@ -1013,9 +1147,13 @@ const AddLoan = () => {
                             {/*<Divider orientation={'left'}>Results</Divider>*/}
                             {/*<LoanResults values={initValues} />*/}
                         </div>
-                        <div style={{ backgroundColor: "rgba(170, 170, 170, 0.1)", }}>
+                        <div
+                            style={{
+                                backgroundColor: 'rgba(170, 170, 170, 0.1)',
+                            }}
+                        >
                             <Divider style={{ margin: 0 }} />
-                            <Row style={{ padding: "18px 24px" }}>
+                            <Row style={{ padding: '18px 24px' }}>
                                 <Col span={12}>
                                     <Row gutter={[12, 0]}>
                                         <Col>
@@ -1031,19 +1169,19 @@ const AddLoan = () => {
                                     </Row>
                                 </Col>
                                 <Col span={12}>
-                                    <Row justify='end' gutter={[12, 0]}>
+                                    <Row justify="end" gutter={[12, 0]}>
                                         <Col>
-
                                             <Button
                                                 loading={loading}
                                                 key={'back-to-member'}
-                                                onClick={handleBackToMemberSelection}
+                                                onClick={
+                                                    handleBackToMemberSelection
+                                                }
                                             >
                                                 Back
                                             </Button>
                                         </Col>
                                         <Col>
-
                                             <Button
                                                 loading={loading}
                                                 key={'save-as-draft'}
@@ -1052,7 +1190,8 @@ const AddLoan = () => {
                                                 }}
                                                 type="primary"
                                                 style={{
-                                                    backgroundColor: styles.primary,
+                                                    backgroundColor:
+                                                        styles.primary,
                                                     color: 'white',
                                                 }}
                                             >
@@ -1063,7 +1202,8 @@ const AddLoan = () => {
                                 </Col>
                             </Row>
                         </div>
-                    </>) : null}
+                    </>
+                ) : null}
             </ModalForm>
             {/* {previewAmortization.show && ( */}
             {draftLoanData && draftLoanData.amortization && (
@@ -1071,11 +1211,11 @@ const AddLoan = () => {
                     handleClose={handleClosePreviewLoanPayment}
                     data={draftLoanData.amortization}
                     member={applyLoanData}
-                // monthlyPayment={monthlyPayment.toFixed(2)}
-                // numberOfPayments={numberOfPayments}
-                // totalPayment={totalPayment.toFixed(2)}
-                // totalInterest={totalInterest.toFixed(2)}
-                // tableData={tableData}
+                    // monthlyPayment={monthlyPayment.toFixed(2)}
+                    // numberOfPayments={numberOfPayments}
+                    // totalPayment={totalPayment.toFixed(2)}
+                    // totalInterest={totalInterest.toFixed(2)}
+                    // tableData={tableData}
                 />
             )}
             {/* )} */}

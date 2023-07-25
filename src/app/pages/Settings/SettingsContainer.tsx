@@ -55,12 +55,12 @@ function SettingsContainer() {
             {notice.show && <br />}
             <br />
             <div className="page-layout">
-                <SettingsTitle level={1} >Loan</SettingsTitle>
+                <SettingsTitle level={1}>Loan</SettingsTitle>
                 <Loan />
             </div>
             <br />
             <div className="page-layout">
-                <SettingsTitle level={1} >Distribution Policy</SettingsTitle>
+                <SettingsTitle level={1}>Distribution Policy</SettingsTitle>
                 <DistributionPolicy />
             </div>
             {/* <br />

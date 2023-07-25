@@ -177,7 +177,7 @@ function ProtectedRoute() {
             handleCloseKeys(true)
         }
     }
-    const handleExitOnboarding = (exitNumber: number) => { }
+    const handleExitOnboarding = (exitNumber: number) => {}
     const handleChangeStep = (step: number) => {
         if (step === 2) {
             setCollapsed(true)
@@ -529,7 +529,9 @@ function ProtectedRoute() {
                                             fontWeight: 'bolder',
                                         }}
                                     >
-                                        {xs ? user?.firstName : user?.displayName}
+                                        {xs
+                                            ? user?.firstName
+                                            : user?.displayName}
                                     </Typography.Text>
                                 </Typography.Text>
                             </Col>

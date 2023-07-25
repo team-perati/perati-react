@@ -82,9 +82,7 @@ export const updateSaving = createAsyncThunk(
         }
     }) => {
         const savingService = new SavingService(localImpl)
-        return await savingService.UpdateSaving(
-            updatePayload.payload,
-        )
+        return await savingService.UpdateSaving(updatePayload.payload)
     }
 )
 
