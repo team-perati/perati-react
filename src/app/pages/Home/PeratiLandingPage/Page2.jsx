@@ -23,7 +23,7 @@ export default function Page2() {
         <p key="p" style={{ maxWidth: 310 }}>From data migration to reports generation, our knowledgeable team is there to guide and assist you, your staff, and your members every step of the way.</p>
         <div key="button">
 
-          <Button type="primary" size="large" shape='round' onClick={() => navigate("/register")}>
+          <Button type="primary" size="large" shape='round' onClick={() => navigate("/login")}>
             Get Started
           </Button>
         </div>

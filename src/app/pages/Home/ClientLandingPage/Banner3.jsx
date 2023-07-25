@@ -22,7 +22,7 @@ class Banner extends React.PureComponent {
       // }
       if (name.match('button')) {
         return (
-          <Button type="primary" key={name} {...$item} href="/register">
+          <Button type="primary" key={name} {...$item} href="/login">
             {item.children}
           </Button>
         );

@@ -28,7 +28,7 @@ export default function Page1({ isMobile }) {
         <h2 key="h2">Customization</h2>
         <p key="p" style={{ maxWidth: 420 }}>Tailor the system to your organization's unique requirements with flexible customization options: reports, analytics, branding, interest formulas, and many more.</p>
         <div key="button">
-          <Button type="primary" size="large" shape='round' onClick={() => navigate("/register")}>
+          <Button type="primary" size="large" shape='round' onClick={() => navigate("/login")}>
             Get Started
           </Button>
         </div>

@@ -1,7 +1,7 @@
 import { message, Skeleton } from 'antd'
 import moment from 'moment'
 import React, { useEffect } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { User } from '../../../domain/entities/default/AdminUser'
 import { teamMemberInitialState } from '../../../domain/entities/Team'
 import { isLoggedIn, updateUser } from '../../redux/auth/auth.slice'
@@ -11,7 +11,7 @@ import { useAppDispatch } from '../../store'
 const Invite = () => {
     const dispatch = useAppDispatch()
     const params = useParams()
-    const location = useLocation()
+    // const location = useLocation()
     const navigate = useNavigate()
 
     const addMemberToTeam = async (user: User, partnerCode: string) => {
@@ -54,10 +54,10 @@ const Invite = () => {
                 if (!inviteCode) return
 
                 if (!resp && inviteCode) {
-                    const href = `/register${location.search}&partnerCode=${inviteCode}`
-                    navigate(href, {
-                        replace: true,
-                    })
+                    // const href = `/register${location.search}&partnerCode=${inviteCode}`
+                    // navigate(href, {
+                    //     replace: true,
+                    // })
                     return
                 }
 

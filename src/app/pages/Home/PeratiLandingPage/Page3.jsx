@@ -28,7 +28,7 @@ export default function Page3({ isMobile }) {
           Leveraging Cloud Services for real-time updates, scalable infrastructure, and data security. Seamless member access to financial information, efficient website admin management all in one end-to-end system.
         </p>
         <div key="button">
-          <Button type="primary" size="large" shape='round' onClick={() => navigate("/register")}>
+          <Button type="primary" size="large" shape='round' onClick={() => navigate("/login")}>
             Get Started
           </Button>
         </div>

@@ -63,11 +63,11 @@ const PeratiHeader = ({ isFirstScreen, isMobile }) => {
                   Log in
                 </Button>
               </Col>
-              <Col>
+              {/* <Col>
                 <Button size="large" shape="round" onClick={() => navigate('/register')}>
                   Sign up
                 </Button>
-              </Col>
+              </Col> */}
             </Row>
           </Col>
         </Row>

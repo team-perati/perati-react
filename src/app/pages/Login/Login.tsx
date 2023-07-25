@@ -217,7 +217,7 @@ function Login() {
                     </Typography.Text>
                 </Divider>
 
-                <Button
+                {/* <Button
                     size="large"
                     block
                     loading={isLoading}
@@ -230,7 +230,7 @@ function Login() {
                     }}
                 >
                     REGISTER
-                </Button>
+                </Button> */}
                 <br />
                 <br />
                 <Row justify="center">

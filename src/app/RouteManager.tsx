@@ -13,7 +13,7 @@ import SettingsContainer from './pages/Settings/SettingsContainer'
 import ExpensesContainer from './pages/Expenses/ExpensesContainer'
 // import { isLoggedIn } from './redux/auth/auth.slice'
 // import { useAppDispatch } from './store'
-import UserRegister from './pages/Register/Registeration'
+// import UserRegister from './pages/Register/Registeration'
 import MyTeam from './pages/My/MyTeam'
 import Invite from './pages/Invite/Invite'
 import SharesContainer from './pages/Shares/SharesContainer'
@@ -52,10 +52,10 @@ const RouteManager = () => {
                     path: 'dashboard',
                     element: <DashboardLayout />,
                 },
-                {
-                    path: 'register',
-                    element: <UserRegister />,
-                },
+                // {
+                //     path: 'register',
+                //     element: <UserRegister />,
+                // },
                 {
                     path: 'login',
                     element: <Login />,
@@ -89,6 +89,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/expenses',
                     element: <ExpensesContainer />,
+                },
+                {
+                    path: 'teams/:teamId/employees',
+                    element: <VehiclesDriversContainer />,
                 },
                 {
                     path: 'teams/:teamId/vehicles-drivers',
