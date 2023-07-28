@@ -749,23 +749,27 @@ const generatePayrollList = onSchedule('0 0 * * *', async () => {
             // Add the trip to the respective employee's payroll
             const driverId = tripData.driverId
             const assistantId = tripData.assistantId
-
+            if (!payrollData[tripData.partnerCode]) {
+                payrollData[tripData.partnerCode] = {}
+            }
             if (driverId) {
-                if (!payrollData[driverId]) {
-                    payrollData[driverId] = {
+                if (!payrollData[tripData.partnerCode][driverId]) {
+                    payrollData[tripData.partnerCode][driverId] = {
                         employeeId: driverId,
                         totalEarnings: 0,
                         totalWorkingHours: 0,
                         trips: [],
                     }
                 }
-                payrollData[driverId].totalEarnings += totalEarnings
-                payrollData[driverId].totalWorkingHours += totalWorkingHours
-                payrollData[driverId].trips.push(tripData)
+                payrollData[tripData.partnerCode][driverId].totalEarnings +=
+                    totalEarnings
+                payrollData[tripData.partnerCode][driverId].totalWorkingHours +=
+                    totalWorkingHours
+                payrollData[tripData.partnerCode][driverId].trips.push(tripData)
             }
 
             if (assistantId) {
-                if (!payrollData[assistantId]) {
+                if (!payrollData[tripData.partnerCode][assistantId]) {
                     payrollData[assistantId] = {
                         employeeId: assistantId,
                         totalEarnings: 0,
@@ -773,21 +777,35 @@ const generatePayrollList = onSchedule('0 0 * * *', async () => {
                         trips: [],
                     }
                 }
-                payrollData[assistantId].totalEarnings += totalEarnings
-                payrollData[assistantId].totalWorkingHours += totalWorkingHours
-                payrollData[assistantId].trips.push(tripData)
+                payrollData[tripData.partnerCode][assistantId].totalEarnings +=
+                    totalEarnings
+                payrollData[tripData.partnerCode][
+                    assistantId
+                ].totalWorkingHours += totalWorkingHours
+                payrollData[tripData.partnerCode][assistantId].trips.push(
+                    tripData
+                )
             }
         })
-
-        // Save the payroll data in Firestore
-        const payrollDocRef = db
-            .collection('payrolls')
-            .doc(payrollReportDate15th.format('YYYY-MM-DD'))
-        await payrollDocRef.set({
-            startDate: payrollReportDate15th.unix(),
-            endDate: payrollReportDate30th.unix(),
-            payrollData: Object.values(payrollData),
+        const keys = Object.keys(payrollData)
+        const mappedKeys = keys.map(async (key) => {
+            const partnerCode = key
+            const payrollPayslips = payrollData[partnerCode]
+            const payrollId = `${payrollReportDate15th.format(
+                'YYYY-MM-DD'
+            )}${partnerCode}`
+            const payrollDocRef = db.collection('payrolls').doc(payrollId)
+            await payrollDocRef.set({
+                startDate: payrollReportDate15th.unix(),
+                endDate: payrollReportDate30th.unix(),
+                payrollData: payrollPayslips,
+                partnerCode,
+                creation: moment().unix(),
+                modified: moment().unix(),
+            })
         })
+        await Promise.all(mappedKeys)
+        // Save the payroll data in Firestore
 
         return null
     }

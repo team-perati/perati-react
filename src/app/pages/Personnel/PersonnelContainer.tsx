@@ -1,13 +1,14 @@
 import { useAppSelector } from '../../../app/store'
 import { ProCard } from '@ant-design/pro-components'
 import { Row, Col, Button, Grid, Statistic, Typography } from 'antd'
+import { useEffect } from 'react'
 import { MdPerson } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 
 const PersonnelContainer = () => {
     const { xs } = Grid.useBreakpoint()
-    const { styles } = useAppSelector(
+    const { styles, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
@@ -21,6 +22,10 @@ const PersonnelContainer = () => {
         e.stopPropagation()
         navigate(`new-driver`)
     }
+
+    useEffect(() => {
+
+    }, [activeTeam])
     return (
         <div className="page-layout">
             <ProCard.Group direction={xs ? 'column' : 'row'}>
