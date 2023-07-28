@@ -1,6 +1,6 @@
 import { useAppSelector } from '../../../app/store'
 import { ProCard } from '@ant-design/pro-components'
-import { Row, Col, Button, Grid } from 'antd'
+import { Row, Col, Button, Grid, Statistic, Typography } from 'antd'
 import { MdPerson } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
@@ -23,7 +23,7 @@ const PersonnelContainer = () => {
     }
     return (
         <div className="page-layout">
-            <ProCard.Group direction={'row'}>
+            <ProCard.Group direction={xs ? 'column' : 'row'}>
                 <ProCard
                     hoverable
                     style={{
@@ -62,6 +62,83 @@ const PersonnelContainer = () => {
                             </Button>
                         </Col>
                     </Row>
+                </ProCard>
+                <ProCard
+                    hoverable
+                    bordered
+                    style={{
+                        cursor: 'default',
+                        borderRadius: 0,
+                        height: '100%',
+                    }}
+                    bodyStyle={{
+                        padding: xs ? 12 : undefined,
+                        textAlign: 'center'
+                    }}
+                >
+                    <Statistic
+                        title={
+                            <Typography.Title level={5}>
+                                Total Management Staff
+                            </Typography.Title>
+                        }
+                        value={0}
+                        valueStyle={{
+                            fontSize: xs ? 16 : undefined,
+                        }}
+                    />
+                </ProCard>
+                <ProCard
+                    hoverable
+                    bordered
+                    style={{
+                        cursor: 'default',
+                        borderRadius: 0,
+                        height: '100%',
+                    }}
+                    bodyStyle={{
+                        padding: xs ? 12 : undefined,
+                        textAlign: 'center'
+                    }}
+                >
+                    <Statistic
+                        title={
+                            <Typography.Title level={5}>
+                                Total Drivers
+                            </Typography.Title>
+                        }
+                        value={0}
+                        valueStyle={{
+                            fontSize: xs ? 16 : undefined,
+                        }}
+                    />
+                </ProCard>
+                <ProCard
+                    hoverable
+                    bordered
+                    style={{
+                        cursor: 'default',
+                        borderRadius: 0,
+                        height: '100%',
+                    }}
+                    bodyStyle={{
+                        padding: xs ? 12 : undefined,
+                        textAlign: 'center'
+                    }}
+                >
+                    <Statistic
+                        title={
+                            <Typography.Title level={5}>
+                                Issued Payslips Amount
+                            </Typography.Title>
+                        }
+                        value={0}
+                        valueStyle={{
+                            fontSize: xs ? 16 : undefined,
+                        }}
+                        prefix="₱"
+                        precision={2}
+                    />
                 </ProCard>
             </ProCard.Group>
         </div>

@@ -18,7 +18,7 @@ export interface Driver extends Actions {
     displayName: string
     firstName: string
     lastName: string
-    role: 'Driver' | 'Assistant'
+    role: 'Driver' | 'Assistant' | "Helper" | "Dispatcher" | "Management-staff"
     phone: string
     photoUrl: string
     unpaidTrips: []
@@ -28,6 +28,13 @@ export interface Driver extends Actions {
     gender: 'female' | 'male'
     isPWD: boolean
     isSeniorCitizen: boolean
+    emergencyName: string
+    emergencyPhone: string
+    birthdate: number
+    sss: string
+    philhealth: string
+    pagibig: string
+    monthlySalary: number
 }
 
 export interface Trip extends Actions {
@@ -50,6 +57,10 @@ export interface Trip extends Actions {
     assistant?: Driver
     driverPayoutStatus: 'pending' | 'paid'
     assistantPayoutStatus: 'pending' | 'paid'
+    hours: number
+    shiftStartTime: number
+    totalGasConsumed: number
+    totalGasCost: number
 }
 
 export interface Reservation {

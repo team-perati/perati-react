@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import {
     ModalForm,
     ProFormDateTimePicker,
+    ProFormDigit,
     ProFormSelect,
     ProFormTextArea,
 } from '@ant-design/pro-components'
@@ -10,10 +11,9 @@ import {
     Card,
     Col,
     Form,
-    List,
+    // List,
     message,
     Row,
-    Skeleton,
     Typography,
 } from 'antd'
 import moment, { isMoment } from 'moment'
@@ -71,7 +71,7 @@ function TripContainer({ data }: { data?: Vehicle }) {
 
     const handleSubmit = async (datum: Trip, status?: Trip['status']) => {
         setLoading(true)
-        const { driverId, assistantId, notes, date } = datum
+        const { driverId, assistantId, notes, shiftStartTime, hours } = datum
         const payload: Trip = {
             creation: moment().unix(),
             modified: moment().unix(),
@@ -85,21 +85,25 @@ function TripContainer({ data }: { data?: Vehicle }) {
             isRemoved: false,
             modifiedBy: email,
             partnerCode: activeTeam,
-            timeIn: status === 'waiting' ? '' : moment(date).format('h:mm A'),
-            date: isMoment(date)
-                ? date.format('ddd, MMMM DD, YYYY')
-                : moment(date).format('ddd, MMMM DD, YYYY'),
+            timeIn: '',
+            date: isMoment(shiftStartTime)
+                ? shiftStartTime.format('ddd, MMMM DD, YYYY')
+                : moment(shiftStartTime).format('ddd, MMMM DD, YYYY'),
             driverId,
-            assistantId,
+            assistantId: assistantId || '',
             vehicleId: data?.id as string,
             notes,
             driverPayoutStatus: 'pending',
             assistantPayoutStatus: 'pending',
+            hours,
+            shiftStartTime: moment(shiftStartTime).unix(),
+            totalGasConsumed: 0,
+            totalGasCost: 0,
         }
         // eslint-disable-next-line no-console
         console.log(payload)
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
-        if (payload.vehicleId) {
+        if (payload.vehicleId && payload.status === 'active') {
             await updateDoc(doc(db, VEHICLE_REPOSITORY, payload.vehicleId), {
                 activeTripId: resp.id,
                 status: 'occupied',
@@ -128,18 +132,18 @@ function TripContainer({ data }: { data?: Vehicle }) {
     return (
         <div>
             <Card
-                actions={[
-                    <Skeleton.Button
-                        shape="round"
-                        size="large"
-                        key="start"
-                        style={{ color: '#52c41a', borderColor: '#52c41a' }}
-                    />,
-                    <Skeleton.Button shape="round" size="large" key="start" />,
-                    <Skeleton.Button shape="round" size="large" key="start" />,
-                ]}
+            // actions={[
+            //     <Skeleton.Button
+            //         shape="round"
+            //         size="large"
+            //         key="start"
+            //         style={{ color: '#52c41a', borderColor: '#52c41a' }}
+            //     />,
+            //     <Skeleton.Button shape="round" size="large" key="start" />,
+            //     <Skeleton.Button shape="round" size="large" key="start" />,
+            // ]}
             >
-                <Row>
+                {/* <Row>
                     <Col span={12}>
                         <List.Item>
                             <List.Item.Meta
@@ -169,34 +173,36 @@ function TripContainer({ data }: { data?: Vehicle }) {
                                 }
                             />
                         </List.Item>
+                    </Col>
+                </Row> */}
+
+                <Typography.Title
+                    style={{ textAlign: 'center', marginBottom: 5 }}
+                >
+                    Assign a personnel to this vehicle!
+                </Typography.Title>
+                <Typography.Paragraph style={{ textAlign: 'center' }}>
+                    Assigning a personnel is essential for maintaining efficient
+                    transportation services.
+                </Typography.Paragraph>
+                <br />
+                <Row justify={'center'}>
+                    <Col>
+                        <Button
+                            size="large"
+                            onClick={() => setOpen(true)}
+                            shape="round"
+                            style={{
+                                backgroundColor: styles.primary,
+                                color: 'white',
+                            }}
+                        >
+                            Assign personnel
+                        </Button>
                     </Col>
                 </Row>
             </Card>
-            <br />
-            <Typography.Title style={{ textAlign: 'center', marginBottom: 5 }}>
-                Assign a personnel to this vehicle!
-            </Typography.Title>
-            <Typography.Paragraph style={{ textAlign: 'center' }}>
-                Assigning a personnel is essential for maintaining efficient
-                transportation services.
-            </Typography.Paragraph>
-            <br />
-            <Row justify={'center'}>
-                <Col>
-                    <Button
-                        size="large"
-                        onClick={() => setOpen(true)}
-                        shape="round"
-                        style={{
-                            backgroundColor: styles.primary,
-                            color: 'white',
-                        }}
-                    >
-                        Assign personnel
-                    </Button>
-                </Col>
-            </Row>
-            <br />
+
             <ModalForm<Trip>
                 form={form}
                 title={
@@ -265,6 +271,39 @@ function TripContainer({ data }: { data?: Vehicle }) {
 
                 <Row wrap={false} gutter={[24, 24]}>
                     <Col span={12}>
+                        <ProFormDateTimePicker
+                            name={'shiftStartTime'}
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            label={'Start of shift'}
+                            fieldProps={{
+                                format: 'MMMM DD, YYYY h:mm A',
+                                style: {
+                                    width: '100%',
+                                },
+                                minuteStep: 30,
+                            }}
+                        />
+                    </Col>
+                    <Col span={12}>
+                        <ProFormDigit
+                            name="hours"
+                            label="Total shift hours"
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                        />
+                    </Col>
+                </Row>
+                <Row wrap={false} gutter={[24, 24]}>
+                    <Col span={12}>
                         <ProFormSelect
                             style={{
                                 width: '100%',
@@ -303,22 +342,6 @@ function TripContainer({ data }: { data?: Vehicle }) {
                         />
                     </Col>
                 </Row>
-                <ProFormDateTimePicker
-                    name={'date'}
-                    rules={[
-                        {
-                            required: true,
-                            message: 'This field is required',
-                        },
-                    ]}
-                    label={'Scheduled Departure'}
-                    fieldProps={{
-                        format: 'MMMM DD, YYYY h:mm A',
-                        style: {
-                            width: '100%',
-                        },
-                    }}
-                />
                 <ProFormTextArea
                     name={'notes'}
                     label={'Notes'}

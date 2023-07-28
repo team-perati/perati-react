@@ -1,12 +1,12 @@
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import {
     ProForm,
-    ProFormCheckbox,
     ProFormDatePicker,
+    ProFormDigit,
     ProFormSelect,
     ProFormText,
 } from '@ant-design/pro-components'
-import { Button, Card, Col, message, Row } from 'antd'
+import { Button, Card, Col, message, Row, Tooltip, Typography } from 'antd'
 import { addDoc, collection } from 'firebase/firestore'
 import moment from 'moment'
 import { useState } from 'react'
@@ -37,6 +37,7 @@ const DriverContainer = () => {
             isPWD: data.isPWD || false,
             isSeniorCitizen: data.isSeniorCitizen || false,
             startDate: moment(data.startDate).unix(),
+            birthdate: moment(data.birthdate).unix(),
             partnerCode: activeTeam,
             creation: moment().unix(),
             modified: moment().unix(),
@@ -72,121 +73,111 @@ const DriverContainer = () => {
                 <ProForm<Driver>
                     form={form}
                     onFinish={handleFinish}
-                    // initialValues={{
-                    //     ...memberStateInitialValues,
-                    //     startDate: moment(),
-                    // }}
+                    initialValues={{
+                        sss: '',
+                        philhealth: '',
+                        pagibig: '',
+                        isPWD: false,
+                        emergencyName: '',
+                        emergencyPhone: '',
+                    }}
                     // onValuesChange={onValuesChange}
                     autoFocusFirstInput
                     submitter={false}
                 >
-                    <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        label="First Name"
-                        name="firstName"
-                        width={'md'}
-                    />
-                    <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        label="Last Name"
-                        name="lastName"
-                        width={'md'}
-                    />
-                    <ProFormSelect
-                        rules={[
-                            {
-                                required: true,
-                                message: 'Missing role',
-                            },
-                        ]}
-                        options={[
-                            {
-                                label: 'Driver',
-                                value: 'Driver',
-                            },
-                            {
-                                label: 'Assistant',
-                                value: 'assistant',
-                            },
-                            {
-                                label: 'Helper',
-                                value: 'helper',
-                            },
-                            {
-                                label: 'Dispatcher',
-                                value: 'dispatcher',
-                            },
-                            {
-                                label: 'Mechanic',
-                                value: 'mechanic',
-                            },
-                            {
-                                label: 'Management Staff',
-                                value: 'management-staff',
-                            },
-                        ]}
-                        name="role"
-                        label={'Role'}
-                    />
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                Employee Information
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormText
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    label="First Name"
+                                    name="firstName"
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormText
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    label="Last Name"
+                                    name="lastName"
+                                    width={'md'}
+                                />
+                            </Col>
+                        </Row>
 
-                    <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    'Phone is required for text notifications',
-                            },
-                        ]}
-                        label={'Phone Number'}
-                        name="phone"
-                        width={'md'}
-                    />
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
-                            <ProFormSelect
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'Missing gender',
-                                    },
-                                ]}
-                                options={[
-                                    {
-                                        label: 'Male',
-                                        value: 'male',
-                                    },
-                                    {
-                                        label: 'Female',
-                                        value: 'female',
-                                    },
-                                ]}
-                                name="gender"
-                                label={'Gender'}
-                            />
-                        </Col>
-                        <Col span={12}>
-                            <ProFormDatePicker
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required.',
-                                    },
-                                ]}
-                                name={'startDate'}
-                                label="Start Date"
-                            />
-                        </Col>
-                    </Row>
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormDatePicker
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'Missing gender',
+                                        },
+                                    ]}
+                                    name="birthdate"
+                                    label={'Birth Date'}
+                                    fieldProps={{
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormText
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message:
+                                                'Phone is required for text notifications',
+                                        },
+                                    ]}
+                                    label={'Phone Number'}
+                                    name="phone"
+                                />
+                            </Col>
+                        </Row>
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormSelect
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'Missing gender',
+                                        },
+                                    ]}
+                                    options={[
+                                        {
+                                            label: 'Male',
+                                            value: 'male',
+                                        },
+                                        {
+                                            label: 'Female',
+                                            value: 'female',
+                                        },
+                                    ]}
+                                    name="gender"
+                                    label={'Gender'}
+                                />
+                            </Col>
+                            <Col span={12}></Col>
+                        </Row>
+                    </ProForm.Item>
                     {/* <ProFormDatePicker
                         rules={[
                             {
@@ -198,15 +189,215 @@ const DriverContainer = () => {
                         label="Start Date"
                         width={'sm'}
                     /> */}
-                    <ProFormCheckbox
-                        name="isPWD"
-                        
-                    >Person With Disablity (PWD)</ProFormCheckbox>
-                    <ProFormCheckbox
-                        name="isSeniorCitizen"
-                        
-                    >Senior Citizen</ProFormCheckbox>
+                    {/* <ProFormCheckbox name="isPWD">
+                        Person With Disablity (PWD)
+                    </ProFormCheckbox> */}
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                In case of Emergency
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormText
+                                    label={'Contact Name'}
+                                    name="emergencyName"
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormText
+                                    label={'Contact Number'}
+                                    name="emergencyPhone"
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                Employment Information
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormSelect
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'Missing role',
+                                        },
+                                    ]}
+                                    options={[
+                                        {
+                                            label: 'Driver',
+                                            value: 'Driver',
+                                        },
+                                        {
+                                            label: 'Assistant',
+                                            value: 'Assistant',
+                                        },
+                                        {
+                                            label: 'Helper',
+                                            value: 'Helper',
+                                        },
+                                        {
+                                            label: 'Dispatcher',
+                                            value: 'Dispatcher',
+                                        },
+                                        {
+                                            label: 'Management Staff',
+                                            value: 'Management-staff',
+                                        },
+                                    ]}
+                                    name="role"
+                                    label={'Role'}
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormDatePicker
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    name={'startDate'}
+                                    label="Start Date"
+                                    fieldProps={{
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={12}>
+                                <ProFormDigit
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required.',
+                                        },
+                                    ]}
+                                    name={'monthlySalary'}
+                                    label="Base Salary"
+                                    fieldProps={{
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
 
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                Employment Benefits (<Typography.Text type='secondary'>Leave blank if not applicable</Typography.Text>)
+                            </Typography.Text>
+                        }
+                    >
+                        <ProFormText
+                            name="sss"
+                            width={'md'}
+                            label={
+                                <div>
+                                    SSS Member I.D {' '}
+                                    <Tooltip
+                                        color={styles.primary}
+                                        title={
+                                            <div>
+                                                <Typography.Text
+                                                    style={{
+                                                        fontWeight: 'bold',
+                                                        color: 'white',
+                                                    }}
+                                                >
+                                                    Below ₱20,000:
+                                                </Typography.Text>
+                                                <br />
+                                                4.5% of monthly Income.
+                                                <br />
+                                                Employer 9.5%
+                                                <br />
+                                                <Typography.Text
+                                                    style={{
+                                                        fontWeight: 'bold',
+                                                        color: 'white',
+                                                    }}
+                                                >
+                                                    Above ₱20,000:
+                                                </Typography.Text>{' '}
+                                                <br />
+                                                Employee ₱900. <br />
+                                                Employer ₱1900.
+                                            </div>
+                                        }
+                                    >
+                                        <InfoCircleOutlined
+                                            style={{
+                                                fontSize: 16,
+                                                marginLeft: 6,
+                                                color: styles.primary,
+                                                fontWeight: 'bold',
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </div>
+                            }
+                        />
+
+                        <ProFormText
+                            name="philhealth"
+                            width={'md'}
+                            label={
+                                <div>
+                                    PhilHealth I.D Number {' '}
+                                    <Tooltip
+                                        color={styles.primary}
+                                        title="4.5% of monthly income."
+                                    >
+                                        <InfoCircleOutlined
+                                            style={{
+                                                fontSize: 16,
+                                                marginLeft: 6,
+                                                color: styles.primary,
+                                                fontWeight: 'bold',
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </div>
+                            }
+                        />
+
+                        <ProFormText
+                            label={
+                                <div>
+                                    Pag-IBIG MID Number{' '}
+                                    <Tooltip
+                                        color={styles.primary}
+                                        title="₱100 employee. ₱100 employer"
+                                    >
+                                        <InfoCircleOutlined
+                                            style={{
+                                                fontSize: 16,
+                                                marginLeft: 6,
+                                                color: styles.primary,
+                                                fontWeight: 'bold',
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </div>
+                            }
+                            name="pagibig"
+                            width={'md'}
+                        />
+                    </ProForm.Item>
                     <Row gutter={[24, 24]}>
                         <Col span={12}>
                             <Button

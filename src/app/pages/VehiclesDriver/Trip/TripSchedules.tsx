@@ -11,12 +11,16 @@ import {
     Divider,
     Tag,
     Space,
+    Badge,
+    BadgeProps,
+    Calendar,
 } from 'antd'
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { TRIPS_REPOSITORY } from '../../../../data/repositories/constants'
 import { Trip, Vehicle } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
+import moment from 'moment'
 
 interface TripSchedulesProps {
     data: Vehicle
@@ -41,277 +45,447 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
 
             const doc = await getDocs(q)
 
-            const datas = doc.docs.map((docSnap) => ({
-                ...docSnap.data(),
-                id: docSnap.id,
-            }))
+            const datas = doc.docs.map(
+                (docSnap) =>
+                    ({
+                        ...docSnap.data(),
+                        id: docSnap.id,
+                    } as Trip)
+            )
             // eslint-disable-next-line no-console
             console.log(datas)
             setSchedules(datas)
+
+            const objs: any = {}
+
+            datas.forEach((sched, idx) => {
+                const date = sched.shiftStartTime
+                    ? moment.unix(sched.shiftStartTime).format('DD-MM-yyyy')
+                    : sched.date
+                if (!objs[date]) {
+                    objs[date] = []
+                }
+
+                objs[date].push({
+                    id: idx,
+                    startAt: sched.shiftStartTime
+                        ? moment.unix(sched.shiftStartTime).toISOString()
+                        : sched.date,
+                    endAt: sched.shiftStartTime
+                        ? moment
+                              .unix(sched.shiftStartTime)
+                              .add(8, 'hours')
+                              .toISOString()
+                        : sched.date,
+                    summary: sched.notes,
+                    color: '',
+                })
+            })
         }
 
         main()
     }, [data, status])
+
+    const getListData = (date: any) => {
+        const nowMonth = date.format('DDDD')
+        const nowYear = date.format('YYYY')
+        return schedules
+            .map((sched: Trip) => {
+                const schedMonth = sched.shiftStartTime
+                    ? moment.unix(sched.shiftStartTime).format('DDDD')
+                    : sched.date
+                const schedYear = sched.shiftStartTime
+                    ? moment.unix(sched.shiftStartTime).format('YYYY')
+                    : sched.date
+                if (
+                    schedMonth.includes(nowMonth) &&
+                    schedYear.includes(nowYear)
+                )
+                    return {
+                        type:
+                            sched.paymentStatus === 'pending'
+                                ? 'warning'
+                                : 'success',
+                        content: `${
+                            sched.shiftStartTime
+                                ? moment
+                                      .unix(sched.shiftStartTime)
+                                      .format('h:mm A')
+                                : ''
+                        }`,
+                    }
+                return false
+            })
+            .filter(Boolean)
+    }
+
+    // const getMonthData = (date: Moment) => {
+    //     const nowMonth = date.format("MMMM")
+    //     const nowYear = date.format("YYYY")
+    //     return schedules.map(sched => {
+    //         const schedMonth = sched.shiftStartTime ?   moment.unix(sched.shiftStartTime).format("MMMM") : sched.date
+    //         const schedYear = sched.shiftStartTime ?   moment.unix(sched.shiftStartTime).format("YYYY") : sched.date
+    //         if(schedMonth.includes(nowMonth) && schedYear.includes(nowYear)) return { type: 'warning', content: sched.date}
+    //         return false
+    //     }).filter(Boolean)
+    // }
+    // const monthCellRender = (value: Moment) => {
+    //     const num = getMonthData(value);
+    //     return num ? (
+    //       <div className="notes-month">
+    //         <section>{num}</section>
+    //         <span>Backlog number</span>
+    //       </div>
+    //     ) : null;
+    //   };
+
+    const dateCellRender = (value: any) => {
+        const listData = getListData(value)
+        return (
+            <ul className="events">
+                {listData.map((item: any) => (
+                    <li key={item.content}>
+                        <Badge
+                            status={item.type as BadgeProps['status']}
+                            text={item.content}
+                        />
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+
+    //   const cellRender = (current: any, info: any) => {
+    //     if (info.type === 'date') return dateCellRender(current);
+    //     if (info.type === 'month') return monthCellRender(current);
+    //     return info.originNode;
+    //   };
+
+    // eslint-disable-next-line no-console
+    // console.log(kalendObjs)
     return (
         <div>
-            <ProList<Trip>
-                rowKey="id"
-                headerTitle={
-                    <Typography.Title level={3}>{data.title}</Typography.Title>
-                }
-                // toolBarRender={() => {
-                //     return [
-                //         <Button key="3" type="primary">
-                //             新建
-                //         </Button>,
-                //     ];
-                // }}
-                expandable={{
-                    expandedRowKeys,
-                    onExpandedRowsChange: setExpandedRowKeys,
-                }}
-                dataSource={schedules}
-                size="large"
-                bordered
-                cardBordered
-                metas={{
-                    title: {
-                        dataIndex: 'date',
-                    },
-                    subTitle: {
-                        dataIndex: 'driverPayoutStatus',
-                        render: (isPaid, record) => {
-                            return typeof isPaid === 'boolean' ? (
-                                <Space>
-                                    <Tag
-                                        color={!isPaid ? 'warning' : '#5BD8A6'}
-                                    >
-                                        Driver: {!isPaid ? 'unpaid' : 'paid'}
-                                    </Tag>
-                                    {typeof record.assistantPayoutStatus ===
-                                    'boolean' ? (
+            {status === 'waiting' ? (
+                <Calendar dateCellRender={dateCellRender} />
+            ) : (
+                <ProList<Trip>
+                    rowKey="id"
+                    headerTitle={
+                        <Typography.Title level={3}>
+                            {data.title}
+                        </Typography.Title>
+                    }
+                    // toolBarRender={() => {
+                    //     return [
+                    //         <Button key="3" type="primary">
+                    //             新建
+                    //         </Button>,
+                    //     ];
+                    // }}
+                    expandable={{
+                        expandedRowKeys,
+                        onExpandedRowsChange: setExpandedRowKeys,
+                    }}
+                    dataSource={schedules}
+                    size="large"
+                    bordered
+                    cardBordered
+                    metas={{
+                        title: {
+                            dataIndex: 'date',
+                            render: (date, record) => {
+                                return (
+                                    <>
+                                        {date} -{' '}
+                                        {record?.shiftStartTime
+                                            ? moment
+                                                  .unix(record.shiftStartTime)
+                                                  .format('h:mm A')
+                                            : ''}
+                                    </>
+                                )
+                            },
+                        },
+                        subTitle: {
+                            dataIndex: 'driverPayoutStatus',
+                            render: (isPaid, record) => {
+                                return typeof isPaid === 'boolean' ? (
+                                    <Space>
                                         <Tag
                                             color={
-                                                record.assistantPayoutStatus
-                                                    ? '#5BD8A6'
-                                                    : 'warning'
+                                                !isPaid ? 'warning' : '#5BD8A6'
                                             }
                                         >
-                                            Assistant:{' '}
-                                            {!record.assistantPayoutStatus
-                                                ? 'unpaid'
-                                                : 'paid'}
+                                            Driver:{' '}
+                                            {!isPaid ? 'unpaid' : 'paid'}
                                         </Tag>
-                                    ) : null}
-                                </Space>
-                            ) : null
+                                        {typeof record.assistantPayoutStatus ===
+                                        'boolean' ? (
+                                            <Tag
+                                                color={
+                                                    record.assistantPayoutStatus
+                                                        ? '#5BD8A6'
+                                                        : 'warning'
+                                                }
+                                            >
+                                                Assistant:{' '}
+                                                {!record.assistantPayoutStatus
+                                                    ? 'unpaid'
+                                                    : 'paid'}
+                                            </Tag>
+                                        ) : null}
+                                    </Space>
+                                ) : null
+                            },
                         },
-                    },
-                    // description: {
-                    //     render: () => {
-                    //         return 'Ant Design, a design language for background applications, is refined by Ant UED Team';
-                    //     },
-                    // },
-                    // avatar: {},
-                    description: {
-                        render: (dom, schedule) => (
-                            <Card>
-                                <Typography.Title level={4} type="secondary">
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        {schedule.date}
-                                    </Typography.Text>
-                                </Typography.Title>
+                        // description: {
+                        //     render: () => {
+                        //         return 'Ant Design, a design language for background applications, is refined by Ant UED Team';
+                        //     },
+                        // },
+                        // avatar: {},
+                        description: {
+                            render: (dom, schedule) => (
+                                <Card>
+                                    {/* <Typography.Title level={4} type="secondary">
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
+                                        >
+                                        </Typography.Text>
+                                    </Typography.Title> */}
 
-                                <Typography.Title
-                                    level={5}
-                                    style={{ margin: 0 }}
-                                    type="secondary"
-                                >
-                                    Total round trips:{' '}
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ margin: 0 }}
+                                        type="secondary"
                                     >
-                                        {schedule.totalRoundTrips}
-                                    </Typography.Text>
-                                </Typography.Title>
-                                <Typography.Title
-                                    level={5}
-                                    style={{ margin: 0 }}
-                                    type="secondary"
-                                >
-                                    Collection Amount:{' '}
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        {schedule.amountCollected}
-                                    </Typography.Text>
-                                </Typography.Title>
-                                <Typography.Title
-                                    level={5}
-                                    style={{ margin: 0 }}
-                                    type="secondary"
-                                >
-                                    Notes:{' '}
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    ></Typography.Text>
-                                </Typography.Title>
-                                <Typography.Title
-                                    level={5}
-                                    style={{ margin: 0 }}
-                                    type="secondary"
-                                >
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        {schedule.notes}
-                                    </Typography.Text>
-                                </Typography.Title>
-                                <br />
+                                        Remittance:{' '}
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
+                                        >
+                                            ₱{schedule.amountCollected}
+                                        </Typography.Text>
+                                    </Typography.Title>
 
-                                <Row>
-                                    <Col span={12}>
-                                        <List.Item>
-                                            <List.Item.Meta
-                                                avatar={
-                                                    <Avatar
-                                                        size="large"
-                                                        icon={<UserOutlined />}
-                                                    />
-                                                }
-                                                // title={schedule?.displayName}
-                                                description={
-                                                    <div>
-                                                        <Row>
-                                                            <Typography.Text
-                                                                style={{}}
-                                                            >
-                                                                Driver
-                                                            </Typography.Text>
-                                                        </Row>
-                                                        <Row>
-                                                            {/* {schedule?.phone} */}
-                                                        </Row>
-                                                    </div>
-                                                }
-                                            />
-                                        </List.Item>
-                                    </Col>
-                                    <Col span={12}>
-                                        <List.Item>
-                                            <List.Item.Meta
-                                                avatar={
-                                                    <Avatar
-                                                        size="large"
-                                                        icon={<UserOutlined />}
-                                                    />
-                                                }
-                                                // title={assistantData?.displayName}
-                                                description={
-                                                    <div>
-                                                        <Row>
-                                                            <Typography.Text
-                                                                style={{}}
-                                                            >
-                                                                Assistant
-                                                            </Typography.Text>
-                                                        </Row>
-                                                        <Row>
-                                                            {/* {assistantData?.phone} */}
-                                                        </Row>
-                                                    </div>
-                                                }
-                                            />
-                                        </List.Item>
-                                    </Col>
-                                </Row>
-                                <Divider />
-                                <Row>
-                                    <Col span={6}>
-                                        <Button
-                                            type="link"
-                                            style={{
-                                                padding: 0,
-                                                cursor: 'default',
-                                            }}
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ margin: 0 }}
+                                        type="secondary"
+                                    >
+                                        Total round trips:{' '}
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
                                         >
-                                            Time in
-                                        </Button>
-                                    </Col>
-                                    <Col span={6}>
-                                        <Button
-                                            type="link"
-                                            style={{
-                                                padding: 0,
-                                                cursor: 'default',
-                                            }}
+                                            {schedule.totalRoundTrips}
+                                        </Typography.Text>
+                                    </Typography.Title>
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ margin: 0 }}
+                                        type="secondary"
+                                    >
+                                        Gas Consumption:{' '}
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
                                         >
-                                            Time out
-                                        </Button>
-                                    </Col>
-                                    <Col span={6}>
-                                        <Button
-                                            type="link"
-                                            style={{
-                                                padding: 0,
-                                                cursor: 'default',
-                                            }}
+                                            {schedule?.totalGasConsumed || 0}L
+                                        </Typography.Text>
+                                    </Typography.Title>
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ margin: 0 }}
+                                        type="secondary"
+                                    >
+                                        Gas Cost:{' '}
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
                                         >
-                                            Start Overtime
-                                        </Button>
-                                    </Col>
-                                    <Col span={6}>
-                                        <Button
-                                            type="link"
-                                            style={{
-                                                padding: 0,
-                                                cursor: 'default',
-                                            }}
+                                            ₱{schedule?.totalGasCost || 0}
+                                        </Typography.Text>
+                                    </Typography.Title>
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ margin: 0 }}
+                                        type="secondary"
+                                    >
+                                        Notes:{' '}
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
+                                        ></Typography.Text>
+                                    </Typography.Title>
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ margin: 0 }}
+                                        type="secondary"
+                                    >
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
                                         >
-                                            End Overtime
-                                        </Button>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span={6}>
-                                        {schedule.timeIn
-                                            ? schedule.timeIn
-                                            : '--'}
-                                    </Col>
-                                    {
+                                            {schedule.notes}
+                                        </Typography.Text>
+                                    </Typography.Title>
+                                    <br />
+
+                                    <Row>
+                                        <Col span={12}>
+                                            <List.Item>
+                                                <List.Item.Meta
+                                                    avatar={
+                                                        <Avatar
+                                                            size="large"
+                                                            icon={
+                                                                <UserOutlined />
+                                                            }
+                                                        />
+                                                    }
+                                                    title={
+                                                        schedule?.driver
+                                                            ?.displayName
+                                                    }
+                                                    description={
+                                                        <div>
+                                                            <Row>
+                                                                <Typography.Text
+                                                                    style={{}}
+                                                                >
+                                                                    Driver
+                                                                </Typography.Text>
+                                                            </Row>
+                                                            <Row>
+                                                                {
+                                                                    schedule
+                                                                        ?.driver
+                                                                        ?.phone
+                                                                }
+                                                            </Row>
+                                                        </div>
+                                                    }
+                                                />
+                                            </List.Item>
+                                        </Col>
+                                        <Col span={12}>
+                                            <List.Item>
+                                                <List.Item.Meta
+                                                    avatar={
+                                                        <Avatar
+                                                            size="large"
+                                                            icon={
+                                                                <UserOutlined />
+                                                            }
+                                                        />
+                                                    }
+                                                    title={
+                                                        schedule?.assistant
+                                                            ?.displayName
+                                                    }
+                                                    description={
+                                                        <div>
+                                                            <Row>
+                                                                <Typography.Text
+                                                                    style={{}}
+                                                                >
+                                                                    Assistant
+                                                                </Typography.Text>
+                                                            </Row>
+                                                            <Row>
+                                                                {
+                                                                    schedule
+                                                                        ?.assistant
+                                                                        ?.phone
+                                                                }
+                                                            </Row>
+                                                        </div>
+                                                    }
+                                                />
+                                            </List.Item>
+                                        </Col>
+                                    </Row>
+                                    <Divider />
+                                    <Row>
                                         <Col span={6}>
-                                            {schedule.timeOut
-                                                ? schedule.timeOut
+                                            <Button
+                                                type="link"
+                                                style={{
+                                                    padding: 0,
+                                                    cursor: 'default',
+                                                }}
+                                            >
+                                                Time in
+                                            </Button>
+                                        </Col>
+                                        <Col span={6}>
+                                            <Button
+                                                type="link"
+                                                style={{
+                                                    padding: 0,
+                                                    cursor: 'default',
+                                                }}
+                                            >
+                                                Time out
+                                            </Button>
+                                        </Col>
+                                        <Col span={6}>
+                                            <Button
+                                                type="link"
+                                                style={{
+                                                    padding: 0,
+                                                    cursor: 'default',
+                                                }}
+                                            >
+                                                Start Overtime
+                                            </Button>
+                                        </Col>
+                                        <Col span={6}>
+                                            <Button
+                                                type="link"
+                                                style={{
+                                                    padding: 0,
+                                                    cursor: 'default',
+                                                }}
+                                            >
+                                                End Overtime
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={6}>
+                                            {schedule.timeIn
+                                                ? schedule.timeIn
                                                 : '--'}
                                         </Col>
-                                    }
-                                    {
-                                        <Col span={6}>
-                                            {schedule.startOvertime
-                                                ? schedule.startOvertime
-                                                : '--'}
-                                        </Col>
-                                    }
-                                    {
-                                        <Col span={6}>
-                                            {schedule.endOvertime
-                                                ? schedule.endOvertime
-                                                : '--'}
-                                        </Col>
-                                    }
-                                </Row>
-                            </Card>
-                        ),
-                    },
-                    // actions: {
-                    //     render: () => {
-                    //         return <a key="invite">邀请</a>;
-                    //     },
-                    // },
-                }}
-            />
+                                        {
+                                            <Col span={6}>
+                                                {schedule.timeOut
+                                                    ? schedule.timeOut
+                                                    : '--'}
+                                            </Col>
+                                        }
+                                        {
+                                            <Col span={6}>
+                                                {schedule.startOvertime
+                                                    ? schedule.startOvertime
+                                                    : '--'}
+                                            </Col>
+                                        }
+                                        {
+                                            <Col span={6}>
+                                                {schedule.endOvertime
+                                                    ? schedule.endOvertime
+                                                    : '--'}
+                                            </Col>
+                                        }
+                                    </Row>
+                                </Card>
+                            ),
+                        },
+                        // actions: {
+                        //     render: () => {
+                        //         return <a key="invite">邀请</a>;
+                        //     },
+                        // },
+                    }}
+                />
+            )}
         </div>
     )
 }

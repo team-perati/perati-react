@@ -80,7 +80,7 @@ function VehiclesDriversContainer() {
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
-    const [currentTab, setCurrentTab] = useState('Active Trip')
+    const [currentTab, setCurrentTab] = useState('Active shift')
     // const dispatch = useAppDispatch()
     const handleNewVehicle = (e: any) => {
         e.preventDefault()
@@ -329,9 +329,9 @@ function VehiclesDriversContainer() {
                             size="large"
                             onChange={handleTabChange}
                             items={[
-                                'Active Trip',
-                                'Reserved Schedule',
-                                'Recent trips',
+                                'Active shift',
+                                'Reservations',
+                                'Recent shifts',
                                 'Vehicle Settings',
                             ].map((tabName) => {
                                 // const id = String(i + 1);
@@ -342,17 +342,16 @@ function VehiclesDriversContainer() {
                                 }
                             })}
                         />
-                        {selectedVehicle && currentTab === 'Active Trip' && (
+                        {selectedVehicle && currentTab === 'Active shift' && (
                             <ActiveTrip data={selectedVehicle} />
                         )}
-                        {selectedVehicle &&
-                            currentTab === 'Reserved Schedule' && (
-                                <TripSchedules
-                                    data={selectedVehicle}
-                                    status="waiting"
-                                />
-                            )}
-                        {selectedVehicle && currentTab === 'Recent trips' && (
+                        {selectedVehicle && currentTab === 'Reservations' && (
+                            <TripSchedules
+                                data={selectedVehicle}
+                                status="waiting"
+                            />
+                        )}
+                        {selectedVehicle && currentTab === 'Recent shifts' && (
                             <TripSchedules
                                 data={selectedVehicle}
                                 status="done"

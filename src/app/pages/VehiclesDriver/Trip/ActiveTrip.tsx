@@ -67,17 +67,17 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                     setDriverData(undefined)
                 }
                 if (tripData && tripData.assistantId) {
-                    const driverData = (
+                    const assistantData = (
                         await getDoc(
-                            doc(db, DRIVERS_REPOSITORY, tripData?.driverId)
+                            doc(db, DRIVERS_REPOSITORY, tripData?.assistantId)
                         )
                     ).data()
                     setAssistantData({
-                        ...(driverData as Driver),
+                        ...(assistantData as Driver),
                         id: tripData.assistantId,
                     })
                 } else {
-                    setDriverData(undefined)
+                    setAssistantData(undefined)
                 }
                 setIsAvailable(true)
             }
@@ -148,7 +148,9 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 driverPayoutStatus: values.driverPayoutStatus,
                 totalRoundTrips: values.totalRoundTrips,
                 notes: values.notes,
-                driver: data.activeTrip?.driver,
+                driver: driverData,
+                totalGasConsumed: values.totalGasConsumed,
+                totalGasCost: values.totalGasCost,
                 assistant: assistantData,
                 modified: moment().unix(),
                 modifiedBy: email,
@@ -232,7 +234,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         <div style={containerStyle}>
             <Modal
                 footer={false}
-                title={`Are you sure you want to start this trip: ${data.title} | ${data.plate}?`}
+                title={`Confirm start for shift: ${data.title} | ${data.plate}?`}
                 onCancel={closeStartDrawer}
                 open={startDrawerOpen}
                 getContainer={false}
@@ -373,7 +375,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
             </Modal>
             <Modal
                 footer={false}
-                title={`Are you sure you want to end this trip: ${data.title}-${data.plate}?`}
+                title={`Confirm end for shift: ${data.title}-${data.plate}?`}
                 onCancel={closeEndDrawer}
                 open={endDrawerOpen}
                 getContainer={false}
@@ -434,8 +436,22 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                     <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
+                                name="totalGasConsumed"
+                                label="Total gas consumed(in liters)"
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                name="totalGasCost"
+                                label="Total gas cost"
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
                                 name="totalRoundTrips"
-                                label="Total Round Trips"
+                                label="Total round trips"
                             />
                         </Col>
                         <Col span={12}></Col>
@@ -454,12 +470,13 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 actions={[
                     <Button
                         onClick={handleStartActiveTrip}
-                        disabled={data?.activeTrip?.status !== 'waiting'}
+                        disabled={data?.activeTrip?.timeIn !== ''}
                         shape="round"
                         size="large"
                         key="start"
                         style={
-                            data?.activeTrip?.status !== 'waiting'
+                            data.status !== 'available' ||
+                            data?.activeTrip?.status !== 'active'
                                 ? {}
                                 : { color: '#52c41a', borderColor: '#52c41a' }
                         }
@@ -470,7 +487,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         onClick={handleShowOvertime}
                         disabled={
                             data?.activeTrip?.status === 'overtime' ||
-                            data?.activeTrip?.status === 'waiting'
+                            data?.activeTrip?.timeIn === ''
                         }
                         shape="round"
                         size="large"
@@ -479,7 +496,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         Overtime
                     </Button>,
                     <Button
-                        disabled={data?.activeTrip?.status === 'done'}
+                        disabled={data?.activeTrip?.timeIn === ''}
                         shape="round"
                         size="large"
                         key="end"
@@ -492,7 +509,12 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
             >
                 <Typography.Title level={4} type="secondary">
                     <Typography.Text style={{ fontWeight: 'bold' }}>
-                        {data?.activeTrip?.date}
+                        {data?.activeTrip?.date} -{' '}
+                        {data?.activeTrip?.shiftStartTime
+                            ? moment
+                                  .unix(data.activeTrip.shiftStartTime)
+                                  .format('h:mm A')
+                            : ''}
                     </Typography.Text>
                 </Typography.Title>
                 <p style={{ margin: 0, fontSize: 18 }}>{data.title}</p>
@@ -505,53 +527,57 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 <Divider />
                 <Row>
                     <Col span={12}>
-                        <List.Item>
-                            <List.Item.Meta
-                                avatar={
-                                    <Avatar
-                                        size="large"
-                                        icon={<UserOutlined />}
-                                    />
-                                }
-                                title={driverData?.displayName}
-                                description={
-                                    <div>
-                                        <Row>
-                                            <Typography.Text style={{}}>
-                                                Driver
-                                            </Typography.Text>
-                                        </Row>
-                                        <Row>{driverData?.phone}</Row>
-                                    </div>
-                                }
-                            />
-                        </List.Item>
+                        {driverData && (
+                            <List.Item>
+                                <List.Item.Meta
+                                    avatar={
+                                        <Avatar
+                                            size="large"
+                                            icon={<UserOutlined />}
+                                        />
+                                    }
+                                    title={driverData?.displayName}
+                                    description={
+                                        <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    Driver
+                                                </Typography.Text>
+                                            </Row>
+                                            <Row>{driverData?.phone}</Row>
+                                        </div>
+                                    }
+                                />
+                            </List.Item>
+                        )}
                     </Col>
                     <Col span={12}>
-                        <List.Item>
-                            <List.Item.Meta
-                                avatar={
-                                    <Avatar
-                                        size="large"
-                                        icon={<UserOutlined />}
-                                    />
-                                }
-                                title={assistantData?.displayName}
-                                description={
-                                    <div>
-                                        <Row>
-                                            <Typography.Text style={{}}>
-                                                Assistant
-                                            </Typography.Text>
-                                        </Row>
-                                        <Row>{assistantData?.phone}</Row>
-                                    </div>
-                                }
-                            />
-                        </List.Item>
+                        {assistantData && (
+                            <List.Item>
+                                <List.Item.Meta
+                                    avatar={
+                                        <Avatar
+                                            size="large"
+                                            icon={<UserOutlined />}
+                                        />
+                                    }
+                                    title={assistantData?.displayName}
+                                    description={
+                                        <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    Assistant
+                                                </Typography.Text>
+                                            </Row>
+                                            <Row>{assistantData?.phone}</Row>
+                                        </div>
+                                    }
+                                />
+                            </List.Item>
+                        )}
                     </Col>
                 </Row>
-                <Divider />
+                <br />
                 <Row>
                     <Col span={6}>
                         <Button
