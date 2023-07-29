@@ -96,7 +96,15 @@ const RouteManager = () => {
                     element: <PersonnelContainer />,
                 },
                 {
-                    path: 'teams/:teamId/personnel/new-driver',
+                    path: 'teams/:teamId/personnel/all',
+                    element: <MyTeam />,
+                },
+                {
+                    path: 'teams/:teamId/personnel/new-personnel',
+                    element: <Driver />,
+                },
+                {
+                    path: 'teams/:teamId/personnel/:personnelId/update',
                     element: <Driver />,
                 },
                 {

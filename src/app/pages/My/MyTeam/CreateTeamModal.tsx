@@ -80,6 +80,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             registrationDate: 0,
             dividendPayoutDate: 0,
             loanInterestType: 'straight-line',
+            totalPersonnel: 0,
             ...teamInitialState,
         }
         const resp = await createTeam(teamPayload)

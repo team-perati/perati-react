@@ -1,23 +1,23 @@
 import 'intro.js/introjs.css'
 import './index.css'
-import { Card, Col, Row, Table, Typography } from 'antd'
-import { UserOutlined } from '@ant-design/icons'
-import AddTeammateButton from './components/AddTeammateButton'
+import { Button, Card, Col, Popconfirm, Row, Table, Tooltip, Typography } from 'antd'
+import { ArrowLeftOutlined, MinusCircleOutlined, UserOutlined } from '@ant-design/icons'
+// import AddTeammateButton from './components/AddTeammateButton'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import {
     getTeamMembers,
     removeTeamMember,
-    updateTeamMember,
+    // updateTeamMember,
 } from '../../../redux/team/team.action'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { shallowEqual } from 'react-redux'
 import { TeamMember } from '../../../../domain/entities/Team'
-import TeamRole from './components/TeamRole'
 import { updateTeamState } from '../../../redux/team/team.slice'
-import moment from 'moment'
+// import moment from 'moment'
 import { useEffect } from 'react'
+import { FaUserEdit } from 'react-icons/fa'
 
-const MyTeam = () => {
+const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
@@ -28,32 +28,33 @@ const MyTeam = () => {
     // const [columns, setColumns] = useState<any[]>([])
     const dispatch = useAppDispatch()
     const params = useParams()
+    const navigate = useNavigate()
 
-    const onSuccessRoleChange = async (team: TeamMember) => {
-        const members = [...currentTeamMembers]
-        const idx = members.findIndex((member) => member.id === team.id)
-        if (idx < 0) return
-        await updateTeamMember({
-            id: team.id,
-            partnerCode: activeTeam,
-            role: team.role,
-            dateAccepted: moment().unix(),
-            status: 'accepted',
-        })
+    // const onSuccessRoleChange = async (team: TeamMember) => {
+    //     const members = [...currentTeamMembers]
+    //     const idx = members.findIndex((member) => member.id === team.id)
+    //     if (idx < 0) return
+    //     await updateTeamMember({
+    //         id: team.id,
+    //         partnerCode: activeTeam,
+    //         role: team.role,
+    //         dateAccepted: moment().unix(),
+    //         status: 'accepted',
+    //     })
 
-        members[idx] = {
-            ...members[idx],
-            role: team.role,
-            status: 'accepted',
-            dateAccepted: moment().unix(),
-        }
+    //     members[idx] = {
+    //         ...members[idx],
+    //         role: team.role,
+    //         status: 'accepted',
+    //         dateAccepted: moment().unix(),
+    //     }
 
-        dispatch(
-            updateTeamState({
-                currentTeamMembers: members,
-            })
-        )
-    }
+    //     dispatch(
+    //         updateTeamState({
+    //             currentTeamMembers: members,
+    //         })
+    //     )
+    // }
 
     const removeMember = async (id: string) => {
         const members = [...currentTeamMembers]
@@ -70,21 +71,22 @@ const MyTeam = () => {
     }
 
     useEffect(() => {
-        if (!params) return
-        if (!params.teamId) return
+        if (!activeTeam) return
 
         dispatch(
             getTeamMembers({
-                activeTeam: params.teamId,
+                activeTeam: activeTeam,
                 pageName: 'My Team',
             })
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [params.teamId])
+    }, [activeTeam])
+    // eslint-disable-next-line no-console
+    console.log(currentTeamMembers);
 
     const columns = [
         {
-            title: 'Team Member',
+            title: 'Name',
             dataIndex: 'displayName',
             width: '50%',
             render: (text: string, row: any) => {
@@ -125,18 +127,64 @@ const MyTeam = () => {
             },
         },
         {
-            title: 'Role',
+            title: 'Position',
             dataIndex: 'role',
             width: '50%',
-            render: (text: string, data: TeamMember) => {
+            // render: (text: string, data: TeamMember) => {
+            //     return (
+            //         <div>
+            //             {text}
+            //         </div>
+            //     )
+            // },
+        },
+        {
+            title: 'Actions',
+            render: ( data: TeamMember) => {
                 return (
-                    <TeamRole
-                        key={data.id}
-                        text={text}
-                        row={data}
-                        onSuccess={onSuccessRoleChange}
-                        removeMember={removeMember}
-                    />
+                    <Row wrap={false}>
+                        <Col>
+                            <Tooltip title={'Update personnel'}>
+                                <Button type={'link'} onClick={() => navigate(`/teams/${activeTeam}/personnel/${data.id}/update`, { state: data })}>
+                                    <FaUserEdit style={{ fontSize: 20 }} />
+                                </Button>
+                            </Tooltip>
+                        </Col>
+                        <Col>
+                            <Popconfirm
+                                    title={'Are you sure to remove this personnel?'}
+                                    okButtonProps={{
+                                        style: {
+                                            backgroundColor:
+                                                'rgb(19, 121, 170, .9)',
+                                            border: 'none',
+                                            color: 'white',
+                                        },
+                                        // loading: isSaving,
+                                    }}
+                                    okText="Remove"
+                                    onConfirm={() => removeMember(data.id)}
+                                >
+                                    <Button type="link" style={{ padding: 0 }}>
+                                        <Tooltip title="Remove personnel">
+                                            <MinusCircleOutlined
+                                                style={{
+                                                    fontSize: 16,
+                                                    color: 'red',
+                                                }}
+                                            />
+                                        </Tooltip>
+                                    </Button>
+                                </Popconfirm>
+                            {/* <TeamRole
+                                key={data.id}
+                                text={data.role}
+                                row={data}
+                                onSuccess={onSuccessRoleChange}
+                                removeMember={removeMember}
+                            /> */}
+                        </Col>
+                    </Row>
                 )
             },
         },
@@ -144,7 +192,7 @@ const MyTeam = () => {
 
     return (
         <div className="page-layout">
-            <Row align="middle" justify="space-between" gutter={[24, 24]}>
+            {/* <Row align="middle" justify="space-between" gutter={[24, 24]}>
                 <Col>
                     <Typography.Title
                         style={{
@@ -163,7 +211,13 @@ const MyTeam = () => {
                 <Col>
                     <AddTeammateButton />
                 </Col>
-            </Row>
+            </Row> */}
+            
+            <div>
+                <Button type='link' onClick={() => navigate(-1)}>
+                    <ArrowLeftOutlined style={{ fontSize: 32 }}/>
+                </Button>
+            </div>
             <br />
             <Card
                 bodyStyle={{
@@ -178,7 +232,6 @@ const MyTeam = () => {
                 }}
             >
                 <Table
-                    scroll={{ x: 800 }}
                     dataSource={currentTeamMembers}
                     className="team-table"
                     style={{
@@ -193,4 +246,4 @@ const MyTeam = () => {
     )
 }
 
-export default MyTeam
+export default MyPersonnel

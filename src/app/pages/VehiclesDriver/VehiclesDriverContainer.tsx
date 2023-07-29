@@ -33,7 +33,7 @@ import { db } from '../../boot'
 import { MdPerson } from 'react-icons/md'
 // import moment from 'moment'
 import { useNavigate } from 'react-router-dom'
-import { Driver, Vehicle } from '../../../domain/entities/Transport'
+import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import ActiveTrip from './Trip/ActiveTrip'
 import {
     DRIVERS_REPOSITORY,
@@ -90,7 +90,7 @@ function VehiclesDriversContainer() {
     const handleNewDriver = (e: any) => {
         e.preventDefault()
         e.stopPropagation()
-        navigate(`new-driver`)
+        navigate(`new-personnel`)
     }
     const handleTabChange = (tab: string) => {
         // eslint-disable-next-line no-console
@@ -121,7 +121,7 @@ function VehiclesDriversContainer() {
                 return {
                     ...driverData,
                     id: docSnap.id,
-                } as Driver
+                } as Personnel
             })
             // eslint-disable-next-line no-console
             console.log(data, activeTeam, q.size)

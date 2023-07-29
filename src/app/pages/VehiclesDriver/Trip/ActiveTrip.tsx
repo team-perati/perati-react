@@ -27,7 +27,7 @@ import {
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../../data/repositories/constants'
-import { Driver, Vehicle } from '../../../../domain/entities/Transport'
+import { Personnel, Vehicle } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import TripContainer from './Trip'
 import { shallowEqual } from 'react-redux'
@@ -45,8 +45,8 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     )
     const [isAvailable, setIsAvailable] = useState(false)
     const [, setLoading] = useState(false)
-    const [driverData, setDriverData] = useState<Driver | undefined>(undefined)
-    const [assistantData, setAssistantData] = useState<Driver | undefined>(
+    const [driverData, setDriverData] = useState<Personnel | undefined>(undefined)
+    const [assistantData, setAssistantData] = useState<Personnel | undefined>(
         undefined
     )
     useEffect(() => {
@@ -60,7 +60,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         )
                     ).data()
                     setDriverData({
-                        ...(driverData as Driver),
+                        ...(driverData as Personnel),
                         id: tripData.driverId,
                     })
                 } else {
@@ -73,7 +73,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         )
                     ).data()
                     setAssistantData({
-                        ...(assistantData as Driver),
+                        ...(assistantData as Personnel),
                         id: tripData.assistantId,
                     })
                 } else {

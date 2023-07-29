@@ -1,7 +1,7 @@
 import {
     DatabaseOutlined,
     // LogoutOutlined,
-    TeamOutlined,
+    // TeamOutlined,
     TransactionOutlined,
     SettingOutlined,
     // DashboardOutlined,
@@ -26,12 +26,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
     //     path: '/dashboard',
     //     icon: <DashboardOutlined style={iconStyle} />,
     // },
-    {
-        name: 'Members',
-        icon: <TeamOutlined style={iconStyle} />,
-        key: 'my-team',
-        path: '/',
-    },
+    // {
+    //     name: 'Members',
+    //     icon: <TeamOutlined style={iconStyle} />,
+    //     key: 'my-team',
+    //     path: '/',
+    // },
     {
         name: 'Human Resource',
         icon: <MdOutlineVerifiedUser style={iconStyle} />,

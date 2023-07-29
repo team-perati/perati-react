@@ -1,12 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { Driver, Trip, Vehicle } from '../../../domain/entities/Transport'
+import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
 
 interface InitState {
     tripSchedules: any[]
     activeTrip?: Trip & {
         id: string
     }
-    drivers: Driver[]
+    drivers: Personnel[]
     vehicles: Vehicle[]
 }
 const initialState: InitState = {

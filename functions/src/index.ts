@@ -528,6 +528,18 @@ const calculateShareMetricOnDelete = onDocumentDeleted(
 )
 export { calculateShareMetricOnDelete as calculatesharemetricondelete }
 
+exports.countnumberofpersonnel = onDocumentCreated(
+    '/personnel/{documentId}',
+    async (event: any) => {
+        return db
+            .collection('team')
+            .doc(event.data.data().partnerCode)
+            .update({
+                totalPersonnel: FieldValue.increment(1),
+            })
+    }
+)
+
 const calculateSavingsMetrics = onDocumentCreated(
     '/savings/{documentId}',
     async (event: any) => {
@@ -796,12 +808,16 @@ const generatePayrollList = onSchedule('0 0 * * *', async () => {
             )}${partnerCode}`
             const payrollDocRef = db.collection('payrolls').doc(payrollId)
             await payrollDocRef.set({
-                startDate: payrollReportDate15th.unix(),
-                endDate: payrollReportDate30th.unix(),
-                payrollData: payrollPayslips,
+                payrollReportDate15th: payrollReportDate15th.unix(),
+                payrollReportDate30th: payrollReportDate30th.unix(),
+                payrollData: Object.values(payrollPayslips),
                 partnerCode,
                 creation: moment().unix(),
                 modified: moment().unix(),
+                status: 'pending',
+                salaryReleaseDate15th: salaryReleaseDate15th.unix(),
+                salaryReleaseDate30th: salaryReleaseDate30th.unix(),
+                currentMonth: currentDate.format('MMMM YYYY'),
             })
         })
         await Promise.all(mappedKeys)

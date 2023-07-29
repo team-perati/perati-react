@@ -33,13 +33,13 @@ html {
 }
 /* width */
 ::-webkit-scrollbar {
-    width: 10px;
+    width: 6px;
     height: 8px;
 }
 
 /* Track */
 ::-webkit-scrollbar-track {
-    background: #8ad6f9;
+    background: #f5f5f5;
 }
 
 /* Handle */

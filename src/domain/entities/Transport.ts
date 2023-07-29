@@ -13,7 +13,7 @@ export interface Vehicle extends Actions {
     status: 'available' | 'occupied' | 'repair'
 }
 
-export interface Driver extends Actions {
+export interface Personnel extends Actions {
     id?: string
     displayName: string
     firstName: string
@@ -22,6 +22,7 @@ export interface Driver extends Actions {
     phone: string
     photoUrl: string
     unpaidTrips: []
+    idUrl: string
     paidTrips: []
     startDate: number
     partnerCode: string
@@ -35,6 +36,8 @@ export interface Driver extends Actions {
     philhealth: string
     pagibig: string
     monthlySalary: number
+    status: 'active' | 'inactive' | 'onLeave' | 'resigned' | 'terminated'
+    employmentStatus: 'fullTime' | 'partTime' | 'temporary' | 'contractor' | 'intern' | 'probationary' | 'permanent' | 'freelancer'
 }
 
 export interface Trip extends Actions {
@@ -53,8 +56,8 @@ export interface Trip extends Actions {
     status: 'waiting' | 'active' | 'started' | 'overtime' | 'done'
     notes: string
     amountCollected: number
-    driver?: Driver
-    assistant?: Driver
+    driver?: Personnel
+    assistant?: Personnel
     driverPayoutStatus: 'pending' | 'paid'
     assistantPayoutStatus: 'pending' | 'paid'
     hours: number

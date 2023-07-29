@@ -20,6 +20,7 @@ import { shallowEqual } from 'react-redux'
 import { TeamMember } from '../../../../../domain/entities/Team'
 import { useAppSelector } from '../../../../store'
 import { getRoleValue } from '../../../Member/AddMember'
+import { managementRoles } from '../../../../../data/repositories/constants'
 
 interface TeamRoleProps {
     row: TeamMember
@@ -175,20 +176,7 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                         style={{
                                                             width: 250,
                                                         }}
-                                                        options={[
-                                                            {
-                                                                label: 'Owner',
-                                                                value: 'owner',
-                                                            },
-                                                            {
-                                                                label: 'Editor',
-                                                                value: 'editor',
-                                                            },
-                                                            {
-                                                                label: 'Member',
-                                                                value: 'viewer',
-                                                            },
-                                                        ]}
+                                                        options={managementRoles}
                                                     />
                                                 </div>
                                                 {canEdit ? (
@@ -322,7 +310,7 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                 onConfirm={handleRemoveMember}
                             >
                                 <Button type="link" style={{ padding: 0 }}>
-                                    <Tooltip title="Remove member">
+                                    <Tooltip title="Remove personnel">
                                         <MinusCircleOutlined
                                             style={{
                                                 fontSize: 16,

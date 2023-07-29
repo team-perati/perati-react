@@ -1,7 +1,7 @@
 import { Team, TeamMember, TeamPermission } from '@/domain/entities/Team'
 import { createSlice } from '@reduxjs/toolkit'
 import { Borrow } from '../../../domain/entities/Borrow'
-import { Driver } from '../../../domain/entities/Transport'
+import { Personnel } from '../../../domain/entities/Transport'
 import { initialSystemState } from '../system.slice'
 import {
     getMyTeams,
@@ -23,7 +23,7 @@ interface TeamSlice {
     currentTeamMembers: TeamMember[]
     loading: boolean
     currentTeamPermission: TeamPermission
-    drivers: Driver[]
+    drivers: Personnel[]
 }
 
 export const initialTeamState: TeamSlice = {
@@ -57,8 +57,7 @@ export const initialTeamState: TeamSlice = {
         dividendPayoutRatio: 0,
         loanInterestType: 'reducing-balance',
         ...initialSystemState,
-        // members: {},
-        // memberIds: [],
+        totalPersonnel: 0
     },
     myTeams: [],
     currentTeamMembers: [],

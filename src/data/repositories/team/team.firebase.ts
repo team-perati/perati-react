@@ -17,7 +17,7 @@ import {
 import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
 import { message } from 'antd'
-import { TEAM_REPOSITORY } from '../constants'
+import { PERSONNEL_REPOSITORY, TEAM_REPOSITORY } from '../constants'
 
 export class TeamFirebaseImplementation implements TeamRepository {
     async createTeam(payload: Team): Promise<any> {
@@ -62,8 +62,8 @@ export class TeamFirebaseImplementation implements TeamRepository {
         partnerCode: string,
         payload: any
     ): Promise<TeamMember[]> {
-        const ref = collection(db, TEAM_REPOSITORY, partnerCode, 'members')
-        let q = query(ref, where('isRemoved', '==', false))
+        const ref = collection(db, PERSONNEL_REPOSITORY)
+        let q = query(ref, where('isRemoved', '==', false), where('partnerCode', '==', partnerCode))
         // const year = moment()
         //     .set('year', parseInt(payload.currentYear))
         //     .startOf('year')
@@ -161,7 +161,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
     ): Promise<boolean> {
         // payload = firebaseAdd(payload)
         await updateDoc(
-            doc(db, TEAM_REPOSITORY, partnerCode, 'members', memberId),
+            doc(db, PERSONNEL_REPOSITORY, memberId),
             {
                 isRemoved: true,
                 modified: moment().unix(),
