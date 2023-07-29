@@ -18,7 +18,7 @@ export interface Personnel extends Actions {
     displayName: string
     firstName: string
     lastName: string
-    role: 'Driver' | 'Assistant' | "Helper" | "Dispatcher" | "Management-staff"
+    role: 'Driver' | 'Assistant' | 'Helper' | 'Dispatcher' | 'Management-staff'
     phone: string
     photoUrl: string
     unpaidTrips: []
@@ -37,7 +37,15 @@ export interface Personnel extends Actions {
     pagibig: string
     monthlySalary: number
     status: 'active' | 'inactive' | 'onLeave' | 'resigned' | 'terminated'
-    employmentStatus: 'fullTime' | 'partTime' | 'temporary' | 'contractor' | 'intern' | 'probationary' | 'permanent' | 'freelancer'
+    employmentStatus:
+        | 'fullTime'
+        | 'partTime'
+        | 'temporary'
+        | 'contractor'
+        | 'intern'
+        | 'probationary'
+        | 'permanent'
+        | 'freelancer'
 }
 
 export interface Trip extends Actions {

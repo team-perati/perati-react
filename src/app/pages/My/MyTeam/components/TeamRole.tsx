@@ -176,7 +176,9 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                         style={{
                                                             width: 250,
                                                         }}
-                                                        options={managementRoles}
+                                                        options={
+                                                            managementRoles
+                                                        }
                                                     />
                                                 </div>
                                                 {canEdit ? (

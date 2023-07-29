@@ -63,7 +63,11 @@ export class TeamFirebaseImplementation implements TeamRepository {
         payload: any
     ): Promise<TeamMember[]> {
         const ref = collection(db, PERSONNEL_REPOSITORY)
-        let q = query(ref, where('isRemoved', '==', false), where('partnerCode', '==', partnerCode))
+        let q = query(
+            ref,
+            where('isRemoved', '==', false),
+            where('partnerCode', '==', partnerCode)
+        )
         // const year = moment()
         //     .set('year', parseInt(payload.currentYear))
         //     .startOf('year')
@@ -160,14 +164,11 @@ export class TeamFirebaseImplementation implements TeamRepository {
         partnerCode: string
     ): Promise<boolean> {
         // payload = firebaseAdd(payload)
-        await updateDoc(
-            doc(db, PERSONNEL_REPOSITORY, memberId),
-            {
-                isRemoved: true,
-                modified: moment().unix(),
-                modifiedBy: auth?.currentUser?.uid,
-            }
-        )
+        await updateDoc(doc(db, PERSONNEL_REPOSITORY, memberId), {
+            isRemoved: true,
+            modified: moment().unix(),
+            modifiedBy: auth?.currentUser?.uid,
+        })
         return true
     }
     async updateTeamMember(

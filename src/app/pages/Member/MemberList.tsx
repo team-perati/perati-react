@@ -141,7 +141,10 @@ const MemberList = () => {
     useEffect(() => {
         setDefaultMember(
             members
-                .filter((member: TeamMember) => member.memberShare && member.memberShare[currentYear])
+                .filter(
+                    (member: TeamMember) =>
+                        member.memberShare && member.memberShare[currentYear]
+                )
                 .map((member: TeamMember) => ({
                     ...member,
                     totalIncomeContribution:

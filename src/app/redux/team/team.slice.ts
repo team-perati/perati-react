@@ -57,7 +57,7 @@ export const initialTeamState: TeamSlice = {
         dividendPayoutRatio: 0,
         loanInterestType: 'reducing-balance',
         ...initialSystemState,
-        totalPersonnel: 0
+        totalPersonnel: 0,
     },
     myTeams: [],
     currentTeamMembers: [],

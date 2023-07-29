@@ -1,7 +1,20 @@
 import 'intro.js/introjs.css'
 import './index.css'
-import { Button, Card, Col, Popconfirm, Row, Table, Tooltip, Typography } from 'antd'
-import { ArrowLeftOutlined, MinusCircleOutlined, UserOutlined } from '@ant-design/icons'
+import {
+    Button,
+    Card,
+    Col,
+    Popconfirm,
+    Row,
+    Table,
+    Tooltip,
+    Typography,
+} from 'antd'
+import {
+    ArrowLeftOutlined,
+    MinusCircleOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
 // import AddTeammateButton from './components/AddTeammateButton'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import {
@@ -82,7 +95,7 @@ const MyPersonnel = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     // eslint-disable-next-line no-console
-    console.log(currentTeamMembers);
+    console.log(currentTeamMembers)
 
     const columns = [
         {
@@ -140,42 +153,50 @@ const MyPersonnel = () => {
         },
         {
             title: 'Actions',
-            render: ( data: TeamMember) => {
+            render: (data: TeamMember) => {
                 return (
                     <Row wrap={false}>
                         <Col>
                             <Tooltip title={'Update personnel'}>
-                                <Button type={'link'} onClick={() => navigate(`/teams/${activeTeam}/personnel/${data.id}/update`, { state: data })}>
+                                <Button
+                                    type={'link'}
+                                    onClick={() =>
+                                        navigate(
+                                            `/teams/${activeTeam}/personnel/${data.id}/update`,
+                                            { state: data }
+                                        )
+                                    }
+                                >
                                     <FaUserEdit style={{ fontSize: 20 }} />
                                 </Button>
                             </Tooltip>
                         </Col>
                         <Col>
                             <Popconfirm
-                                    title={'Are you sure to remove this personnel?'}
-                                    okButtonProps={{
-                                        style: {
-                                            backgroundColor:
-                                                'rgb(19, 121, 170, .9)',
-                                            border: 'none',
-                                            color: 'white',
-                                        },
-                                        // loading: isSaving,
-                                    }}
-                                    okText="Remove"
-                                    onConfirm={() => removeMember(data.id)}
-                                >
-                                    <Button type="link" style={{ padding: 0 }}>
-                                        <Tooltip title="Remove personnel">
-                                            <MinusCircleOutlined
-                                                style={{
-                                                    fontSize: 16,
-                                                    color: 'red',
-                                                }}
-                                            />
-                                        </Tooltip>
-                                    </Button>
-                                </Popconfirm>
+                                title={'Are you sure to remove this personnel?'}
+                                okButtonProps={{
+                                    style: {
+                                        backgroundColor:
+                                            'rgb(19, 121, 170, .9)',
+                                        border: 'none',
+                                        color: 'white',
+                                    },
+                                    // loading: isSaving,
+                                }}
+                                okText="Remove"
+                                onConfirm={() => removeMember(data.id)}
+                            >
+                                <Button type="link" style={{ padding: 0 }}>
+                                    <Tooltip title="Remove personnel">
+                                        <MinusCircleOutlined
+                                            style={{
+                                                fontSize: 16,
+                                                color: 'red',
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </Button>
+                            </Popconfirm>
                             {/* <TeamRole
                                 key={data.id}
                                 text={data.role}
@@ -212,10 +233,10 @@ const MyPersonnel = () => {
                     <AddTeammateButton />
                 </Col>
             </Row> */}
-            
+
             <div>
-                <Button type='link' onClick={() => navigate(-1)}>
-                    <ArrowLeftOutlined style={{ fontSize: 32 }}/>
+                <Button type="link" onClick={() => navigate(-1)}>
+                    <ArrowLeftOutlined style={{ fontSize: 32 }} />
                 </Button>
             </div>
             <br />

@@ -2,8 +2,17 @@ import { db } from '../../../app/boot'
 import { PAYROLLS_REPOSITORY } from '../../../data/repositories/constants'
 import { useAppSelector } from '../../../app/store'
 import { ProCard } from '@ant-design/pro-components'
-import { Row, Col, Button, Grid, Statistic, Typography, Table, Badge } from 'antd'
-import { query, collection, where, getDocs, } from 'firebase/firestore'
+import {
+    Row,
+    Col,
+    Button,
+    Grid,
+    Statistic,
+    Typography,
+    Table,
+    Badge,
+} from 'antd'
+import { query, collection, where, getDocs } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { MdPerson } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
@@ -17,7 +26,7 @@ const PersonnelContainer = () => {
             styles: state.styles,
             email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
-            totalPersonnel: state.team.selectedTeamData.totalPersonnel
+            totalPersonnel: state.team.selectedTeamData.totalPersonnel,
         }),
         shallowEqual
     )
@@ -33,15 +42,13 @@ const PersonnelContainer = () => {
         // generatePayrollList()
         const main = async () => {
             const payrollRef = collection(db, PAYROLLS_REPOSITORY)
-            const q = query(payrollRef, 
-                where('partnerCode', '==', activeTeam),
-                )
+            const q = query(payrollRef, where('partnerCode', '==', activeTeam))
             const docs = await getDocs(q)
             const data: any = []
             docs.docs.forEach((doc) => {
                 data.push({
                     ...doc.data(),
-                    id: doc.id
+                    id: doc.id,
                 })
             })
             setData(data)
@@ -52,10 +59,9 @@ const PersonnelContainer = () => {
     }, [activeTeam])
     return (
         <div>
-            <div className="page-layout" >
+            <div className="page-layout">
                 <ProCard.Group direction={xs ? 'column' : 'row'}>
                     <ProCard
-                        
                         style={{
                             maxHeight: 100,
                             cursor: 'pointer',
@@ -103,14 +109,16 @@ const PersonnelContainer = () => {
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
-                        
-                        subTitle={(
+                        subTitle={
                             <div>
-                                <Button type='link' onClick={() => navigate('all')}>
+                                <Button
+                                    type="link"
+                                    onClick={() => navigate('all')}
+                                >
                                     View All
                                 </Button>
                             </div>
-                        )}
+                        }
                         title={'Total Personnel'}
                     >
                         <Statistic
@@ -155,11 +163,7 @@ const PersonnelContainer = () => {
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
-                        subTitle={(
-                            <div>
-                                
-                            </div>
-                        )}
+                        subTitle={<div></div>}
                         title={'Issued Payslips Amount'}
                     >
                         <Statistic
@@ -172,85 +176,98 @@ const PersonnelContainer = () => {
                         />
                     </ProCard>
                 </ProCard.Group>
-                
             </div>
             <br />
             <div className="page-layout">
-                <Typography.Title level={4}>
-                    Latest Payroll
-                </Typography.Title>
-                <Table 
+                <Typography.Title level={4}>Latest Payroll</Typography.Title>
+                <Table
                     pagination={false}
                     dataSource={data}
-                        columns={[
-                            {
-                                title: 'Entry',
-                                dataIndex: 'currentMonth',
-                                sorter: (a, b) => a.currentMonth.localeCompare(b.currentMonth),
-                                // render: (
-                                //     text: any
-                                //     // record: MemberReceivable,
-                                //     // index: number,
-                                //     // action: ProCoreActionType
-                                // ) => {
-                                //     const date = moment.unix(text)
-                                //     // eslint-disable-next-line no-console
-                                //     console.log(date.format('MMMM DD, YYYY '));
-                                    
-                                //     return `${date.format('MMMM DD, YYYY ')}`
-                                // },
-                            },
-                            
-                            {
-                                title: 'Total Payslips',
-                                render: (
-                                    text: any,
-                                    record: any,
-                                    // index: number,
-                                    // action: ProCoreActionType
-                                ) => {
-                                    // const date = moment.unix(text)
-                                    return record.payrollData.length || Object.keys(record.payrollData).length
-                                },
-                            },
-                            {
-                                title: '1st Half Release Date',
-                                dataIndex: 'salaryReleaseDate15th',
-                                width: 200,
-                                render: (
-                                    text: any
-                                    // record: MemberReceivable,
-                                    // index: number,
-                                    // action: ProCoreActionType
-                                ) => {
-                                    const date = moment.unix(text)
-                                    return `${date.format('ddd, DD')}`
+                    columns={[
+                        {
+                            title: 'Entry',
+                            dataIndex: 'currentMonth',
+                            sorter: (a, b) =>
+                                a.currentMonth.localeCompare(b.currentMonth),
+                            // render: (
+                            //     text: any
+                            //     // record: MemberReceivable,
+                            //     // index: number,
+                            //     // action: ProCoreActionType
+                            // ) => {
+                            //     const date = moment.unix(text)
+                            //     // eslint-disable-next-line no-console
+                            //     console.log(date.format('MMMM DD, YYYY '));
 
-                                },
+                            //     return `${date.format('MMMM DD, YYYY ')}`
+                            // },
+                        },
+
+                        {
+                            title: 'Total Payslips',
+                            render: (
+                                text: any,
+                                record: any
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                // const date = moment.unix(text)
+                                return (
+                                    record.payrollData.length ||
+                                    Object.keys(record.payrollData).length
+                                )
                             },
-                            {
-                                title: '2nd Half Release Date',
-                                dataIndex: 'salaryReleaseDate30th',
-                                width: 200,
-                                
-                                render: (
-                                    text: any
-                                    // record: MemberReceivable,
-                                    // index: number,
-                                    // action: ProCoreActionType
-                                ) => {
-                                    const date = moment.unix(text)
-                                    
-                                    return `${date.format('ddd, DD')}`
-                                },
+                        },
+                        {
+                            title: '1st Half Release Date',
+                            dataIndex: 'salaryReleaseDate15th',
+                            width: 200,
+                            render: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                const date = moment.unix(text)
+                                return `${date.format('ddd, DD')}`
                             },
-                            {
-                                title: 'Status',
-                                dataIndex: 'status',
-                                render: (text) => <Badge status={text === 'pending' ? "processing" : "success"} text={text === 'pending' ? 'Processing' : 'Finished'}/>,
+                        },
+                        {
+                            title: '2nd Half Release Date',
+                            dataIndex: 'salaryReleaseDate30th',
+                            width: 200,
+
+                            render: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                const date = moment.unix(text)
+
+                                return `${date.format('ddd, DD')}`
                             },
-                        ]}
-                    />
+                        },
+                        {
+                            title: 'Status',
+                            dataIndex: 'status',
+                            render: (text) => (
+                                <Badge
+                                    status={
+                                        text === 'pending'
+                                            ? 'processing'
+                                            : 'success'
+                                    }
+                                    text={
+                                        text === 'pending'
+                                            ? 'Processing'
+                                            : 'Finished'
+                                    }
+                                />
+                            ),
+                        },
+                    ]}
+                />
             </div>
         </div>
     )

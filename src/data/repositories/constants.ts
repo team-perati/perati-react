@@ -64,9 +64,8 @@ export const employeeStatus = [
     { value: 'onLeave', label: 'On Leave' },
     { value: 'resigned', label: 'Resigned' },
     { value: 'terminated', label: 'Terminated' },
-  ];
+]
 
-  
 export const employmentStatusOptions = [
     { value: 'fullTime', label: 'Full-Time' },
     { value: 'partTime', label: 'Part-Time' },
@@ -76,4 +75,4 @@ export const employmentStatusOptions = [
     { value: 'probationary', label: 'Probationary' },
     { value: 'permanent', label: 'Permanent' },
     { value: 'freelancer', label: 'Freelancer' },
-  ];
+]

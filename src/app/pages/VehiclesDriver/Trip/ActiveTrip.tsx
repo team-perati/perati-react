@@ -45,7 +45,9 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     )
     const [isAvailable, setIsAvailable] = useState(false)
     const [, setLoading] = useState(false)
-    const [driverData, setDriverData] = useState<Personnel | undefined>(undefined)
+    const [driverData, setDriverData] = useState<Personnel | undefined>(
+        undefined
+    )
     const [assistantData, setAssistantData] = useState<Personnel | undefined>(
         undefined
     )

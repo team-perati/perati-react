@@ -1,4 +1,10 @@
-import { ArrowLeftOutlined, InfoCircleOutlined, LoadingOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import {
+    ArrowLeftOutlined,
+    InfoCircleOutlined,
+    LoadingOutlined,
+    PlusOutlined,
+    UploadOutlined,
+} from '@ant-design/icons'
 import {
     ProForm,
     ProFormDatePicker,
@@ -6,13 +12,27 @@ import {
     ProFormSelect,
     ProFormText,
 } from '@ant-design/pro-components'
-import { Button, Card, Col, Image, message, Row, Tooltip, Typography, Upload, UploadProps } from 'antd'
+import {
+    Button,
+    Card,
+    Col,
+    Image,
+    message,
+    Row,
+    Tooltip,
+    Typography,
+    Upload,
+    UploadProps,
+} from 'antd'
 import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { PERSONNEL_REPOSITORY, employmentStatusOptions } from '../../../data/repositories/constants'
+import {
+    PERSONNEL_REPOSITORY,
+    employmentStatusOptions,
+} from '../../../data/repositories/constants'
 import { Personnel } from '../../../domain/entities/Transport'
 import { db, storage } from '../../boot'
 import { useAppSelector } from '../../store'
@@ -53,17 +73,22 @@ const DriverContainer = () => {
         }
         // eslint-disable-next-line no-console
         console.log(payload)
-        if(!isEdit){
+        if (!isEdit) {
             await addDoc(collection(db, PERSONNEL_REPOSITORY), payload)
-        }else {
-        // eslint-disable-next-line 
-            const {creation, ...rest} = payload
-            await updateDoc(doc(db, PERSONNEL_REPOSITORY, params.personnelId as string), rest)
+        } else {
+            // eslint-disable-next-line
+            const { creation, ...rest } = payload
+            await updateDoc(
+                doc(db, PERSONNEL_REPOSITORY, params.personnelId as string),
+                rest
+            )
         }
 
         // await dispatch(addExpense(payload))
         form.resetFields()
-        const msg = isEdit ? 'Personnel successfully updated' : 'Personnel successfully added'
+        const msg = isEdit
+            ? 'Personnel successfully updated'
+            : 'Personnel successfully added'
         message.success(msg)
         setLoading(false)
         navigate(-1)
@@ -71,39 +96,40 @@ const DriverContainer = () => {
     const params = useParams()
     const location = useLocation()
     useEffect(() => {
-        if(!params.personnelId || !location.state) return
+        if (!params.personnelId || !location.state) return
         // eslint-disable-next-line no-console
-        console.log(params, location);
+        console.log(params, location)
         form.setFieldsValue({
             ...location.state,
             birthdate: moment.unix(location.state.birthdate),
             startDate: moment.unix(location.state.startDate),
         })
-        if(location.state.idUrl){
+        if (location.state.idUrl) {
             setImageUrl(location.state.idUrl)
         }
         setIsEdit(true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [params, location])
-    const [imageUrl, setImageUrl] = useState<string>();
-  
+    const [imageUrl, setImageUrl] = useState<string>()
+
     const getBase64 = (img: any, callback: (url: string) => void) => {
-        const reader = new FileReader();
-        reader.addEventListener('load', () => callback(reader.result as string));
-        reader.readAsDataURL(img);
-    };
-    
+        const reader = new FileReader()
+        reader.addEventListener('load', () => callback(reader.result as string))
+        reader.readAsDataURL(img)
+    }
+
     const beforeUpload = (file: any) => {
-        const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
+        const isJpgOrPng =
+            file.type === 'image/jpeg' || file.type === 'image/png'
         if (!isJpgOrPng) {
-        message.error('You can only upload JPG/PNG file!');
+            message.error('You can only upload JPG/PNG file!')
         }
-        const isLt2M = file.size / 1024 / 1024 < 2;
+        const isLt2M = file.size / 1024 / 1024 < 2
         if (!isLt2M) {
-        message.error('Image must smaller than 2MB!');
+            message.error('Image must smaller than 2MB!')
         }
-        return isJpgOrPng && isLt2M;
-    };
+        return isJpgOrPng && isLt2M
+    }
     const handleUploadChange = async (files: any) => {
         const logoRef = ref(
             storage,
@@ -131,7 +157,7 @@ const DriverContainer = () => {
             },
             (error) => {
                 // Handle unsuccessful uploads
-                setLoading(false);
+                setLoading(false)
             },
             () => {
                 // Handle successful uploads on complete
@@ -139,10 +165,17 @@ const DriverContainer = () => {
                 getDownloadURL(uploadTask.snapshot.ref).then(
                     async (downloadURL) => {
                         setImageUrl(downloadURL)
-                        setLoading(false);
-                        await updateDoc(doc(db, PERSONNEL_REPOSITORY, params.personnelId as string), {
-                            idUrl: downloadURL,
-                        })
+                        setLoading(false)
+                        await updateDoc(
+                            doc(
+                                db,
+                                PERSONNEL_REPOSITORY,
+                                params.personnelId as string
+                            ),
+                            {
+                                idUrl: downloadURL,
+                            }
+                        )
                     }
                 )
             }
@@ -150,27 +183,27 @@ const DriverContainer = () => {
     }
     const handleChange: UploadProps['onChange'] = (info: any) => {
         // eslint-disable-next-line no-console
-        console.log(info.file);
-        
-      if (info.file.status === 'uploading') {
-        setLoading(true);
-        handleUploadChange(info)
-        return;
-      }
-      if (info.file.status === 'done') {
-        // Get this url from response in real world.
-        getBase64(info.file.originFileObj as any, (url) => {
-          setLoading(false);
-          setImageUrl(url);
-        });
-      }
-    };
+        console.log(info.file)
+
+        if (info.file.status === 'uploading') {
+            setLoading(true)
+            handleUploadChange(info)
+            return
+        }
+        if (info.file.status === 'done') {
+            // Get this url from response in real world.
+            getBase64(info.file.originFileObj as any, (url) => {
+                setLoading(false)
+                setImageUrl(url)
+            })
+        }
+    }
     const uploadButton = (
         <div>
             {loading ? <LoadingOutlined /> : <PlusOutlined />}
             <div style={{ marginTop: 8 }}>Upload</div>
         </div>
-    );
+    )
     return (
         <div style={{ paddingTop: 24, maxWidth: 936 }}>
             <Row gutter={[12, 12]}>
@@ -180,11 +213,18 @@ const DriverContainer = () => {
                         title={
                             <Row>
                                 <Col span={8}>
-                                    <Button type="link" onClick={() => navigate(-1)}>
-                                        <ArrowLeftOutlined style={{ fontSize: 18 }} />
+                                    <Button
+                                        type="link"
+                                        onClick={() => navigate(-1)}
+                                    >
+                                        <ArrowLeftOutlined
+                                            style={{ fontSize: 18 }}
+                                        />
                                     </Button>
                                 </Col>
-                                <Col span={8}>{isEdit ? 'Update' : 'New'} Personnel</Col>
+                                <Col span={8}>
+                                    {isEdit ? 'Update' : 'New'} Personnel
+                                </Col>
                                 <Col span={8}></Col>
                             </Row>
                         }
@@ -206,7 +246,9 @@ const DriverContainer = () => {
                         >
                             <ProForm.Item
                                 label={
-                                    <Typography.Text style={{ fontWeight: 'bold' }}>
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
                                         Employee Information
                                     </Typography.Text>
                                 }
@@ -217,7 +259,8 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'This field is required.',
+                                                    message:
+                                                        'This field is required.',
                                                 },
                                             ]}
                                             label="First Name"
@@ -229,7 +272,8 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'This field is required.',
+                                                    message:
+                                                        'This field is required.',
                                                 },
                                             ]}
                                             label="Last Name"
@@ -313,7 +357,9 @@ const DriverContainer = () => {
                             </ProFormCheckbox> */}
                             <ProForm.Item
                                 label={
-                                    <Typography.Text style={{ fontWeight: 'bold' }}>
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
                                         In case of Emergency
                                     </Typography.Text>
                                 }
@@ -335,19 +381,21 @@ const DriverContainer = () => {
                             </ProForm.Item>
                             <ProForm.Item
                                 label={
-                                    <Typography.Text style={{ fontWeight: 'bold' }}>
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
                                         Employment Information
                                     </Typography.Text>
                                 }
                             >
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
-                                        
                                         <ProFormDigit
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'This field is required.',
+                                                    message:
+                                                        'This field is required.',
                                                 },
                                             ]}
                                             name={'monthlySalary'}
@@ -364,7 +412,8 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'This field is required.',
+                                                    message:
+                                                        'This field is required.',
                                                 },
                                             ]}
                                             name={'startDate'}
@@ -379,62 +428,66 @@ const DriverContainer = () => {
                                 </Row>
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
-                                        
                                         <ProFormSelect
-                                                rules={[
-                                                    {
-                                                        required: true,
-                                                        message: 'Missing role',
-                                                    },
-                                                ]}
-                                                options={[
-                                                    {
-                                                        label: 'Driver',
-                                                        value: 'Driver',
-                                                    },
-                                                    {
-                                                        label: 'Assistant',
-                                                        value: 'Assistant',
-                                                    },
-                                                    {
-                                                        label: 'Helper',
-                                                        value: 'Helper',
-                                                    },
-                                                    {
-                                                        label: 'Dispatcher',
-                                                        value: 'Dispatcher',
-                                                    },
-                                                    {
-                                                        label: 'Management Staff',
-                                                        value: 'Management-staff',
-                                                    },
-                                                ]}
-                                                name="role"
-                                                label={'Position'}
-                                            />
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message: 'Missing role',
+                                                },
+                                            ]}
+                                            options={[
+                                                {
+                                                    label: 'Driver',
+                                                    value: 'Driver',
+                                                },
+                                                {
+                                                    label: 'Assistant',
+                                                    value: 'Assistant',
+                                                },
+                                                {
+                                                    label: 'Helper',
+                                                    value: 'Helper',
+                                                },
+                                                {
+                                                    label: 'Dispatcher',
+                                                    value: 'Dispatcher',
+                                                },
+                                                {
+                                                    label: 'Management Staff',
+                                                    value: 'Management-staff',
+                                                },
+                                            ]}
+                                            name="role"
+                                            label={'Position'}
+                                        />
                                     </Col>
                                     <Col span={12}>
-                                        
-                                    <ProFormSelect
-                                                rules={[
-                                                    {
-                                                        required: true,
-                                                        message: 'Missing role',
-                                                    },
-                                                ]}
-                                                options={employmentStatusOptions}
-                                                initialValue={"probationary"}
-                                                name="employmentStatus"
-                                                label={'Status'}
-                                            />
+                                        <ProFormSelect
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message: 'Missing role',
+                                                },
+                                            ]}
+                                            options={employmentStatusOptions}
+                                            initialValue={'probationary'}
+                                            name="employmentStatus"
+                                            label={'Status'}
+                                        />
                                     </Col>
                                 </Row>
                             </ProForm.Item>
 
                             <ProForm.Item
                                 label={
-                                    <Typography.Text style={{ fontWeight: 'bold' }}>
-                                        Employment Benefits (<Typography.Text type='secondary'>Leave blank if not yet available</Typography.Text>)
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        Employment Benefits (
+                                        <Typography.Text type="secondary">
+                                            Leave blank if not yet available
+                                        </Typography.Text>
+                                        )
                                     </Typography.Text>
                                 }
                             >
@@ -443,14 +496,15 @@ const DriverContainer = () => {
                                     width={'md'}
                                     label={
                                         <div>
-                                            SSS Member I.D {' '}
+                                            SSS Member I.D{' '}
                                             <Tooltip
                                                 color={styles.primary}
                                                 title={
                                                     <div>
                                                         <Typography.Text
                                                             style={{
-                                                                fontWeight: 'bold',
+                                                                fontWeight:
+                                                                    'bold',
                                                                 color: 'white',
                                                             }}
                                                         >
@@ -463,7 +517,8 @@ const DriverContainer = () => {
                                                         <br />
                                                         <Typography.Text
                                                             style={{
-                                                                fontWeight: 'bold',
+                                                                fontWeight:
+                                                                    'bold',
                                                                 color: 'white',
                                                             }}
                                                         >
@@ -493,7 +548,7 @@ const DriverContainer = () => {
                                     width={'md'}
                                     label={
                                         <div>
-                                            PhilHealth I.D Number {' '}
+                                            PhilHealth I.D Number{' '}
                                             <Tooltip
                                                 color={styles.primary}
                                                 title="4.5% of monthly income."
@@ -550,33 +605,37 @@ const DriverContainer = () => {
                                     </Button>
                                 </Col>
                                 <Col span={12}>
-                                {isEdit ? <Button
-                                        size="large"
-                                        loading={loading}
-                                        // disabled={password.length > 1 && email.length > 1 ? false : true}
-                                        style={{
-                                            fontWeight: 'bold',
-                                            width: '100%',
-                                            color: 'white',
-                                            backgroundColor: styles.primary,
-                                        }}
-                                        onClick={handleUpdate}
-                                    >
-                                        Update
-                                    </Button>: <Button
-                                        htmlType="submit"
-                                        size="large"
-                                        loading={loading}
-                                        // disabled={password.length > 1 && email.length > 1 ? false : true}
-                                        style={{
-                                            fontWeight: 'bold',
-                                            width: '100%',
-                                            color: 'white',
-                                            backgroundColor: styles.primary,
-                                        }}
-                                    >
-                                        Submit
-                                    </Button>}
+                                    {isEdit ? (
+                                        <Button
+                                            size="large"
+                                            loading={loading}
+                                            // disabled={password.length > 1 && email.length > 1 ? false : true}
+                                            style={{
+                                                fontWeight: 'bold',
+                                                width: '100%',
+                                                color: 'white',
+                                                backgroundColor: styles.primary,
+                                            }}
+                                            onClick={handleUpdate}
+                                        >
+                                            Update
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            htmlType="submit"
+                                            size="large"
+                                            loading={loading}
+                                            // disabled={password.length > 1 && email.length > 1 ? false : true}
+                                            style={{
+                                                fontWeight: 'bold',
+                                                width: '100%',
+                                                color: 'white',
+                                                backgroundColor: styles.primary,
+                                            }}
+                                        >
+                                            Submit
+                                        </Button>
+                                    )}
                                 </Col>
                             </Row>
                         </ProForm>
@@ -584,51 +643,62 @@ const DriverContainer = () => {
                 </Col>
                 {isEdit && (
                     <Col span={8}>
-                        <Card  headStyle={{height: 64}}>
-                           <Row>
-                            <Col span={14}>
-                                <Card.Meta title="Proof of Identity" description="A government-issued photo identification document such as a passport, driver's license, or national ID card." />
-                            </Col>
-                            <Col span={10}>
-                                {imageUrl ?
-                                (
-                                    <div>
-                                         <Image src={imageUrl} alt="avatar" style={{ width: '100%' }} />
-                                         <Upload
-                                            showUploadList={false}
-                                            beforeUpload={beforeUpload}
-                                            multiple={false}
-                                            customRequest={() => null}
-                                            onChange={handleChange}
-                                        >
-                                            <Button type='text' icon={<UploadOutlined />}>Replace</Button>
-                                        </Upload>
-                                    </div>
-                                )
-                                : (
-                                    <div>
-                                        <Upload
-                                            name="avatar"
-                                            listType="picture-card"
-                                            className="avatar-uploader"
-                                            showUploadList={false}
-                                            beforeUpload={beforeUpload}
-                                            multiple={false}
-                                            customRequest={() => null}
-                                            onChange={handleChange}
-                                        >
-                                            {uploadButton}
-                                        </Upload>
-                                    </div>
-                                )}
-                            </Col>
-                           </Row>
+                        <Card headStyle={{ height: 64 }}>
+                            <Row>
+                                <Col span={14}>
+                                    <Card.Meta
+                                        title="Proof of Identity"
+                                        description="A government-issued photo identification document such as a passport, driver's license, or national ID card."
+                                    />
+                                </Col>
+                                <Col span={10}>
+                                    {imageUrl ? (
+                                        <div>
+                                            <Image
+                                                src={imageUrl}
+                                                alt="avatar"
+                                                style={{ width: '100%' }}
+                                            />
+                                            <Upload
+                                                showUploadList={false}
+                                                beforeUpload={beforeUpload}
+                                                multiple={false}
+                                                customRequest={() => null}
+                                                onChange={handleChange}
+                                            >
+                                                <Button
+                                                    type="text"
+                                                    icon={<UploadOutlined />}
+                                                >
+                                                    Replace
+                                                </Button>
+                                            </Upload>
+                                        </div>
+                                    ) : (
+                                        <div>
+                                            <Upload
+                                                name="avatar"
+                                                listType="picture-card"
+                                                className="avatar-uploader"
+                                                showUploadList={false}
+                                                beforeUpload={beforeUpload}
+                                                multiple={false}
+                                                customRequest={() => null}
+                                                onChange={handleChange}
+                                            >
+                                                {uploadButton}
+                                            </Upload>
+                                        </div>
+                                    )}
+                                </Col>
+                            </Row>
                         </Card>
                         <br />
-                        
-                        <Card title={'Payslips'} headStyle={{height: 64}}>
-                            
-                        </Card>
+
+                        <Card
+                            title={'Payslips'}
+                            headStyle={{ height: 64 }}
+                        ></Card>
                     </Col>
                 )}
             </Row>
