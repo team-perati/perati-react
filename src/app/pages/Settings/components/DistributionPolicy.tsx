@@ -91,8 +91,6 @@ const DistributionPolicy = () => {
         setLoading(false)
     }
 
-    // eslint-disable-next-line no-console
-    console.log(values)
 
     return (
         <>

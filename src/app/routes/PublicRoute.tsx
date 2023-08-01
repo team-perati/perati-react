@@ -16,8 +16,6 @@ const PublicRoute = () => {
     const isCompany = hostName !== 'perati'
     const { xs } = Grid.useBreakpoint()
     const location = useLocation()
-    // eslint-disable-next-line no-console
-    console.log(location)
 
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({

@@ -38,8 +38,6 @@ const PeratiHeader = ({
     // };
     const params = useParams()
     const dispatch = useAppDispatch()
-    // eslint-disable-next-line no-console
-    console.log(params)
 
     useEffect(() => {
         const host = params.teamId

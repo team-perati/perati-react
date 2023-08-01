@@ -60,8 +60,6 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                         id: docSnap.id,
                     } as Trip)
             )
-            // eslint-disable-next-line no-console
-            console.log(datas)
             setSchedules(datas)
 
             const objs: any = {}

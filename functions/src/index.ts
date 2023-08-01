@@ -831,8 +831,6 @@ const generatePayrollList = onSchedule('0 0 10,25 * *', async () => {
                 totalPayrollAmount: totalPayrollAmount,
                 salaryReleaseDate: releaseDate.unix(),
             }
-            // eslint-disable-next-line no-console
-            console.log(payrollEntry)
 
             await db.collection('payrolls').doc(id).set()
         })

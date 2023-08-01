@@ -141,11 +141,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     const [endForm] = ProForm.useForm()
 
     const onSubmitEndTrip = async (values: any) => {
-        // eslint-disable-next-line no-console
-        console.log(data, values)
-
-        // eslint-disable-next-line no-console
-        console.log(driverData, assistantData)
         await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
             activeTripId: '',
             status: 'available',
@@ -162,8 +157,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                       timeOut: values.timeOut,
                   }
 
-        // eslint-disable-next-line no-console
-        console.log(values.timeOut)
         const cash = parseFloat(values?.cashCollected || '0')
         const totalCollection = data?.activeTrip?.amountCollected || 0
         await updateDoc(
@@ -192,8 +185,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     }
 
     const handleStartActiveTrip = async () => {
-        // eslint-disable-next-line no-console
-        console.log(data, moment().format('ddd, MMMM DD, YYYY'))
 
         startForm.setFieldValue('date', data?.activeTrip?.date)
         startForm.setFieldValue('notes', data?.activeTrip?.notes)
@@ -211,8 +202,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
 
     const onSubmitStartTrip = async (datum: any) => {
         setLoading(true)
-        // eslint-disable-next-line no-console
-        console.log(datum)
 
         await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
             status: 'occupied',
@@ -236,8 +225,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
 
     const onSubmitOvertimeTrip = async (datum: any) => {
         setLoading(true)
-        // eslint-disable-next-line no-console
-        console.log(datum)
 
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),

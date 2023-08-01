@@ -64,8 +64,6 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 lng: 0,
             },
         }
-        // eslint-disable-next-line no-console
-        console.log(payload)
         await addDoc(collection(db, VEHICLE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
         form.resetFields()
@@ -75,8 +73,6 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
     }
 
     const handleUpdate = async (datum: any) => {
-        // eslint-disable-next-line no-console
-        console.log(datum)
         setLoading(true)
         if (!data) return
         try {
@@ -127,8 +123,6 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                     id: docSnap.id,
                 } as Personnel
             })
-            // eslint-disable-next-line no-console
-            console.log(data, activeTeam, q.size)
             dispatch(
                 updateTeamState({
                     drivers: data,
@@ -152,8 +146,6 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                     id: docSnap.id,
                 } as Personnel
             })
-            // eslint-disable-next-line no-console
-            console.log(data, activeTeam, q.size)
             dispatch(
                 updateTeamState({
                     assistants: data,

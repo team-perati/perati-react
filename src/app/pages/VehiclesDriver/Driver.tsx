@@ -71,8 +71,6 @@ const DriverContainer = () => {
             isRemoved: false,
             displayName: data.firstName + ' ' + data.lastName,
         }
-        // eslint-disable-next-line no-console
-        console.log(payload)
         if (!isEdit) {
             await addDoc(collection(db, PERSONNEL_REPOSITORY), payload)
         } else {
@@ -97,8 +95,6 @@ const DriverContainer = () => {
     const location = useLocation()
     useEffect(() => {
         if (!params.personnelId || !location.state) return
-        // eslint-disable-next-line no-console
-        console.log(params, location)
         form.setFieldsValue({
             ...location.state,
             birthdate: moment.unix(location.state.birthdate),
@@ -182,8 +178,6 @@ const DriverContainer = () => {
         )
     }
     const handleChange: UploadProps['onChange'] = (info: any) => {
-        // eslint-disable-next-line no-console
-        console.log(info.file)
 
         if (info.file.status === 'uploading') {
             setLoading(true)

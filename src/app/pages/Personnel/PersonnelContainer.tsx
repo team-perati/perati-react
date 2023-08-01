@@ -220,8 +220,6 @@ const PersonnelContainer = () => {
                 // payslips.push(assistantPayslipEntry)
             }
         })
-        // eslint-disable-next-line no-console
-        console.log(payrollObj)
 
         const keys = Object.keys(payrollObj)
         const mappedKeys = keys.map(async (key) => {
@@ -238,8 +236,6 @@ const PersonnelContainer = () => {
                 totalPayrollAmount: totalPayrollAmount,
                 salaryReleaseDate: releaseDate.unix(),
             }
-            // eslint-disable-next-line no-console
-            console.log(payrollEntry)
 
             await addDoc(collection(db, PAYROLLS_REPOSITORY), payrollEntry)
         })

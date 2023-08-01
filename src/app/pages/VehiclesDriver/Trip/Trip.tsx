@@ -114,8 +114,6 @@ function TripContainer({ data }: { data?: Vehicle }) {
             totalExpenses: 0,
             maintenanceFee: 0,
         }
-        // eslint-disable-next-line no-console
-        console.log(payload, shiftStartTime, strt.format('MM-DD-YYYY h:mmA'))
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {
             await updateDoc(doc(db, VEHICLE_REPOSITORY, payload.vehicleId), {
@@ -139,8 +137,6 @@ function TripContainer({ data }: { data?: Vehicle }) {
         const payload = {
             ...values,
         }
-        // eslint-disable-next-line no-console
-        console.log(payload)
         handleSubmit(payload, 'waiting')
     }
     return (

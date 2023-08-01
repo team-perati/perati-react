@@ -90,20 +90,14 @@ function VehiclesDriversContainer() {
     //     navigate(`new-personnel`)
     // }
     const handleTabChange = (tab: string) => {
-        // eslint-disable-next-line no-console
-        console.log(tab)
         setCurrentTab(tab)
     }
 
     const handleSelectVehicle = (data: Vehicle) => {
-        // eslint-disable-next-line no-console
-        console.log(data)
         setSelectedVehicle(data)
     }
     const [vehicleTypes, setVehicleType] = useState('All')
     const handleSelectVehicleType = (type: any) => {
-        // eslint-disable-next-line no-console
-        console.log(type)
         setVehicleType(type)
     }
 
@@ -119,14 +113,10 @@ function VehiclesDriversContainer() {
 
         const unsub = onSnapshot(q, async (docSnap) => {
             setLoading(true)
-            const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
-            // eslint-disable-next-line no-console
-            console.log('Data came from ' + source)
+            // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
             const data = docSnap.docs.map(async (docSnaps) => {
                 const vehicleData = docSnaps.data()
                 const tripId = vehicleData.activeTripId
-                // eslint-disable-next-line no-console
-                console.log(vehicleData)
                 if (tripId) {
                     const docData = (
                         await getDoc(doc(db, TRIPS_REPOSITORY, tripId))
@@ -150,8 +140,6 @@ function VehiclesDriversContainer() {
             if (first) {
                 setSelectedVehicle(first)
             }
-            // eslint-disable-next-line no-console
-            console.log(datum)
             setVehicles(
                 datum.sort((a, b) => {
                     // Compare the names
@@ -204,8 +192,6 @@ function VehiclesDriversContainer() {
                     id: docSnap.id,
                 } as Personnel
             })
-            // eslint-disable-next-line no-console
-            console.log(data, activeTeam, q.size)
             dispatch(
                 updateTeamState({
                     drivers: data,
@@ -229,8 +215,6 @@ function VehiclesDriversContainer() {
                     id: docSnap.id,
                 } as Personnel
             })
-            // eslint-disable-next-line no-console
-            console.log(data, activeTeam, q.size)
             dispatch(
                 updateTeamState({
                     assistants: data,

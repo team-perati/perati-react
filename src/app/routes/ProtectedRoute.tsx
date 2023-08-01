@@ -207,14 +207,10 @@ function ProtectedRoute() {
     }
 
     useEffect(() => {
-        // eslint-disable-next-line no-console
-        console.log('wh')
         // dispatch(getAllMemberLoans())
         // dispatch(getSystemConfig())
         dispatch(
             isLoggedIn(async (callback) => {
-                // eslint-disable-next-line no-console
-                console.log(callback)
 
                 if (!callback) {
                     handleLogout()

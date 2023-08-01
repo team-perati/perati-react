@@ -13,8 +13,6 @@ function GoogleMap(props: any) {
     useEffect(() => {
         setLoading(true)
         const successCallback = (position: any) => {
-            // eslint-disable-next-line no-console
-            console.log(position)
 
             setCurrentPos({
                 lat: position.coords.latitude,
@@ -39,8 +37,6 @@ function GoogleMap(props: any) {
     //     // use map and maps objects
     // };
 
-    // eslint-disable-next-line no-console
-    console.log(currentPos)
 
     // const hoverHandle= (prop: any, childProps: any) => {
 
