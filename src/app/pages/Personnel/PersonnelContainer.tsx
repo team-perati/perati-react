@@ -17,7 +17,14 @@ import {
     Table,
     Badge,
 } from 'antd'
-import { query, collection, where, getDocs, addDoc, updateDoc, } from 'firebase/firestore'
+import {
+    query,
+    collection,
+    where,
+    getDocs,
+    addDoc,
+    updateDoc,
+} from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { MdPerson } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
@@ -92,43 +99,40 @@ const PersonnelContainer = () => {
     }
 
     const employeeTimeIn = async () => {
-        const employeeRfid = "ascdawdc223c2x3"
+        const employeeRfid = 'ascdawdc223c2x3'
         const currentDate = moment()
         // const partnerCode = 'four'
-        
+
         // Query the shifts collection for relevant shift data
         const q = query(
             collection(db, PERSONNEL_REPOSITORY),
-            where('rfid', '==', employeeRfid),
+            where('rfid', '==', employeeRfid)
         )
         const querySnapshot = await getDocs(q)
         const ret = querySnapshot.docs.map(async (docSnap) => {
             const employeeData = docSnap.data()
-            if(employeeData.timeIn){
-
+            if (employeeData.timeIn) {
                 const timeLogs = {
                     timeIn: employeeData.timeIn,
                     partnerCode: employeeData.partnerCode,
                     employeeRfid,
                     employeeId: docSnap.id,
                     timeOut: moment().unix(),
-                    status: 'pending'
+                    status: 'pending',
                 }
-                await addDoc(collection(db, "attendance"),  timeLogs)
+                await addDoc(collection(db, 'attendance'), timeLogs)
 
-                await updateDoc(docSnap.ref, { 
-                    timeIn: 0
+                await updateDoc(docSnap.ref, {
+                    timeIn: 0,
                 })
-            }else {
-                await updateDoc(docSnap.ref, { 
-                    timeIn: currentDate.unix()
+            } else {
+                await updateDoc(docSnap.ref, {
+                    timeIn: currentDate.unix(),
                 })
             }
         })
         await Promise.all(ret)
     }
-
-    
 
     // Cloud Function to generate payroll list for each payroll period
     const generatePayrollList = async () => {
@@ -178,9 +182,10 @@ const PersonnelContainer = () => {
             if (!payrollObj[shiftData.partnerCode]['payrollData']) {
                 payrollObj[shiftData.partnerCode]['payrollData'] = []
             }
-            let totalShiftHoursRendered =
-                calculateTotalWorkingHours(shiftData)
-                totalShiftHoursRendered = isNaN(totalShiftHoursRendered) ? 0 : totalShiftHoursRendered
+            let totalShiftHoursRendered = calculateTotalWorkingHours(shiftData)
+            totalShiftHoursRendered = isNaN(totalShiftHoursRendered)
+                ? 0
+                : totalShiftHoursRendered
             const totalDriverPayslipAmount = calculateTotalPayrollAmount(
                 totalShiftHoursRendered,
                 shiftData?.driver?.hourlyRate || 0
@@ -211,9 +216,13 @@ const PersonnelContainer = () => {
                 const assistantPayslipEntry = {
                     ...payslipData,
                     employeeId: shiftData.assistantId,
-                    totalPayslipAmount: isNaN(totalAssistantPayslipAmount) ? 0 : totalAssistantPayslipAmount,
+                    totalPayslipAmount: isNaN(totalAssistantPayslipAmount)
+                        ? 0
+                        : totalAssistantPayslipAmount,
                 }
-                totalPayrollAmount += isNaN(totalAssistantPayslipAmount) ? 0 : totalAssistantPayslipAmount
+                totalPayrollAmount += isNaN(totalAssistantPayslipAmount)
+                    ? 0
+                    : totalAssistantPayslipAmount
                 payrollObj[shiftData.partnerCode]['payrollData'].push(
                     assistantPayslipEntry
                 )

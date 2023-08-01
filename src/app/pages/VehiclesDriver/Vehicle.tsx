@@ -67,7 +67,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 lng: 0,
             },
             type: data.type,
-            capacity: data.capacity
+            capacity: data.capacity,
         }
         await addDoc(collection(db, VEHICLE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -162,7 +162,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     return (
-        <div style={{ paddingTop: 24, width: 400}}>
+        <div style={{ paddingTop: 24, width: 400 }}>
             <Card
                 title={
                     !data && (
@@ -182,7 +182,6 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         </Row>
                     )
                 }
-                
             >
                 <ProForm<Vehicle>
                     form={form}
@@ -203,7 +202,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                             },
                         ]}
                         name="type"
-                        label={"Type"}
+                        label={'Type'}
                         options={transportOptions}
                     />
                     <ProFormText
@@ -233,7 +232,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         name={'serviceStartDate'}
                         label="Deployment date"
                     />
-                    
+
                     <ProFormDigit
                         label={'Max capacity'}
                         name="capacity"
@@ -244,12 +243,12 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         name="phoneNumber"
                         width={'md'}
                     /> */}
-                    
+
                     <ProFormDigit
                         label={'Total cost of asset'}
                         name="totalCost"
                     />
-                    
+
                     <ProFormDigit
                         label={'Downpayment'}
                         name="initialDownpayment"
@@ -258,18 +257,18 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         label={'Monthly Amortization'}
                         name="monthlyAmortization"
                     />
-                    
+
                     <ProFormDatePicker
                         label="Amortization Schedule"
                         name={'monthlyAmortizationDate'}
                     />
-                    
+
                     {/* <ProFormCheckbox.Group
                         name="sendEmail"
                         layout="horizontal"
                         options={['Send email invitation']}
                     /> */}
-                    <Row gutter={[24, 24]} >
+                    <Row gutter={[24, 24]}>
                         <Col span={12}>
                             <Button
                                 size="large"

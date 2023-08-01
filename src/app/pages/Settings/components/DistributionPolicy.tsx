@@ -91,7 +91,6 @@ const DistributionPolicy = () => {
         setLoading(false)
     }
 
-
     return (
         <>
             <div className={'settings-card'}>

@@ -16,8 +16,8 @@ export interface Vehicle extends Actions {
         lng: number
     }
     withGps?: boolean
-    type: "jeepney" |"taxi" |"bus" |"van" |"motorela"
-    capacity: number;
+    type: 'jeepney' | 'taxi' | 'bus' | 'van' | 'motorela'
+    capacity: number
     totalCost?: 0
     initialDownpayment?: 0
     monthlyAmortization?: 0

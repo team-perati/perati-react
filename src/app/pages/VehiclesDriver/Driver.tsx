@@ -178,7 +178,6 @@ const DriverContainer = () => {
         )
     }
     const handleChange: UploadProps['onChange'] = (info: any) => {
-
         if (info.file.status === 'uploading') {
             setLoading(true)
             handleUploadChange(info)

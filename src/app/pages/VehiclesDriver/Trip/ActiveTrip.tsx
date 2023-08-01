@@ -179,7 +179,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     }
 
     const handleStartActiveTrip = async () => {
-
         startForm.setFieldValue('date', data?.activeTrip?.date)
         startForm.setFieldValue('notes', data?.activeTrip?.notes)
         setStartDrawerOpen(true)
@@ -466,8 +465,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                 label="Total cash collected"
                             />
                         </Col>
-                        <Col span={12}>
-                        </Col>
+                        <Col span={12}></Col>
                     </Row>
 
                     <ProFormTextArea name="notes" label="Notes" />
@@ -635,7 +633,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                     data?.activeTrip?.shiftStartTime as number
                                 )}
                             />
-                            
+
                             <Statistic
                                 title="Gross"
                                 value={data?.activeTrip?.totalRevenue}

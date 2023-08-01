@@ -211,7 +211,6 @@ function ProtectedRoute() {
         // dispatch(getSystemConfig())
         dispatch(
             isLoggedIn(async (callback) => {
-
                 if (!callback) {
                     handleLogout()
                     return

@@ -293,7 +293,6 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                         {data.routeName}
                                                     </Typography.Text>
                                                 </Typography.Paragraph>
-                                                
                                             </Card>
                                         </Col>
                                         <Col span={12}>
@@ -323,12 +322,12 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                 >
                                                                     {schedule?.shiftStartTime
                                                                         ? moment
-                                                                            .unix(
-                                                                                schedule.shiftStartTime
-                                                                            )
-                                                                            .format(
-                                                                                'ddd · MMM DD · h:mmA'
-                                                                            )
+                                                                              .unix(
+                                                                                  schedule.shiftStartTime
+                                                                              )
+                                                                              .format(
+                                                                                  'ddd · MMM DD · h:mmA'
+                                                                              )
                                                                         : '--'}
                                                                 </Typography.Text>
                                                             </Col>
@@ -354,12 +353,12 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                 >
                                                                     {schedule?.shiftEndTime
                                                                         ? moment
-                                                                            .unix(
-                                                                                schedule.shiftEndTime
-                                                                            )
-                                                                            .format(
-                                                                                'ddd · MMM DD · h:mmA'
-                                                                            )
+                                                                              .unix(
+                                                                                  schedule.shiftEndTime
+                                                                              )
+                                                                              .format(
+                                                                                  'ddd · MMM DD · h:mmA'
+                                                                              )
                                                                         : '--'}
                                                                 </Typography.Text>
                                                             </Col>
@@ -400,9 +399,8 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                     <Card
                                         loading={loading}
                                         bordered={false}
-                                        bodyStyle={{padding: "0 24px 24px"}}
+                                        bodyStyle={{ padding: '0 24px 24px' }}
                                     >
-                                        
                                         <Row gutter={[24, 24]}>
                                             <Col span={8}>
                                                 <Statistic
@@ -428,7 +426,11 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                             <Col>
                                                 <Statistic
                                                     title="Net Income"
-                                                    value={(schedule?.totalRevenue || 0)-(schedule?.totalExpenses || 0)
+                                                    value={
+                                                        (schedule?.totalRevenue ||
+                                                            0) -
+                                                        (schedule?.totalExpenses ||
+                                                            0)
                                                     }
                                                     prefix={'₱'}
                                                     precision={2}
