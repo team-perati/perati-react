@@ -1,9 +1,9 @@
-const FieldValue = require('firebase-admin').firestore.FieldValue
 const {
     onDocumentCreated,
     onDocumentUpdated,
     onDocumentDeleted,
 } = require('firebase-functions/v2/firestore')
+const FieldValue = require('firebase-admin').firestore.FieldValue
 const { onSchedule } = require('firebase-functions/v2/scheduler')
 const { initializeApp } = require('firebase-admin/app')
 const { getFirestore } = require('firebase-admin/firestore')
@@ -540,6 +540,18 @@ exports.countnumberofpersonnel = onDocumentCreated(
     }
 )
 
+exports.countnumberofpersonnelOnDelete = onDocumentDeleted(
+    '/personnel/{documentId}',
+    async (event: any) => {
+        return db
+            .collection('team')
+            .doc(event.data.data().partnerCode)
+            .update({
+                totalPersonnel: FieldValue.increment(-1),
+            })
+    }
+)
+
 const calculateSavingsMetrics = onDocumentCreated(
     '/savings/{documentId}',
     async (event: any) => {
@@ -681,17 +693,24 @@ export { calculateSavingsMetricsOnDepositCreated as calculatesavingsmetricsondep
 //   function getPayrollEndDate(payrollStartDate: any) {
 //     return moment(payrollStartDate).add(1, "month").subtract(1, "days");
 // }
-function getSalaryReleaseDate(month: number, day: number) {
-    const releaseDate = moment().month(month).date(day)
+// function getSalaryReleaseDate(month: number, day: number) {
+//     const releaseDate = moment().month(month).date(day)
 
-    // If the release date falls on a weekend (Saturday or Sunday), move it to the nearest Friday
-    if (releaseDate.isoWeekday() === 6) {
-        return releaseDate.subtract(1, 'days')
-    } else if (releaseDate.isoWeekday() === 7) {
-        return releaseDate.subtract(2, 'days')
-    }
+//     // If the release date falls on a weekend (Saturday or Sunday), move it to the nearest Friday
+//     if (releaseDate.isoWeekday() === 6) {
+//         return releaseDate.subtract(1, 'days')
+//     } else if (releaseDate.isoWeekday() === 7) {
+//         return releaseDate.subtract(2, 'days')
+//     }
 
-    return releaseDate
+//     return releaseDate
+// }
+
+function calculateTotalPayrollAmount(
+    total: number,
+    hourlyRate: number
+): number {
+    return total * hourlyRate
 }
 // Helper function to calculate the total working hours for a trip
 function calculateTotalWorkingHours(trip: any) {
@@ -715,117 +734,114 @@ function calculateTotalWorkingHours(trip: any) {
     return totalWorkingHours
 }
 // Cloud Function to generate payroll list for each payroll period
-const generatePayrollList = onSchedule('0 0 * * *', async () => {
-    const currentDate = moment() // Use Moment.js to get the current date
-    const currentDayOfWeek = currentDate.isoWeekday() // Get the current day of the week
+const generatePayrollList = onSchedule('0 0 10,25 * *', async () => {
+    // Get the current date
+    const currentDate = new Date()
 
-    //
-    // Check if the current date is Friday (6th day of the week) or Monday (2nd day of the week)
-    // If it is, then it is within the 5 working days before the salary release date
-    if (currentDayOfWeek === 5 || currentDayOfWeek === 1) {
-        // Calculate the salary release date for the 15th and 30th of the current month
-        const salaryReleaseDate15th = getSalaryReleaseDate(
-            currentDate.month(),
-            15
-        )
-        const salaryReleaseDate30th = getSalaryReleaseDate(
-            currentDate.month(),
-            30
-        )
-
-        // Calculate the payroll report dates (5 working days before the salary release dates)
-        const payrollReportDate15th = salaryReleaseDate15th
-            .clone()
-            .subtract(5, 'days')
-        const payrollReportDate30th = salaryReleaseDate30th
-            .clone()
-            .subtract(5, 'days')
-
-        // Query trips collection to get trips within the current payroll report date range
-        const tripsSnapshot = await db
+    // Format the current date to YYYY-MM-DD for comparison
+    const currentDateString = currentDate.toISOString().split('T')[0]
+    const is10th = currentDate.getDate() === 10
+    const cutOffDate = is10th ? moment().set('D', 25) : moment().set('D', 10)
+    // Check if it's the 10th or 25th of the month
+    if (currentDate.getDate() === 10 || currentDate.getDate() === 25) {
+        const releaseDate = moment()
+        const startCutOffDate = moment()
+            .subtract(is10th ? 1 : 0, 'month')
+            .set('D', is10th ? 26 : 10)
+        // const cutOffDate = moment().set('D', 10)
+        // Query the shifts collection for relevant shift data
+        const querySnapshot = await db
             .collection('trips')
-            .where('shiftStartTime', '>=', payrollReportDate15th.unix())
-            .where('shiftStartTime', '<=', payrollReportDate30th.unix())
-            .get()
+            .where('shiftStartTime', '>=', startCutOffDate.unix())
+            .where('shiftStartTime', '<=', cutOffDate.unix())
+        const payslips: any[] = []
+        let totalPayrollAmount = 0
+        let totalEarnings = 0
+        const payrollObj: any = {}
 
-        // Generate payroll data based on the retrieved trips
-        const payrollData: any = {}
-
-        tripsSnapshot.forEach((tripDoc: any) => {
-            const tripData = tripDoc.data()
-            const totalWorkingHours = calculateTotalWorkingHours(tripData)
-
-            // Calculate total earnings for each employee based on their trips
-            const totalEarnings = tripData.amountCollected
-
-            // Add the trip to the respective employee's payroll
-            const driverId = tripData.driverId
-            const assistantId = tripData.assistantId
-            if (!payrollData[tripData.partnerCode]) {
-                payrollData[tripData.partnerCode] = {}
+        querySnapshot.forEach((doc: any) => {
+            const shiftData = doc.data()
+            if (!shiftData) {
+                totalEarnings += shiftData.amountCollected
             }
-            if (driverId) {
-                if (!payrollData[tripData.partnerCode][driverId]) {
-                    payrollData[tripData.partnerCode][driverId] = {
-                        employeeId: driverId,
-                        totalEarnings: 0,
-                        totalWorkingHours: 0,
-                        trips: [],
-                    }
-                }
-                payrollData[tripData.partnerCode][driverId].totalEarnings +=
-                    totalEarnings
-                payrollData[tripData.partnerCode][driverId].totalWorkingHours +=
-                    totalWorkingHours
-                payrollData[tripData.partnerCode][driverId].trips.push(tripData)
+            if (!payrollObj[shiftData.partnerCode]) {
+                payrollObj[shiftData.partnerCode] = {}
+            }
+            if (!payrollObj[shiftData.partnerCode]['payrollData']) {
+                payrollObj[shiftData.partnerCode]['payrollData'] = []
+            }
+            if (!payrollObj[shiftData.partnerCode]['totalEarnings']) {
+                payrollObj[shiftData.partnerCode]['totalEarnings'] = 0
+            }
+            payrollObj[shiftData.partnerCode]['totalEarnings'] +=
+                shiftData.amountCollected
+            const totalShiftHoursRendered =
+                calculateTotalWorkingHours(shiftData)
+            const totalDriverPayslipAmount = calculateTotalPayrollAmount(
+                totalShiftHoursRendered,
+                shiftData?.driver?.hourlyRate || 0
+            )
+            const payslipData = {
+                shiftId: doc.id,
+                date: currentDateString,
+                totalShiftHours: totalShiftHoursRendered,
             }
 
-            if (assistantId) {
-                if (!payrollData[tripData.partnerCode][assistantId]) {
-                    payrollData[assistantId] = {
-                        employeeId: assistantId,
-                        totalEarnings: 0,
-                        totalWorkingHours: 0,
-                        trips: [],
-                    }
-                }
-                payrollData[tripData.partnerCode][assistantId].totalEarnings +=
-                    totalEarnings
-                payrollData[tripData.partnerCode][
-                    assistantId
-                ].totalWorkingHours += totalWorkingHours
-                payrollData[tripData.partnerCode][assistantId].trips.push(
-                    tripData
+            const driverPayslipEntry = {
+                ...payslipData,
+                employeeId: shiftData.driverId,
+                totalPayslipAmount: totalDriverPayslipAmount,
+            }
+            totalPayrollAmount += totalDriverPayslipAmount
+            payrollObj[shiftData.partnerCode]['payrollData'].push(
+                driverPayslipEntry
+            )
+
+            payslips.push(driverPayslipEntry)
+
+            if (shiftData.assistantId) {
+                const totalAssistantPayslipAmount = calculateTotalPayrollAmount(
+                    totalShiftHoursRendered,
+                    shiftData?.assistant?.hourlyRate || 0
                 )
+                const assistantPayslipEntry = {
+                    ...payslipData,
+                    employeeId: shiftData.assistantId,
+                    totalPayslipAmount: totalAssistantPayslipAmount,
+                }
+                totalPayrollAmount += totalAssistantPayslipAmount
+                payrollObj[shiftData.partnerCode]['payrollData'].push(
+                    assistantPayslipEntry
+                )
+                // payslips.push(assistantPayslipEntry)
             }
         })
-        const keys = Object.keys(payrollData)
+        const keys = Object.keys(payrollObj)
         const mappedKeys = keys.map(async (key) => {
-            const partnerCode = key
-            const payrollPayslips = payrollData[partnerCode]
-            const payrollId = `${payrollReportDate15th.format(
-                'YYYY-MM-DD'
-            )}${partnerCode}`
-            const payrollDocRef = db.collection('payrolls').doc(payrollId)
-            await payrollDocRef.set({
-                payrollReportDate15th: payrollReportDate15th.unix(),
-                payrollReportDate30th: payrollReportDate30th.unix(),
-                payrollData: Object.values(payrollPayslips),
-                partnerCode,
-                creation: moment().unix(),
-                modified: moment().unix(),
+            const activeTeam = key
+            const id = releaseDate.format('YYYY-MM-DD-') + activeTeam
+            const payrollEntry = {
+                currentMonth: cutOffDate.unix(),
+                payrollData: payslips,
                 status: 'pending',
-                salaryReleaseDate15th: salaryReleaseDate15th.unix(),
-                salaryReleaseDate30th: salaryReleaseDate30th.unix(),
-                currentMonth: currentDate.format('MMMM YYYY'),
-            })
+                partnerCode: activeTeam,
+                creation: moment().unix(),
+                cutOffDate: cutOffDate.unix(),
+                startCutOffDate: startCutOffDate.unix(),
+                totalPayrollAmount: totalPayrollAmount,
+                salaryReleaseDate: releaseDate.unix(),
+            }
+            // eslint-disable-next-line no-console
+            console.log(payrollEntry)
+
+            await db.collection('payrolls').doc(id).set()
         })
         await Promise.all(mappedKeys)
-        // Save the payroll data in Firestore
-
+        return null
+    } else {
+        // If it's not the 10th or 25th, exit the function
         return null
     }
-    return null
 })
 export { generatePayrollList as generatepayrolllist }
 // function calculateLoanMetrics(loan, payment: LoanPayment) {

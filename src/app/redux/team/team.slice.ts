@@ -24,10 +24,12 @@ interface TeamSlice {
     loading: boolean
     currentTeamPermission: TeamPermission
     drivers: Personnel[]
+    assistants: Personnel[]
 }
 
 export const initialTeamState: TeamSlice = {
     drivers: [],
+    assistants: [],
     showPayBorrower: false,
     showCreateModal: false,
     showBorrowersForm: false,

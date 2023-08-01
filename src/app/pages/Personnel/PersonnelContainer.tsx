@@ -1,5 +1,9 @@
+/* eslint-disable no-console */
 import { db } from '../../../app/boot'
-import { PAYROLLS_REPOSITORY } from '../../../data/repositories/constants'
+import {
+    PAYROLLS_REPOSITORY,
+    TRIPS_REPOSITORY,
+} from '../../../data/repositories/constants'
 import { useAppSelector } from '../../../app/store'
 import { ProCard } from '@ant-design/pro-components'
 import {
@@ -12,7 +16,7 @@ import {
     Table,
     Badge,
 } from 'antd'
-import { query, collection, where, getDocs } from 'firebase/firestore'
+import { query, collection, where, getDocs, addDoc } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { MdPerson } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
@@ -57,6 +61,162 @@ const PersonnelContainer = () => {
         main()
         // generatePayrollList()
     }, [activeTeam])
+
+    //    function getSalaryReleaseDate(month: number, day: number) {
+    //         const releaseDate = moment().month(month).date(day)
+
+    //         // If the release date falls on a weekend (Saturday or Sunday), move it to the nearest Friday
+    //         if (releaseDate.isoWeekday() === 6) {
+    //             return releaseDate.subtract(1, 'days')
+    //         } else if (releaseDate.isoWeekday() === 7) {
+    //             return releaseDate.subtract(2, 'days')
+    //         }
+
+    //         return releaseDate
+    //     }
+    // Helper function to calculate the total working hours for a trip
+    function calculateTotalWorkingHours(trip: any) {
+        const timeIn = moment(trip.timeIn, 'h:mm A')
+        const timeOut = moment(trip.timeOut, 'h:mm A')
+        const startOvertime = moment(trip.startOvertime, 'h:mm A')
+        const endOvertime = moment(trip.endOvertime, 'h:mm A')
+
+        // Calculate regular working hours
+        const regularWorkingHours = timeOut.diff(timeIn, 'hours', true)
+
+        // Calculate overtime hours if applicable
+        let overtimeHours = 0
+        if (endOvertime.isAfter(startOvertime)) {
+            overtimeHours = endOvertime.diff(startOvertime, 'hours', true)
+        }
+
+        // Total working hours will be the sum of regular working hours and overtime hours
+        const totalWorkingHours = regularWorkingHours + overtimeHours
+
+        return totalWorkingHours
+    }
+
+    function calculateTotalPayrollAmount(
+        total: number,
+        hourlyRate: number
+    ): number {
+        return total * hourlyRate
+    }
+
+    // Cloud Function to generate payroll list for each payroll period
+    const generatePayrollList = async () => {
+        const currentDate = new Date()
+
+        // Format the current date to YYYY-MM-DD for comparison
+        const currentDateString = currentDate.toISOString().split('T')[0]
+        // Check if it's the 10th or 25th of the month
+        const releaseDate = moment('2023-07-15')
+            .hours(0)
+            .minutes(0)
+            .seconds(0)
+            .milliseconds(0)
+        const is15th = releaseDate.get('date') === 15
+        const cutOffDate = releaseDate.clone().subtract(5, 'days')
+
+        let startCutOffDate: any = undefined
+        if (is15th) {
+            startCutOffDate = releaseDate
+                .clone()
+                .subtract(1, 'month')
+                .set('D', 26)
+        } else {
+            startCutOffDate = releaseDate.clone().set('D', 11)
+        }
+        // Query the shifts collection for relevant shift data
+        const q = query(
+            collection(db, TRIPS_REPOSITORY),
+            where('shiftStartTime', '>=', startCutOffDate.unix()),
+            where('shiftStartTime', '<=', cutOffDate.unix())
+        )
+        console.log(
+            startCutOffDate.format('MM DD '),
+            cutOffDate.format('MM DD '),
+            releaseDate.format('MM DD ')
+        )
+        const querySnapshot = await getDocs(q)
+        const payslips: any[] = []
+        let totalPayrollAmount = 0
+        const payrollObj: any = {}
+        querySnapshot.forEach((doc: any) => {
+            const shiftData = doc.data()
+
+            if (!payrollObj[shiftData.partnerCode]) {
+                payrollObj[shiftData.partnerCode] = {}
+            }
+            if (!payrollObj[shiftData.partnerCode]['payrollData']) {
+                payrollObj[shiftData.partnerCode]['payrollData'] = []
+            }
+            const totalShiftHoursRendered =
+                calculateTotalWorkingHours(shiftData)
+            const totalDriverPayslipAmount = calculateTotalPayrollAmount(
+                totalShiftHoursRendered,
+                shiftData?.driver?.hourlyRate || 0
+            )
+            const payslipData = {
+                shiftId: doc.id,
+                date: currentDateString,
+                totalShiftHours: totalShiftHoursRendered,
+            }
+
+            const driverPayslipEntry = {
+                ...payslipData,
+                employeeId: shiftData.driverId,
+                totalPayslipAmount: totalDriverPayslipAmount,
+            }
+            totalPayrollAmount += totalDriverPayslipAmount
+            payrollObj[shiftData.partnerCode]['payrollData'].push(
+                driverPayslipEntry
+            )
+
+            payslips.push(driverPayslipEntry)
+
+            if (shiftData.assistantId) {
+                const totalAssistantPayslipAmount = calculateTotalPayrollAmount(
+                    totalShiftHoursRendered,
+                    shiftData?.assistant?.hourlyRate || 0
+                )
+                const assistantPayslipEntry = {
+                    ...payslipData,
+                    employeeId: shiftData.assistantId,
+                    totalPayslipAmount: totalAssistantPayslipAmount,
+                }
+                totalPayrollAmount += totalAssistantPayslipAmount
+                payrollObj[shiftData.partnerCode]['payrollData'].push(
+                    assistantPayslipEntry
+                )
+                // payslips.push(assistantPayslipEntry)
+            }
+        })
+        // eslint-disable-next-line no-console
+        console.log(payrollObj)
+
+        const keys = Object.keys(payrollObj)
+        const mappedKeys = keys.map(async (key) => {
+            const activeTeam = key
+
+            const payrollEntry = {
+                currentMonth: cutOffDate.unix(),
+                payrollData: payslips,
+                status: 'pending',
+                partnerCode: activeTeam,
+                creation: moment().unix(),
+                cutOffDate: cutOffDate.unix(),
+                startCutOffDate: startCutOffDate.unix(),
+                totalPayrollAmount: totalPayrollAmount,
+                salaryReleaseDate: releaseDate.unix(),
+            }
+            // eslint-disable-next-line no-console
+            console.log(payrollEntry)
+
+            await addDoc(collection(db, PAYROLLS_REPOSITORY), payrollEntry)
+        })
+        await Promise.all(mappedKeys)
+    }
     return (
         <div>
             <div className="page-layout">
@@ -180,27 +340,54 @@ const PersonnelContainer = () => {
             <br />
             <div className="page-layout">
                 <Typography.Title level={4}>Latest Payroll</Typography.Title>
+                <Button onClick={generatePayrollList}>Generate Payroll</Button>
                 <Table
                     pagination={false}
                     dataSource={data}
                     columns={[
                         {
-                            title: 'Entry',
-                            dataIndex: 'currentMonth',
-                            sorter: (a, b) =>
-                                a.currentMonth.localeCompare(b.currentMonth),
-                            // render: (
-                            //     text: any
-                            //     // record: MemberReceivable,
-                            //     // index: number,
-                            //     // action: ProCoreActionType
-                            // ) => {
-                            //     const date = moment.unix(text)
-                            //     // eslint-disable-next-line no-console
-                            //     console.log(date.format('MMMM DD, YYYY '));
+                            title: 'Release Date',
+                            dataIndex: 'salaryReleaseDate',
+                            // width: 200,
+                            render: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                const date = moment.unix(text)
+                                return `${date.format('MMMM DD')}`
+                            },
+                        },
+                        {
+                            title: 'Start Date',
+                            dataIndex: 'startCutOffDate',
+                            // sorter: (a, b) =>
+                            //     a.currentMonth.localeCompare(b.currentMonth),
+                            render: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                const date = moment.unix(text)
+                                return `${date.format('MMMM DD, YYYY ')}`
+                            },
+                        },
 
-                            //     return `${date.format('MMMM DD, YYYY ')}`
-                            // },
+                        {
+                            title: 'Cut-off Date',
+                            dataIndex: 'cutOffDate',
+                            // width: 200,
+                            render: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                const date = moment.unix(text)
+                                return `${date.format('MMMM DD')}`
+                            },
                         },
 
                         {
@@ -219,23 +406,9 @@ const PersonnelContainer = () => {
                             },
                         },
                         {
-                            title: '1st Half Release Date',
-                            dataIndex: 'salaryReleaseDate15th',
-                            width: 200,
-                            render: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                const date = moment.unix(text)
-                                return `${date.format('ddd, DD')}`
-                            },
-                        },
-                        {
-                            title: '2nd Half Release Date',
-                            dataIndex: 'salaryReleaseDate30th',
-                            width: 200,
+                            title: 'Total Pay',
+                            dataIndex: 'totalPayrollAmount',
+                            // width: 200,
 
                             render: (
                                 text: any
@@ -243,9 +416,7 @@ const PersonnelContainer = () => {
                                 // index: number,
                                 // action: ProCoreActionType
                             ) => {
-                                const date = moment.unix(text)
-
-                                return `${date.format('ddd, DD')}`
+                                return `₱${text}`
                             },
                         },
                         {

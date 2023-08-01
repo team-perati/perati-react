@@ -135,7 +135,7 @@ const PublicRoute = () => {
                 {/* <meta property="og:type" content="article" /> */}
                 {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
             </Helmet>
-            {!isCompany && <PeratiHeader isMobile={xs} />}
+            {!isCompany && <PeratiHeader isMobile={xs || false} />}
             {isCompany && <ClientHeader isMobile={xs} />}
             <div
                 style={{

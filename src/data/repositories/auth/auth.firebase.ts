@@ -77,7 +77,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
         //     const errorMessage = error.message;
         // });
     }
-    async isLoggedIn(callback?: (resp?: User) => void): Promise<User> {
+    async isLoggedIn(callback?: (resp?: User | null) => void): Promise<User> {
         const uid = localStorage.getItem('uid')
         if (!uid) {
             callback && callback(undefined)
@@ -113,8 +113,9 @@ export class AuthFirebaseImplementation implements AuthRepository {
                         callback && callback(payload)
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
+                    } else {
+                        callback && callback(user)
                     }
-                    // callback && callback(undefined)
                 },
                 () => {
                     rej()

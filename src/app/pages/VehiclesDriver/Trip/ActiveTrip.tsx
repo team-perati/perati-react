@@ -15,15 +15,16 @@ import {
     Col,
     List,
     Avatar,
-    Divider,
     Modal,
     message,
+    Statistic,
+    Divider,
 } from 'antd'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import {
-    DRIVERS_REPOSITORY,
+    PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../../data/repositories/constants'
@@ -32,6 +33,12 @@ import { db } from '../../../boot'
 import TripContainer from './Trip'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../../app/store'
+import { GiPathDistance } from 'react-icons/gi'
+import { BiTimer } from 'react-icons/bi'
+import { MdTimerOff } from 'react-icons/md'
+import GoogleMap from '../../../components/GoogleMap'
+import Marker from '../../../../app/components/Marker'
+import CountdownTimer from '../../../../app/components/Timer'
 
 interface ActiveTripProps {
     data: Vehicle
@@ -44,7 +51,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         shallowEqual
     )
     const [isAvailable, setIsAvailable] = useState(false)
-    const [, setLoading] = useState(false)
+    const [loading, setLoading] = useState(false)
     const [driverData, setDriverData] = useState<Personnel | undefined>(
         undefined
     )
@@ -54,34 +61,48 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     useEffect(() => {
         if (data?.activeTrip) {
             const main = async () => {
-                const tripData = data.activeTrip
-                if (tripData && tripData.driverId) {
-                    const driverData = (
-                        await getDoc(
-                            doc(db, DRIVERS_REPOSITORY, tripData?.driverId)
-                        )
-                    ).data()
-                    setDriverData({
-                        ...(driverData as Personnel),
-                        id: tripData.driverId,
-                    })
-                } else {
-                    setDriverData(undefined)
+                setLoading(true)
+                try {
+                    const tripData = data.activeTrip
+                    if (tripData && tripData.driverId) {
+                        const driverData = (
+                            await getDoc(
+                                doc(
+                                    db,
+                                    PERSONNEL_REPOSITORY,
+                                    tripData?.driverId
+                                )
+                            )
+                        ).data()
+                        setDriverData({
+                            ...(driverData as Personnel),
+                            id: tripData.driverId,
+                        })
+                    } else {
+                        setDriverData(undefined)
+                    }
+                    if (tripData && tripData.assistantId) {
+                        const assistantData = (
+                            await getDoc(
+                                doc(
+                                    db,
+                                    PERSONNEL_REPOSITORY,
+                                    tripData?.assistantId
+                                )
+                            )
+                        ).data()
+                        setAssistantData({
+                            ...(assistantData as Personnel),
+                            id: tripData.assistantId,
+                        })
+                    } else {
+                        setAssistantData(undefined)
+                    }
+                    setIsAvailable(true)
+                } catch (err: any) {
+                    message.error(err.message)
                 }
-                if (tripData && tripData.assistantId) {
-                    const assistantData = (
-                        await getDoc(
-                            doc(db, DRIVERS_REPOSITORY, tripData?.assistantId)
-                        )
-                    ).data()
-                    setAssistantData({
-                        ...(assistantData as Personnel),
-                        id: tripData.assistantId,
-                    })
-                } else {
-                    setAssistantData(undefined)
-                }
-                setIsAvailable(true)
+                setLoading(false)
             }
             main()
             // setIsAvailable(true)
@@ -140,12 +161,17 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 : {
                       timeOut: values.timeOut,
                   }
+
+        // eslint-disable-next-line no-console
+        console.log(values.timeOut)
+        const cash = parseFloat(values?.cashCollected || '0')
+        const totalCollection = data?.activeTrip?.amountCollected || 0
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
                 // timeI
                 status: 'done',
-                amountCollected: values.amountCollected,
+                amountCollected: totalCollection + cash,
                 assistantPayoutStatus: values.assistantPayoutStatus,
                 driverPayoutStatus: values.driverPayoutStatus,
                 totalRoundTrips: values.totalRoundTrips,
@@ -156,6 +182,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 assistant: assistantData,
                 modified: moment().unix(),
                 modifiedBy: email,
+                shiftEndTime: moment().unix(),
                 ...fieldName,
             }
         )
@@ -173,14 +200,14 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         setStartDrawerOpen(true)
     }
 
-    const handleShowOvertime = async () => {
-        // eslint-disable-next-line no-console
-        console.log(data, moment().format('ddd, MMMM DD, YYYY'))
+    // const handleShowOvertime = async () => {
+    //     // eslint-disable-next-line no-console
+    //     console.log(data, moment().format('ddd, MMMM DD, YYYY'))
 
-        // form.setFieldValue("date", data?.activeTrip?.date)
-        overtimeForm.setFieldValue('notes', data?.activeTrip?.notes)
-        setOvertimeDrawerOpen(true)
-    }
+    //     // form.setFieldValue("date", data?.activeTrip?.date)
+    //     overtimeForm.setFieldValue('notes', data?.activeTrip?.notes)
+    //     setOvertimeDrawerOpen(true)
+    // }
 
     const onSubmitStartTrip = async (datum: any) => {
         setLoading(true)
@@ -246,6 +273,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         driverPayoutStatus: false,
                         assistantPayoutStatus: false,
                         notes: '',
+                        date: moment(),
                     }}
                     form={startForm}
                     onFinish={onSubmitStartTrip}
@@ -391,7 +419,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                     onFinish={onSubmitEndTrip}
                 >
                     <Row gutter={[12, 12]}>
-                        <Col span={12}>
+                        {/* <Col span={12}>
                             <ProFormTimePicker
                                 fieldProps={{
                                     format: 'h:mm A',
@@ -417,39 +445,42 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                     },
                                 ]}
                             />
+                        </Col> */}
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="cashCollected"
+                                label="Total cash collection"
+                            />
                         </Col>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="amountCollected"
-                                label="Daily Remittance/Collection"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required',
-                                    },
-                                ]}
+                                name="totalExpenses"
+                                label="Total expenses"
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="totalGasCost"
+                                label="Total gas cost"
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonAfter={'Liter'}
+                                name="totalGasConsumed"
+                                label="Total gas consumed(in liters)"
                             />
                         </Col>
                     </Row>
 
                     <ProFormTextArea name="notes" label="Notes" />
 
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
-                            <ProFormDigit
-                                name="totalGasConsumed"
-                                label="Total gas consumed(in liters)"
-                            />
-                        </Col>
-                        <Col span={12}>
-                            <ProFormDigit
-                                name="totalGasCost"
-                                label="Total gas cost"
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 12]}>
+                    {/* <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
                                 name="totalRoundTrips"
@@ -457,7 +488,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                             />
                         </Col>
                         <Col span={12}></Col>
-                    </Row>
+                    </Row> */}
                     <ProFormCheckbox name="driverPayoutStatus">
                         Check this box if the <b>Driver</b> has already been
                         paid.
@@ -468,11 +499,14 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                     </ProFormCheckbox>
                 </ProForm>
             </Modal>
+
             <Card
+                loading={loading}
+                bodyStyle={{ padding: '0 0' }}
                 actions={[
                     <Button
                         onClick={handleStartActiveTrip}
-                        disabled={data?.activeTrip?.timeIn !== ''}
+                        disabled={data?.activeTrip?.status === 'active'}
                         shape="round"
                         size="large"
                         key="start"
@@ -483,165 +517,239 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                 : { color: '#52c41a', borderColor: '#52c41a' }
                         }
                     >
-                        Start
+                        Start Shift
                     </Button>,
+                    // <Button
+                    //     onClick={handleShowOvertime}
+                    //     disabled={
+                    //         data?.activeTrip?.status === 'overtime' ||
+                    //         data?.activeTrip?.timeIn === ''
+                    //     }
+                    //     shape="round"
+                    //     size="large"
+                    //     key="overtime"
+                    // >
+                    //     Overtime
+                    // </Button>,
                     <Button
-                        onClick={handleShowOvertime}
-                        disabled={
-                            data?.activeTrip?.status === 'overtime' ||
-                            data?.activeTrip?.timeIn === ''
-                        }
-                        shape="round"
-                        size="large"
-                        key="overtime"
-                    >
-                        Overtime
-                    </Button>,
-                    <Button
-                        disabled={data?.activeTrip?.timeIn === ''}
+                        disabled={data?.activeTrip?.status !== 'active'}
                         shape="round"
                         size="large"
                         key="end"
                         danger
                         onClick={endVehicleTrip}
                     >
-                        End
+                        End Shift
                     </Button>,
                 ]}
             >
-                <Typography.Title level={4} type="secondary">
-                    <Typography.Text style={{ fontWeight: 'bold' }}>
-                        {data?.activeTrip?.date} -{' '}
-                        {data?.activeTrip?.shiftStartTime
-                            ? moment
-                                  .unix(data.activeTrip.shiftStartTime)
-                                  .format('h:mm A')
-                            : ''}
-                    </Typography.Text>
-                </Typography.Title>
-                <p style={{ margin: 0, fontSize: 18 }}>{data.title}</p>
+                <Row>
+                    <Col span={12}>
+                        <Card style={{ height: '100%' }} bordered={false}>
+                            <p style={{ margin: 0, fontSize: 24 }}>
+                                {data.title}
+                            </p>
 
-                <Typography.Paragraph>
-                    <Typography.Text>{data.plate}</Typography.Text> {' | '}
-                    <Typography.Text>{data.routeName}</Typography.Text>
-                </Typography.Paragraph>
-                {/* <Typography.Title level={5} style={{ margin: 0 }} type='secondary'>Total round trips: {" "}<Typography.Text style={{ fontWeight: "bold" }}>{data.activeTrip?.totalRoundTrips}</Typography.Text></Typography.Title> */}
-                <Divider />
-                <Row>
-                    <Col span={12}>
-                        {driverData && (
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={
-                                        <Avatar
-                                            size="large"
-                                            icon={<UserOutlined />}
-                                        />
-                                    }
-                                    title={driverData?.displayName}
-                                    description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    Driver
-                                                </Typography.Text>
-                                            </Row>
-                                            <Row>{driverData?.phone}</Row>
-                                        </div>
-                                    }
-                                />
-                            </List.Item>
-                        )}
+                            <Typography.Paragraph style={{ marginBottom: 6 }}>
+                                <Typography.Text>{data.plate}</Typography.Text>{' '}
+                                {' | '}
+                                <Typography.Text>
+                                    {data.routeName}
+                                </Typography.Text>
+                            </Typography.Paragraph>
+                            <Row>
+                                <Col span={24}>
+                                    <Row gutter={[6, 12]} align={'middle'}>
+                                        <Col span={2}>
+                                            <BiTimer
+                                                style={{
+                                                    color: 'yellowgreen',
+                                                    fontSize: 20,
+                                                    marginLeft: -2,
+                                                    marginTop: 6,
+                                                }}
+                                            />
+                                        </Col>
+                                        <Col>
+                                            <Typography.Text
+                                                style={{ marginBottom: 4 }}
+                                            >
+                                                {data?.activeTrip
+                                                    ?.shiftStartTime
+                                                    ? moment
+                                                          .unix(
+                                                              data.activeTrip
+                                                                  .shiftStartTime
+                                                          )
+                                                          .format(
+                                                              'ddd · MMM DD · h:mmA'
+                                                          )
+                                                    : '--'}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={[6, 12]} align={'middle'}>
+                                        <Col span={2}>
+                                            <MdTimerOff
+                                                style={{
+                                                    color: 'red',
+                                                    fontSize: 18,
+                                                    marginTop: 6,
+                                                }}
+                                            />
+                                        </Col>
+                                        <Col>
+                                            <Typography.Text
+                                                style={{ marginBottom: 4 }}
+                                            >
+                                                {data?.activeTrip?.shiftEndTime
+                                                    ? data?.activeTrip
+                                                          ?.shiftEndTime
+                                                    : '--'}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Row gutter={[6, 12]} align={'middle'}>
+                                        <Col span={2}>
+                                            <GiPathDistance
+                                                style={{
+                                                    color: 'lightblue',
+                                                    fontSize: 18,
+                                                    marginTop: 6,
+                                                }}
+                                            />
+                                        </Col>
+                                        <Col>
+                                            <Typography.Text
+                                                style={{ marginBottom: 4 }}
+                                            >
+                                                {data?.activeTrip
+                                                    ?.distanceTraveled || '--'}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </Card>
                     </Col>
                     <Col span={12}>
-                        {assistantData && (
-                            <List.Item>
-                                <List.Item.Meta
-                                    avatar={
-                                        <Avatar
-                                            size="large"
-                                            icon={<UserOutlined />}
-                                        />
-                                    }
-                                    title={assistantData?.displayName}
-                                    description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    Assistant
-                                                </Typography.Text>
-                                            </Row>
-                                            <Row>{assistantData?.phone}</Row>
-                                        </div>
-                                    }
-                                />
-                            </List.Item>
+                        <Card loading={loading} bordered={false}>
+                            <Statistic
+                                title="Total Revenue"
+                                value={data?.activeTrip?.amountCollected}
+                                prefix={'₱'}
+                            />
+                            <CountdownTimer
+                                date={moment.unix(
+                                    data?.activeTrip?.shiftStartTime as number
+                                )}
+                            />
+                            {/* <Statistic
+                                title="Total Passenger"
+                                value={data?.activeTrip?.totalPassengers || 0}
+                            /> */}
+                        </Card>
+                    </Col>
+                </Row>
+                {data.withGps ? (
+                    <GoogleMap>
+                        {data.coords && (
+                            <Marker
+                                {...data.coords}
+                                vehicle={data}
+                                id={data?.id as string}
+                                // use your hover state (from store, react-controllables etc...)
+                            />
                         )}
-                    </Col>
-                </Row>
-                <br />
-                <Row>
-                    <Col span={6}>
-                        <Button
-                            type="link"
-                            style={{ padding: 0, cursor: 'default' }}
-                        >
-                            Time in
-                        </Button>
-                    </Col>
-                    <Col span={6}>
-                        <Button
-                            type="link"
-                            style={{ padding: 0, cursor: 'default' }}
-                        >
-                            Time out
-                        </Button>
-                    </Col>
-                    <Col span={6}>
-                        <Button
-                            type="link"
-                            style={{ padding: 0, cursor: 'default' }}
-                        >
-                            Start Overtime
-                        </Button>
-                    </Col>
-                    <Col span={6}>
-                        <Button
-                            type="link"
-                            style={{ padding: 0, cursor: 'default' }}
-                        >
-                            End Overtime
-                        </Button>
-                    </Col>
-                </Row>
-                <Row>
-                    <Col span={6}>
-                        {data?.activeTrip?.timeIn
-                            ? data?.activeTrip?.timeIn
-                            : '--'}
-                    </Col>
-                    {
-                        <Col span={6}>
-                            {data?.activeTrip?.timeOut
-                                ? data?.activeTrip?.timeOut
-                                : '--'}
+                    </GoogleMap>
+                ) : (
+                    <Divider />
+                )}
+                <Card bodyStyle={{ paddingTop: 16 }} bordered={false}>
+                    <Row>
+                        <Col span={12}>
+                            {driverData && (
+                                <List.Item>
+                                    <List.Item.Meta
+                                        avatar={
+                                            <Avatar
+                                                size="large"
+                                                icon={<UserOutlined />}
+                                            />
+                                        }
+                                        title={driverData?.displayName}
+                                        description={
+                                            <div>
+                                                <Row>
+                                                    <Typography.Text style={{}}>
+                                                        Driver
+                                                    </Typography.Text>
+                                                </Row>
+                                                <Row>{driverData?.phone}</Row>
+
+                                                <Row>
+                                                    In:
+                                                    {driverData.timeInOfTheDay
+                                                        ? driverData.timeInOfTheDay
+                                                        : '--'}
+                                                </Row>
+                                                <Row>
+                                                    Out:
+                                                    {driverData.timeOutOfTheDay
+                                                        ? driverData.timeOutOfTheDay
+                                                        : '--'}
+                                                </Row>
+                                            </div>
+                                        }
+                                    />
+                                </List.Item>
+                            )}
                         </Col>
-                    }
-                    {
-                        <Col span={6}>
-                            {data?.activeTrip?.startOvertime
-                                ? data?.activeTrip?.startOvertime
-                                : '--'}
+                        <Col span={12}>
+                            {assistantData && (
+                                <List.Item>
+                                    <List.Item.Meta
+                                        avatar={
+                                            <Avatar
+                                                size="large"
+                                                icon={<UserOutlined />}
+                                            />
+                                        }
+                                        title={assistantData?.displayName}
+                                        description={
+                                            <div>
+                                                <Row>
+                                                    <Typography.Text style={{}}>
+                                                        Assistant
+                                                    </Typography.Text>
+                                                </Row>
+                                                <Row>
+                                                    {assistantData?.phone}
+                                                </Row>
+                                                <Row>
+                                                    In:
+                                                    {assistantData?.timeInOfTheDay
+                                                        ? assistantData.timeInOfTheDay
+                                                        : '--'}
+                                                </Row>
+                                                <Row>
+                                                    Out:
+                                                    {assistantData.timeOutOfTheDay
+                                                        ? assistantData.timeOutOfTheDay
+                                                        : '--'}
+                                                </Row>
+                                            </div>
+                                        }
+                                    />
+                                </List.Item>
+                            )}
                         </Col>
-                    }
-                    {
-                        <Col span={6}>
-                            {data?.activeTrip?.endOvertime
-                                ? data?.activeTrip?.endOvertime
-                                : '--'}
-                        </Col>
-                    }
-                </Row>
+                    </Row>
+                </Card>
             </Card>
         </div>
     ) : (

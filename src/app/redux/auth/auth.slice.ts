@@ -48,7 +48,7 @@ export const logout = createAsyncThunk(
 
 export const isLoggedIn = createAsyncThunk(
     'auth/isLoggedIn',
-    async (callback?: (resp?: User) => void) => {
+    async (callback?: (resp?: User | null) => void) => {
         const authService = new AuthService(localImpl)
         return await authService.isLoggedIn(callback)
     }

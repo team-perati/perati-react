@@ -2,7 +2,6 @@ import { UserOutlined } from '@ant-design/icons'
 import { ProList } from '@ant-design/pro-components'
 import {
     Card,
-    Button,
     Typography,
     Row,
     Col,
@@ -14,6 +13,8 @@ import {
     Badge,
     BadgeProps,
     Calendar,
+    Spin,
+    Statistic,
 } from 'antd'
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
@@ -21,6 +22,11 @@ import { TRIPS_REPOSITORY } from '../../../../data/repositories/constants'
 import { Trip, Vehicle } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import moment from 'moment'
+import { BiTimer } from 'react-icons/bi'
+import { MdTimerOff } from 'react-icons/md'
+import { GiPathDistance } from 'react-icons/gi'
+import GoogleMap from '../../../../app/components/GoogleMap'
+import Marker from '../../../../app/components/Marker'
 
 interface TripSchedulesProps {
     data: Vehicle
@@ -30,11 +36,13 @@ interface TripSchedulesProps {
 const TripSchedules = ({ data, status }: TripSchedulesProps) => {
     const [schedules, setSchedules] = useState<any[]>([])
     const [expandedRowKeys, setExpandedRowKeys] = useState<readonly any[]>([])
+    const [loading, setLoading] = useState(false)
     // const dispatch = useAppDispatch()
     useEffect(() => {
         if (!data.id) return
 
         const main = async () => {
+            setLoading(true)
             const ref = collection(db, TRIPS_REPOSITORY)
             const q = query(
                 ref,
@@ -81,6 +89,7 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                     color: '',
                 })
             })
+            setLoading(false)
         }
 
         main()
@@ -166,7 +175,13 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
     return (
         <div>
             {status === 'waiting' ? (
-                <Calendar dateCellRender={dateCellRender} />
+                <div>
+                    {loading ? (
+                        <Spin />
+                    ) : (
+                        <Calendar dateCellRender={dateCellRender} />
+                    )}
+                </div>
             ) : (
                 <ProList<Trip>
                     rowKey="id"
@@ -186,6 +201,7 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                         expandedRowKeys,
                         onExpandedRowsChange: setExpandedRowKeys,
                     }}
+                    loading={loading}
                     dataSource={schedules}
                     size="large"
                     bordered
@@ -246,85 +262,173 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                         // avatar: {},
                         description: {
                             render: (dom, schedule) => (
-                                <Card>
+                                <Card bodyStyle={{ padding: 0 }}>
                                     {/* <Typography.Title level={4} type="secondary">
                                         <Typography.Text
                                             style={{ fontWeight: 'bold' }}
                                         >
                                         </Typography.Text>
                                     </Typography.Title> */}
+                                    <Row>
+                                        <Col span={12}>
+                                            <Card
+                                                style={{ height: '100%' }}
+                                                bordered={false}
+                                            >
+                                                <p
+                                                    style={{
+                                                        margin: 0,
+                                                        fontSize: 24,
+                                                    }}
+                                                >
+                                                    {data.title}
+                                                </p>
 
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                        type="secondary"
-                                    >
-                                        Remittance:{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                            ₱{schedule.amountCollected}
-                                        </Typography.Text>
-                                    </Typography.Title>
-
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                        type="secondary"
-                                    >
-                                        Total round trips:{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                            {schedule.totalRoundTrips}
-                                        </Typography.Text>
-                                    </Typography.Title>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                        type="secondary"
-                                    >
-                                        Gas Consumption:{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                            {schedule?.totalGasConsumed || 0}L
-                                        </Typography.Text>
-                                    </Typography.Title>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                        type="secondary"
-                                    >
-                                        Gas Cost:{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                            ₱{schedule?.totalGasCost || 0}
-                                        </Typography.Text>
-                                    </Typography.Title>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                        type="secondary"
-                                    >
-                                        Notes:{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        ></Typography.Text>
-                                    </Typography.Title>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                        type="secondary"
-                                    >
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                            {schedule.notes}
-                                        </Typography.Text>
-                                    </Typography.Title>
-                                    <br />
+                                                <Typography.Paragraph
+                                                    style={{ marginBottom: 6 }}
+                                                >
+                                                    <Typography.Text>
+                                                        {data.plate}
+                                                    </Typography.Text>{' '}
+                                                    {' | '}
+                                                    <Typography.Text>
+                                                        {data.routeName}
+                                                    </Typography.Text>
+                                                </Typography.Paragraph>
+                                                <Row>
+                                                    <Col span={24}>
+                                                        <Row
+                                                            gutter={[6, 12]}
+                                                            align={'middle'}
+                                                        >
+                                                            <Col span={2}>
+                                                                <BiTimer
+                                                                    style={{
+                                                                        color: 'yellowgreen',
+                                                                        fontSize: 20,
+                                                                        marginLeft:
+                                                                            -2,
+                                                                        marginTop: 6,
+                                                                    }}
+                                                                />
+                                                            </Col>
+                                                            <Col>
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        marginBottom: 4,
+                                                                    }}
+                                                                >
+                                                                    {schedule?.shiftStartTime
+                                                                        ? moment
+                                                                              .unix(
+                                                                                  schedule.shiftStartTime
+                                                                              )
+                                                                              .format(
+                                                                                  'ddd · MMM DD · h:mmA'
+                                                                              )
+                                                                        : '--'}
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                        <Row
+                                                            gutter={[6, 12]}
+                                                            align={'middle'}
+                                                        >
+                                                            <Col span={2}>
+                                                                <MdTimerOff
+                                                                    style={{
+                                                                        color: 'red',
+                                                                        fontSize: 18,
+                                                                        marginTop: 6,
+                                                                    }}
+                                                                />
+                                                            </Col>
+                                                            <Col>
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        marginBottom: 4,
+                                                                    }}
+                                                                >
+                                                                    {schedule?.shiftEndTime
+                                                                        ? moment
+                                                                              .unix(
+                                                                                  schedule.shiftEndTime
+                                                                              )
+                                                                              .format(
+                                                                                  'ddd · MMM DD · h:mmA'
+                                                                              )
+                                                                        : '--'}
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                    </Col>
+                                                </Row>
+                                                <Row>
+                                                    <Col span={24}>
+                                                        <Row
+                                                            gutter={[6, 12]}
+                                                            align={'middle'}
+                                                        >
+                                                            <Col span={2}>
+                                                                <GiPathDistance
+                                                                    style={{
+                                                                        color: 'lightblue',
+                                                                        fontSize: 18,
+                                                                        marginTop: 6,
+                                                                    }}
+                                                                />
+                                                            </Col>
+                                                            <Col>
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        marginBottom: 4,
+                                                                    }}
+                                                                >
+                                                                    {schedule?.distanceTraveled ||
+                                                                        '--'}
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                    </Col>
+                                                </Row>
+                                            </Card>
+                                        </Col>
+                                        <Col span={12}>
+                                            <Card
+                                                loading={loading}
+                                                bordered={false}
+                                            >
+                                                <Statistic
+                                                    title="Total Revenue"
+                                                    value={
+                                                        schedule.amountCollected
+                                                    }
+                                                    prefix={'₱'}
+                                                />
+                                                <Statistic
+                                                    title="Total Passenger"
+                                                    value={
+                                                        schedule.totalPassengers ||
+                                                        0
+                                                    }
+                                                />
+                                            </Card>
+                                        </Col>
+                                    </Row>
+                                    {data.withGps ? (
+                                        <GoogleMap>
+                                            {data.coords && (
+                                                <Marker
+                                                    {...data.coords}
+                                                    vehicle={data}
+                                                    id={data?.id as string}
+                                                    // use your hover state (from store, react-controllables etc...)
+                                                />
+                                            )}
+                                        </GoogleMap>
+                                    ) : (
+                                        <Divider />
+                                    )}
 
                                     <Row>
                                         <Col span={12}>
@@ -358,131 +462,93 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                         ?.phone
                                                                 }
                                                             </Row>
+                                                            <Row>
+                                                                In:
+                                                                {schedule
+                                                                    ?.driver
+                                                                    ?.timeInOfTheDay
+                                                                    ? schedule
+                                                                          ?.driver
+                                                                          ?.timeInOfTheDay
+                                                                    : '--'}
+                                                            </Row>
+                                                            <Row>
+                                                                Out:
+                                                                {schedule
+                                                                    ?.driver
+                                                                    ?.timeOutOfTheDay
+                                                                    ? schedule
+                                                                          ?.driver
+                                                                          ?.timeOutOfTheDay
+                                                                    : '--'}
+                                                            </Row>
                                                         </div>
                                                     }
                                                 />
                                             </List.Item>
                                         </Col>
-                                        <Col span={12}>
-                                            <List.Item>
-                                                <List.Item.Meta
-                                                    avatar={
-                                                        <Avatar
-                                                            size="large"
-                                                            icon={
-                                                                <UserOutlined />
-                                                            }
-                                                        />
-                                                    }
-                                                    title={
-                                                        schedule?.assistant
-                                                            ?.displayName
-                                                    }
-                                                    description={
-                                                        <div>
-                                                            <Row>
-                                                                <Typography.Text
-                                                                    style={{}}
-                                                                >
-                                                                    Assistant
-                                                                </Typography.Text>
-                                                            </Row>
-                                                            <Row>
-                                                                {
-                                                                    schedule
-                                                                        ?.assistant
-                                                                        ?.phone
+                                        {schedule?.assistant && (
+                                            <Col span={12}>
+                                                <List.Item>
+                                                    <List.Item.Meta
+                                                        avatar={
+                                                            <Avatar
+                                                                size="large"
+                                                                icon={
+                                                                    <UserOutlined />
                                                                 }
-                                                            </Row>
-                                                        </div>
-                                                    }
-                                                />
-                                            </List.Item>
-                                        </Col>
-                                    </Row>
-                                    <Divider />
-                                    <Row>
-                                        <Col span={6}>
-                                            <Button
-                                                type="link"
-                                                style={{
-                                                    padding: 0,
-                                                    cursor: 'default',
-                                                }}
-                                            >
-                                                Time in
-                                            </Button>
-                                        </Col>
-                                        <Col span={6}>
-                                            <Button
-                                                type="link"
-                                                style={{
-                                                    padding: 0,
-                                                    cursor: 'default',
-                                                }}
-                                            >
-                                                Time out
-                                            </Button>
-                                        </Col>
-                                        <Col span={6}>
-                                            <Button
-                                                type="link"
-                                                style={{
-                                                    padding: 0,
-                                                    cursor: 'default',
-                                                }}
-                                            >
-                                                Start Overtime
-                                            </Button>
-                                        </Col>
-                                        <Col span={6}>
-                                            <Button
-                                                type="link"
-                                                style={{
-                                                    padding: 0,
-                                                    cursor: 'default',
-                                                }}
-                                            >
-                                                End Overtime
-                                            </Button>
-                                        </Col>
-                                    </Row>
-                                    <Row>
-                                        <Col span={6}>
-                                            {schedule.timeIn
-                                                ? schedule.timeIn
-                                                : '--'}
-                                        </Col>
-                                        {
-                                            <Col span={6}>
-                                                {schedule.timeOut
-                                                    ? schedule.timeOut
-                                                    : '--'}
+                                                            />
+                                                        }
+                                                        title={
+                                                            schedule?.assistant
+                                                                ?.displayName
+                                                        }
+                                                        description={
+                                                            <div>
+                                                                <Row>
+                                                                    <Typography.Text
+                                                                        style={{}}
+                                                                    >
+                                                                        Assistant
+                                                                    </Typography.Text>
+                                                                </Row>
+                                                                <Row>
+                                                                    {
+                                                                        schedule
+                                                                            ?.assistant
+                                                                            ?.phone
+                                                                    }
+                                                                </Row>
+                                                                <Row>
+                                                                    In:
+                                                                    {schedule
+                                                                        ?.assistant
+                                                                        ?.timeInOfTheDay
+                                                                        ? schedule
+                                                                              ?.assistant
+                                                                              ?.timeInOfTheDay
+                                                                        : '--'}
+                                                                </Row>
+                                                                <Row>
+                                                                    Out:
+                                                                    {schedule
+                                                                        ?.assistant
+                                                                        ?.timeOutOfTheDay
+                                                                        ? schedule
+                                                                              ?.assistant
+                                                                              ?.timeOutOfTheDay
+                                                                        : '--'}
+                                                                </Row>
+                                                            </div>
+                                                        }
+                                                    />
+                                                </List.Item>
                                             </Col>
-                                        }
-                                        {
-                                            <Col span={6}>
-                                                {schedule.startOvertime
-                                                    ? schedule.startOvertime
-                                                    : '--'}
-                                            </Col>
-                                        }
-                                        {
-                                            <Col span={6}>
-                                                {schedule.endOvertime
-                                                    ? schedule.endOvertime
-                                                    : '--'}
-                                            </Col>
-                                        }
+                                        )}
                                     </Row>
                                 </Card>
                             ),
                         },
-                        // actions: {
-                        //     render: () => {
-                        //         return <a key="invite">邀请</a>;
-                        //     },
-                        // },
                     }}
                 />
             )}

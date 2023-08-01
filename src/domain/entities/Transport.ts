@@ -11,6 +11,11 @@ export interface Vehicle extends Actions {
     activeTripId?: string
     activeTrip?: Trip
     status: 'available' | 'occupied' | 'repair'
+    coords: {
+        lat: number
+        lng: number
+    }
+    withGps?: boolean
 }
 
 export interface Personnel extends Actions {
@@ -35,7 +40,7 @@ export interface Personnel extends Actions {
     sss: string
     philhealth: string
     pagibig: string
-    monthlySalary: number
+    hourlyRate: number
     status: 'active' | 'inactive' | 'onLeave' | 'resigned' | 'terminated'
     employmentStatus:
         | 'fullTime'
@@ -46,6 +51,9 @@ export interface Personnel extends Actions {
         | 'probationary'
         | 'permanent'
         | 'freelancer'
+
+    timeInOfTheDay: number
+    timeOutOfTheDay: number
 }
 
 export interface Trip extends Actions {
@@ -70,8 +78,13 @@ export interface Trip extends Actions {
     assistantPayoutStatus: 'pending' | 'paid'
     hours: number
     shiftStartTime: number
+    shiftEndTime: number
     totalGasConsumed: number
     totalGasCost: number
+    distanceTraveled: number
+    totalPassengers: number
+    totalExpenses: number
+    maintenanceFee: number
 }
 
 export interface Reservation {

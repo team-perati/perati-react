@@ -1,11 +1,9 @@
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { ProCard } from '@ant-design/pro-components'
 import {
     Button,
-    Card,
     Col,
     Divider,
     Grid,
@@ -16,7 +14,7 @@ import {
     Tabs,
     Typography,
 } from 'antd'
-import { CarFilled, PlusOutlined } from '@ant-design/icons'
+import { CarFilled } from '@ant-design/icons'
 import // getSystemConfig,
 '../../redux/system.slice'
 import {
@@ -26,23 +24,21 @@ import {
     onSnapshot,
     getDoc,
     doc,
-    limit,
     getDocs,
 } from 'firebase/firestore'
 import { db } from '../../boot'
-import { MdPerson } from 'react-icons/md'
 // import moment from 'moment'
 import { useNavigate } from 'react-router-dom'
 import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import ActiveTrip from './Trip/ActiveTrip'
 import {
-    DRIVERS_REPOSITORY,
+    PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
-import { updateTeamState } from '../../redux/team/team.slice'
 import TripSchedules from './Trip/TripSchedules'
 import VehicleContainer from './Vehicle'
+import { updateTeamState } from '../../../app/redux/team/team.slice'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 // const headerStyle: React.CSSProperties = {
 //     paddingInline: 24,
@@ -78,6 +74,7 @@ function VehiclesDriversContainer() {
 
     const navigate = useNavigate()
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
+    const [loading, setLoading] = useState(false)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
     const [currentTab, setCurrentTab] = useState('Active shift')
@@ -87,11 +84,11 @@ function VehiclesDriversContainer() {
         e.stopPropagation()
         navigate(`new-vehicle`)
     }
-    const handleNewDriver = (e: any) => {
-        e.preventDefault()
-        e.stopPropagation()
-        navigate(`new-personnel`)
-    }
+    // const handleNewDriver = (e: any) => {
+    //     e.preventDefault()
+    //     e.stopPropagation()
+    //     navigate(`new-personnel`)
+    // }
     const handleTabChange = (tab: string) => {
         // eslint-disable-next-line no-console
         console.log(tab)
@@ -109,31 +106,6 @@ function VehiclesDriversContainer() {
         console.log(type)
         setVehicleType(type)
     }
-    const dispatch = useAppDispatch()
-    useEffect(() => {
-        const main = async () => {
-            const ref = collection(db, DRIVERS_REPOSITORY)
-            const q = await getDocs(
-                query(ref, where('partnerCode', '==', activeTeam))
-            )
-            const data = q.docs.map((docSnap) => {
-                const driverData = docSnap.data()
-                return {
-                    ...driverData,
-                    id: docSnap.id,
-                } as Personnel
-            })
-            // eslint-disable-next-line no-console
-            console.log(data, activeTeam, q.size)
-            dispatch(
-                updateTeamState({
-                    drivers: data,
-                })
-            )
-        }
-        main()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
 
     useEffect(() => {
         if (!activeTeam) return
@@ -144,7 +116,9 @@ function VehiclesDriversContainer() {
             where('partnerCode', '==', activeTeam),
             where('isRemoved', '==', false)
         )
+
         const unsub = onSnapshot(q, async (docSnap) => {
+            setLoading(true)
             const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
             // eslint-disable-next-line no-console
             console.log('Data came from ' + source)
@@ -178,7 +152,22 @@ function VehiclesDriversContainer() {
             }
             // eslint-disable-next-line no-console
             console.log(datum)
-            setVehicles(datum)
+            setVehicles(
+                datum.sort((a, b) => {
+                    // Compare the names
+                    const nameA = a.title.toUpperCase() // Convert to uppercase for case-insensitive sorting
+                    const nameB = b.title.toUpperCase()
+
+                    if (nameA < nameB) {
+                        return -1 // a should come before b in the sorted order
+                    }
+                    if (nameA > nameB) {
+                        return 1 // a should come after b in the sorted order
+                    }
+                    return 0 // names are equal, maintain their relative order
+                })
+            )
+            setLoading(false)
         })
 
         return () => unsub()
@@ -197,10 +186,64 @@ function VehiclesDriversContainer() {
     }, [vehicles, vehicleTypes])
     const { xs } = Grid.useBreakpoint()
 
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+        const main = async () => {
+            const ref = collection(db, PERSONNEL_REPOSITORY)
+            const q = await getDocs(
+                query(
+                    ref,
+                    where('partnerCode', '==', activeTeam),
+                    where('role', '==', 'Driver')
+                )
+            )
+            const data = q.docs.map((docSnap) => {
+                const driverData = docSnap.data()
+                return {
+                    ...driverData,
+                    id: docSnap.id,
+                } as Personnel
+            })
+            // eslint-disable-next-line no-console
+            console.log(data, activeTeam, q.size)
+            dispatch(
+                updateTeamState({
+                    drivers: data,
+                })
+            )
+        }
+        main()
+        const assistantData = async () => {
+            const ref = collection(db, PERSONNEL_REPOSITORY)
+            const q = await getDocs(
+                query(
+                    ref,
+                    where('partnerCode', '==', activeTeam),
+                    where('role', '==', 'Assistant')
+                )
+            )
+            const data = q.docs.map((docSnap) => {
+                const driverData = docSnap.data()
+                return {
+                    ...driverData,
+                    id: docSnap.id,
+                } as Personnel
+            })
+            // eslint-disable-next-line no-console
+            console.log(data, activeTeam, q.size)
+            dispatch(
+                updateTeamState({
+                    assistants: data,
+                })
+            )
+        }
+        assistantData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
     return (
         <div className="page-layout">
             {xs && <br />}
-            <ProCard.Group direction={'row'}>
+            <ProCard.Group direction={'row'} loading={loading}>
                 <ProCard
                     hoverable
                     style={{
@@ -332,7 +375,7 @@ function VehiclesDriversContainer() {
                                 'Active shift',
                                 'Reservations',
                                 'Recent shifts',
-                                'Vehicle Settings',
+                                'Vehicle settings',
                             ].map((tabName) => {
                                 // const id = String(i + 1);
 
@@ -358,7 +401,7 @@ function VehiclesDriversContainer() {
                             />
                         )}
                         {selectedVehicle &&
-                            currentTab === 'Vehicle Settings' && (
+                            currentTab === 'Vehicle settings' && (
                                 <VehicleContainer data={selectedVehicle} />
                             )}
                     </Layout.Content>

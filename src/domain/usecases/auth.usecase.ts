@@ -18,7 +18,7 @@ export class AuthService {
         return await this.authRepo.Register(payload)
     }
 
-    async isLoggedIn(callback?: (resp?: any) => void) {
+    async isLoggedIn(callback?: (resp?: User | null) => void) {
         return await this.authRepo.isLoggedIn(callback)
     }
 

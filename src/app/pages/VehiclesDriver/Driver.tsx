@@ -398,8 +398,8 @@ const DriverContainer = () => {
                                                         'This field is required.',
                                                 },
                                             ]}
-                                            name={'monthlySalary'}
-                                            label="Base Salary"
+                                            name={'hourlyRate'}
+                                            label="Hourly Salary"
                                             fieldProps={{
                                                 style: {
                                                     width: '100%',

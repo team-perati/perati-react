@@ -5,15 +5,27 @@ import {
     ProFormText,
 } from '@ant-design/pro-components'
 import { Button, Card, Col, message, Row } from 'antd'
-import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
+import {
+    addDoc,
+    collection,
+    doc,
+    getDocs,
+    query,
+    updateDoc,
+    where,
+} from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
-import { Vehicle } from '../../../domain/entities/Transport'
+import {
+    PERSONNEL_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../data/repositories/constants'
+import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import { db } from '../../boot'
-import { useAppSelector } from '../../store'
+import { useAppDispatch, useAppSelector } from '../../store'
+import { updateTeamState } from '../../../app/redux/team/team.slice'
 
 interface VehicleContainerProps {
     data?: Vehicle
@@ -47,6 +59,10 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
             plate: data.plate,
             routeName: data.routeName,
             status: 'available',
+            coords: {
+                lat: 0,
+                lng: 0,
+            },
         }
         // eslint-disable-next-line no-console
         console.log(payload)
@@ -92,6 +108,61 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data])
+
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+        const main = async () => {
+            const ref = collection(db, PERSONNEL_REPOSITORY)
+            const q = await getDocs(
+                query(
+                    ref,
+                    where('partnerCode', '==', activeTeam),
+                    where('role', '==', 'Driver')
+                )
+            )
+            const data = q.docs.map((docSnap) => {
+                const driverData = docSnap.data()
+                return {
+                    ...driverData,
+                    id: docSnap.id,
+                } as Personnel
+            })
+            // eslint-disable-next-line no-console
+            console.log(data, activeTeam, q.size)
+            dispatch(
+                updateTeamState({
+                    drivers: data,
+                })
+            )
+        }
+        main()
+        const assistantData = async () => {
+            const ref = collection(db, PERSONNEL_REPOSITORY)
+            const q = await getDocs(
+                query(
+                    ref,
+                    where('partnerCode', '==', activeTeam),
+                    where('role', '==', 'Assistant')
+                )
+            )
+            const data = q.docs.map((docSnap) => {
+                const driverData = docSnap.data()
+                return {
+                    ...driverData,
+                    id: docSnap.id,
+                } as Personnel
+            })
+            // eslint-disable-next-line no-console
+            console.log(data, activeTeam, q.size)
+            dispatch(
+                updateTeamState({
+                    assistants: data,
+                })
+            )
+        }
+        assistantData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
     return (
         <div style={{ paddingTop: 24 }}>
             <Card

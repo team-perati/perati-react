@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
 import {
     ModalForm,
-    ProFormDateTimePicker,
-    ProFormDigit,
+    ProFormDatePicker,
+    // ProFormDateTimePicker,
+    // ProFormDigit,
     ProFormSelect,
     ProFormTextArea,
+    ProFormTimePicker,
 } from '@ant-design/pro-components'
 import {
     Button,
@@ -34,6 +36,7 @@ function TripContainer({ data }: { data?: Vehicle }) {
         styles,
         activeTeam,
         drivers,
+        assistants,
     } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
@@ -42,6 +45,7 @@ function TripContainer({ data }: { data?: Vehicle }) {
             styles: state.styles,
             activeTeam: state.team.selectedTeamData.partnerCode,
             drivers: state.team.drivers,
+            assistants: state.team.assistants,
             // categories: state.team.selectedTeamData.tripCategories,
         }),
         shallowEqual
@@ -69,9 +73,14 @@ function TripContainer({ data }: { data?: Vehicle }) {
         setOpen(false)
     }
 
-    const handleSubmit = async (datum: Trip, status?: Trip['status']) => {
-        setLoading(true)
-        const { driverId, assistantId, notes, shiftStartTime, hours } = datum
+    const handleSubmit = async (datum: any, status?: Trip['status']) => {
+        // setLoading(true)
+        const { date, driverId, assistantId, notes, shiftStartTime, hours } =
+            datum
+        const dt = moment(date)
+        const strt = moment(shiftStartTime, 'h:mmA')
+            .month(dt.month())
+            .date(dt.date())
         const payload: Trip = {
             creation: moment().unix(),
             modified: moment().unix(),
@@ -86,9 +95,9 @@ function TripContainer({ data }: { data?: Vehicle }) {
             modifiedBy: email,
             partnerCode: activeTeam,
             timeIn: '',
-            date: isMoment(shiftStartTime)
-                ? shiftStartTime.format('ddd, MMMM DD, YYYY')
-                : moment(shiftStartTime).format('ddd, MMMM DD, YYYY'),
+            date: isMoment(date)
+                ? date.format('ddd, MMMM DD, YYYY')
+                : moment(date).format('ddd, MMMM DD, YYYY'),
             driverId,
             assistantId: assistantId || '',
             vehicleId: data?.id as string,
@@ -96,12 +105,17 @@ function TripContainer({ data }: { data?: Vehicle }) {
             driverPayoutStatus: 'pending',
             assistantPayoutStatus: 'pending',
             hours,
-            shiftStartTime: moment(shiftStartTime).unix(),
+            shiftStartTime: strt.unix(),
             totalGasConsumed: 0,
             totalGasCost: 0,
+            distanceTraveled: 0,
+            totalPassengers: 0,
+            shiftEndTime: 0,
+            totalExpenses: 0,
+            maintenanceFee: 0,
         }
         // eslint-disable-next-line no-console
-        console.log(payload)
+        console.log(payload, shiftStartTime, strt.format('MM-DD-YYYY h:mmA'))
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {
             await updateDoc(doc(db, VEHICLE_REPOSITORY, payload.vehicleId), {
@@ -225,6 +239,8 @@ function TripContainer({ data }: { data?: Vehicle }) {
                 onFinish={handleSubmit}
                 initialValues={{
                     notes: '',
+                    date: moment(),
+                    shiftStartTime: moment('8:00AM', 'h:mmA'),
                 }}
                 width={500}
                 submitter={{
@@ -271,17 +287,17 @@ function TripContainer({ data }: { data?: Vehicle }) {
 
                 <Row wrap={false} gutter={[24, 24]}>
                     <Col span={12}>
-                        <ProFormDateTimePicker
-                            name={'shiftStartTime'}
+                        <ProFormDatePicker
+                            name={'date'}
                             rules={[
                                 {
                                     required: true,
                                     message: 'This field is required',
                                 },
                             ]}
-                            label={'Start of shift'}
+                            label={'Date'}
                             fieldProps={{
-                                format: 'MMMM DD, YYYY h:mm A',
+                                format: 'MMMM DD, YYYY',
                                 style: {
                                     width: '100%',
                                 },
@@ -290,7 +306,26 @@ function TripContainer({ data }: { data?: Vehicle }) {
                         />
                     </Col>
                     <Col span={12}>
-                        <ProFormDigit
+                        <ProFormTimePicker
+                            name={'shiftStartTime'}
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            label={'Start Shift'}
+                            fieldProps={{
+                                format: 'h:mmA',
+                                style: {
+                                    width: '100%',
+                                },
+                                minuteStep: 30,
+                                use12Hours: true,
+                                showSecond: false,
+                            }}
+                        />
+                        {/* <ProFormDigit
                             name="hours"
                             label="Total shift hours"
                             rules={[
@@ -299,7 +334,7 @@ function TripContainer({ data }: { data?: Vehicle }) {
                                     message: 'This field is required',
                                 },
                             ]}
-                        />
+                        /> */}
                     </Col>
                 </Row>
                 <Row wrap={false} gutter={[24, 24]}>
@@ -333,7 +368,7 @@ function TripContainer({ data }: { data?: Vehicle }) {
                             placeholder={'Select Assistant'}
                             label={'Assistant'}
                             name={'assistantId'}
-                            options={drivers.map((driver) => ({
+                            options={assistants.map((driver) => ({
                                 value: driver.id,
                                 label:
                                     driver.displayName ||
