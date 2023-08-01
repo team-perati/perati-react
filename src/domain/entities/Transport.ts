@@ -16,6 +16,12 @@ export interface Vehicle extends Actions {
         lng: number
     }
     withGps?: boolean
+    type: "jeepney" |"taxi" |"bus" |"van" |"motorela"
+    capacity: number;
+    totalCost?: 0
+    initialDownpayment?: 0
+    monthlyAmortization?: 0
+    monthlyAmortizationDate?: 0
 }
 
 export interface Personnel extends Actions {
@@ -85,6 +91,9 @@ export interface Trip extends Actions {
     totalPassengers: number
     totalExpenses: number
     maintenanceFee: number
+    totalRevenue: number
+    cashCollected: number
+    miscellaneousExpenses: number
 }
 
 export interface Reservation {

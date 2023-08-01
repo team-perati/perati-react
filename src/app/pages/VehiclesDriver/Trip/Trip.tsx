@@ -112,7 +112,10 @@ function TripContainer({ data }: { data?: Vehicle }) {
             totalPassengers: 0,
             shiftEndTime: 0,
             totalExpenses: 0,
+            cashCollected: 0,
+            miscellaneousExpenses: 0,
             maintenanceFee: 0,
+            totalRevenue: 0
         }
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {

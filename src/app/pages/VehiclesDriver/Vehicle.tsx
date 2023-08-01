@@ -2,6 +2,8 @@ import { ArrowLeftOutlined } from '@ant-design/icons'
 import {
     ProForm,
     ProFormDatePicker,
+    ProFormDigit,
+    ProFormSelect,
     ProFormText,
 } from '@ant-design/pro-components'
 import { Button, Card, Col, message, Row } from 'antd'
@@ -21,6 +23,7 @@ import { useNavigate } from 'react-router-dom'
 import {
     PERSONNEL_REPOSITORY,
     VEHICLE_REPOSITORY,
+    transportOptions,
 } from '../../../data/repositories/constants'
 import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import { db } from '../../boot'
@@ -47,9 +50,9 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
     const handleFinish = async (data: Vehicle) => {
         setLoading(true)
         const payload: Vehicle = {
+            ...data,
             serviceStartDate: moment(data.serviceStartDate).unix(),
             partnerCode: activeTeam,
-
             creation: moment().unix(),
             modified: moment().unix(),
             modifiedBy: email,
@@ -63,6 +66,8 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 lat: 0,
                 lng: 0,
             },
+            type: data.type,
+            capacity: data.capacity
         }
         await addDoc(collection(db, VEHICLE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -97,6 +102,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
         if (!data) return
 
         form.setFieldsValue({
+            ...data,
             title: data.title,
             plate: data.plate,
             routeName: data.routeName,
@@ -156,7 +162,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     return (
-        <div style={{ paddingTop: 24 }}>
+        <div style={{ paddingTop: 24, width: 400}}>
             <Card
                 title={
                     !data && (
@@ -176,6 +182,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         </Row>
                     )
                 }
+                
             >
                 <ProForm<Vehicle>
                     form={form}
@@ -188,6 +195,17 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                     autoFocusFirstInput
                     submitter={false}
                 >
+                    <ProFormSelect
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required.',
+                            },
+                        ]}
+                        name="type"
+                        label={"Type"}
+                        options={transportOptions}
+                    />
                     <ProFormText
                         rules={[
                             {
@@ -211,15 +229,14 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         width={'md'}
                     />
 
-                    <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        label={'Route Name'}
-                        name="routeName"
+                    <ProFormDatePicker
+                        name={'serviceStartDate'}
+                        label="Deployment date"
+                    />
+                    
+                    <ProFormDigit
+                        label={'Max capacity'}
+                        name="capacity"
                         width={'md'}
                     />
                     {/* <ProFormText
@@ -227,22 +244,32 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         name="phoneNumber"
                         width={'md'}
                     /> */}
-                    <ProFormDatePicker
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        name={'serviceStartDate'}
-                        label="Service Start Date"
+                    
+                    <ProFormDigit
+                        label={'Total cost of asset'}
+                        name="totalCost"
                     />
+                    
+                    <ProFormDigit
+                        label={'Downpayment'}
+                        name="initialDownpayment"
+                    />
+                    <ProFormDigit
+                        label={'Monthly Amortization'}
+                        name="monthlyAmortization"
+                    />
+                    
+                    <ProFormDatePicker
+                        label="Amortization Schedule"
+                        name={'monthlyAmortizationDate'}
+                    />
+                    
                     {/* <ProFormCheckbox.Group
                         name="sendEmail"
                         layout="horizontal"
                         options={['Send email invitation']}
                     /> */}
-                    <Row gutter={[24, 24]}>
+                    <Row gutter={[24, 24]} >
                         <Col span={12}>
                             <Button
                                 size="large"

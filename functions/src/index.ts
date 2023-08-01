@@ -773,8 +773,8 @@ const generatePayrollList = onSchedule('0 0 10,25 * *', async () => {
             if (!payrollObj[shiftData.partnerCode]['totalEarnings']) {
                 payrollObj[shiftData.partnerCode]['totalEarnings'] = 0
             }
-            payrollObj[shiftData.partnerCode]['totalEarnings'] +=
-                shiftData.amountCollected
+            // payrollObj[shiftData.partnerCode]['totalEarnings'] +=
+            //     shiftData.amountCollected
             const totalShiftHoursRendered =
                 calculateTotalWorkingHours(shiftData)
             const totalDriverPayslipAmount = calculateTotalPayrollAmount(
@@ -832,7 +832,7 @@ const generatePayrollList = onSchedule('0 0 10,25 * *', async () => {
                 salaryReleaseDate: releaseDate.unix(),
             }
 
-            await db.collection('payrolls').doc(id).set()
+            await db.collection('payrolls').doc(id).set(payrollEntry)
         })
         await Promise.all(mappedKeys)
         return null

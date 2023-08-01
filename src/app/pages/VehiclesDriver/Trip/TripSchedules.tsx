@@ -293,6 +293,11 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                         {data.routeName}
                                                     </Typography.Text>
                                                 </Typography.Paragraph>
+                                                
+                                            </Card>
+                                        </Col>
+                                        <Col span={12}>
+                                            <Card bordered={false}>
                                                 <Row>
                                                     <Col span={24}>
                                                         <Row
@@ -318,12 +323,12 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                 >
                                                                     {schedule?.shiftStartTime
                                                                         ? moment
-                                                                              .unix(
-                                                                                  schedule.shiftStartTime
-                                                                              )
-                                                                              .format(
-                                                                                  'ddd · MMM DD · h:mmA'
-                                                                              )
+                                                                            .unix(
+                                                                                schedule.shiftStartTime
+                                                                            )
+                                                                            .format(
+                                                                                'ddd · MMM DD · h:mmA'
+                                                                            )
                                                                         : '--'}
                                                                 </Typography.Text>
                                                             </Col>
@@ -349,12 +354,12 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                 >
                                                                     {schedule?.shiftEndTime
                                                                         ? moment
-                                                                              .unix(
-                                                                                  schedule.shiftEndTime
-                                                                              )
-                                                                              .format(
-                                                                                  'ddd · MMM DD · h:mmA'
-                                                                              )
+                                                                            .unix(
+                                                                                schedule.shiftEndTime
+                                                                            )
+                                                                            .format(
+                                                                                'ddd · MMM DD · h:mmA'
+                                                                            )
                                                                         : '--'}
                                                                 </Typography.Text>
                                                             </Col>
@@ -391,28 +396,46 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                 </Row>
                                             </Card>
                                         </Col>
-                                        <Col span={12}>
-                                            <Card
-                                                loading={loading}
-                                                bordered={false}
-                                            >
+                                    </Row>
+                                    <Card
+                                        loading={loading}
+                                        bordered={false}
+                                        bodyStyle={{padding: "0 24px 24px"}}
+                                    >
+                                        
+                                        <Row gutter={[24, 24]}>
+                                            <Col span={8}>
                                                 <Statistic
-                                                    title="Total Revenue"
+                                                    title="Total Gross"
                                                     value={
-                                                        schedule.amountCollected
+                                                        schedule.totalRevenue
                                                     }
                                                     prefix={'₱'}
+                                                    precision={2}
                                                 />
+                                            </Col>
+                                            <Col span={8}>
                                                 <Statistic
-                                                    title="Total Passenger"
+                                                    title="Total Expenses"
                                                     value={
-                                                        schedule.totalPassengers ||
+                                                        schedule.totalExpenses ||
                                                         0
                                                     }
+                                                    prefix={'₱'}
+                                                    precision={2}
                                                 />
-                                            </Card>
-                                        </Col>
-                                    </Row>
+                                            </Col>
+                                            <Col>
+                                                <Statistic
+                                                    title="Net Income"
+                                                    value={(schedule?.totalRevenue || 0)-(schedule?.totalExpenses || 0)
+                                                    }
+                                                    prefix={'₱'}
+                                                    precision={2}
+                                                />
+                                            </Col>
+                                        </Row>
+                                    </Card>
                                     {data.withGps ? (
                                         <GoogleMap>
                                             {data.coords && (

@@ -135,26 +135,25 @@ function VehiclesDriversContainer() {
                     id: docSnaps.id,
                 } as Vehicle
             })
-            const datum = await Promise.all(data)
+            const promises = await Promise.all(data)
+            const datum = promises.sort((a, b) => {
+                // Compare the names
+                const nameA = a.title.toUpperCase() // Convert to uppercase for case-insensitive sorting
+                const nameB = b.title.toUpperCase()
+
+                if (nameA < nameB) {
+                    return -1 // a should come before b in the sorted order
+                }
+                if (nameA > nameB) {
+                    return 1 // a should come after b in the sorted order
+                }
+                return 0 // names are equal, maintain their relative order
+            })
             const first = datum[0]
             if (first) {
                 setSelectedVehicle(first)
             }
-            setVehicles(
-                datum.sort((a, b) => {
-                    // Compare the names
-                    const nameA = a.title.toUpperCase() // Convert to uppercase for case-insensitive sorting
-                    const nameB = b.title.toUpperCase()
-
-                    if (nameA < nameB) {
-                        return -1 // a should come before b in the sorted order
-                    }
-                    if (nameA > nameB) {
-                        return 1 // a should come after b in the sorted order
-                    }
-                    return 0 // names are equal, maintain their relative order
-                })
-            )
+            setVehicles(datum)
             setLoading(false)
         })
 

@@ -17,8 +17,8 @@ import {
     Avatar,
     Modal,
     message,
-    Statistic,
     Divider,
+    Statistic,
 } from 'antd'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
@@ -33,9 +33,9 @@ import { db } from '../../../boot'
 import TripContainer from './Trip'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../../app/store'
-import { GiPathDistance } from 'react-icons/gi'
+// import { GiPathDistance } from 'react-icons/gi'
 import { BiTimer } from 'react-icons/bi'
-import { MdTimerOff } from 'react-icons/md'
+// import { MdTimerOff } from 'react-icons/md'
 import GoogleMap from '../../../components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
 import CountdownTimer from '../../../../app/components/Timer'
@@ -158,20 +158,14 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                   }
 
         const cash = parseFloat(values?.cashCollected || '0')
-        const totalCollection = data?.activeTrip?.amountCollected || 0
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
                 // timeI
+                ...values,
                 status: 'done',
-                amountCollected: totalCollection + cash,
-                assistantPayoutStatus: values.assistantPayoutStatus,
-                driverPayoutStatus: values.driverPayoutStatus,
-                totalRoundTrips: values.totalRoundTrips,
-                notes: values.notes,
+                cashCollected: cash,
                 driver: driverData,
-                totalGasConsumed: values.totalGasConsumed,
-                totalGasCost: values.totalGasCost,
                 assistant: assistantData,
                 modified: moment().unix(),
                 modifiedBy: email,
@@ -436,15 +430,15 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="cashCollected"
-                                label="Total cash collection"
+                                name="totalRevenue"
+                                label="Total shift revenue"
                             />
                         </Col>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalExpenses"
-                                label="Total expenses"
+                                label="Total expenses(including gas)"
                             />
                         </Col>
                     </Row>
@@ -460,8 +454,19 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                             <ProFormDigit
                                 addonAfter={'Liter'}
                                 name="totalGasConsumed"
-                                label="Total gas consumed(in liters)"
+                                label="Total gas consumed"
                             />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="cashCollected"
+                                label="Total cash collected"
+                            />
+                        </Col>
+                        <Col span={12}>
                         </Col>
                     </Row>
 
@@ -575,7 +580,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                             </Typography.Text>
                                         </Col>
                                     </Row>
-                                    <Row gutter={[6, 12]} align={'middle'}>
+                                    {/* <Row gutter={[6, 12]} align={'middle'}>
                                         <Col span={2}>
                                             <MdTimerOff
                                                 style={{
@@ -595,10 +600,10 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                                     : '--'}
                                             </Typography.Text>
                                         </Col>
-                                    </Row>
+                                    </Row> */}
                                 </Col>
                             </Row>
-                            <Row>
+                            {/* <Row>
                                 <Col span={24}>
                                     <Row gutter={[6, 12]} align={'middle'}>
                                         <Col span={2}>
@@ -620,25 +625,22 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                         </Col>
                                     </Row>
                                 </Col>
-                            </Row>
+                            </Row> */}
                         </Card>
                     </Col>
                     <Col span={12}>
                         <Card loading={loading} bordered={false}>
-                            <Statistic
-                                title="Total Revenue"
-                                value={data?.activeTrip?.amountCollected}
-                                prefix={'₱'}
-                            />
                             <CountdownTimer
                                 date={moment.unix(
                                     data?.activeTrip?.shiftStartTime as number
                                 )}
                             />
-                            {/* <Statistic
-                                title="Total Passenger"
-                                value={data?.activeTrip?.totalPassengers || 0}
-                            /> */}
+                            
+                            <Statistic
+                                title="Gross"
+                                value={data?.activeTrip?.totalRevenue}
+                                prefix={'₱'}
+                            />
                         </Card>
                     </Col>
                 </Row>
