@@ -60,7 +60,6 @@ const CountdownTimer = ({ date }: { date: Moment }) => {
     // };
 
     // eslint-disable-next-line no-console
-    console.log(date)
 
     return (
         <Row gutter={16}>

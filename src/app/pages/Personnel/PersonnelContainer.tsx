@@ -2,6 +2,7 @@
 import { db } from '../../../app/boot'
 import {
     PAYROLLS_REPOSITORY,
+    PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { useAppSelector } from '../../../app/store'
@@ -16,12 +17,13 @@ import {
     Table,
     Badge,
 } from 'antd'
-import { query, collection, where, getDocs, addDoc } from 'firebase/firestore'
+import { query, collection, where, getDocs, addDoc, updateDoc, } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { MdPerson } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import moment from 'moment'
+import { Trip } from '@/domain/entities/Transport'
 
 const PersonnelContainer = () => {
     const { xs } = Grid.useBreakpoint()
@@ -75,25 +77,11 @@ const PersonnelContainer = () => {
     //         return releaseDate
     //     }
     // Helper function to calculate the total working hours for a trip
-    function calculateTotalWorkingHours(trip: any) {
-        const timeIn = moment(trip.timeIn, 'h:mm A')
-        const timeOut = moment(trip.timeOut, 'h:mm A')
-        const startOvertime = moment(trip.startOvertime, 'h:mm A')
-        const endOvertime = moment(trip.endOvertime, 'h:mm A')
+    function calculateTotalWorkingHours(trip: Trip) {
+        const timeIn = moment.unix(trip.shiftStartTime)
+        const timeOut = moment.unix(trip.shiftEndTime)
 
-        // Calculate regular working hours
-        const regularWorkingHours = timeOut.diff(timeIn, 'hours', true)
-
-        // Calculate overtime hours if applicable
-        let overtimeHours = 0
-        if (endOvertime.isAfter(startOvertime)) {
-            overtimeHours = endOvertime.diff(startOvertime, 'hours', true)
-        }
-
-        // Total working hours will be the sum of regular working hours and overtime hours
-        const totalWorkingHours = regularWorkingHours + overtimeHours
-
-        return totalWorkingHours
+        return timeOut.diff(timeIn, 'hours', true)
     }
 
     function calculateTotalPayrollAmount(
@@ -103,6 +91,45 @@ const PersonnelContainer = () => {
         return total * hourlyRate
     }
 
+    const employeeTimeIn = async () => {
+        const employeeRfid = "ascdawdc223c2x3"
+        const currentDate = moment()
+        // const partnerCode = 'four'
+        
+        // Query the shifts collection for relevant shift data
+        const q = query(
+            collection(db, PERSONNEL_REPOSITORY),
+            where('rfid', '==', employeeRfid),
+        )
+        const querySnapshot = await getDocs(q)
+        const ret = querySnapshot.docs.map(async (docSnap) => {
+            const employeeData = docSnap.data()
+            if(employeeData.timeIn){
+
+                const timeLogs = {
+                    timeIn: employeeData.timeIn,
+                    partnerCode: employeeData.partnerCode,
+                    employeeRfid,
+                    employeeId: docSnap.id,
+                    timeOut: moment().unix(),
+                    status: 'pending'
+                }
+                await addDoc(collection(db, "attendance"),  timeLogs)
+
+                await updateDoc(docSnap.ref, { 
+                    timeIn: 0
+                })
+            }else {
+                await updateDoc(docSnap.ref, { 
+                    timeIn: currentDate.unix()
+                })
+            }
+        })
+        await Promise.all(ret)
+    }
+
+    
+
     // Cloud Function to generate payroll list for each payroll period
     const generatePayrollList = async () => {
         const currentDate = new Date()
@@ -110,7 +137,7 @@ const PersonnelContainer = () => {
         // Format the current date to YYYY-MM-DD for comparison
         const currentDateString = currentDate.toISOString().split('T')[0]
         // Check if it's the 10th or 25th of the month
-        const releaseDate = moment('2023-07-15')
+        const releaseDate = moment('2023-08-15')
             .hours(0)
             .minutes(0)
             .seconds(0)
@@ -151,8 +178,9 @@ const PersonnelContainer = () => {
             if (!payrollObj[shiftData.partnerCode]['payrollData']) {
                 payrollObj[shiftData.partnerCode]['payrollData'] = []
             }
-            const totalShiftHoursRendered =
+            let totalShiftHoursRendered =
                 calculateTotalWorkingHours(shiftData)
+                totalShiftHoursRendered = isNaN(totalShiftHoursRendered) ? 0 : totalShiftHoursRendered
             const totalDriverPayslipAmount = calculateTotalPayrollAmount(
                 totalShiftHoursRendered,
                 shiftData?.driver?.hourlyRate || 0
@@ -183,9 +211,9 @@ const PersonnelContainer = () => {
                 const assistantPayslipEntry = {
                     ...payslipData,
                     employeeId: shiftData.assistantId,
-                    totalPayslipAmount: totalAssistantPayslipAmount,
+                    totalPayslipAmount: isNaN(totalAssistantPayslipAmount) ? 0 : totalAssistantPayslipAmount,
                 }
-                totalPayrollAmount += totalAssistantPayslipAmount
+                totalPayrollAmount += isNaN(totalAssistantPayslipAmount) ? 0 : totalAssistantPayslipAmount
                 payrollObj[shiftData.partnerCode]['payrollData'].push(
                     assistantPayslipEntry
                 )
@@ -341,6 +369,8 @@ const PersonnelContainer = () => {
             <div className="page-layout">
                 <Typography.Title level={4}>Latest Payroll</Typography.Title>
                 <Button onClick={generatePayrollList}>Generate Payroll</Button>
+                <Button onClick={employeeTimeIn}>Driver Time In</Button>
+                <Button onClick={employeeTimeIn}>Assistant Time In</Button>
                 <Table
                     pagination={false}
                     dataSource={data}
@@ -416,7 +446,7 @@ const PersonnelContainer = () => {
                                 // index: number,
                                 // action: ProCoreActionType
                             ) => {
-                                return `₱${text}`
+                                return `₱${parseFloat(text).toFixed(2)}`
                             },
                         },
                         {
