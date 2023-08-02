@@ -734,21 +734,21 @@ function calculateTotalWorkingHours(trip: any) {
     return totalWorkingHours
 }
 // Cloud Function to generate payroll list for each payroll period
-const generatePayrollList = onSchedule('0 0 10,25 * *', async () => {
+const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
     // Get the current date
     const currentDate = new Date()
 
     // Format the current date to YYYY-MM-DD for comparison
     const currentDateString = currentDate.toISOString().split('T')[0]
     const is10th = currentDate.getDate() === 10
-    const cutOffDate = is10th ? moment().set('D', 25) : moment().set('D', 10)
+    // const cutOffDate = is10th ? moment().set('D', 25) : moment().set('D', 10)
     // Check if it's the 10th or 25th of the month
     if (currentDate.getDate() === 10 || currentDate.getDate() === 25) {
-        const releaseDate = moment()
+        const releaseDate = moment().add(5, 'd')
         const startCutOffDate = moment()
             .subtract(is10th ? 1 : 0, 'month')
             .set('D', is10th ? 26 : 10)
-        // const cutOffDate = moment().set('D', 10)
+        const cutOffDate = moment()
         // Query the shifts collection for relevant shift data
         const querySnapshot = await db
             .collection('trips')
@@ -762,7 +762,7 @@ const generatePayrollList = onSchedule('0 0 10,25 * *', async () => {
         querySnapshot.forEach((doc: any) => {
             const shiftData = doc.data()
             if (!shiftData) {
-                totalEarnings += shiftData.amountCollected
+                totalEarnings += shiftData?.totalRevenue || 0
             }
             if (!payrollObj[shiftData.partnerCode]) {
                 payrollObj[shiftData.partnerCode] = {}

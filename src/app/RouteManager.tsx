@@ -33,6 +33,7 @@ import VehiclesDriversContainer from './pages/VehiclesDriver/VehiclesDriverConta
 import Vehicle from './pages/VehiclesDriver/Vehicle'
 import Driver from './pages/VehiclesDriver/Driver'
 import PersonnelContainer from './pages/Personnel/PersonnelContainer'
+import PersonnelDashboard from './pages/Personnel/PersonnelDashboard'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -102,6 +103,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/personnel/new-personnel',
                     element: <Driver />,
+                },
+                {
+                    path: 'teams/:teamId/personnel/:personnelId',
+                    element: <PersonnelDashboard />,
                 },
                 {
                     path: 'teams/:teamId/personnel/:personnelId/update',

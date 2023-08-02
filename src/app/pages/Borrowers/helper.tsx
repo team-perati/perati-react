@@ -62,3 +62,10 @@ export const borrowTableColumns: ProColumns<Borrow>[] = [
         width: 200,
     },
 ]
+
+export function isLate(time: number) {
+    const targetTime = moment('08:00 AM', 'hh:mm A')
+    const currentTime = moment.unix(time)
+
+    return currentTime.isAfter(targetTime)
+}

@@ -22,9 +22,10 @@ import { TRIPS_REPOSITORY } from '../../../../data/repositories/constants'
 import { Trip, Vehicle } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import moment from 'moment'
+
 import { BiTimer } from 'react-icons/bi'
 import { MdTimerOff } from 'react-icons/md'
-import { GiPathDistance } from 'react-icons/gi'
+// import { GiPathDistance } from 'react-icons/gi'
 import GoogleMap from '../../../../app/components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
 
@@ -365,7 +366,7 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                         </Row>
                                                     </Col>
                                                 </Row>
-                                                <Row>
+                                                {/* <Row>
                                                     <Col span={24}>
                                                         <Row
                                                             gutter={[6, 12]}
@@ -392,7 +393,7 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                             </Col>
                                                         </Row>
                                                     </Col>
-                                                </Row>
+                                                </Row> */}
                                             </Card>
                                         </Col>
                                     </Row>

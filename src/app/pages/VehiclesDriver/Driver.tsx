@@ -686,12 +686,6 @@ const DriverContainer = () => {
                                 </Col>
                             </Row>
                         </Card>
-                        <br />
-
-                        <Card
-                            title={'Payslips'}
-                            headStyle={{ height: 64 }}
-                        ></Card>
                     </Col>
                 )}
             </Row>

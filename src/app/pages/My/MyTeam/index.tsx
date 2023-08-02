@@ -115,12 +115,16 @@ const MyPersonnel = () => {
                         </Col>
                         <Col>
                             <Row>
-                                <Typography.Paragraph
-                                    className="primary-text"
-                                    style={{ margin: 0 }}
+                                <Typography.Link
+                                    style={{ fontSize: 18 }}
+                                    onClick={() =>
+                                        navigate(
+                                            `/teams/${activeTeam}/personnel/${row.id}`
+                                        )
+                                    }
                                 >
                                     {text}
-                                </Typography.Paragraph>
+                                </Typography.Link>
                             </Row>
                             <Row>
                                 <Col>
