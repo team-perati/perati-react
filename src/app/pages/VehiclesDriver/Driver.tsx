@@ -16,6 +16,7 @@ import {
     Button,
     Card,
     Col,
+    Grid,
     Image,
     message,
     Row,
@@ -56,9 +57,9 @@ const DriverContainer = () => {
         await form.validateFields()
         form.submit()
     }
-    const handleFinish = async (data: Personnel) => {
+    const handleFinish = async (data: any) => {
         setLoading(true)
-        const payload = {
+        const payload: Personnel = {
             ...data,
             isPWD: data.isPWD || false,
             isSeniorCitizen: data.isSeniorCitizen || false,
@@ -70,6 +71,9 @@ const DriverContainer = () => {
             modifiedBy: email,
             isRemoved: false,
             displayName: data.firstName + ' ' + data.lastName,
+            regularLeaveDays: data.regularLeaveDays || 12,
+            parentLeaveDays:
+                data.parentLeaveDays || data.gender === 'male' ? 7 : 78,
         }
         if (!isEdit) {
             await addDoc(collection(db, PERSONNEL_REPOSITORY), payload)
@@ -197,8 +201,16 @@ const DriverContainer = () => {
             <div style={{ marginTop: 8 }}>Upload</div>
         </div>
     )
+
+    const { xs } = Grid.useBreakpoint()
     return (
-        <div style={{ paddingTop: 24, maxWidth: 936 }}>
+        <div
+            style={{
+                paddingTop: 24,
+                maxWidth: 936,
+                width: xs ? '100%' : undefined,
+            }}
+        >
             <Row gutter={[12, 12]}>
                 <Col span={isEdit ? 16 : undefined}>
                     <Card
@@ -430,24 +442,56 @@ const DriverContainer = () => {
                                             ]}
                                             options={[
                                                 {
-                                                    label: 'Driver',
-                                                    value: 'Driver',
+                                                    value: 'general_manager',
+                                                    label: 'General Manager',
                                                 },
                                                 {
-                                                    label: 'Assistant',
-                                                    value: 'Assistant',
+                                                    value: 'operations_manager',
+                                                    label: 'Operations Manager',
                                                 },
                                                 {
-                                                    label: 'Helper',
-                                                    value: 'Helper',
+                                                    value: 'finance_officer',
+                                                    label: 'Finance Officer',
                                                 },
                                                 {
+                                                    value: 'hr_manager',
+                                                    label: 'HR Manager',
+                                                },
+                                                {
+                                                    value: 'dispatcher',
                                                     label: 'Dispatcher',
-                                                    value: 'Dispatcher',
                                                 },
                                                 {
-                                                    label: 'Management Staff',
-                                                    value: 'Management-staff',
+                                                    value: 'driver',
+                                                    label: 'Driver',
+                                                },
+                                                {
+                                                    value: 'conductor_assistant',
+                                                    label: 'Conductor/Assistant',
+                                                },
+                                                {
+                                                    value: 'mechanic',
+                                                    label: 'Mechanic',
+                                                },
+                                                {
+                                                    value: 'ticketing_staff',
+                                                    label: 'Ticketing Staff',
+                                                },
+                                                {
+                                                    value: 'customer_service_representative',
+                                                    label: 'Customer Service Representative',
+                                                },
+                                                {
+                                                    value: 'marketing_sales',
+                                                    label: 'Marketing and Sales',
+                                                },
+                                                {
+                                                    value: 'it_support',
+                                                    label: 'IT Support',
+                                                },
+                                                {
+                                                    value: 'administrative_staff',
+                                                    label: 'Administrative Staff',
                                                 },
                                             ]}
                                             name="role"
@@ -467,6 +511,86 @@ const DriverContainer = () => {
                                             name="employmentStatus"
                                             label={'Status'}
                                         />
+                                    </Col>
+                                </Row>
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormSelect
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required.',
+                                                },
+                                            ]}
+                                            name={'contractTerm'}
+                                            label="Term"
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                            options={[
+                                                {
+                                                    value: 'indefinite',
+                                                    label: 'Indefinite or Permanent',
+                                                },
+                                                {
+                                                    value: 'fixed-term',
+                                                    label: 'Fixed-Term',
+                                                },
+                                                {
+                                                    value: 'probationary',
+                                                    label: 'Probationary',
+                                                },
+                                                {
+                                                    value: 'casual',
+                                                    label: 'Casual or Temporary',
+                                                },
+                                                {
+                                                    value: 'part-time',
+                                                    label: 'Part-Time',
+                                                },
+                                                {
+                                                    value: 'job-order',
+                                                    label: 'Job Order',
+                                                },
+                                                {
+                                                    value: 'agency',
+                                                    label: 'Agency',
+                                                },
+                                            ]}
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message: 'Missing role',
+                                                },
+                                            ]}
+                                            name="period"
+                                            label={'Period'}
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        {/* <ProFormDatePicker
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required.',
+                                                },
+                                            ]}
+                                            name={'startDate'}
+                                            label="Start Date"
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                        /> */}
                                     </Col>
                                 </Row>
                             </ProForm.Item>

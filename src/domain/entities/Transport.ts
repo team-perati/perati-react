@@ -47,7 +47,7 @@ export interface Personnel extends Actions {
     philhealth: string
     pagibig: string
     hourlyRate: number
-    status: 'active' | 'inactive' | 'onLeave' | 'resigned' | 'terminated'
+    status: 'active' | 'inactive' | 'resigned' | 'terminated'
     employmentStatus:
         | 'fullTime'
         | 'partTime'
@@ -60,6 +60,8 @@ export interface Personnel extends Actions {
 
     timeInOfTheDay: number
     timeOutOfTheDay: number
+    regularLeaveDays: number
+    parentLeaveDays: number
 }
 
 export interface Trip extends Actions {

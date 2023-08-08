@@ -64,4 +64,9 @@
     .hide-on-mobile {
         display: none;
     }
+    .main-layout-content {
+        display: block;
+        justify-content: start;
+        overflow-x: hidden;
+    }
 }

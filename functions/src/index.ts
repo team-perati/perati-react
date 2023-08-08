@@ -706,12 +706,12 @@ export { calculateSavingsMetricsOnDepositCreated as calculatesavingsmetricsondep
 //     return releaseDate
 // }
 
-function calculateTotalPayrollAmount(
-    total: number,
-    hourlyRate: number
-): number {
-    return total * hourlyRate
-}
+// function calculateTotalPayrollAmount(
+//     total: number,
+//     hourlyRate: number
+// ): number {
+//     return total * hourlyRate
+// }
 // Helper function to calculate the total working hours for a trip
 function calculateTotalWorkingHours(trip: any) {
     const timeIn = moment(trip.timeIn, 'h:mm A')
@@ -735,111 +735,126 @@ function calculateTotalWorkingHours(trip: any) {
 }
 // Cloud Function to generate payroll list for each payroll period
 const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
-    // Get the current date
-    const currentDate = new Date()
+    const releaseDate = moment().hours(0).minutes(0).seconds(0).milliseconds(0)
+    const is15th = releaseDate.get('date') === 15
+    const cutOffDate = releaseDate.clone().subtract(5, 'days')
 
-    // Format the current date to YYYY-MM-DD for comparison
-    const currentDateString = currentDate.toISOString().split('T')[0]
-    const is10th = currentDate.getDate() === 10
-    // const cutOffDate = is10th ? moment().set('D', 25) : moment().set('D', 10)
-    // Check if it's the 10th or 25th of the month
-    if (currentDate.getDate() === 10 || currentDate.getDate() === 25) {
-        const releaseDate = moment().add(5, 'd')
-        const startCutOffDate = moment()
-            .subtract(is10th ? 1 : 0, 'month')
-            .set('D', is10th ? 26 : 10)
-        const cutOffDate = moment()
-        // Query the shifts collection for relevant shift data
-        const querySnapshot = await db
-            .collection('trips')
-            .where('shiftStartTime', '>=', startCutOffDate.unix())
-            .where('shiftStartTime', '<=', cutOffDate.unix())
-        const payslips: any[] = []
-        let totalPayrollAmount = 0
-        let totalEarnings = 0
-        const payrollObj: any = {}
-
-        querySnapshot.forEach((doc: any) => {
-            const shiftData = doc.data()
-            if (!shiftData) {
-                totalEarnings += shiftData?.totalRevenue || 0
-            }
-            if (!payrollObj[shiftData.partnerCode]) {
-                payrollObj[shiftData.partnerCode] = {}
-            }
-            if (!payrollObj[shiftData.partnerCode]['payrollData']) {
-                payrollObj[shiftData.partnerCode]['payrollData'] = []
-            }
-            if (!payrollObj[shiftData.partnerCode]['totalEarnings']) {
-                payrollObj[shiftData.partnerCode]['totalEarnings'] = 0
-            }
-            // payrollObj[shiftData.partnerCode]['totalEarnings'] +=
-            //     shiftData.amountCollected
-            const totalShiftHoursRendered =
-                calculateTotalWorkingHours(shiftData)
-            const totalDriverPayslipAmount = calculateTotalPayrollAmount(
-                totalShiftHoursRendered,
-                shiftData?.driver?.hourlyRate || 0
-            )
-            const payslipData = {
-                shiftId: doc.id,
-                date: currentDateString,
-                totalShiftHours: totalShiftHoursRendered,
-            }
-
-            const driverPayslipEntry = {
-                ...payslipData,
-                employeeId: shiftData.driverId,
-                totalPayslipAmount: totalDriverPayslipAmount,
-            }
-            totalPayrollAmount += totalDriverPayslipAmount
-            payrollObj[shiftData.partnerCode]['payrollData'].push(
-                driverPayslipEntry
-            )
-
-            payslips.push(driverPayslipEntry)
-
-            if (shiftData.assistantId) {
-                const totalAssistantPayslipAmount = calculateTotalPayrollAmount(
-                    totalShiftHoursRendered,
-                    shiftData?.assistant?.hourlyRate || 0
-                )
-                const assistantPayslipEntry = {
-                    ...payslipData,
-                    employeeId: shiftData.assistantId,
-                    totalPayslipAmount: totalAssistantPayslipAmount,
-                }
-                totalPayrollAmount += totalAssistantPayslipAmount
-                payrollObj[shiftData.partnerCode]['payrollData'].push(
-                    assistantPayslipEntry
-                )
-                // payslips.push(assistantPayslipEntry)
-            }
-        })
-        const keys = Object.keys(payrollObj)
-        const mappedKeys = keys.map(async (key) => {
-            const activeTeam = key
-            const id = releaseDate.format('YYYY-MM-DD-') + activeTeam
-            const payrollEntry = {
-                currentMonth: cutOffDate.unix(),
-                payrollData: payslips,
-                status: 'pending',
-                partnerCode: activeTeam,
-                creation: moment().unix(),
-                cutOffDate: cutOffDate.unix(),
-                startCutOffDate: startCutOffDate.unix(),
-                totalPayrollAmount: totalPayrollAmount,
-                salaryReleaseDate: releaseDate.unix(),
-            }
-
-            await db.collection('payrolls').doc(id).set(payrollEntry)
-        })
-        await Promise.all(mappedKeys)
-        return null
+    let startCutOffDate: any = undefined
+    if (is15th) {
+        startCutOffDate = releaseDate.clone().subtract(1, 'month').set('D', 26)
     } else {
-        // If it's not the 10th or 25th, exit the function
-        return null
+        startCutOffDate = releaseDate.clone().set('D', 11)
     }
+    // Query the shifts collection for relevant shift data
+    const personnelQ = db
+        .collection('personnel')
+        .where('status', '==', 'active')
+
+    const personnelQSnapshot = await personnelQ.get()
+
+    let totalPayrollAmount = 0
+    const personnelPayslipObj: any = {}
+    const pq = personnelQSnapshot.docs.map(async (personnelSnap: any) => {
+        try {
+            const employee = personnelSnap.data()
+            if (!personnelPayslipObj[employee.partnerCode]) {
+                personnelPayslipObj[employee.partnerCode] = []
+            }
+
+            const employeeAttendanceQ = db
+                .collection('attendance')
+                .where('employeeId', '==', personnelSnap.id)
+                .where('timeIn', '>=', startCutOffDate.unix())
+                .where('timeIn', '<=', cutOffDate.unix())
+
+            const personnelQSnapshot = await employeeAttendanceQ.get()
+
+            const attendanceLogs: any[] = []
+            let totalEmployeeHours = 0
+            // const payrollObj: any = {}
+            const dates: string[] = []
+
+            personnelQSnapshot.forEach((snap: any) => {
+                const attendanceData = snap.data()
+                const date = moment
+                    .unix(attendanceData.timeIn)
+                    .format('MM-DD-YYYY')
+                if (!dates.includes(date)) {
+                    dates.push(date)
+                }
+                // const results = calculateNetPay(attendanceData.timeIn, attendanceData.timeOut, employee.hourlyRate, 8)
+                const attendanceEntry = {
+                    attendanceId: snap.id,
+                    date,
+                    hours: calculateTotalWorkingHours(attendanceData),
+                }
+                totalEmployeeHours += attendanceEntry.hours
+                attendanceLogs.push(attendanceEntry)
+            })
+            // const numberOfDays = dates.length
+            const totalRequiredHoursToRender = 8
+            // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
+            const totalEmployeePay =
+                (employee.hourlyRate * totalEmployeeHours) / 8
+            const payslipObject = {
+                totalWorkingDays: totalEmployeeHours / 8,
+                totalHoursRendered: totalEmployeeHours,
+                totalRequiredHoursToRender: totalRequiredHoursToRender,
+                salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
+                startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
+                cutOffDate: cutOffDate.format('MM-DD-YYYY'),
+                totalPayrollAmount: totalEmployeePay,
+                attendanceLogs,
+                hourlyRate: employee.hourlyRate,
+                employeeId: personnelSnap.id,
+                incentives: 0,
+                otherDeductions: 0,
+                lateDeductions: 0,
+                absentDeductions: 0,
+                netPay: 0,
+                totalDeductions: 0,
+                totalEmployerLiabilities: 0,
+                philHealthDeductions: 0,
+                sssDeductions: 0,
+                grossPay: 0,
+                pagIbigDeductions: 0,
+                partnerCode: employee.partnerCode,
+            }
+            totalPayrollAmount += payslipObject.totalPayrollAmount
+            personnelPayslipObj[employee.partnerCode].push(payslipObject)
+        } catch (err) {
+            console.log(err)
+        }
+    })
+    await Promise.all(pq)
+
+    const keys = Object.keys(personnelPayslipObj)
+    const promised = keys.map(async (key) => {
+        const payrolEntry = {
+            salaryReleaseDate: releaseDate.unix(),
+            startCutOffDate: startCutOffDate.unix(),
+            cutOffDate: cutOffDate.unix(),
+            totalPayrollAmount,
+            status: 'pending',
+            payrollData: personnelPayslipObj[key],
+            partnerCode: key,
+        }
+
+        const id =
+            releaseDate.format('MM-DD-YYYY') + '-' + payrolEntry.partnerCode
+        await db
+            .collection('payrolls')
+            .doc(id)
+            .set(
+                {
+                    ...payrolEntry,
+                },
+                {
+                    merge: true,
+                }
+            )
+    })
+    await Promise.all(promised)
 })
 export { generatePayrollList as generatepayrolllist }
 // function calculateLoanMetrics(loan, payment: LoanPayment) {

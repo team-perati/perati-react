@@ -68,14 +68,14 @@ export const employeeStatus = [
 ]
 
 export const employmentStatusOptions = [
-    { value: 'fullTime', label: 'Full-Time' },
-    { value: 'partTime', label: 'Part-Time' },
-    { value: 'temporary', label: 'Temporary' },
+    { value: 'full-time', label: 'Full-Time' },
+    // { value: 'part-time', label: 'Part-Time' },
+    // { value: 'temporary', label: 'Temporary' },
     { value: 'contractor', label: 'Contractor' },
-    { value: 'intern', label: 'Intern' },
+    // { value: 'intern', label: 'Intern' },
     { value: 'probationary', label: 'Probationary' },
-    { value: 'permanent', label: 'Permanent' },
-    { value: 'freelancer', label: 'Freelancer' },
+    // { value: 'permanent', label: 'Permanent' },
+    // { value: 'freelancer', label: 'Freelancer' },
 ]
 export const transportOptions = [
     { value: 'jeepney', label: 'Jeepney' },
