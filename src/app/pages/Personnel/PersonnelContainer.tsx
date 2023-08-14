@@ -302,6 +302,14 @@ const PersonnelContainer = () => {
                 // const numberOfDays = dates.length
                 // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
                 const totalEmployeePay = employee.monthlySalary / 2
+
+                const deductions = calculateDeductions(employee.monthlySalary)
+                // eslint-disable-next-line no-console
+                console.log(deductions)
+                const pagIbigDeductions = is15th ? deductions.pagIbig.employee: deductions.pagIbig.employer
+                const philHealthDeductions = is15th ? deductions.philHealth.employee: deductions.philHealth.employer
+                const sssDeductions = is15th ? deductions.sss.employee: deductions.sss.employer
+                const totalDeductions = pagIbigDeductions + philHealthDeductions + sssDeductions
                 const payslipObject = {
                     totalHoursRendered: totalEmployeeHours,
                     salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
@@ -321,12 +329,12 @@ const PersonnelContainer = () => {
                     lateDeductions: 0,
                     absentDeductions: 0,
                     netPay: 0,
-                    totalDeductions: 0,
-                    totalEmployerLiabilities: 0,
-                    philHealthDeductions: 0,
-                    sssDeductions: 0,
+                    totalDeductions: is15th ? totalDeductions : 0,
+                    totalEmployerLiabilities: is15th ? 0 : totalDeductions,
+                    pagIbigDeductions,
+                    philHealthDeductions,
+                    sssDeductions,
                     grossPay: 0,
-                    pagIbigDeductions: 0,
                     partnerCode: employee.partnerCode,
                 }
                 totalPayrollAmountObj[employee.partnerCode] += totalEmployeePay
@@ -426,6 +434,43 @@ const PersonnelContainer = () => {
 
     //State to store the values
     const [values, setValues] = useState<any[]>([])
+    function calculateDeductions(monthlyIncome: number) {
+        const deductions: any = {};
+      
+        // PhilHealth
+        const philHealthEmployee = monthlyIncome * 0.045;
+        const philHealthEmployer = monthlyIncome * 0.045;
+        deductions.philHealth = {
+          employee: philHealthEmployee,
+          employer: philHealthEmployer,
+        };
+      
+        // SSS
+        let sssEmployee = 0;
+        let sssEmployer = 0;
+        
+        if (monthlyIncome < 20000) {
+          sssEmployee = monthlyIncome * 0.045;
+          sssEmployer = monthlyIncome * 0.095;
+        } else {
+          sssEmployer = 1900;
+          sssEmployee = 900;
+        }
+        deductions.sss = {
+          employee: sssEmployee,
+          employer: sssEmployer,
+        };
+      
+        // Pag Ibig
+        const pagIbigEmployee = 100;
+        const pagIbigEmployer = 100;
+        deductions.pagIbig = {
+          employee: pagIbigEmployee,
+          employer: pagIbigEmployer,
+        };
+      
+        return deductions;
+      }
     const handleChange: UploadProps['onChange'] = (info: any) => {
         // eslint-disable-next-line no-console
 
@@ -711,9 +756,9 @@ const PersonnelContainer = () => {
             <br />
             <div className="page-layout">
                 <Typography.Title level={4}>Latest Payroll</Typography.Title>
-                {/* <Button onClick={generatePayrollList}>Generate Payroll</Button>
+                <Button onClick={generatePayrollList}>Generate Payroll</Button>
                 <Button onClick={employeeTimeIn}>Driver Time In</Button>
-                <Button onClick={employeeTimeIn}>Assistant Time In</Button> */}
+                <Button onClick={employeeTimeIn}>Assistant Time In</Button>
                 <Table
                     pagination={false}
                     dataSource={data}

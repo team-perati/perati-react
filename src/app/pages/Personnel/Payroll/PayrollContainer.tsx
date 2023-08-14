@@ -36,6 +36,10 @@ function PayrollContainer({
         }
         main()
     }, [data.payrollData])
+
+    const iconStyle = {
+        color: "#007BFF"
+    }
     return (
         <Modal
             open={true}
@@ -53,7 +57,6 @@ function PayrollContainer({
                             {
                                 title: 'Name',
                                 dataIndex: 'name',
-
                                 render(value, record, index) {
                                     return (
                                         <div>
@@ -73,7 +76,7 @@ function PayrollContainer({
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <Typography.Text type="secondary">
+                                                    <Typography.Text>
                                                         <Statistic
                                                             prefix={'₱'}
                                                             value={
@@ -101,43 +104,49 @@ function PayrollContainer({
                                         <div>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        <Typography.Text>
+                                                    <span 
+                                                            style={{
+                                                                fontSize:
+                                                                    'smaller',
+                                                            }}>
+                                                        <Typography.Text 
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
+                                                            }}>
                                                             {value}
                                                         </Typography.Text>{' '}
                                                         Hours{' '}
                                                         <Typography.Text
-                                                            type="secondary"
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}
                                                         >
                                                             Total Hour
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        <Typography.Text>
+                                                    <span 
+                                                            style={{
+                                                                fontSize:
+                                                                    'smaller',
+                                                            }}>
+                                                        <Typography.Text 
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
+                                                            }}>
                                                             {
                                                                 record.overtimeHours
                                                             }
                                                         </Typography.Text>{' '}
                                                         Hours{' '}
                                                         <Typography.Text
-                                                            type="secondary"
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}
                                                         >
                                                             Overtime
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
@@ -153,64 +162,76 @@ function PayrollContainer({
                                         <div>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        Incentives:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        Incentives:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱{value}
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        Bonus:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        Bonus:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱{record.bonus}
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        Commission:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        Commission:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱{record.commission}
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        Others:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        Others:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱
@@ -218,7 +239,7 @@ function PayrollContainer({
                                                                 record.otherAdditionals
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
@@ -233,13 +254,16 @@ function PayrollContainer({
                                         <div>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        SSS:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        SSS:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱
@@ -247,19 +271,22 @@ function PayrollContainer({
                                                                 record.sssDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        Pag-IBIG:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        Pag-IBIG:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱
@@ -267,19 +294,23 @@ function PayrollContainer({
                                                                 record.pagIbigDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined  style={iconStyle}/>
                                                     </span>
                                                 </Col>
                                             </Row>
+
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        PhilHealth:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        PhilHealth:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱
@@ -287,19 +318,68 @@ function PayrollContainer({
                                                                 record.philHealthDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined  style={iconStyle}/>
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span>
-                                                        Others:{' '}
-                                                        <Typography.Text
-                                                            type="secondary"
+                                                    <span 
                                                             style={{
                                                                 fontSize:
                                                                     'smaller',
+                                                            }}>
+                                                        Late deductions:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
+                                                            }}
+                                                        >
+                                                            ₱
+                                                            {
+                                                                record.lateDeductions
+                                                            }
+                                                        </Typography.Text>{' '}
+                                                        <EditOutlined  style={iconStyle}/>
+                                                    </span>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={24}>
+                                                    <span 
+                                                            style={{
+                                                                fontSize:
+                                                                    'smaller',
+                                                            }}>
+                                                        Absent Deductions:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
+                                                            }}
+                                                        >
+                                                            ₱
+                                                            {
+                                                                record.absentDeductions
+                                                            }
+                                                        </Typography.Text>{' '}
+                                                        <EditOutlined style={iconStyle} />
+                                                    </span>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={24}>
+                                                    <span 
+                                                            style={{
+                                                                fontSize:
+                                                                    'smaller',
+                                                            }}>
+                                                        Others:{' '}
+                                                        <Typography.Text
+                                                            style={{
+                                                                fontSize:
+                                                                    'larger',
                                                             }}
                                                         >
                                                             ₱
@@ -307,7 +387,7 @@ function PayrollContainer({
                                                                 record.otherDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined />
+                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
