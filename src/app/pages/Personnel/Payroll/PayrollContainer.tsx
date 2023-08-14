@@ -396,8 +396,8 @@ function PayrollContainer({
                                 },
                             },
                             {
-                                title: 'Total Pay',
-                                dataIndex: 'totalPayrollAmount',
+                                title: 'Net Pay',
+                                dataIndex: 'netPay',
                                 render(value, record, index) {
                                     return (
                                         <Statistic

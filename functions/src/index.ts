@@ -733,6 +733,44 @@ function calculateTotalWorkingHours(trip: any) {
 
     return totalWorkingHours
 }
+
+function calculateDeductions(monthlyIncome: number) {
+    const deductions: any = {}
+
+    // PhilHealth
+    const philHealthEmployee = monthlyIncome * 0.045
+    const philHealthEmployer = monthlyIncome * 0.045
+    deductions.philHealth = {
+        employee: philHealthEmployee,
+        employer: philHealthEmployer,
+    }
+
+    // SSS
+    let sssEmployee = 0
+    let sssEmployer = 0
+
+    if (monthlyIncome < 20000) {
+        sssEmployee = monthlyIncome * 0.045
+        sssEmployer = monthlyIncome * 0.095
+    } else {
+        sssEmployer = 1900
+        sssEmployee = 900
+    }
+    deductions.sss = {
+        employee: sssEmployee,
+        employer: sssEmployer,
+    }
+
+    // Pag Ibig
+    const pagIbigEmployee = 100
+    const pagIbigEmployer = 100
+    deductions.pagIbig = {
+        employee: pagIbigEmployee,
+        employer: pagIbigEmployer,
+    }
+
+    return deductions
+}
 // Cloud Function to generate payroll list for each payroll period
 const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
     const releaseDate = moment().hours(0).minutes(0).seconds(0).milliseconds(0)
@@ -797,12 +835,30 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
             // const numberOfDays = dates.length
             // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
             const totalEmployeePay = employee.monthlySalary / 2
+
+            const deductions = calculateDeductions(employee.monthlySalary)
+            // eslint-disable-next-line no-console
+            console.log(deductions)
+            const pagIbigDeductions = is15th
+                ? deductions.pagIbig.employee
+                : deductions.pagIbig.employer
+            const philHealthDeductions = is15th
+                ? deductions.philHealth.employee
+                : deductions.philHealth.employer
+            const sssDeductions = is15th
+                ? deductions.sss.employee
+                : deductions.sss.employer
+            const totalDeductions =
+                pagIbigDeductions + philHealthDeductions + sssDeductions
+
             const payslipObject = {
                 totalHoursRendered: totalEmployeeHours,
                 salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
                 startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
                 cutOffDate: cutOffDate.format('MM-DD-YYYY'),
-                totalPayrollAmount: totalEmployeePay,
+                totalPayrollAmount: is15th
+                    ? totalEmployeePay - totalDeductions
+                    : totalEmployeePay,
                 attendanceLogs,
                 hourlyRate: employee.hourlyRate,
                 employeeId: personnelSnap.id,
@@ -811,12 +867,12 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
                 lateDeductions: 0,
                 absentDeductions: 0,
                 netPay: 0,
-                totalDeductions: 0,
-                totalEmployerLiabilities: 0,
-                philHealthDeductions: 0,
-                sssDeductions: 0,
+                totalDeductions: is15th ? totalDeductions : 0,
+                totalEmployerLiabilities: is15th ? 0 : totalDeductions,
+                philHealthDeductions,
+                sssDeductions,
+                pagIbigDeductions,
                 grossPay: 0,
-                pagIbigDeductions: 0,
                 partnerCode: employee.partnerCode,
             }
             totalPayrollAmountObj[employee.partnerCode] +=

@@ -328,7 +328,9 @@ const PersonnelContainer = () => {
                     otherAdditionals: 0,
                     lateDeductions: 0,
                     absentDeductions: 0,
-                    netPay: 0,
+                    netPay: is15th
+                    ? totalEmployeePay - totalDeductions
+                    : totalEmployeePay,
                     totalDeductions: is15th ? totalDeductions : 0,
                     totalEmployerLiabilities: is15th ? 0 : totalDeductions,
                     pagIbigDeductions,
@@ -337,7 +339,7 @@ const PersonnelContainer = () => {
                     grossPay: 0,
                     partnerCode: employee.partnerCode,
                 }
-                totalPayrollAmountObj[employee.partnerCode] += totalEmployeePay
+                totalPayrollAmountObj[employee.partnerCode] += payslipObject.netPay
                 personnelPayslipObj[employee.partnerCode].push(payslipObject)
             } catch (err) {
                 // eslint-disable-next-line no-console
