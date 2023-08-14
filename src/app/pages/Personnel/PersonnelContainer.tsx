@@ -756,9 +756,9 @@ const PersonnelContainer = () => {
             <br />
             <div className="page-layout">
                 <Typography.Title level={4}>Latest Payroll</Typography.Title>
-                <Button onClick={generatePayrollList}>Generate Payroll</Button>
-                <Button onClick={employeeTimeIn}>Driver Time In</Button>
-                <Button onClick={employeeTimeIn}>Assistant Time In</Button>
+                {/* <Button onClick={generatePayrollList}>Generate Payroll</Button> */}
+                {/* <Button onClick={employeeTimeIn}>Driver Time In</Button> */}
+                {/* <Button onClick={employeeTimeIn}>Assistant Time In</Button> */}
                 <Table
                     pagination={false}
                     dataSource={data}
