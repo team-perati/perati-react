@@ -5,7 +5,7 @@ export const Nav20DataSource = {
   logo: {
     className: 'header2-logo',
     children:
-      'https://gw.alipayobjects.com/os/s/prod/seeconf/9b458a789d9a000312899b42a7542b9c.svg',
+      '',
   },
   LinkMenu: {
     className: 'header2-menu',

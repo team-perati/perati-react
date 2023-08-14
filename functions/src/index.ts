@@ -540,7 +540,7 @@ exports.countnumberofpersonnel = onDocumentCreated(
     }
 )
 
-exports.countnumberofpersonnelOnDelete = onDocumentDeleted(
+exports.countnumberofpersonnelondelete = onDocumentDeleted(
     '/personnel/{documentId}',
     async (event: any) => {
         return db
@@ -752,8 +752,8 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
 
     const personnelQSnapshot = await personnelQ.get()
 
-    let totalPayrollAmount = 0
     const personnelPayslipObj: any = {}
+    const totalPayrollAmountObj: any = {}
     const pq = personnelQSnapshot.docs.map(async (personnelSnap: any) => {
         try {
             const employee = personnelSnap.data()
@@ -761,6 +761,9 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
                 personnelPayslipObj[employee.partnerCode] = []
             }
 
+            if (!totalPayrollAmountObj[employee.partnerCode]) {
+                totalPayrollAmountObj[employee.partnerCode] = 0
+            }
             const employeeAttendanceQ = db
                 .collection('attendance')
                 .where('employeeId', '==', personnelSnap.id)
@@ -792,14 +795,10 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
                 attendanceLogs.push(attendanceEntry)
             })
             // const numberOfDays = dates.length
-            const totalRequiredHoursToRender = 8
             // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
-            const totalEmployeePay =
-                (employee.hourlyRate * totalEmployeeHours) / 8
+            const totalEmployeePay = employee.monthlySalary / 2
             const payslipObject = {
-                totalWorkingDays: totalEmployeeHours / 8,
                 totalHoursRendered: totalEmployeeHours,
-                totalRequiredHoursToRender: totalRequiredHoursToRender,
                 salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
                 startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
                 cutOffDate: cutOffDate.format('MM-DD-YYYY'),
@@ -820,7 +819,8 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
                 pagIbigDeductions: 0,
                 partnerCode: employee.partnerCode,
             }
-            totalPayrollAmount += payslipObject.totalPayrollAmount
+            totalPayrollAmountObj[employee.partnerCode] +=
+                payslipObject.totalPayrollAmount
             personnelPayslipObj[employee.partnerCode].push(payslipObject)
         } catch (err) {
             console.log(err)
@@ -834,10 +834,11 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
             salaryReleaseDate: releaseDate.unix(),
             startCutOffDate: startCutOffDate.unix(),
             cutOffDate: cutOffDate.unix(),
-            totalPayrollAmount,
+            totalPayrollAmount: totalPayrollAmountObj[key],
             status: 'pending',
             payrollData: personnelPayslipObj[key],
             partnerCode: key,
+            is15th,
         }
 
         const id =

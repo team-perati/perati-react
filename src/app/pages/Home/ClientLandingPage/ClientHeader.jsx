@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { Row, Col, Button } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { getMyTeam, } from '../../../redux/team/team.action';
-import { useAppDispatch, useAppSelector } from '../../../store';
+// import { getMyTeam, } from '../../../redux/team/team.action';
+import { useAppSelector } from '../../../store';
 import { shallowEqual } from 'react-redux';
-import { updateTeamState } from '../../../redux/team/team.slice';
+// import { updateTeamState } from '../../../redux/team/team.slice';
 
 // const searchEngine = 'Google';
 
@@ -48,20 +48,20 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
     clearfix: true,
     'home-nav-white': !isFirstScreen,
   });
-  const dispatch = useAppDispatch()
-  useEffect(() => {
-    const split = window.location.hostname.split('.')
-    const host = split[0]
-    const listener = getMyTeam(host, (resp) => {
-      dispatch(
-        updateTeamState({
-          selectedTeamData: resp,
-        })
-      )
-    })
-    return () => listener()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // const dispatch = useAppDispatch()
+  // useEffect(() => {
+  //   const split = window.location.hostname.split('.')
+  //   const host = split[0]
+  //   const listener = getMyTeam(host, (resp) => {
+  //     dispatch(
+  //       updateTeamState({
+  //         selectedTeamData: resp,
+  //       })
+  //     )
+  //   })
+  //   return () => listener()
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [])
 
   return (
     <header id="header" className={headerClassName} style={{ padding: isMobile ? "0 12px" : undefined }}>

@@ -60,6 +60,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         const teamPayload: Team = {
             name,
             partnerCode: sluggifiedName,
+            backgroundUrl: '',
             owner: user.email,
             avatar: rainbowColors[randomIdx],
             address: '',

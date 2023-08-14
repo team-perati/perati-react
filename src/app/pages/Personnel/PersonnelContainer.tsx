@@ -1,11 +1,13 @@
-import { db } from '../../../app/boot'
+import { db, storage } from '../../../app/boot'
+// @ts-ignore
+import Papa from 'papaparse'
 import {
     PAYROLLS_REPOSITORY,
     PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { useAppSelector } from '../../../app/store'
-import { ProCard } from '@ant-design/pro-components'
+import { ModalForm, ProCard, ProFormSelect } from '@ant-design/pro-components'
 import {
     Row,
     Col,
@@ -15,6 +17,8 @@ import {
     Typography,
     Table,
     Badge,
+    Upload,
+    UploadProps,
 } from 'antd'
 import {
     query,
@@ -32,6 +36,9 @@ import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import moment from 'moment'
 import { Personnel } from '@/domain/entities/Transport'
+import { DatabaseFilled } from '@ant-design/icons'
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
+import PayrollContainer from './Payroll/PayrollContainer'
 // import { Trip } from '@/domain/entities/Transport'
 
 const PersonnelContainer = () => {
@@ -45,10 +52,23 @@ const PersonnelContainer = () => {
         }),
         shallowEqual
     )
-
-    const handleClick = (data: any) => {
+    const [showPayroll, setShowPayroll] = useState({
+        show: false,
+        data: undefined,
+    })
+    const handleShowPayroll = (data: any) => {
         // eslint-disable-next-line no-console
         console.log(data)
+        setShowPayroll({
+            show: true,
+            data,
+        })
+    }
+    const handleClosePayroll = () => {
+        setShowPayroll({
+            show: false,
+            data: undefined,
+        })
     }
     const navigate = useNavigate()
     const handleNewDriver = (e: any) => {
@@ -132,10 +152,11 @@ const PersonnelContainer = () => {
     //     return nextReleaseDate.format('YYYY-MM-DD');
     //   }
 
+    // eslint-disable-next-line no-unused-vars
     const employeeTimeIn = async () => {
         // empRfid2 = 123223232, empRfid3 = 32323223, 4 = 35225856
-        const employeeRfid = '123223232'
-        const currentDate = moment('08-04-2023', 'MM-DD-YYYY')
+        const employeeRfid = '2321cad23e2'
+        const currentDate = moment('08-01-2023', 'MM-DD-YYYY')
         // const partnerCode = 'four'
 
         // Query the shifts collection for relevant shift data
@@ -156,6 +177,7 @@ const PersonnelContainer = () => {
                     timeOut: currentDate.add(8, 'hours').unix(),
                     status: 'pending',
                     date: currentDate.format('MM-DD-YYYY'),
+                    creation: moment().unix(),
                 }
                 await addDoc(collection(db, 'attendance'), timeLogs)
 
@@ -198,6 +220,7 @@ const PersonnelContainer = () => {
     //     };
     // }
     // Cloud Function to generate payroll list for each payroll period
+    // eslint-disable-next-line no-unused-vars
     const generatePayrollList = async () => {
         // const currentDate = new Date()
 
@@ -229,13 +252,19 @@ const PersonnelContainer = () => {
 
         const personnelQSnapshot = await getDocs(personnelQ)
 
-        let totalPayrollAmount = 0
         const personnelPayslipObj: any = {}
+        const totalPayrollAmountObj: any = {}
         const pq = personnelQSnapshot.docs.map(async (personnelSnap) => {
             try {
                 const employee = personnelSnap.data() as Personnel
+                // eslint-disable-next-line no-console
+                console.log(employee)
+
                 if (!personnelPayslipObj[employee.partnerCode]) {
                     personnelPayslipObj[employee.partnerCode] = []
+                }
+                if (!totalPayrollAmountObj[employee.partnerCode]) {
+                    totalPayrollAmountObj[employee.partnerCode] = 0
                 }
 
                 const employeeAttendanceQ = query(
@@ -271,23 +300,24 @@ const PersonnelContainer = () => {
                     attendanceLogs.push(attendanceEntry)
                 })
                 // const numberOfDays = dates.length
-                const totalRequiredHoursToRender = 8
                 // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
-                const totalEmployeePay =
-                    (employee.hourlyRate * totalEmployeeHours) / 8
+                const totalEmployeePay = employee.monthlySalary / 2
                 const payslipObject = {
-                    totalWorkingDays: totalEmployeeHours / 8,
                     totalHoursRendered: totalEmployeeHours,
-                    totalRequiredHoursToRender: totalRequiredHoursToRender,
                     salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
                     startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
                     cutOffDate: cutOffDate.format('MM-DD-YYYY'),
                     totalPayrollAmount: totalEmployeePay,
                     attendanceLogs,
                     hourlyRate: employee.hourlyRate,
+                    overtimeHours: 0,
                     employeeId: personnelSnap.id,
                     incentives: 0,
+                    bonus: 0,
+                    commission: 0,
+                    allowance: 0,
                     otherDeductions: 0,
+                    otherAdditionals: 0,
                     lateDeductions: 0,
                     absentDeductions: 0,
                     netPay: 0,
@@ -299,35 +329,213 @@ const PersonnelContainer = () => {
                     pagIbigDeductions: 0,
                     partnerCode: employee.partnerCode,
                 }
-                totalPayrollAmount += payslipObject.totalPayrollAmount
+                totalPayrollAmountObj[employee.partnerCode] += totalEmployeePay
                 personnelPayslipObj[employee.partnerCode].push(payslipObject)
             } catch (err) {
                 // eslint-disable-next-line no-console
                 console.log(err)
             }
         })
-        await Promise.all(pq)
+        try {
+            await Promise.all(pq)
 
-        const keys = Object.keys(personnelPayslipObj)
-        const promised = keys.map(async (key) => {
-            const payrolEntry = {
-                salaryReleaseDate: releaseDate.unix(),
-                startCutOffDate: startCutOffDate.unix(),
-                cutOffDate: cutOffDate.unix(),
-                totalPayrollAmount,
-                status: 'pending',
-                payrollData: personnelPayslipObj[key],
-                partnerCode: key,
+            const keys = Object.keys(personnelPayslipObj)
+            const promised = keys.map(async (key) => {
+                const payrolEntry = {
+                    salaryReleaseDate: releaseDate.unix(),
+                    startCutOffDate: startCutOffDate.unix(),
+                    cutOffDate: cutOffDate.unix(),
+                    totalPayrollAmount: totalPayrollAmountObj[key],
+                    status: 'pending',
+                    payrollData: personnelPayslipObj[key],
+                    partnerCode: key,
+                }
+
+                const id =
+                    releaseDate.format('MM-DD-YYYY') +
+                    '-' +
+                    payrolEntry.partnerCode
+                await setDoc(doc(db, PAYROLLS_REPOSITORY, id), payrolEntry)
+            })
+
+            await Promise.all(promised)
+            // eslint-disable-next-line no-console
+            console.log(keys)
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+        }
+    }
+
+    // eslint-disable-next-line no-unused-vars
+    const [imageUrl, setImageUrl] = useState<string>()
+    const [loading, setLoading] = useState(false)
+    // eslint-disable-next-line no-unused-vars
+    const handleUploadChange = async (files: any) => {
+        const logoRef = ref(
+            storage,
+            `/${activeTeam}/personnel/${moment().unix()}/${files.file.name}`
+        )
+        const uploadTask = uploadBytesResumable(
+            logoRef,
+            files.file.originFileObj
+        )
+        uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+                // Observe state change events such as progress, pause, and resume
+                // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
+                switch (snapshot.state) {
+                    case 'paused':
+                        // eslint-disable-next-line no-console
+                        console.log('Upload is paused')
+                        break
+                    case 'running':
+                        // eslint-disable-next-line no-console
+                        console.log('Upload is running')
+                        break
+                }
+            },
+            (error) => {
+                // Handle unsuccessful uploads
+                setLoading(false)
+            },
+            () => {
+                // Handle successful uploads on complete
+                // For instance, get the download URL: https://firebasestorage.googleapis.com/...
+                getDownloadURL(uploadTask.snapshot.ref).then(
+                    async (downloadURL) => {
+                        setImageUrl(downloadURL)
+                    }
+                )
             }
+        )
+    }
 
-            const id =
-                releaseDate.format('MM-DD-YYYY') + '-' + payrolEntry.partnerCode
-            await setDoc(doc(db, PAYROLLS_REPOSITORY, id), payrolEntry)
+    // const getBase64 = (img: any, callback: (url: string) => void) => {
+    //     const reader = new FileReader()
+    //     reader.addEventListener('load', () => callback(reader.result as string))
+    //     reader.readAsDataURL(img)
+    // }
+
+    // State to store parsed data
+    const [parsedData, setParsedData] = useState<any[]>([])
+
+    //State to store table Column name
+    const [tableRows, setTableRows] = useState<any[]>([])
+
+    //State to store the values
+    const [values, setValues] = useState<any[]>([])
+    const handleChange: UploadProps['onChange'] = (info: any) => {
+        // eslint-disable-next-line no-console
+
+        Papa.parse(info.file.originFileObj, {
+            header: true,
+            skipEmptyLines: true,
+            complete: function (results) {
+                // eslint-disable-next-line no-console
+                console.log(results)
+                const rowsArray: any[] = []
+                const valuesArray: any[] = []
+
+                // Iterating data to get column name and their values
+                results.data.forEach((d: any) => {
+                    rowsArray.push(Object.keys(d))
+                    valuesArray.push(Object.values(d))
+                })
+
+                // Parsed Data Response in array format
+                setParsedData(results.data)
+
+                // Filtered Column Names
+                setTableRows(rowsArray[0])
+
+                // Filtered Values
+                setValues(valuesArray)
+                handleShowImporter(
+                    rowsArray[0].map((val: any) => ({
+                        value: val,
+                        label: val,
+                    })),
+                    valuesArray
+                )
+            },
         })
-        await Promise.all(promised)
+        // if (info.file.status === 'uploading') {
+        //     setLoading(true)
+        //     // handleUploadChange(info)
+        //     return
+        // }
+        // if (info.file.status === 'done') {
+        //     // Get this url from response in real world.
+        //     getBase64(info.file.originFileObj as any, (url: any) => {
+        //         setLoading(false)
+        //         setImageUrl(url)
+        //     })
+        // }
+    }
+
+    // eslint-disable-next-line no-console
+    console.log(parsedData, tableRows, values)
+    const [importer, setImporter] = useState<any>({
+        show: false,
+        columns: [],
+        data: undefined,
+    })
+
+    const handleShowImporter = (columns: any[], data: any) => {
+        setImporter({
+            ...importer,
+            show: true,
+            columns,
+            data,
+        })
+    }
+
+    const handleCloseImporter = () => {
+        setImporter({
+            show: false,
+            columns: [],
+        })
     }
     return (
         <div>
+            {showPayroll.show && (
+                <PayrollContainer
+                    onCancel={handleClosePayroll}
+                    data={showPayroll.data}
+                />
+            )}
+            <ModalForm
+                open={importer.show}
+                modalProps={{ onCancel: handleCloseImporter }}
+                title={'Select column correspondence'}
+            >
+                <ProFormSelect
+                    label={'Employee I.D'}
+                    options={importer.columns}
+                />
+                <ProFormSelect
+                    label={'Employee Name'}
+                    options={importer.columns}
+                />
+                <ProFormSelect
+                    label={'Shift Start (Time In)'}
+                    options={importer.columns}
+                />
+                <ProFormSelect
+                    label={'Shift End (Time Out)'}
+                    options={importer.columns}
+                />
+                <ProFormSelect
+                    label={'Department'}
+                    options={importer.columns}
+                />
+                <ProFormSelect
+                    label={'Approved By'}
+                    options={importer.columns}
+                />
+            </ModalForm>
             <div className="page-layout">
                 <ProCard.Group direction={xs ? 'column' : 'row'}>
                     <ProCard
@@ -368,6 +576,54 @@ const PersonnelContainer = () => {
                             </Col>
                         </Row>
                     </ProCard>
+
+                    <ProCard
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            maxHeight: 100,
+                            padding: 16,
+                        }}
+                        // onClick={handleNewDriver}
+                        colSpan={xs ? 100 : '200px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <DatabaseFilled
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Upload
+                                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                    showUploadList={false}
+                                    multiple={false}
+                                    customRequest={() => null}
+                                    onChange={handleChange}
+                                >
+                                    <Button
+                                        style={{
+                                            color: styles.primary,
+                                            fontSize: xs ? 16 : 20,
+                                            padding: 0,
+                                        }}
+                                        type={'text'}
+                                        loading={loading}
+                                        // onClick={handleNewDriver}
+                                    >
+                                        Import Attendance
+                                    </Button>
+                                </Upload>
+                            </Col>
+                        </Row>
+                    </ProCard>
                     <ProCard
                         bordered
                         style={{
@@ -378,22 +634,28 @@ const PersonnelContainer = () => {
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
-                        subTitle={
-                            <div>
-                                <Button
-                                    type="link"
-                                    onClick={() => navigate('all')}
-                                >
-                                    View All
-                                </Button>
-                            </div>
-                        }
+                        subTitle={<div></div>}
                         title={'Total Personnel'}
                     >
                         <Statistic
                             value={totalPersonnel || 0}
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
+                            }}
+                            valueRender={(node) => {
+                                return (
+                                    <Row>
+                                        <Col>{node}</Col>
+                                        <Col>
+                                            <Button
+                                                type="link"
+                                                onClick={() => navigate('all')}
+                                            >
+                                                View All
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                )
                             }}
                         />
                     </ProCard>
@@ -449,9 +711,9 @@ const PersonnelContainer = () => {
             <br />
             <div className="page-layout">
                 <Typography.Title level={4}>Latest Payroll</Typography.Title>
-                <Button onClick={generatePayrollList}>Generate Payroll</Button>
+                {/* <Button onClick={generatePayrollList}>Generate Payroll</Button>
                 <Button onClick={employeeTimeIn}>Driver Time In</Button>
-                <Button onClick={employeeTimeIn}>Assistant Time In</Button>
+                <Button onClick={employeeTimeIn}>Assistant Time In</Button> */}
                 <Table
                     pagination={false}
                     dataSource={data}
@@ -505,7 +767,7 @@ const PersonnelContainer = () => {
                         },
 
                         {
-                            title: 'Total Payslips',
+                            title: 'Employee',
                             render: (
                                 text: any,
                                 record: any
@@ -518,7 +780,9 @@ const PersonnelContainer = () => {
                                     Object.keys(record.payrollData).length
                                 return (
                                     <Typography.Link
-                                        onClick={() => handleClick(record)}
+                                        onClick={() =>
+                                            handleShowPayroll(record)
+                                        }
                                     >
                                         {length}
                                     </Typography.Link>

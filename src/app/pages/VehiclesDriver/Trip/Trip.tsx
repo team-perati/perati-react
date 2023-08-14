@@ -239,7 +239,7 @@ function TripContainer({ data }: { data?: Vehicle }) {
                 initialValues={{
                     notes: '',
                     date: moment(),
-                    shiftStartTime: moment('8:00AM', 'h:mmA'),
+                    shiftStartTime: moment('5:00AM', 'h:mmA'),
                 }}
                 width={500}
                 submitter={{

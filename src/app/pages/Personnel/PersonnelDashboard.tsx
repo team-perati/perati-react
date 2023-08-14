@@ -166,7 +166,12 @@ const PersonnelDashboard = () => {
                                     Role
                                 </Typography.Text>
                                 <br />
-                                <div style={{ fontWeight: 'bolder' }}>
+                                <div
+                                    style={{
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
                                     {personnel?.role}
                                 </div>
                             </Col>
@@ -293,7 +298,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.employmentStatus}
                                 </Descriptions.Item>
                                 <Descriptions.Item
-                                    label="Hourly Rate"
+                                    label="Monthly Salary"
                                     labelStyle={{
                                         color: 'white',
                                         fontSize: 'smaller',
@@ -304,7 +309,7 @@ const PersonnelDashboard = () => {
                                         textTransform: 'capitalize',
                                     }}
                                 >
-                                    ₱{personnel?.hourlyRate || '---'}
+                                    ₱{personnel?.monthlySalary || '---'}
                                 </Descriptions.Item>
                             </Descriptions>
                         </div>

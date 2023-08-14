@@ -2,8 +2,8 @@ import React, { useEffect } from 'react'
 import PropTypes from 'prop-types'
 import classNames from 'classnames'
 import { Row, Col, Button } from 'antd'
-import { useNavigate, useParams } from 'react-router-dom'
-import { getMyTeam } from '../../../../app/redux/team/team.action'
+import { useNavigate } from 'react-router-dom'
+import { getTeam } from '../../../../app/redux/team/team.action'
 import { updateTeamState } from '../../../../app/redux/team/team.slice'
 import { useAppDispatch } from '../../../../app/store'
 // const searchEngine = 'Google';
@@ -36,22 +36,32 @@ const PeratiHeader = ({
     //     optionValue.indexOf(value.toLowerCase()) > -1
     //   );
     // };
-    const params = useParams()
     const dispatch = useAppDispatch()
 
+    const split = window.location.hostname.split('.')
+    const host = split[0]
+
     useEffect(() => {
-        const host = params.teamId
-        if (!host) return
-        const listener = getMyTeam(host, (resp: any) => {
+        const getTeamData = async () => {
+            // const queryParamsString = location.search.substring(1), // remove the "?" at the start
+            //     searchParams = new URLSearchParams(queryParamsString),
+            //     partnerCode = searchParams.get('partnerCode')
+            // invitedBy = searchParams.get('invitedBy')
+
+            const teamData = await getTeam(host)
+            // eslint-disable-next-line no-console
+            console.log(teamData)
+
             dispatch(
                 updateTeamState({
-                    selectedTeamData: resp,
+                    selectedTeamData: teamData,
                 })
             )
-        })
-        return () => listener()
+            // setInviter(teamData)
+        }
+        getTeamData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [params])
+    }, [host])
     const headerClassName = classNames({
         clearfix: true,
         'home-nav-white': !isFirstScreen,

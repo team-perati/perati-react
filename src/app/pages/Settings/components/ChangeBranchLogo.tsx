@@ -10,16 +10,18 @@ import { useAppDispatch, useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 
 function ChangeBranchLogo({ activeTeam }: { activeTeam: string }) {
-    const { logoUrl, email } = useAppSelector(
+    const { logoUrl, backgroundUrl, email } = useAppSelector(
         (state) => ({
             logoUrl: state.team.selectedTeamData.logoUrl,
+            backgroundUrl: state.team.selectedTeamData.backgroundUrl,
             email: state.auth.user.email,
         }),
         shallowEqual
     )
     const [fileUrl, setFileUrl] = useState(logoUrl)
+    const [backUrl, setBackgroundUrl] = useState(backgroundUrl)
     const dispatch = useAppDispatch()
-    const handleUploadChange = async (files: any) => {
+    const handleUploadChange = async (files: any, fieldName: any) => {
         const logoRef = ref(
             storage,
             `/${activeTeam}/${moment().unix()}/${files.file.name}`
@@ -52,10 +54,14 @@ function ChangeBranchLogo({ activeTeam }: { activeTeam: string }) {
                 // For instance, get the download URL: https://firebasestorage.googleapis.com/...
                 getDownloadURL(uploadTask.snapshot.ref).then(
                     async (downloadURL) => {
-                        setFileUrl(downloadURL)
+                        if (fieldName === 'backgroundUrl') {
+                            setBackgroundUrl(downloadURL)
+                        } else {
+                            setFileUrl(downloadURL)
+                        }
                         await dispatch(
                             updateTeam({
-                                logoUrl: downloadURL,
+                                [fieldName]: downloadURL,
                                 modified: moment().unix(),
                                 modifiedBy: email,
                                 id: activeTeam,
@@ -67,43 +73,91 @@ function ChangeBranchLogo({ activeTeam }: { activeTeam: string }) {
         )
     }
     return (
-        <div className={'settings-card'}>
-            <div className={'settings-card-content'}>
-                <Row>
-                    <Col span={24}>
-                        <SettingsTitle>Logo</SettingsTitle>
-                        <SettingsDescription>
-                            Image to be displayed in landing page.
-                        </SettingsDescription>
-                        {fileUrl && (
-                            <img
-                                style={{
-                                    width: 'auto',
-                                    maxHeight: 200,
-                                    border: '1px solid #f3f3f3',
-                                }}
-                                src={fileUrl}
-                                alt={'logo company'}
-                                // src={"https://skillings-bucket-sea.s3.ap-southeast-1.amazonaws.com/company/1j1tifokn"}
-                            />
-                        )}
-                        <br />
-                        <Row>
-                            <Upload
-                                multiple={false}
-                                accept="image/*"
-                                onChange={handleUploadChange}
-                                listType={'picture'}
-                                showUploadList={false}
-                            >
-                                <Button>
-                                    <PlusOutlined />{' '}
-                                    {fileUrl ? 'Replace' : 'Upload'}
-                                </Button>
-                            </Upload>
-                        </Row>
-                    </Col>
-                </Row>
+        <div>
+            <div className={'settings-card'}>
+                <div className={'settings-card-content'}>
+                    <Row>
+                        <Col span={24}>
+                            <SettingsTitle>Logo</SettingsTitle>
+                            <SettingsDescription>
+                                Image to be displayed in landing page.
+                            </SettingsDescription>
+                            {fileUrl && (
+                                <img
+                                    style={{
+                                        width: 'auto',
+                                        maxHeight: 200,
+                                        border: '1px solid #f3f3f3',
+                                    }}
+                                    src={fileUrl}
+                                    alt={'logo company'}
+                                    // src={"https://skillings-bucket-sea.s3.ap-southeast-1.amazonaws.com/company/1j1tifokn"}
+                                />
+                            )}
+                            <br />
+                            <Row>
+                                <Upload
+                                    multiple={false}
+                                    accept="image/*"
+                                    onChange={(info) =>
+                                        handleUploadChange(info, 'logoUrl')
+                                    }
+                                    listType={'picture'}
+                                    showUploadList={false}
+                                >
+                                    <Button>
+                                        <PlusOutlined />{' '}
+                                        {fileUrl ? 'Replace' : 'Upload'}
+                                    </Button>
+                                </Upload>
+                            </Row>
+                        </Col>
+                    </Row>
+                </div>
+            </div>
+            <div className={'settings-card'}>
+                <div className={'settings-card-content'}>
+                    <Row>
+                        <Col span={24}>
+                            <SettingsTitle>Background Image</SettingsTitle>
+                            <SettingsDescription>
+                                Image to be displayed in landing page.
+                            </SettingsDescription>
+                            {backUrl && (
+                                <img
+                                    style={{
+                                        width: 'auto',
+                                        maxHeight: 200,
+                                        border: '1px solid #f3f3f3',
+                                    }}
+                                    src={backUrl}
+                                    alt={'background company'}
+                                    // src={"https://skillings-bucket-sea.s3.ap-southeast-1.amazonaws.com/company/1j1tifokn"}
+                                />
+                            )}
+                            <br />
+                            <Row>
+                                <Upload
+                                    multiple={false}
+                                    accept="image/*"
+                                    onChange={(info) =>
+                                        handleUploadChange(
+                                            info,
+                                            'backgroundUrl'
+                                        )
+                                    }
+                                    listType={'picture'}
+                                    showUploadList={false}
+                                >
+                                    <Button>
+                                        <PlusOutlined />{' '}
+                                        {fileUrl ? 'Replace' : 'Upload'}
+                                    </Button>
+                                </Upload>
+                            </Row>
+                        </Col>
+                    </Row>
+                </div>
             </div>
         </div>
     )

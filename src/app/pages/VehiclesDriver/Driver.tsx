@@ -403,8 +403,8 @@ const DriverContainer = () => {
                                                         'This field is required.',
                                                 },
                                             ]}
-                                            name={'hourlyRate'}
-                                            label="Hourly Salary"
+                                            name={'monthlySalary'}
+                                            label="Monthly Salary"
                                             fieldProps={{
                                                 style: {
                                                     width: '100%',
@@ -444,6 +444,10 @@ const DriverContainer = () => {
                                                 {
                                                     value: 'general_manager',
                                                     label: 'General Manager',
+                                                },
+                                                {
+                                                    value: 'chairman',
+                                                    label: 'Chairman',
                                                 },
                                                 {
                                                     value: 'operations_manager',
@@ -563,7 +567,7 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                     <Col span={12}>
-                                        <ProFormDigit
+                                        {/* <ProFormDigit
                                             rules={[
                                                 {
                                                     required: true,
@@ -572,7 +576,7 @@ const DriverContainer = () => {
                                             ]}
                                             name="period"
                                             label={'Period'}
-                                        />
+                                        /> */}
                                     </Col>
                                     <Col span={12}>
                                         {/* <ProFormDatePicker

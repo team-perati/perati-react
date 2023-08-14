@@ -228,16 +228,15 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         width={'md'}
                     />
 
+                    <ProFormDigit
+                        label={'Daily Trip Remittance'}
+                        name="dailyTripRemittance"
+                    />
                     <ProFormDatePicker
                         name={'serviceStartDate'}
-                        label="Deployment date"
+                        label="Date of Purchase"
                     />
 
-                    <ProFormDigit
-                        label={'Max capacity'}
-                        name="capacity"
-                        width={'md'}
-                    />
                     {/* <ProFormText
                         label={'Phone Number'}
                         name="phoneNumber"
@@ -250,18 +249,28 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                     />
 
                     <ProFormDigit
-                        label={'Downpayment'}
-                        name="initialDownpayment"
-                    />
-                    <ProFormDigit
-                        label={'Monthly Amortization'}
-                        name="monthlyAmortization"
+                        label={'Estimated Useful Life'}
+                        name="estimatedUsefulLife"
                     />
 
                     <ProFormDatePicker
-                        label="Amortization Schedule"
-                        name={'monthlyAmortizationDate'}
+                        name={'dateOfLoan'}
+                        label="Date of Loan"
                     />
+                    <ProFormDigit label={'Loan Amount'} name="loanAmount" />
+                    <ProFormDigit
+                        label={'Interest Rate'}
+                        name="loanInterestRate"
+                    />
+                    <ProFormDigit
+                        label={'Monthly Installment'}
+                        name="monthlyLoanInstallment"
+                    />
+
+                    {/* <ProFormDatePicker
+                        label="Monthly Installment"
+                        name={'monthlyLoanInstallment'}
+                    /> */}
 
                     {/* <ProFormCheckbox.Group
                         name="sendEmail"

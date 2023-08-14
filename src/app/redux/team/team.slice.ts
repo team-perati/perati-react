@@ -37,6 +37,7 @@ export const initialTeamState: TeamSlice = {
     selectedTeamId: '',
     selectedTeamData: {
         name: '',
+        backgroundUrl: '',
         partnerCode: '',
         owner: '',
         headline: '',

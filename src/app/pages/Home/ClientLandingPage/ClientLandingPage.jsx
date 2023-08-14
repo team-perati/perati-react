@@ -1,21 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { enquireScreen } from 'enquire-js';
 
-import Nav2 from './Nav2';
+// import Nav2 from './Nav2';
 import Banner3 from './Banner3';
 
 import {
-  Nav20DataSource,
+  // Nav20DataSource,
   Banner30DataSource,
   Footer20DataSource,
   // Footer20DataSource,
 } from './data.source';
 import './less/antMotionStyle.less';
-import { useAppSelector } from '../../../store';
+import { useAppDispatch, useAppSelector } from '../../../store';
 import { shallowEqual } from 'react-redux';
 import Page3 from './Page3';
 import Page4 from './Page4';
 import Footer2 from './Footer2';
+import { getTeam } from '../../../../app/redux/team/team.action';
+import { updateTeamState } from '../../../../app/redux/team/team.slice';
 
 const { location = {} } = typeof window !== 'undefined' ? window : {};
 
@@ -52,12 +54,12 @@ const ClientLandingPage = () => {
   }, []);
 
   const children = [
-    <Nav2
-      id="Nav2_0"
-      key="Nav2_0"
-      dataSource={Nav20DataSource}
-      isMobile={isMobile}
-    />,
+    // <Nav2
+    //   id="Nav2_0"
+    //   key="Nav2_0"
+    //   dataSource={Nav20DataSource}
+    //   isMobile={isMobile}
+    // />,
     <Banner3
       id="Banner3_0"
       key="Banner3_0"
@@ -69,6 +71,31 @@ const ClientLandingPage = () => {
     <Page4 key={"page_45"} isMobile={isMobile} />,
 
   ];
+
+  const dispatch = useAppDispatch()
+  const split = window.location.hostname.split('.')
+  const host = split[0]
+  useEffect(() => {
+    const getTeamData = async () => {
+        // const queryParamsString = location.search.substring(1), // remove the "?" at the start
+        //     searchParams = new URLSearchParams(queryParamsString),
+        //     partnerCode = searchParams.get('partnerCode')
+        // invitedBy = searchParams.get('invitedBy')
+
+        const teamData = await getTeam(host)
+        // eslint-disable-next-line no-console
+        console.log(teamData);
+        
+        dispatch(
+          updateTeamState({
+            selectedTeamData: teamData,
+          })
+        )
+        // setInviter(teamData)
+    }
+    getTeamData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [host])
 
   return (
     <div

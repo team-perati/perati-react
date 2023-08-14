@@ -37,6 +37,7 @@ export interface Team extends TeamSettings {
     dividendPayoutDate: number
     dividendFrequency: DividendPayoutFrequency
     totalPersonnel: number
+    backgroundUrl: string
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole
