@@ -181,7 +181,7 @@ function VehiclesDriversContainer() {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
-                    where('role', '==', 'Driver')
+                    where('role', '==', 'driver')
                 )
             )
             const data = q.docs.map((docSnap) => {

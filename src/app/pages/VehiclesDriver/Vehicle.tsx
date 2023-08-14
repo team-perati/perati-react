@@ -227,6 +227,17 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                         name="plate"
                         width={'md'}
                     />
+                    <ProFormText
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required.',
+                            },
+                        ]}
+                        label="Route"
+                        name="routeName"
+                        width={'md'}
+                    />
 
                     <ProFormDigit
                         label={'Daily Trip Remittance'}

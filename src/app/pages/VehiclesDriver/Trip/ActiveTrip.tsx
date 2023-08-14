@@ -1,7 +1,7 @@
 import { UserOutlined } from '@ant-design/icons'
 import {
     ProForm,
-    ProFormCheckbox,
+    // ProFormCheckbox,
     ProFormDigit,
     ProFormText,
     ProFormTextArea,
@@ -437,7 +437,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalExpenses"
-                                label="Total expenses(including gas)"
+                                label="Total expense"
                             />
                         </Col>
                     </Row>
@@ -479,14 +479,14 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         </Col>
                         <Col span={12}></Col>
                     </Row> */}
-                    <ProFormCheckbox name="driverPayoutStatus">
+                    {/* <ProFormCheckbox name="driverPayoutStatus">
                         Check this box if the <b>Driver</b> has already been
                         paid.
                     </ProFormCheckbox>
                     <ProFormCheckbox name="assistantPayoutStatus">
                         Check this box if the <b>Assistant</b> has already been
                         paid.
-                    </ProFormCheckbox>
+                    </ProFormCheckbox> */}
                 </ProForm>
             </Modal>
 

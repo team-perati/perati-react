@@ -8,8 +8,6 @@ import {
     List,
     Avatar,
     Divider,
-    Tag,
-    Space,
     Badge,
     BadgeProps,
     Calendar,
@@ -221,38 +219,38 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                 )
                             },
                         },
-                        subTitle: {
-                            dataIndex: 'driverPayoutStatus',
-                            render: (isPaid, record) => {
-                                return typeof isPaid === 'boolean' ? (
-                                    <Space>
-                                        <Tag
-                                            color={
-                                                !isPaid ? 'warning' : '#5BD8A6'
-                                            }
-                                        >
-                                            Driver:{' '}
-                                            {!isPaid ? 'unpaid' : 'paid'}
-                                        </Tag>
-                                        {typeof record.assistantPayoutStatus ===
-                                        'boolean' ? (
-                                            <Tag
-                                                color={
-                                                    record.assistantPayoutStatus
-                                                        ? '#5BD8A6'
-                                                        : 'warning'
-                                                }
-                                            >
-                                                Assistant:{' '}
-                                                {!record.assistantPayoutStatus
-                                                    ? 'unpaid'
-                                                    : 'paid'}
-                                            </Tag>
-                                        ) : null}
-                                    </Space>
-                                ) : null
-                            },
-                        },
+                        // subTitle: {
+                        //     dataIndex: 'driverPayoutStatus',
+                        //     render: (isPaid, record) => {
+                        //         return typeof isPaid === 'boolean' ? (
+                        //             <Space>
+                        //                 <Tag
+                        //                     color={
+                        //                         !isPaid ? 'warning' : '#5BD8A6'
+                        //                     }
+                        //                 >
+                        //                     Driver:{' '}
+                        //                     {!isPaid ? 'unpaid' : 'paid'}
+                        //                 </Tag>
+                        //                 {typeof record.assistantPayoutStatus ===
+                        //                 'boolean' ? (
+                        //                     <Tag
+                        //                         color={
+                        //                             record.assistantPayoutStatus
+                        //                                 ? '#5BD8A6'
+                        //                                 : 'warning'
+                        //                         }
+                        //                     >
+                        //                         Assistant:{' '}
+                        //                         {!record.assistantPayoutStatus
+                        //                             ? 'unpaid'
+                        //                             : 'paid'}
+                        //                     </Tag>
+                        //                 ) : null}
+                        //             </Space>
+                        //         ) : null
+                        //     },
+                        // },
                         // description: {
                         //     render: () => {
                         //         return 'Ant Design, a design language for background applications, is refined by Ant UED Team';
