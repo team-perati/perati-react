@@ -156,6 +156,7 @@ function AddShare() {
             width={540}
             initialValues={{
                 creation: moment(),
+                type: 'common'
             }}
             submitter={{
                 submitButtonProps: {
@@ -234,7 +235,7 @@ function AddShare() {
                     ]}
                 />
             </ProForm.Group>
-            <ProFormSelect
+            {/* <ProFormSelect
                 rules={[
                     {
                         required: true,
@@ -253,7 +254,7 @@ function AddShare() {
                 ]}
                 name="type"
                 label={'Type'}
-            />
+            /> */}
         </ModalForm>
     )
 }

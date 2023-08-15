@@ -258,7 +258,7 @@ const SharesContainer = () => {
                         }}
                     >
                         <Statistic
-                            title="Common Shares"
+                            title="Total Share Capital"
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}
@@ -272,7 +272,7 @@ const SharesContainer = () => {
                     </ProCard>
                 </Col>
                 <Col xs={12} md={6}>
-                    <ProCard
+                    {/* <ProCard
                         bordered
                         style={{
                             backgroundColor: 'transparent',
@@ -295,7 +295,7 @@ const SharesContainer = () => {
                             prefix="₱"
                             precision={2}
                         />
-                    </ProCard>
+                    </ProCard> */}
                 </Col>
                 {/* <Col xs={12} md={6}>
                     <ProCard
