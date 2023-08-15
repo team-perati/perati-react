@@ -1,10 +1,10 @@
 import { PERSONNEL_REPOSITORY } from '../../../../data/repositories/constants'
 import { db } from '../../../../app/boot'
-import { Col, Modal, Row, Statistic, Table, Typography } from 'antd'
+import { Button, Col, Modal, Row, Statistic, Table, Typography } from 'antd'
 import { doc, getDoc } from 'firebase/firestore'
 import React, { useEffect, useState } from 'react'
 import { Personnel } from '@/domain/entities/Transport'
-import { EditOutlined } from '@ant-design/icons'
+import moment from 'moment'
 
 function PayrollContainer({
     onCancel,
@@ -36,23 +36,70 @@ function PayrollContainer({
         }
         main()
     }, [data.payrollData])
+    // eslint-disable-next-line no-console
+    console.log(data)
 
-    const iconStyle = {
-        color: "#007BFF"
-    }
+    // const iconStyle = {
+    //     color: '#007BFF',
+    // }
     return (
         <Modal
             open={true}
             onCancel={onCancel}
             centered
-            footer={null}
-            width={'100vw'}
+            footer={
+                <Row justify={'end'} gutter={[24, 24]}>
+                    <Col>
+                        <Button>Save as draft</Button>
+                    </Col>
+                    <Col>
+                        <Button type="primary">Finish Payroll</Button>
+                    </Col>
+                </Row>
+            }
+            width={'80vw'}
+            title={
+                <Row align={'middle'} gutter={[24, 24]}>
+                    <Col>
+                        <Typography.Title level={4} style={{ marginBottom: 0 }}>
+                            Run Payroll
+                        </Typography.Title>
+                    </Col>
+                    <Col>
+                        <Typography.Text type="secondary">
+                            Pay period:{' '}
+                        </Typography.Text>
+                        <Typography.Text>
+                            {moment
+                                .unix(data.startCutOffDate)
+                                .format('MMM DD - ')}
+                            {moment
+                                .unix(data.cutOffDate)
+                                .format('MMM DD, YYYY')}
+                        </Typography.Text>
+                    </Col>
+                </Row>
+            }
         >
             <Row>
                 <Col span={24}>
                     <Table
                         pagination={false}
                         dataSource={payslips}
+                        rowSelection={{
+                            type: 'checkbox',
+                            onChange: (
+                                selectedRowKeys: React.Key[],
+                                selectedRows: any[]
+                            ) => {
+                                // eslint-disable-next-line no-console
+                                console.log(
+                                    `selectedRowKeys: ${selectedRowKeys}`,
+                                    'selectedRows: ',
+                                    selectedRows
+                                )
+                            },
+                        }}
                         columns={[
                             {
                                 title: 'Name',
@@ -104,49 +151,39 @@ function PayrollContainer({
                                         <div>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
-                                                        <Typography.Text 
+                                                    <span>
+                                                        <Typography.Text
                                                             style={{
                                                                 fontSize:
                                                                     'larger',
-                                                            }}>
+                                                            }}
+                                                        >
                                                             {value}
                                                         </Typography.Text>{' '}
                                                         Hours{' '}
-                                                        <Typography.Text
-                                                        >
+                                                        <Typography.Text>
                                                             Total Hour
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
-                                                        <Typography.Text 
+                                                    <span style={{}}>
+                                                        <Typography.Text
                                                             style={{
                                                                 fontSize:
                                                                     'larger',
-                                                            }}>
+                                                            }}
+                                                        >
                                                             {
                                                                 record.overtimeHours
                                                             }
                                                         </Typography.Text>{' '}
                                                         Hours{' '}
-                                                        <Typography.Text
-                                                        >
+                                                        <Typography.Text>
                                                             Overtime
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
@@ -162,11 +199,7 @@ function PayrollContainer({
                                         <div>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Incentives:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -176,17 +209,12 @@ function PayrollContainer({
                                                         >
                                                             ₱{value}
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Bonus:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -196,17 +224,12 @@ function PayrollContainer({
                                                         >
                                                             ₱{record.bonus}
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Commission:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -216,17 +239,12 @@ function PayrollContainer({
                                                         >
                                                             ₱{record.commission}
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Others:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -239,7 +257,6 @@ function PayrollContainer({
                                                                 record.otherAdditionals
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
@@ -254,11 +271,7 @@ function PayrollContainer({
                                         <div>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         SSS:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -271,17 +284,12 @@ function PayrollContainer({
                                                                 record.sssDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Pag-IBIG:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -294,18 +302,13 @@ function PayrollContainer({
                                                                 record.pagIbigDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined  style={iconStyle}/>
                                                     </span>
                                                 </Col>
                                             </Row>
 
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         PhilHealth:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -318,17 +321,12 @@ function PayrollContainer({
                                                                 record.philHealthDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined  style={iconStyle}/>
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Late deductions:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -341,17 +339,12 @@ function PayrollContainer({
                                                                 record.lateDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined  style={iconStyle}/>
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Absent Deductions:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -364,17 +357,12 @@ function PayrollContainer({
                                                                 record.absentDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <span 
-                                                            style={{
-                                                                fontSize:
-                                                                    'smaller',
-                                                            }}>
+                                                    <span style={{}}>
                                                         Others:{' '}
                                                         <Typography.Text
                                                             style={{
@@ -387,7 +375,6 @@ function PayrollContainer({
                                                                 record.otherDeductions
                                                             }
                                                         </Typography.Text>{' '}
-                                                        <EditOutlined style={iconStyle} />
                                                     </span>
                                                 </Col>
                                             </Row>
@@ -400,11 +387,7 @@ function PayrollContainer({
                                 dataIndex: 'netPay',
                                 render(value, record, index) {
                                     return (
-                                        <Statistic
-                                            prefix={'₱'}
-                                            value={value}
-                                            prefixCls="₱"
-                                        />
+                                        <Statistic prefix={'₱'} value={value} />
                                     )
                                 },
                             },

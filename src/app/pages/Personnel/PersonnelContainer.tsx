@@ -306,10 +306,17 @@ const PersonnelContainer = () => {
                 const deductions = calculateDeductions(employee.monthlySalary)
                 // eslint-disable-next-line no-console
                 console.log(deductions)
-                const pagIbigDeductions = is15th ? deductions.pagIbig.employee: deductions.pagIbig.employer
-                const philHealthDeductions = is15th ? deductions.philHealth.employee: deductions.philHealth.employer
-                const sssDeductions = is15th ? deductions.sss.employee: deductions.sss.employer
-                const totalDeductions = pagIbigDeductions + philHealthDeductions + sssDeductions
+                const pagIbigDeductions = is15th
+                    ? deductions.pagIbig.employee
+                    : deductions.pagIbig.employer
+                const philHealthDeductions = is15th
+                    ? deductions.philHealth.employee
+                    : deductions.philHealth.employer
+                const sssDeductions = is15th
+                    ? deductions.sss.employee
+                    : deductions.sss.employer
+                const totalDeductions =
+                    pagIbigDeductions + philHealthDeductions + sssDeductions
                 const payslipObject = {
                     totalHoursRendered: totalEmployeeHours,
                     salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
@@ -329,8 +336,8 @@ const PersonnelContainer = () => {
                     lateDeductions: 0,
                     absentDeductions: 0,
                     netPay: is15th
-                    ? totalEmployeePay - totalDeductions
-                    : totalEmployeePay,
+                        ? totalEmployeePay - totalDeductions
+                        : totalEmployeePay,
                     totalDeductions: is15th ? totalDeductions : 0,
                     totalEmployerLiabilities: is15th ? 0 : totalDeductions,
                     pagIbigDeductions,
@@ -339,7 +346,8 @@ const PersonnelContainer = () => {
                     grossPay: 0,
                     partnerCode: employee.partnerCode,
                 }
-                totalPayrollAmountObj[employee.partnerCode] += payslipObject.netPay
+                totalPayrollAmountObj[employee.partnerCode] +=
+                    payslipObject.netPay
                 personnelPayslipObj[employee.partnerCode].push(payslipObject)
             } catch (err) {
                 // eslint-disable-next-line no-console
@@ -437,42 +445,42 @@ const PersonnelContainer = () => {
     //State to store the values
     const [values, setValues] = useState<any[]>([])
     function calculateDeductions(monthlyIncome: number) {
-        const deductions: any = {};
-      
+        const deductions: any = {}
+
         // PhilHealth
-        const philHealthEmployee = monthlyIncome * 0.045;
-        const philHealthEmployer = monthlyIncome * 0.045;
+        const philHealthEmployee = monthlyIncome * 0.045
+        const philHealthEmployer = monthlyIncome * 0.045
         deductions.philHealth = {
-          employee: philHealthEmployee,
-          employer: philHealthEmployer,
-        };
-      
+            employee: philHealthEmployee,
+            employer: philHealthEmployer,
+        }
+
         // SSS
-        let sssEmployee = 0;
-        let sssEmployer = 0;
-        
+        let sssEmployee = 0
+        let sssEmployer = 0
+
         if (monthlyIncome < 20000) {
-          sssEmployee = monthlyIncome * 0.045;
-          sssEmployer = monthlyIncome * 0.095;
+            sssEmployee = monthlyIncome * 0.045
+            sssEmployer = monthlyIncome * 0.095
         } else {
-          sssEmployer = 1900;
-          sssEmployee = 900;
+            sssEmployer = 1900
+            sssEmployee = 900
         }
         deductions.sss = {
-          employee: sssEmployee,
-          employer: sssEmployer,
-        };
-      
+            employee: sssEmployee,
+            employer: sssEmployer,
+        }
+
         // Pag Ibig
-        const pagIbigEmployee = 100;
-        const pagIbigEmployer = 100;
+        const pagIbigEmployee = 100
+        const pagIbigEmployer = 100
         deductions.pagIbig = {
-          employee: pagIbigEmployee,
-          employer: pagIbigEmployer,
-        };
-      
-        return deductions;
-      }
+            employee: pagIbigEmployee,
+            employer: pagIbigEmployer,
+        }
+
+        return deductions
+    }
     const handleChange: UploadProps['onChange'] = (info: any) => {
         // eslint-disable-next-line no-console
 

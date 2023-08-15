@@ -156,7 +156,7 @@ function AddShare() {
             width={540}
             initialValues={{
                 creation: moment(),
-                type: 'common'
+                type: 'common',
             }}
             submitter={{
                 submitButtonProps: {
