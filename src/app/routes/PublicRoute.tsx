@@ -44,12 +44,15 @@ const PublicRoute = () => {
                     })
                 )
                 // eslint-disable-next-line no-console
-                console.log(callback);
-                
+                console.log(callback)
+
                 if (!callback.activeTeam) return
-                navigate(`/teams/${callback.activeTeam || callback.partnerCode}`, {
-                    replace: true,
-                })
+                navigate(
+                    `/teams/${callback.activeTeam || callback.partnerCode}`,
+                    {
+                        replace: true,
+                    }
+                )
             })
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps

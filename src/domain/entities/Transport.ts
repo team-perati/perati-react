@@ -18,10 +18,22 @@ export interface Vehicle extends Actions {
     withGps?: boolean
     type: 'jeepney' | 'taxi' | 'bus' | 'van' | 'motorela'
     capacity: number
-    totalCost?: 0
+    totalCost: 0
     initialDownpayment?: 0
     monthlyAmortization?: 0
     monthlyAmortizationDate?: 0
+    dailyTripRemittance: number
+    estimatedUsefulLife: number
+    dateOfLoan: number
+    loanAmount: number
+    loanInterestRate: number
+    monthlyLoanInstallment: number
+    monthlyInsuranceExpense: number
+    totalRevenue: number
+    totalExpenses: number
+    totalCashCollected: number
+    totalGasCost: number
+    totalGasConsumed: number
 }
 
 export interface Personnel extends Actions {

@@ -358,6 +358,7 @@ function VehiclesDriversContainer() {
                                 'Active shift',
                                 'Reservations',
                                 'Recent shifts',
+                                'Maintenance log',
                                 'Vehicle settings',
                             ].map((tabName) => {
                                 // const id = String(i + 1);

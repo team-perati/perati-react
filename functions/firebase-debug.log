@@ -1,0 +1,30 @@
+[debug] [2023-08-16T11:28:39.946Z] ----------------------------------------------------------------------
+[debug] [2023-08-16T11:28:39.947Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\63997\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only functions
+[debug] [2023-08-16T11:28:39.948Z] CLI Version:   11.25.2
+[debug] [2023-08-16T11:28:39.948Z] Platform:      win32
+[debug] [2023-08-16T11:28:39.948Z] Node Version:  v16.14.2
+[debug] [2023-08-16T11:28:39.949Z] Time:          Wed Aug 16 2023 19:28:39 GMT+0800 (China Standard Time)
+[debug] [2023-08-16T11:28:39.949Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2023-08-16T11:28:40.022Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2023-08-16T11:28:40.023Z] > authorizing via signed-in user (ligutanjma@gmail.com)
+[debug] [2023-08-16T11:28:40.023Z] [iam] checking project perati-a2725 for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]
+[debug] [2023-08-16T11:28:40.024Z] > refreshing access token with scopes: []
+[debug] [2023-08-16T11:28:40.026Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2023-08-16T11:28:40.026Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2023-08-16T11:28:40.291Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2023-08-16T11:28:40.291Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2023-08-16T11:28:40.297Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/perati-a2725:testIamPermissions [none]
+[debug] [2023-08-16T11:28:40.298Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/perati-a2725:testIamPermissions x-goog-quota-user=projects/perati-a2725
+[debug] [2023-08-16T11:28:40.298Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/perati-a2725:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2023-08-16T11:28:41.521Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/perati-a2725:testIamPermissions 200
+[debug] [2023-08-16T11:28:41.521Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/perati-a2725:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2023-08-16T11:28:41.521Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/perati-a2725/serviceAccounts/perati-a2725@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2023-08-16T11:28:41.521Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/perati-a2725/serviceAccounts/perati-a2725@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2023-08-16T11:28:42.790Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/perati-a2725/serviceAccounts/perati-a2725@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2023-08-16T11:28:42.790Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/perati-a2725/serviceAccounts/perati-a2725@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[info] 
+[info] === Deploying to 'perati-a2725'...
+[info] 
+[info] i  deploying functions 
+[info] Running command: npm --prefix "$RESOURCE_DIR" run lint

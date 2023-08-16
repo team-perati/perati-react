@@ -67,8 +67,8 @@ const DriverContainer = () => {
     const handleFinish = async (data: any) => {
         setLoading(true)
         // eslint-disable-next-line no-console
-        console.log(data);
-        
+        console.log(data)
+
         const payload: any = {
             ...memberStateInitialValues,
             ...data,
@@ -87,28 +87,31 @@ const DriverContainer = () => {
                 data.parentLeaveDays || data.gender === 'male' ? 7 : 78,
             activeTeam,
             myTeams: [activeTeam],
-            type: 'admin'
+            type: 'admin',
         }
         if (!isEdit) {
-                const respData = await addDoc(collection(db, PERSONNEL_REPOSITORY), payload)
-            
-                payload.memberId = respData.id
-                payload.id = respData.id
-                await setDoc(
-                    doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
-                    payload
-                )
-                // const res = await addTeamMember(payload, activeTeam)
-                message.success('successfully added member')
-                setLoading(false)
-                form.resetFields()
-                // if (typeof res === 'string') {
-                // }
-                dispatch(
-                    updateTeamState({
-                        currentTeamMembers: [...currentTeamMembers, payload],
-                    })
-                )
+            const respData = await addDoc(
+                collection(db, PERSONNEL_REPOSITORY),
+                payload
+            )
+
+            payload.memberId = respData.id
+            payload.id = respData.id
+            await setDoc(
+                doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
+                payload
+            )
+            // const res = await addTeamMember(payload, activeTeam)
+            message.success('successfully added member')
+            setLoading(false)
+            form.resetFields()
+            // if (typeof res === 'string') {
+            // }
+            dispatch(
+                updateTeamState({
+                    currentTeamMembers: [...currentTeamMembers, payload],
+                })
+            )
         } else {
             // eslint-disable-next-line
             const { creation, ...rest } = payload
@@ -278,7 +281,7 @@ const DriverContainer = () => {
                                 isPWD: false,
                                 emergencyName: '',
                                 emergencyPhone: '',
-                                status: 'active'
+                                status: 'active',
                             }}
                             // onValuesChange={onValuesChange}
                             autoFocusFirstInput
@@ -378,21 +381,22 @@ const DriverContainer = () => {
                                             name="phone"
                                         >
                                             <PhoneInputWithCountrySelect
-                                                      placeholder="Enter phone number"
-                                                      value={value}
-                                                      name="phone"
-                                                      international
-                                                      defaultCountry='PH'
-                                                      className="ant-input"
-                                                      style={{border: 'none'}}
-                                                      countryCallingCodeEditable={false}
-                                                      onChange={(number)=> {
-                                                        setValue(number || '')
-                                                        form.setFieldsValue({
-                                                            phone: number
-                                                        })
-                                                      }}
-                                                
+                                                placeholder="Enter phone number"
+                                                value={value}
+                                                name="phone"
+                                                international
+                                                defaultCountry="PH"
+                                                className="ant-input"
+                                                style={{ border: 'none' }}
+                                                countryCallingCodeEditable={
+                                                    false
+                                                }
+                                                onChange={(number) => {
+                                                    setValue(number || '')
+                                                    form.setFieldsValue({
+                                                        phone: number,
+                                                    })
+                                                }}
                                             />
                                         </ProFormText>
                                     </Col>
@@ -506,32 +510,36 @@ const DriverContainer = () => {
                                             ]}
                                             options={[
                                                 {
-                                                    value: 'general_manager',
-                                                    label: 'General Manager',
-                                                },
-                                                {
                                                     value: 'chairman',
                                                     label: 'Chairman',
                                                 },
                                                 {
-                                                    value: 'operations_manager',
-                                                    label: 'Operations Manager',
+                                                    value: 'general_manager',
+                                                    label: 'General Manager',
                                                 },
                                                 {
-                                                    value: 'finance_officer',
-                                                    label: 'Finance Officer',
-                                                },
-                                                {
-                                                    value: 'hr_manager',
-                                                    label: 'HR Manager',
-                                                },
-                                                {
-                                                    value: 'dispatcher',
-                                                    label: 'Dispatcher',
+                                                    value: 'secretary',
+                                                    label: 'Secretary',
                                                 },
                                                 {
                                                     value: 'driver',
                                                     label: 'Driver',
+                                                },
+                                                // {
+                                                //     value: 'operations_manager',
+                                                //     label: 'Operations Manager',
+                                                // },
+                                                {
+                                                    value: 'finance_officer',
+                                                    label: 'Finance Officer',
+                                                },
+                                                // {
+                                                //     value: 'hr_manager',
+                                                //     label: 'HR Manager',
+                                                // },
+                                                {
+                                                    value: 'dispatcher',
+                                                    label: 'Dispatcher',
                                                 },
                                                 {
                                                     value: 'conductor_assistant',
@@ -545,22 +553,22 @@ const DriverContainer = () => {
                                                     value: 'ticketing_staff',
                                                     label: 'Ticketing Staff',
                                                 },
-                                                {
-                                                    value: 'customer_service_representative',
-                                                    label: 'Customer Service Representative',
-                                                },
-                                                {
-                                                    value: 'marketing_sales',
-                                                    label: 'Marketing and Sales',
-                                                },
-                                                {
-                                                    value: 'it_support',
-                                                    label: 'IT Support',
-                                                },
-                                                {
-                                                    value: 'administrative_staff',
-                                                    label: 'Administrative Staff',
-                                                },
+                                                // {
+                                                //     value: 'customer_service_representative',
+                                                //     label: 'Customer Service Representative',
+                                                // },
+                                                // {
+                                                //     value: 'marketing_sales',
+                                                //     label: 'Marketing and Sales',
+                                                // },
+                                                // {
+                                                //     value: 'it_support',
+                                                //     label: 'IT Support',
+                                                // },
+                                                // {
+                                                //     value: 'administrative_staff',
+                                                //     label: 'Administrative Staff',
+                                                // },
                                             ]}
                                             name="role"
                                             label={'Position'}
@@ -592,7 +600,7 @@ const DriverContainer = () => {
                                                 },
                                             ]}
                                             name={'contractTerm'}
-                                            label="Term"
+                                            label="Type"
                                             fieldProps={{
                                                 style: {
                                                     width: '100%',

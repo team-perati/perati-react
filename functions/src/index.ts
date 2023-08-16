@@ -63,6 +63,43 @@ const calculateExpenseMetricOnUpdate = onDocumentUpdated(
 )
 export { calculateExpenseMetricOnUpdate as calculateexpensemetriconupdate }
 
+exports.calculatetripmetrics = onDocumentUpdated(
+    '/trips/{documentId}',
+    async (event: any) => {
+        // Grab the current value of what was written to Firestore.
+        // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+        // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+        const afterVehicleData = event.data.after.data()
+        const prevVehicleId = event.data.before.data().vehicleId
+        // const id = event.params.documentId
+        if (
+            afterVehicleData.status === 'available' &&
+            afterVehicleData.activeTripId === ''
+        ) {
+            return db
+                .collection('vehicles')
+                .doc(prevVehicleId)
+                .update({
+                    totalRevenue: FieldValue.increment(
+                        afterVehicleData.totalRevenue
+                    ),
+                    totalCashCollected: FieldValue.increment(
+                        afterVehicleData.cashCollected
+                    ),
+                    totalGasCost: FieldValue.increment(
+                        afterVehicleData.totalGasCost
+                    ),
+                    totalGasConsumed: FieldValue.increment(
+                        afterVehicleData.totalGasConsumed
+                    ),
+                    totalExpenses: FieldValue.increment(
+                        afterVehicleData.totalExpenses
+                    ),
+                })
+        }
+    }
+)
+
 const calculateExpenseMetricOnDelete = onDocumentDeleted(
     '/expense/{documentId}',
     async (event: any) => {

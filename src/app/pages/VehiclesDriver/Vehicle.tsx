@@ -52,6 +52,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
         const payload: Vehicle = {
             ...data,
             serviceStartDate: moment(data.serviceStartDate).unix(),
+            dateOfLoan: moment(data.dateOfLoan).unix(),
             partnerCode: activeTeam,
             creation: moment().unix(),
             modified: moment().unix(),
@@ -67,7 +68,11 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 lng: 0,
             },
             type: data.type,
-            capacity: data.capacity,
+            totalRevenue: 0,
+            totalExpenses: 0,
+            totalCashCollected: 0,
+            totalGasCost: 0,
+            totalGasConsumed: 0,
         }
         await addDoc(collection(db, VEHICLE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -84,12 +89,11 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
             const ref = doc(db, VEHICLE_REPOSITORY, data.id as string)
 
             await updateDoc(ref, {
+                ...datum,
                 modified: moment().unix(),
                 modifiedBy: email,
-                title: datum.title,
-                plate: datum.plate,
-                routeName: datum.routeName,
                 serviceStartDate: moment(datum.serviceStartDate).unix(),
+                dateOfLoan: moment(datum.dateOfLoan).unix(),
             })
         } catch (err) {
             // eslint-disable-next-line no-console
@@ -119,7 +123,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
-                    where('role', '==', 'Driver')
+                    where('role', '==', 'driver')
                 )
             )
             const data = q.docs.map((docSnap) => {
@@ -142,7 +146,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
-                    where('role', '==', 'Assistant')
+                    where('role', '==', 'assistant')
                 )
             )
             const data = q.docs.map((docSnap) => {
@@ -276,6 +280,10 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                     <ProFormDigit
                         label={'Monthly Installment'}
                         name="monthlyLoanInstallment"
+                    />
+                    <ProFormDigit
+                        label={'Monthly Insurance Expense'}
+                        name="monthlyInsuranceExpense"
                     />
 
                     {/* <ProFormDatePicker

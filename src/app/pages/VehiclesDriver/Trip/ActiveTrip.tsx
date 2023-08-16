@@ -39,6 +39,7 @@ import { BiTimer } from 'react-icons/bi'
 import GoogleMap from '../../../components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
 import CountdownTimer from '../../../../app/components/Timer'
+import VehicleFinancialCalculator from '../VehicleFinancialCalculator'
 
 interface ActiveTripProps {
     data: Vehicle
@@ -241,6 +242,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     }, [startDrawerOpen])
     return isAvailable ? (
         <div style={containerStyle}>
+            <VehicleFinancialCalculator data={data} />
             <Modal
                 footer={false}
                 title={`Confirm start for shift: ${data.title} | ${data.plate}?`}
@@ -436,8 +438,8 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="totalExpenses"
-                                label="Total expense"
+                                name="cashCollected"
+                                label="Total cash collected"
                             />
                         </Col>
                     </Row>
@@ -461,8 +463,8 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="cashCollected"
-                                label="Total cash collected"
+                                name="totalExpenses"
+                                label="Other expense"
                             />
                         </Col>
                         <Col span={12}></Col>
