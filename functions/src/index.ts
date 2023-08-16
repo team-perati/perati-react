@@ -6,11 +6,13 @@ const {
 const FieldValue = require('firebase-admin').firestore.FieldValue
 const { onSchedule } = require('firebase-functions/v2/scheduler')
 const { initializeApp } = require('firebase-admin/app')
+const admin = require('firebase-admin')
 const { getFirestore } = require('firebase-admin/firestore')
+const logger = require('firebase-functions/logger')
 const moment = require('moment')
-// import * as logger from "firebase-functions/logger";
-
 initializeApp()
+// import * as logger from "firebase-functions/logger";
+const auth = admin.auth()
 const db = getFirestore()
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
@@ -531,9 +533,36 @@ export { calculateShareMetricOnDelete as calculatesharemetricondelete }
 exports.countnumberofpersonnel = onDocumentCreated(
     '/personnel/{documentId}',
     async (event: any) => {
+        const personnelData = event.data.data()
+        const id = event.params.documentId
+        logger.info('Personnel creation', personnelData)
+        const { displayName, email, partnerCode } = personnelData
+        const password = partnerCode.toUpperCase() + moment().format('YYYY')
+        logger.info('Personnel creation', personnelData, `${password}`)
+        try {
+            await auth.createUser({
+                uid: id,
+                email,
+                password: `${password}`,
+                displayName,
+                emailVerified: true,
+            })
+            const userData = {
+                ...personnelData,
+                status: 'accepted',
+                dateAccepted: moment().unix(),
+                isRemoved: false,
+                name: personnelData.displayName,
+            }
+            await db.collection('users').doc(id).set(userData, {
+                merge: true,
+            })
+        } catch (err) {
+            logger.info('Error creating user on personnel creation', err)
+        }
         return db
             .collection('team')
-            .doc(event.data.data().partnerCode)
+            .doc(personnelData.partnerCode)
             .update({
                 totalPersonnel: FieldValue.increment(1),
             })

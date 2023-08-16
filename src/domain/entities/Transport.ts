@@ -27,6 +27,7 @@ export interface Vehicle extends Actions {
 export interface Personnel extends Actions {
     id?: string
     displayName: string
+    email: string
     firstName: string
     lastName: string
     role: 'Driver' | 'Assistant' | 'Helper' | 'Dispatcher' | 'Management-staff'

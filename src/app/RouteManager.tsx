@@ -34,6 +34,7 @@ import Vehicle from './pages/VehiclesDriver/Vehicle'
 import Driver from './pages/VehiclesDriver/Driver'
 import PersonnelContainer from './pages/Personnel/PersonnelContainer'
 import PersonnelDashboard from './pages/Personnel/PersonnelDashboard'
+// import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
     // const dispatch = useAppDispatch()
@@ -56,6 +57,10 @@ const RouteManager = () => {
                 },
                 // {
                 //     path: 'register',
+                //     element: <UserRegister />,
+                // },
+                // {
+                //     path: 'auth',
                 //     element: <UserRegister />,
                 // },
                 {

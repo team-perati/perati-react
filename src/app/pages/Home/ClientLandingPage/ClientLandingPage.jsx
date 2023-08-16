@@ -11,13 +11,13 @@ import {
   // Footer20DataSource,
 } from './data.source';
 import './less/antMotionStyle.less';
-import { useAppDispatch, useAppSelector } from '../../../store';
+import { useAppSelector } from '../../../store';
 import { shallowEqual } from 'react-redux';
 import Page3 from './Page3';
 import Page4 from './Page4';
 import Footer2 from './Footer2';
-import { getTeam } from '../../../../app/redux/team/team.action';
-import { updateTeamState } from '../../../../app/redux/team/team.slice';
+// import { getTeam } from '../../../../app/redux/team/team.action';
+// import { updateTeamState } from '../../../../app/redux/team/team.slice';
 
 const { location = {} } = typeof window !== 'undefined' ? window : {};
 
@@ -72,30 +72,30 @@ const ClientLandingPage = () => {
 
   ];
 
-  const dispatch = useAppDispatch()
-  const split = window.location.hostname.split('.')
-  const host = split[0]
-  useEffect(() => {
-    const getTeamData = async () => {
-        // const queryParamsString = location.search.substring(1), // remove the "?" at the start
-        //     searchParams = new URLSearchParams(queryParamsString),
-        //     partnerCode = searchParams.get('partnerCode')
-        // invitedBy = searchParams.get('invitedBy')
+  // const dispatch = useAppDispatch()
+  // const split = window.location.hostname.split('.')
+  // const host = split[0]
+//   useEffect(() => {
+//     const getTeamData = async () => {
+//         // const queryParamsString = location.search.substring(1), // remove the "?" at the start
+//         //     searchParams = new URLSearchParams(queryParamsString),
+//         //     partnerCode = searchParams.get('partnerCode')
+//         // invitedBy = searchParams.get('invitedBy')
 
-        const teamData = await getTeam(host)
-        // eslint-disable-next-line no-console
-        console.log(teamData);
+//         const teamData = await getTeam(host)
+//         // eslint-disable-next-line no-console
+//         console.log(teamData);
         
-        dispatch(
-          updateTeamState({
-            selectedTeamData: teamData,
-          })
-        )
-        // setInviter(teamData)
-    }
-    getTeamData()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [host])
+//         dispatch(
+//           updateTeamState({
+//             selectedTeamData: teamData,
+//           })
+//         )
+//         // setInviter(teamData)
+//     }
+//     getTeamData()
+//     // eslint-disable-next-line react-hooks/exhaustive-deps
+// }, [host])
 
   return (
     <div

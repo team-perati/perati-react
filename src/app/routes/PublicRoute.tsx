@@ -9,6 +9,8 @@ import PeratiHeader from '../pages/Home/PeratiLandingPage/PeratiHeader'
 import ClientHeader from '../pages/Home/ClientLandingPage/ClientHeader'
 import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
 import Footer2 from '../pages/Home/ClientLandingPage/Footer2'
+import { getTeam } from '../redux/team/team.action'
+import { updateTeamState } from '../redux/team/team.slice'
 
 const PublicRoute = () => {
     const split = window.location.hostname.split('.')
@@ -41,8 +43,11 @@ const PublicRoute = () => {
                         isLoggedIn: true,
                     })
                 )
+                // eslint-disable-next-line no-console
+                console.log(callback);
+                
                 if (!callback.activeTeam) return
-                navigate(`/teams/${callback.activeTeam}`, {
+                navigate(`/teams/${callback.activeTeam || callback.partnerCode}`, {
                     replace: true,
                 })
             })
@@ -50,7 +55,7 @@ const PublicRoute = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     useEffect(() => {
-        if (loggedIn) {
+        if (loggedIn && activeTeam) {
             // const search = location.search || ''
             // const queryParamsString = location.search.substring(1), // remove the "?" at the start
             //     searchParams = new URLSearchParams(queryParamsString),
@@ -71,12 +76,37 @@ const PublicRoute = () => {
             navigate(`/team/${user.id}/onboard`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [loggedIn, user])
+    }, [loggedIn, user, activeTeam])
     useEffect(() => {
         if (errMessage) {
             message.error(errMessage)
         }
     }, [errMessage])
+
+    //   const split = window.location.hostname.split('.')
+    const host = split[0]
+    useEffect(() => {
+        if (!isCompany) return
+        const getTeamData = async () => {
+            // const queryParamsString = location.search.substring(1), // remove the "?" at the start
+            //     searchParams = new URLSearchParams(queryParamsString),
+            //     partnerCode = searchParams.get('partnerCode')
+            // invitedBy = searchParams.get('invitedBy')
+
+            const teamData = await getTeam(host)
+            // eslint-disable-next-line no-console
+            console.log(teamData)
+
+            dispatch(
+                updateTeamState({
+                    selectedTeamData: teamData,
+                })
+            )
+            // setInviter(teamData)
+        }
+        getTeamData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isCompany])
 
     // useEffect(() => {
     //     if (!loggedIn && location.pathname === '/') {

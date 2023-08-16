@@ -92,9 +92,9 @@ function ProtectedRoute() {
 
     useEffect(() => {
         if (!user.id) return
-        const search = location.search || ''
+        // const search = location.search || ''
         if (isLoggedInUser && user.id && !activeTeam) {
-            navigate(`/team/${user.id}/onboard${search}`)
+            // navigate(`/team/${user.id}/onboard${search}`)
             return
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,7 +232,7 @@ function ProtectedRoute() {
         if (!isLoggedInUser) return
         if (!user.dontShowWelcomeMessage) {
             setCollapsed(false)
-            setWelcomeOnboarding(true)
+            // setWelcomeOnboarding(true)
             setStartOnboarding(false)
         }
     }, [isLoggedInUser, user])

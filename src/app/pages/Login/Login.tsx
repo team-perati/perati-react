@@ -26,7 +26,7 @@ function Login() {
     const navigate = useNavigate()
     const location = useLocation()
     const { isLoading, errMessage, styles } = useAppSelector(
-        (state) => ({
+        (state: any) => ({
             errMessage: state.auth.errMessage,
             styles: state.styles,
             isLoading: state.auth.loading,

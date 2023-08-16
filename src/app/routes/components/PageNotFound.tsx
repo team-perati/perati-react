@@ -23,6 +23,7 @@ const PageNotFound = () => {
     }
 
     const handleLogout = () => {
+        // @ts-ignore
         dispatch(logout())
     }
     return (

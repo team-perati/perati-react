@@ -14,16 +14,19 @@ import {
 } from 'antd'
 // @ts-ignore
 // import logo from '../../../assets/mainicon1280x654.png'
-import { register, setAuthState } from '../../redux/auth/auth.slice'
-import { useAppDispatch, useAppSelector } from '../../store'
+// import { register, setAuthState } from '../../redux/auth/auth.slice'
+import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { addTeamMember, getTeam } from '../../redux/team/team.action'
-import { Team, teamMemberInitialState } from '../../../domain/entities/Team'
+import { getTeam } from '../../redux/team/team.action'
+import { Team } from '../../../domain/entities/Team'
 // import { TeamHeader } from '../../routes/components/ProtectedHeaderTitle'
+// import moment from 'moment'
+// import { updateTeamState } from '../../redux/team/team.slice'
+// import { User } from '../../../domain/entities/default/AdminUser'
+import { getAuth, sendSignInLinkToEmail } from 'firebase/auth'
 import moment from 'moment'
-import { updateTeamState } from '../../redux/team/team.slice'
-import { User } from '../../../domain/entities/default/AdminUser'
+// import { auth } from '../../../app/boot'
 // import { updateTeamState } from '../../redux/team/team.slice'
 
 function UserRegister() {
@@ -31,6 +34,7 @@ function UserRegister() {
         (state) => ({
             errMessage: state.auth.errMessage,
             styles: state.styles,
+            selectedTeamData: state.team.selectedTeamData,
         }),
         shallowEqual
     )
@@ -45,87 +49,150 @@ function UserRegister() {
     })
     const [inviter, setInviter] = useState<Team | undefined>(undefined)
     const navigate = useNavigate()
-    const dispatch = useAppDispatch()
+    // const dispatch = useAppDispatch()
+    function isTimeDifferenceGreaterThan3Minutes(
+        startTime: number,
+        endTime: number
+    ) {
+        const startMoment = moment.unix(startTime)
+        const endMoment = moment.unix(endTime)
+        const timeDifferenceInMinutes = endMoment.diff(startMoment, 'minutes')
+
+        return timeDifferenceInMinutes > 3
+    }
+
+    const isAllowed = () => {
+        const timeSent = window.localStorage.getItem('emailSentTime')
+        const unixTime = timeSent ? parseInt(timeSent) : null
+        if (unixTime) {
+            const now = moment().unix()
+            const isAllowed = isTimeDifferenceGreaterThan3Minutes(unixTime, now)
+            if (!isAllowed) return false
+        }
+        return true
+    }
     const handleFinish = async (data: any) => {
-        if (data.password !== data.verifyPassword) {
-            setValues({
-                ...values,
-                verifyPassword: 'error',
-            })
-            return
-        }
-
+        if (!isAllowed()) return
         setIsLoading(true)
-        const myTeams = inviter ? [inviter.partnerCode] : []
-        const team = inviter ? inviter.partnerCode : ''
-        const userData: User = {
-            email: data.email,
-            password: data.password,
-            partnerCode: data.partnerCode,
-            type: 'admin',
-            emailVerified: false,
-            displayName:
-                data.displayName.firstName + ' ' + data.displayName.lastName,
-            firstName: data.displayName.firstName || '',
-            lastName: data.displayName.lastName || '',
-            myTeams,
-            activeTeam: team,
-            dontShowWelcomeMessage: false,
+        const actionCodeSettings = {
+            // URL you want to redirect back to. The domain (www.example.com) for this
+            // URL must be in the authorized domains list in the Firebase Console.
+            url: 'https://perati.co/auth',
+            // This must be true.
+            handleCodeInApp: true,
+            // iOS: {
+            //   bundleId: 'com.example.ios'
+            // },
+            // android: {
+            //   packageName: 'com.example.android',
+            //   installApp: true,
+            //   minimumVersion: '12'
+            // },
+            // dynamicLinkDomain: 'example.page.link'
         }
-        const resp = await register(userData)
-
-        setIsLoading(false)
-        if (resp.status === 'auth/email-already-in-use') {
-            setValues({
-                email: 'error',
-                password: '',
-                verifyPassword: '',
+        const auth = getAuth()
+        sendSignInLinkToEmail(auth, data.email, actionCodeSettings)
+            .then(() => {
+                // The link was successfully sent. Inform the user.
+                // Save the email locally so you don't need to ask the user for it again
+                // if they open the link on the same device.
+                window.localStorage.setItem('emailForSignIn', data.email)
+                window.localStorage.setItem(
+                    'emailSentTime',
+                    `${moment().unix()}`
+                )
+                setIsLoading(false)
+                // ...
             })
-            message.error('User already exists')
-            form.resetFields(['password', 'verifyPassword'])
+            .catch((error) => {
+                const errorCode = error.code
+                const errorMessage = error.message
+                // eslint-disable-next-line no-console
+                console.log(errorCode, errorMessage)
 
-            return
-        }
+                // ...
+                setIsLoading(false)
+            })
 
-        message.success('Account successfully created')
-        if (inviter && resp.user) {
-            message.info(`Adding you as team member of ${inviter.name}.`)
-            await addTeamMember(
-                {
-                    ...teamMemberInitialState,
-                    ...userData,
-                    memberId: resp.user.id as string,
-                    role: 'viewer',
-                    status: 'pending',
-                    creation: moment().unix(),
-                    modified: moment().unix(),
-                    modifiedBy: resp.user.email,
-                    isRemoved: false,
-                    dateAccepted: 0,
-                },
-                team
-            )
-            navigate(`/teams/${inviter.id}`)
-            return
-        }
-        if (resp.user) {
-            localStorage.setItem('uid', resp.user.id as string)
-            dispatch(
-                setAuthState({
-                    user: {
-                        ...userData,
-                        id: resp.user.id,
-                    },
-                })
-            )
-            navigate(`/team/${resp.user.id}/onboard`)
-            dispatch(
-                updateTeamState({
-                    showCreateModal: true,
-                })
-            )
-        }
-        form.resetFields()
+        // if (data.password !== data.verifyPassword) {
+        //     setValues({
+        //         ...values,
+        //         verifyPassword: 'error',
+        //     })
+        //     return
+        // }
+
+        // setIsLoading(true)
+        // const myTeams = inviter ? [inviter.partnerCode] : []
+        // const team = inviter ? inviter.partnerCode : ''
+        // const userData: User = {
+        //     email: data.email,
+        //     password: data.password,
+        //     partnerCode: data.partnerCode,
+        //     type: 'admin',
+        //     emailVerified: false,
+        //     displayName:
+        //         data.displayName.firstName + ' ' + data.displayName.lastName,
+        //     firstName: data.displayName.firstName || '',
+        //     lastName: data.displayName.lastName || '',
+        //     myTeams,
+        //     activeTeam: team,
+        //     dontShowWelcomeMessage: false,
+        // }
+        // const resp = await register(userData)
+
+        // setIsLoading(false)
+        // if (resp.status === 'auth/email-already-in-use') {
+        //     setValues({
+        //         email: 'error',
+        //         password: '',
+        //         verifyPassword: '',
+        //     })
+        //     message.error('User already exists')
+        //     form.resetFields(['password', 'verifyPassword'])
+
+        //     return
+        // }
+
+        // message.success('Account successfully created')
+        // if (inviter && resp.user) {
+        //     message.info(`Adding you as team member of ${inviter.name}.`)
+        //     await addTeamMember(
+        //         {
+        //             ...teamMemberInitialState,
+        //             ...userData,
+        //             memberId: resp.user.id as string,
+        //             role: 'viewer',
+        //             status: 'pending',
+        //             creation: moment().unix(),
+        //             modified: moment().unix(),
+        //             modifiedBy: resp.user.email,
+        //             isRemoved: false,
+        //             dateAccepted: 0,
+        //         },
+        //         team
+        //     )
+        //     navigate(`/teams/${inviter.id}`)
+        //     return
+        // }
+        // if (resp.user) {
+        //     localStorage.setItem('uid', resp.user.id as string)
+        //     dispatch(
+        //         setAuthState({
+        //             user: {
+        //                 ...userData,
+        //                 id: resp.user.id,
+        //             },
+        //         })
+        //     )
+        //     navigate(`/team/${resp.user.id}/onboard`)
+        //     dispatch(
+        //         updateTeamState({
+        //             showCreateModal: true,
+        //         })
+        //     )
+        // }
+        // form.resetFields()
         // navigate('members')
     }
 
@@ -180,7 +247,7 @@ function UserRegister() {
         <div
             style={{
                 display: 'flex',
-                justifyContent: xs ? 'left' : 'center',
+                justifyContent: xs ? 'center' : 'center',
                 alignItems: xs ? 'normal' : 'center',
                 padding: xs ? undefined : 20,
             }}
@@ -189,8 +256,11 @@ function UserRegister() {
                 style={{
                     paddingTop: 0,
                     boxShadow: '0 20px 40px rgb(57 76 96 / 15%)',
+                    maxWidth: 400,
+                    width: xs ? '100%' : 400,
                 }}
                 bordered
+                // title={selectedTeamData.name}
             >
                 <Row justify="center" align="middle" gutter={[12, 12]}>
                     {inviterLoading ? (
@@ -239,7 +309,7 @@ function UserRegister() {
                                 </Col>
                             ) : (
                                 <Col span={12}>
-                                    <Typography.Title
+                                    {/* <Typography.Title
                                         level={3}
                                         style={{
                                             color: '#132438',
@@ -248,7 +318,7 @@ function UserRegister() {
                                         }}
                                     >
                                         Sign Up
-                                    </Typography.Title>
+                                    </Typography.Title> */}
                                 </Col>
                             )}
                         </>
@@ -262,7 +332,7 @@ function UserRegister() {
                     onValuesChange={handleValuesChange}
                     layout={'vertical'}
                 >
-                    <Form.Item label="Full Name" required>
+                    {/* <Form.Item label="Full Name" required>
                         <Input.Group compact>
                             <Form.Item
                                 name={['displayName', 'firstName']}
@@ -297,7 +367,7 @@ function UserRegister() {
                                 />
                             </Form.Item>
                         </Input.Group>
-                    </Form.Item>
+                    </Form.Item> */}
                     <Form.Item
                         name="email"
                         label={'Email'}
@@ -326,7 +396,7 @@ function UserRegister() {
                             // onChange={(event) => setEmail(event.currentTarget.value)}
                         />
                     </Form.Item>
-                    <Form.Item
+                    {/* <Form.Item
                         name="password"
                         label={'Password'}
                         rules={[
@@ -382,7 +452,7 @@ function UserRegister() {
                             // onChange={(event) => setPassword(event.currentTarget.value)}
                             // iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                         />
-                    </Form.Item>
+                    </Form.Item> */}
                     <Form.Item>
                         <Button
                             htmlType="submit"
@@ -391,15 +461,20 @@ function UserRegister() {
                             onClick={() => {
                                 form.validateFields()
                             }}
+                            disabled={!isAllowed()}
                             loading={isLoading}
                             shape={'round'}
-                            style={{
-                                fontWeight: 'bold',
-                                color: 'white',
-                                backgroundColor: styles.primary,
-                            }}
+                            style={
+                                isAllowed()
+                                    ? {
+                                          fontWeight: 'bold',
+                                          color: 'white',
+                                          backgroundColor: styles.primary,
+                                      }
+                                    : undefined
+                            }
                         >
-                            SUBMIT
+                            SEND CONFIRMATION LINK
                         </Button>
                     </Form.Item>
                 </Form>

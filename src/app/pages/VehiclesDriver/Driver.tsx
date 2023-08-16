@@ -25,29 +25,35 @@ import {
     Upload,
     UploadProps,
 } from 'antd'
-import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, setDoc, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
     PERSONNEL_REPOSITORY,
+    TEAM_REPOSITORY,
     employmentStatusOptions,
 } from '../../../data/repositories/constants'
 import { Personnel } from '../../../domain/entities/Transport'
 import { db, storage } from '../../boot'
-import { useAppSelector } from '../../store'
+import { useAppDispatch, useAppSelector } from '../../store'
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
-
+import PhoneInputWithCountrySelect from 'react-phone-number-input'
+import 'react-phone-number-input/style.css'
+import { memberStateInitialValues } from '../Member/UpdateMember'
+// import { addTeamMember } from '@/app/redux/team/team.action'
+import { updateTeamState } from '../../redux/team/team.slice'
 const DriverContainer = () => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const [isEdit, setIsEdit] = useState(false)
-    const { styles, activeTeam, email } = useAppSelector(
+    const { styles, activeTeam, email, currentTeamMembers } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
+            currentTeamMembers: state.team.currentTeamMembers,
         }),
         shallowEqual
     )
@@ -57,9 +63,14 @@ const DriverContainer = () => {
         await form.validateFields()
         form.submit()
     }
+    const dispatch = useAppDispatch()
     const handleFinish = async (data: any) => {
         setLoading(true)
-        const payload: Personnel = {
+        // eslint-disable-next-line no-console
+        console.log(data);
+        
+        const payload: any = {
+            ...memberStateInitialValues,
             ...data,
             isPWD: data.isPWD || false,
             isSeniorCitizen: data.isSeniorCitizen || false,
@@ -74,9 +85,30 @@ const DriverContainer = () => {
             regularLeaveDays: data.regularLeaveDays || 12,
             parentLeaveDays:
                 data.parentLeaveDays || data.gender === 'male' ? 7 : 78,
+            activeTeam,
+            myTeams: [activeTeam],
+            type: 'admin'
         }
         if (!isEdit) {
-            await addDoc(collection(db, PERSONNEL_REPOSITORY), payload)
+                const respData = await addDoc(collection(db, PERSONNEL_REPOSITORY), payload)
+            
+                payload.memberId = respData.id
+                payload.id = respData.id
+                await setDoc(
+                    doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
+                    payload
+                )
+                // const res = await addTeamMember(payload, activeTeam)
+                message.success('successfully added member')
+                setLoading(false)
+                form.resetFields()
+                // if (typeof res === 'string') {
+                // }
+                dispatch(
+                    updateTeamState({
+                        currentTeamMembers: [...currentTeamMembers, payload],
+                    })
+                )
         } else {
             // eslint-disable-next-line
             const { creation, ...rest } = payload
@@ -203,6 +235,8 @@ const DriverContainer = () => {
     )
 
     const { xs } = Grid.useBreakpoint()
+    const [value, setValue] = useState('')
+
     return (
         <div
             style={{
@@ -244,6 +278,7 @@ const DriverContainer = () => {
                                 isPWD: false,
                                 emergencyName: '',
                                 emergencyPhone: '',
+                                status: 'active'
                             }}
                             // onValuesChange={onValuesChange}
                             autoFocusFirstInput
@@ -307,21 +342,6 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                     <Col span={12}>
-                                        <ProFormText
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'Phone is required for text notifications',
-                                                },
-                                            ]}
-                                            label={'Phone Number'}
-                                            name="phone"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row gutter={[12, 12]}>
-                                    <Col span={12}>
                                         <ProFormSelect
                                             rules={[
                                                 {
@@ -343,7 +363,51 @@ const DriverContainer = () => {
                                             label={'Gender'}
                                         />
                                     </Col>
-                                    <Col span={12}></Col>
+                                </Row>
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'Phone is required for text notifications',
+                                                },
+                                            ]}
+                                            label={'Phone Number'}
+                                            name="phone"
+                                        >
+                                            <PhoneInputWithCountrySelect
+                                                      placeholder="Enter phone number"
+                                                      value={value}
+                                                      name="phone"
+                                                      international
+                                                      defaultCountry='PH'
+                                                      className="ant-input"
+                                                      style={{border: 'none'}}
+                                                      countryCallingCodeEditable={false}
+                                                      onChange={(number)=> {
+                                                        setValue(number || '')
+                                                        form.setFieldsValue({
+                                                            phone: number
+                                                        })
+                                                      }}
+                                                
+                                            />
+                                        </ProFormText>
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    type: 'email',
+                                                },
+                                            ]}
+                                            label={'Email'}
+                                            name="email"
+                                        />
+                                    </Col>
                                 </Row>
                             </ProForm.Item>
                             {/* <ProFormDatePicker

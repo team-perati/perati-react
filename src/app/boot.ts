@@ -22,7 +22,7 @@ export const app = initializeApp(firebaseConfig)
 // key is the counterpart to the secret key you set in the Firebase console.
 initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider(
-        '6LfGaYAhAAAAACPtZk7EfC2FvnEIqO8atA5nuoeY'
+        '6LelNK0nAAAAAB8stJgBTidY__XGianfMPQQg5Ub'
     ),
 
     // Optional argument. If true, the SDK automatically refreshes App Check
