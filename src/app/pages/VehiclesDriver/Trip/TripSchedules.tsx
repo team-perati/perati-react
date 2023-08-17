@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { UserOutlined } from '@ant-design/icons'
 import { ProList } from '@ant-design/pro-components'
 import {
@@ -26,6 +27,7 @@ import { MdTimerOff } from 'react-icons/md'
 // import { GiPathDistance } from 'react-icons/gi'
 import GoogleMap from '../../../../app/components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
+import ShiftScheduler from '../ShiftScheduler'
 
 interface TripSchedulesProps {
     data: Vehicle
@@ -173,11 +175,9 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
         <div>
             {status === 'waiting' ? (
                 <div>
-                    {loading ? (
-                        <Spin />
-                    ) : (
-                        <Calendar dateCellRender={dateCellRender} />
-                    )}
+                    <div></div>
+                    <br />
+                    {loading ? <Spin /> : <ShiftScheduler />}
                 </div>
             ) : (
                 <ProList<Trip>

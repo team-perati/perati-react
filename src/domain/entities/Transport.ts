@@ -42,7 +42,7 @@ export interface Personnel extends Actions {
     email: string
     firstName: string
     lastName: string
-    role: 'Driver' | 'Assistant' | 'Helper' | 'Dispatcher' | 'Management-staff'
+    role: 'driver' | 'assistant' | 'helper' | 'dispatcher' | 'management-staff'
     phone: string
     photoUrl: string
     unpaidTrips: []
