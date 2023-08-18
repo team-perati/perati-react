@@ -244,7 +244,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                     />
 
                     <ProFormDigit
-                        label={'Daily Trip Remittance'}
+                        label={'Daily Quota'}
                         name="dailyTripRemittance"
                     />
                     <ProFormDatePicker

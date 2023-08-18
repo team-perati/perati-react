@@ -141,6 +141,9 @@ const DriverContainer = () => {
             birthdate: moment.unix(location.state.birthdate),
             startDate: moment.unix(location.state.startDate),
         })
+        if(location.state.phone){
+            setValue(location.state.phone)
+        }
         if (location.state.idUrl) {
             setImageUrl(location.state.idUrl)
         }
@@ -416,11 +419,11 @@ const DriverContainer = () => {
                                     </Col>
                                 </Row>
                                 <ProFormTextArea 
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                },
-                                            ]}
+                                    rules={[
+                                        {
+                                            required: true,
+                                        },
+                                    ]}
                                     label={'Address'}
                                     name="address"
                                 />
@@ -534,6 +537,10 @@ const DriverContainer = () => {
                                                     label: 'Chairman',
                                                 },
                                                 {
+                                                    value: 'cooperative_member',
+                                                    label: 'Cooperative Member',
+                                                },
+                                                {
                                                     value: 'assistant',
                                                     label: 'Conductor/Assistant',
                                                 },
@@ -560,6 +567,10 @@ const DriverContainer = () => {
                                                 {
                                                     value: 'it_support',
                                                     label: 'IT Support',
+                                                },
+                                                {
+                                                    value: 'maintenance_staff',
+                                                    label: 'Maintenance Staff',
                                                 },
                                                 {
                                                     value: 'mechanic',
@@ -667,22 +678,15 @@ const DriverContainer = () => {
                                         /> */}
                                     </Col>
                                     <Col span={12}>
-                                        {/* <ProFormDatePicker
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required.',
-                                                },
-                                            ]}
-                                            name={'startDate'}
-                                            label="Start Date"
+                                        <ProFormDigit
+                                            name={'monthlyShareCapitalDeductions'}
+                                            label="Monthly Share Capital Deductions"
                                             fieldProps={{
                                                 style: {
                                                     width: '100%',
                                                 },
                                             }}
-                                        /> */}
+                                        />
                                     </Col>
                                 </Row>
                             </ProForm.Item>
