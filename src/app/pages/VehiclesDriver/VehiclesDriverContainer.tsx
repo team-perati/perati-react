@@ -261,7 +261,7 @@ function VehiclesDriversContainer() {
                                 type={'text'}
                                 onClick={handleNewVehicle}
                             >
-                                New Vehicle
+                                New Unit
                             </Button>
                         </Col>
                     </Row>
@@ -359,7 +359,7 @@ function VehiclesDriversContainer() {
                                 'Unit Scheduling',
                                 'Recent shifts',
                                 'Maintenance log',
-                                'Vehicle settings',
+                                'Unit settings',
                             ].map((tabName) => {
                                 // const id = String(i + 1);
 
@@ -385,7 +385,7 @@ function VehiclesDriversContainer() {
                             />
                         )}
                         {selectedVehicle &&
-                            currentTab === 'Vehicle settings' && (
+                            currentTab === 'Unit settings' && (
                                 <VehicleContainer data={selectedVehicle} />
                             )}
                     </Layout.Content>

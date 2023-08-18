@@ -181,7 +181,7 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                                     />
                                 </Button>
                             </Col>
-                            <Col span={8}>New Vehicle</Col>
+                            <Col span={8}>New Unit</Col>
                             <Col span={8}></Col>
                         </Row>
                     )
