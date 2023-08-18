@@ -37,7 +37,7 @@ import {
     employmentStatusOptions,
 } from '../../../data/repositories/constants'
 import { Personnel } from '../../../domain/entities/Transport'
-import { db, storage } from '../../boot'
+import { auth, db, storage } from '../../boot'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
 import PhoneInputWithCountrySelect from 'react-phone-number-input'
@@ -45,8 +45,10 @@ import 'react-phone-number-input/style.css'
 import { memberStateInitialValues } from '../Member/UpdateMember'
 // import { addTeamMember } from '@/app/redux/team/team.action'
 import { updateTeamState } from '../../redux/team/team.slice'
+import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth'
 const DriverContainer = () => {
     const [form] = ProForm.useForm()
+    const [passForm] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const [isEdit, setIsEdit] = useState(false)
     const [isPersonal, setIsPersonal] = useState(false)
@@ -66,6 +68,33 @@ const DriverContainer = () => {
         form.submit()
     }
     const dispatch = useAppDispatch()
+
+    const handlePassForm = async (data: any) => {
+        // eslint-disable-next-line no-console
+        console.log(data)
+        const credential = EmailAuthProvider.credential(
+            email,
+            data.currentPassword
+          );
+          
+          // Prompt the user to re-provide their sign-in credentials
+          const user = auth.currentUser
+          if(!user) return
+          try {
+            const response = await reauthenticateWithCredential(user, credential)
+            await updatePassword(response.user, data.newPassword)
+            // eslint-disable-next-line no-console
+            console.log(response);
+            message.destroy()
+            message.success("Password updated successfully", 5)
+            passForm.resetFields()
+          }catch(err: any){
+            // eslint-disable-next-line no-console
+            console.log(err.code);
+            message.error(err.code)
+          }
+          
+    }
     const handleFinish = async (data: any) => {
         setLoading(true)
         // eslint-disable-next-line no-console
@@ -1088,33 +1117,49 @@ const DriverContainer = () => {
                             <>
                                 <br />
                                 <Card title={'Change Password'}>
-                                    <ProForm>
+                                    <ProForm form={passForm} onFinish={handlePassForm}>
                                         <ProFormText.Password
+                                            name="currentPassword"
+                                            label="Current Password"
                                             rules={[
-                                                {
-                                                    required: true,
-                                                },
+                                            {
+                                                required: true,
+                                                message: 'Please enter your current password',
+                                            },
                                             ]}
-                                            label={'Current Password'}
-                                            name="currentPass"
                                         />
                                         <ProFormText.Password
+                                            name="newPassword"
+                                            label="New Password"
                                             rules={[
-                                                {
-                                                    required: true,
-                                                },
+                                            {
+                                                required: true,
+                                                message: 'Please enter your new password',
+                                            },
+                                            {
+                                                min: 8,
+                                                message: 'Password must be at least 8 characters',
+                                            },
                                             ]}
-                                            label={'New Password'}
-                                            name="newPass"
                                         />
                                         <ProFormText.Password
+                                            name="confirmNewPassword"
+                                            label="Confirm New Password"
+                                            dependencies={['newPassword']}
                                             rules={[
-                                                {
-                                                    required: true,
+                                            {
+                                                required: true,
+                                                message: 'Please confirm your new password',
+                                            },
+                                            ({ getFieldValue }) => ({
+                                                validator(_, value) {
+                                                if (!value || getFieldValue('newPassword') === value) {
+                                                    return Promise.resolve();
+                                                }
+                                                return Promise.reject(new Error('New passwords do not match'));
                                                 },
+                                            }),
                                             ]}
-                                            label={'Confirm New Password'}
-                                            name="confirmNewPass"
                                         />
                                     </ProForm>
                                 </Card>
