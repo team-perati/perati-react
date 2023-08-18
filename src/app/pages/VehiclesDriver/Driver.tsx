@@ -473,35 +473,7 @@ const DriverContainer = () => {
                             {/* <ProFormCheckbox name="isPWD">
                                 Person With Disablity (PWD)
                             </ProFormCheckbox> */}
-                            <ProForm.Item
-                                label={
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        In case of Emergency
-                                    </Typography.Text>
-                                }
-                            >
-                                <Row gutter={[12, 12]}>
-                                    <Col span={12}>
-                                        <ProFormText
-                                            label={'Contact Name'}
-                                            name="emergencyName"
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <ProFormText
-                                            label={'Contact Number'}
-                                            name="emergencyPhone"
-                                        />
-                                    </Col>
-                                </Row>
-                                
-                                <ProFormTextArea 
-                                    label={'Contact Address'}
-                                    name="emergencyContactAddress"
-                                />
-                            </ProForm.Item>
+                            
                             <ProForm.Item
                                 label={
                                     <Typography.Text
@@ -701,18 +673,6 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                     <Col span={12}>
-                                        {/* <ProFormDigit
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message: 'Missing role',
-                                                },
-                                            ]}
-                                            name="period"
-                                            label={'Period'}
-                                        /> */}
-                                    </Col>
-                                    <Col span={12}>
                                         <ProFormDigit
                                             name={'monthlyShareCapitalDeductions'}
                                             label="Monthly Share Capital Deductions"
@@ -835,6 +795,35 @@ const DriverContainer = () => {
                                     }
                                     name="pagibig"
                                     width={'md'}
+                                />
+                            </ProForm.Item>
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        In case of Emergency
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={'Contact Name'}
+                                            name="emergencyName"
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={'Contact Number'}
+                                            name="emergencyPhone"
+                                        />
+                                    </Col>
+                                </Row>
+                                
+                                <ProFormTextArea 
+                                    label={'Contact Address'}
+                                    name="emergencyContactAddress"
                                 />
                             </ProForm.Item>
                             <Row gutter={[24, 24]}>
