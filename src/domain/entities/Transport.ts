@@ -55,6 +55,7 @@ export interface Personnel extends Actions {
     isSeniorCitizen: boolean
     emergencyName: string
     emergencyPhone: string
+    emergencyContactAddress: string
     birthdate: number
     sss: string
     philhealth: string
@@ -76,6 +77,18 @@ export interface Personnel extends Actions {
     timeOutOfTheDay: number
     regularLeaveDays: number
     parentLeaveDays: number
+    middleName: number
+    address: number
+    maritalStatus: number
+    highestEducationalAttainment: number
+    tinNumber: number
+    license: number
+    licenseCode: number
+    monthlyShareCapitalDeductions: number
+    sickLeaveBalance: number
+    vacationLeaveBalance: number
+    paternityLeaveBalance: number
+    maternityLeaveBalance: number
 }
 
 export interface Trip extends Actions {

@@ -365,7 +365,7 @@ const PersonnelDashboard = () => {
                                 style={{ textAlign: 'left' }}
                             >
                                 <Descriptions.Item
-                                    label="Emergency Contact"
+                                    label="Contact Name"
                                     span={24}
                                     labelStyle={{
                                         color: 'white',
@@ -380,7 +380,21 @@ const PersonnelDashboard = () => {
                                     {personnel?.emergencyName || '---'}
                                 </Descriptions.Item>
                                 <Descriptions.Item
-                                    label="Emergency Contact Number"
+                                    label="Contact Number"
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.emergencyPhone || '---'}
+                                </Descriptions.Item>
+                                <Descriptions.Item
+                                    label="Contact Address"
                                     labelStyle={{
                                         color: 'white',
                                         fontSize: 'smaller',
