@@ -50,6 +50,7 @@ import { UploadChangeParam, UploadFile } from 'antd/lib/upload'
 import { randomId } from '../pages/utils'
 import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
+import { MdSettings } from 'react-icons/md'
 
 const steps = [
     {
@@ -513,10 +514,21 @@ function ProtectedRoute() {
                         overlay={
                             <Menu>
                                 <Menu.Item
+                                    icon={<MdSettings />}
+                                    onClick={() => {
+                                        navigate(`/settings/${user.id}`, {
+                                            replace: true,
+                                        })
+                                    }}
+                                >
+                                    My Account
+                                </Menu.Item>
+                                <Menu.Item
                                     icon={<LogoutOutlined />}
                                     onClick={() => {
                                         handleLogout()
                                     }}
+                                    key="logout"
                                 >
                                     Logout
                                 </Menu.Item>
@@ -532,9 +544,8 @@ function ProtectedRoute() {
                                             fontWeight: 'bolder',
                                         }}
                                     >
-                                        {xs
-                                            ? user?.firstName
-                                            : user?.displayName}
+                                        {user?.firstName
+                                         || user?.displayName}
                                     </Typography.Text>
                                 </Typography.Text>
                             </Col>

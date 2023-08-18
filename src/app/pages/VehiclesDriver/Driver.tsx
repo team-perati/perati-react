@@ -302,7 +302,7 @@ const DriverContainer = () => {
                                 }
                             >
                                 <Row gutter={[12, 12]}>
-                                    <Col span={12}>
+                                    <Col span={8}>
                                         <ProFormText
                                             rules={[
                                                 {
@@ -315,7 +315,7 @@ const DriverContainer = () => {
                                             name="firstName"
                                         />
                                     </Col>
-                                    <Col span={12}>
+                                    <Col span={8}>
                                         <ProFormText
                                             rules={[
                                                 {
@@ -326,7 +326,12 @@ const DriverContainer = () => {
                                             ]}
                                             label="Last Name"
                                             name="lastName"
-                                            width={'md'}
+                                        />
+                                    </Col>
+                                    <Col span={8}>
+                                        <ProFormText
+                                            label="Middle Name"
+                                            name="middleName"
                                         />
                                     </Col>
                                 </Row>

@@ -86,6 +86,10 @@ const RouteManager = () => {
             element: <ProtectedRoute />,
             children: [
                 {
+                    path: 'settings/:userId',
+                    element: <ReportContainer />,
+                },
+                {
                     path: 'teams/:teamId/reports',
                     element: <ReportContainer />,
                 },
