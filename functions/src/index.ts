@@ -472,6 +472,7 @@ const calculateShareMetric = onDocumentCreated(
         const data = event.data.data()
         // const monthOfLoan = moment.unix(data.creation).format('MMMM')
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+        logger.info('Adding share', data)
         const amount = data.amount
         const typeOfShare =
             data.type === 'common' ? 'memberShares' : 'memberPreferredShares'

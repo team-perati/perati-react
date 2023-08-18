@@ -8,30 +8,30 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
         dataIndex: 'displayName',
         order: 3,
     },
+    // {
+    //     title: 'Preferred S.',
+    //     dataIndex: 'memberPreferredShares',
+    //     hideInSearch: true,
+    //     sorter: (a: any, b: any) =>
+    //         a.memberPreferredShares - b.memberPreferredShares,
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 value={text}
+    //                 prefix={<Typography.Text>₱</Typography.Text>}
+    //                 prefixCls={'₱'}
+    //                 precision={2}
+    //             />
+    //         )
+    //     },
+    // },
     {
-        title: 'Preferred S.',
-        dataIndex: 'memberPreferredShares',
-        hideInSearch: true,
-        sorter: (a: any, b: any) =>
-            a.memberPreferredShares - b.memberPreferredShares,
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={text}
-                    prefix={<Typography.Text>₱</Typography.Text>}
-                    prefixCls={'₱'}
-                    precision={2}
-                />
-            )
-        },
-    },
-    {
-        title: 'Common S.',
+        title: 'Capital Share',
         dataIndex: 'memberShares',
         order: 4,
         search: false,

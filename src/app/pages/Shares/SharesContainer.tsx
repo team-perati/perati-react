@@ -207,6 +207,8 @@ const SharesContainer = () => {
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+// eslint-disable-next-line no-console
+console.log(systemData);
 
     useEffect(() => {
         let timeout: any

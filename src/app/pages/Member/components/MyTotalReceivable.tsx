@@ -296,7 +296,7 @@ const MyTotalReceivable = () => {
                         }}
                     >
                         <Statistic
-                            title="Total Common Share"
+                            title="Total Capital Share"
                             value={myData?.memberShares}
                             prefix="₱"
                             precision={2}

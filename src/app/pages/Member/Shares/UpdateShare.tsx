@@ -5,7 +5,6 @@ import {
     ProForm,
     ProFormDatePicker,
     ProFormDigit,
-    ProFormSelect,
 } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
@@ -69,8 +68,9 @@ function UpdateShare({
             form={form}
             title={
                 <>
+                
                     <Typography.Title level={3}>
-                        {data.memberName}
+                        <Typography.Text style={{fontWeight: 400}}>Update share: </Typography.Text>{data.displayName}
                     </Typography.Title>
                     <div>
                         <Typography.Text
@@ -140,7 +140,7 @@ function UpdateShare({
                 />
             </ProForm.Group>
 
-            <ProFormSelect
+            {/* <ProFormSelect
                 disabled
                 rules={[
                     {
@@ -160,7 +160,7 @@ function UpdateShare({
                 ]}
                 name="type"
                 label={'Type'}
-            />
+            /> */}
         </ModalForm>
     )
 }

@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-console */
 import { useEffect, useState } from 'react'
 import { Form, message } from 'antd'
 import {
@@ -59,7 +61,7 @@ function AddShare() {
             isRemoved: false,
             memberUid: member?.memberId as string,
             displayName: member?.displayName,
-            type: data.type,
+            type: "common",
         }
         const paymentRef = collection(db, 'shares')
         const resp = await addDoc(paymentRef, payload)
@@ -155,8 +157,6 @@ function AddShare() {
             onFinish={handleSubmit}
             width={540}
             initialValues={{
-                creation: moment(),
-                type: 'common',
             }}
             submitter={{
                 submitButtonProps: {
