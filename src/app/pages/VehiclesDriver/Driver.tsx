@@ -545,10 +545,14 @@ const DriverContainer = () => {
                                                     value: 'finance_officer',
                                                     label: 'Finance Officer',
                                                 },
-                                                // {
-                                                //     value: 'hr_manager',
-                                                //     label: 'HR Manager',
-                                                // },
+                                                {
+                                                    value: 'accounting_manager',
+                                                    label: 'Accounting Manager',
+                                                },
+                                                {
+                                                    value: 'hr_manager',
+                                                    label: 'HR Manager',
+                                                },
                                                 {
                                                     value: 'dispatcher',
                                                     label: 'Dispatcher',
@@ -573,14 +577,14 @@ const DriverContainer = () => {
                                                 //     value: 'marketing_sales',
                                                 //     label: 'Marketing and Sales',
                                                 // },
-                                                // {
-                                                //     value: 'it_support',
-                                                //     label: 'IT Support',
-                                                // },
-                                                // {
-                                                //     value: 'administrative_staff',
-                                                //     label: 'Administrative Staff',
-                                                // },
+                                                {
+                                                    value: 'it_support',
+                                                    label: 'IT Support',
+                                                },
+                                                {
+                                                    value: 'administrative_staff',
+                                                    label: 'Administrative Staff',
+                                                },
                                             ]}
                                             name="role"
                                             label={'Position'}
