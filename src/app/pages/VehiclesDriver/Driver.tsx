@@ -684,6 +684,19 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
+                                <Row>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            name={'accountNumber'}
+                                            label="Employee No."
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                        />
+                                    </Col>
+                                </Row>
                             </ProForm.Item>
 
                             <ProForm.Item
