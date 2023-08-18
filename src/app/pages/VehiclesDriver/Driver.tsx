@@ -11,6 +11,7 @@ import {
     ProFormDigit,
     ProFormSelect,
     ProFormText,
+    ProFormTextArea,
 } from '@ant-design/pro-components'
 import {
     Button,
@@ -413,7 +414,18 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
+                                <ProFormTextArea 
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    type: 'email',
+                                                },
+                                            ]}
+                                    label={'Address'}
+                                    name="address"
+                                />
                             </ProForm.Item>
+
                             {/* <ProFormDatePicker
                                 rules={[
                                     {
