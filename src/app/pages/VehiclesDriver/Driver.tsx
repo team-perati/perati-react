@@ -103,7 +103,7 @@ const DriverContainer = () => {
                 payload
             )
             // const res = await addTeamMember(payload, activeTeam)
-            message.success('successfully added member')
+            // message.success('successfully added member')
             setLoading(false)
             form.resetFields()
             // if (typeof res === 'string') {
@@ -125,8 +125,9 @@ const DriverContainer = () => {
         // await dispatch(addExpense(payload))
         form.resetFields()
         const msg = isEdit
-            ? 'Personnel successfully updated'
-            : 'Personnel successfully added'
+            ? 'Employee successfully updated'
+            : 'Employee successfully added'
+        message.destroy()
         message.success(msg)
         setLoading(false)
         navigate(-1)
@@ -266,7 +267,7 @@ const DriverContainer = () => {
                                     </Button>
                                 </Col>
                                 <Col span={8}>
-                                    {isEdit ? 'Update' : 'New'} Personnel
+                                    {isEdit ? 'Update' : 'New'} Employee
                                 </Col>
                                 <Col span={8}></Col>
                             </Row>
@@ -418,7 +419,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    type: 'email',
                                                 },
                                             ]}
                                     label={'Address'}
@@ -522,53 +522,61 @@ const DriverContainer = () => {
                                             ]}
                                             options={[
                                                 {
-                                                    value: 'chairman',
-                                                    label: 'Chairman',
-                                                },
-                                                {
-                                                    value: 'general_manager',
-                                                    label: 'General Manager',
-                                                },
-                                                {
-                                                    value: 'secretary',
-                                                    label: 'Secretary',
-                                                },
-                                                {
-                                                    value: 'driver',
-                                                    label: 'Driver',
-                                                },
-                                                // {
-                                                //     value: 'operations_manager',
-                                                //     label: 'Operations Manager',
-                                                // },
-                                                {
-                                                    value: 'finance_officer',
-                                                    label: 'Finance Officer',
-                                                },
-                                                {
                                                     value: 'accounting_manager',
                                                     label: 'Accounting Manager',
                                                 },
                                                 {
-                                                    value: 'hr_manager',
-                                                    label: 'HR Manager',
+                                                    value: 'administrative_staff',
+                                                    label: 'Administrative Staff',
                                                 },
                                                 {
-                                                    value: 'dispatcher',
-                                                    label: 'Dispatcher',
+                                                    value: 'chairman',
+                                                    label: 'Chairman',
                                                 },
                                                 {
                                                     value: 'assistant',
                                                     label: 'Conductor/Assistant',
                                                 },
                                                 {
+                                                    value: 'dispatcher',
+                                                    label: 'Dispatcher',
+                                                },
+                                                {
+                                                    value: 'driver',
+                                                    label: 'Driver',
+                                                },
+                                                {
+                                                    value: 'finance_officer',
+                                                    label: 'Finance Officer',
+                                                },
+                                                {
+                                                    value: 'general_manager',
+                                                    label: 'General Manager',
+                                                },
+                                                {
+                                                    value: 'hr_manager',
+                                                    label: 'HR Manager',
+                                                },
+                                                {
+                                                    value: 'it_support',
+                                                    label: 'IT Support',
+                                                },
+                                                {
                                                     value: 'mechanic',
                                                     label: 'Mechanic',
+                                                },
+                                                {
+                                                    value: 'secretary',
+                                                    label: 'Secretary',
                                                 },
                                                 {
                                                     value: 'ticketing_staff',
                                                     label: 'Ticketing Staff',
                                                 },
+                                                // {
+                                                //     value: 'operations_manager',
+                                                //     label: 'Operations Manager',
+                                                // },
                                                 // {
                                                 //     value: 'customer_service_representative',
                                                 //     label: 'Customer Service Representative',
@@ -577,14 +585,6 @@ const DriverContainer = () => {
                                                 //     value: 'marketing_sales',
                                                 //     label: 'Marketing and Sales',
                                                 // },
-                                                {
-                                                    value: 'it_support',
-                                                    label: 'IT Support',
-                                                },
-                                                {
-                                                    value: 'administrative_staff',
-                                                    label: 'Administrative Staff',
-                                                },
                                             ]}
                                             name="role"
                                             label={'Position'}

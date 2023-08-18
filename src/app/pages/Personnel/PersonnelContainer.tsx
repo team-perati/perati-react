@@ -626,7 +626,7 @@ const PersonnelContainer = () => {
                                     type={'text'}
                                     onClick={handleNewDriver}
                                 >
-                                    New Personnel
+                                    New Employee
                                 </Button>
                             </Col>
                         </Row>
@@ -690,7 +690,7 @@ const PersonnelContainer = () => {
                             padding: xs ? 12 : undefined,
                         }}
                         subTitle={<div></div>}
-                        title={'Total Personnel'}
+                        title={'Total Employee'}
                     >
                         <Statistic
                             value={totalPersonnel || 0}
