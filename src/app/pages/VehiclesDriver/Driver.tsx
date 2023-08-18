@@ -641,6 +641,10 @@ const DriverContainer = () => {
                                                     value: 'ticketing_staff',
                                                     label: 'Ticketing Staff',
                                                 },
+                                                {
+                                                    value: 'public_assistant_officer',
+                                                    label: 'Public Assistant Officer',
+                                                },
                                                 // {
                                                 //     value: 'operations_manager',
                                                 //     label: 'Operations Manager',
