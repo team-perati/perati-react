@@ -74,6 +74,7 @@ export const employmentStatusOptions = [
     { value: 'contractor', label: 'Contractor' },
     // { value: 'intern', label: 'Intern' },
     { value: 'probationary', label: 'Probationary' },
+    { value: 'retired', label: 'Retired' },
     // { value: 'permanent', label: 'Permanent' },
     // { value: 'freelancer', label: 'Freelancer' },
 ]

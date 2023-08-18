@@ -626,6 +626,10 @@ const DriverContainer = () => {
                                                     label: 'IT Support',
                                                 },
                                                 {
+                                                    value: 'liason',
+                                                    label: 'Liason',
+                                                },
+                                                {
                                                     value: 'maintenance_staff',
                                                     label: 'Maintenance Staff',
                                                 },
@@ -644,6 +648,10 @@ const DriverContainer = () => {
                                                 {
                                                     value: 'public_assistant_officer',
                                                     label: 'Public Assistant Officer',
+                                                },
+                                                {
+                                                    value: 'washer',
+                                                    label: 'Washer',
                                                 },
                                                 // {
                                                 //     value: 'operations_manager',
