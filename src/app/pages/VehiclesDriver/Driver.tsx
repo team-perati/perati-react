@@ -626,10 +626,6 @@ const DriverContainer = () => {
                                                         label: 'Chairman',
                                                     },
                                                     {
-                                                        value: 'cooperative_member',
-                                                        label: 'Cooperative Member',
-                                                    },
-                                                    {
                                                         value: 'assistant',
                                                         label: 'Conductor/Assistant',
                                                     },
@@ -674,8 +670,16 @@ const DriverContainer = () => {
                                                         label: 'Mechanic',
                                                     },
                                                     {
+                                                        value: 'regular_member',
+                                                        label: 'Regular Member',
+                                                    },
+                                                    {
                                                         value: 'secretary',
                                                         label: 'Secretary',
+                                                    },
+                                                    {
+                                                        value: 'taxi_operator',
+                                                        label: 'Taxi Operator',
                                                     },
                                                     {
                                                         value: 'ticketing_staff',
@@ -684,6 +688,10 @@ const DriverContainer = () => {
                                                     {
                                                         value: 'public_assistant_officer',
                                                         label: 'Public Assistant Officer',
+                                                    },
+                                                    {
+                                                        value: 'puj_operator',
+                                                        label: 'PUJ Operator',
                                                     },
                                                     {
                                                         value: 'washer',
