@@ -60,7 +60,7 @@ export interface Personnel extends Actions {
     philhealth: string
     pagibig: string
     hourlyRate: number
-    monthlySalary: number
+    salary: number
     status: 'active' | 'inactive' | 'resigned' | 'terminated'
     employmentStatus:
         | 'fullTime'

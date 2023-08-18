@@ -129,7 +129,7 @@ function PayrollContainer({
                                                             value={
                                                                 record
                                                                     .personnelData
-                                                                    .monthlySalary
+                                                                    .salary
                                                             }
                                                             prefixCls="₱"
                                                             suffix={

@@ -301,9 +301,9 @@ const PersonnelContainer = () => {
                 })
                 // const numberOfDays = dates.length
                 // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
-                const totalEmployeePay = employee.monthlySalary / 2
-
-                const deductions = calculateDeductions(employee.monthlySalary)
+                const totalDays = totalEmployeeHours / 8
+                const totalEmployeePay = employee.salary * totalDays
+                const deductions = calculateDeductions(employee.salary)
                 // eslint-disable-next-line no-console
                 console.log(deductions)
                 const pagIbigDeductions = is15th

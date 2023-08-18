@@ -430,6 +430,46 @@ const DriverContainer = () => {
                                 
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
+                                        <ProFormSelect
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                },
+                                            ]}
+                                            options={[
+                                                {
+                                                    label: 'Single',
+                                                    value: 'single',
+                                                },
+                                                {
+                                                    label: 'Maried',
+                                                    value: 'maried',
+                                                },
+                                                {
+                                                    label: 'Widowed',
+                                                    value: 'widowed',
+                                                },
+                                                {
+                                                    label: 'Divorced',
+                                                    value: 'divorced',
+                                                },
+                                                {
+                                                    label: 'Separated',
+                                                    value: 'separated',
+                                                },
+                                            ]}
+                                            label={"Marital Status"}
+                                            name="maritalStatus"
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={"License Code"}
+                                            name="licenseCode"
+                                        />
+                                    </Col>
+                                </Row><Row gutter={[12, 12]}>
+                                    <Col span={12}>
                                         <ProFormText
                                             label={"Driver's License"}
                                             name="license"
@@ -507,8 +547,8 @@ const DriverContainer = () => {
                                                         'This field is required.',
                                                 },
                                             ]}
-                                            name={'monthlySalary'}
-                                            label="Monthly Salary"
+                                            name={'salary'}
+                                            label="Daily Salary"
                                             fieldProps={{
                                                 style: {
                                                     width: '100%',

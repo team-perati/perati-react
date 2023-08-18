@@ -309,7 +309,7 @@ const PersonnelDashboard = () => {
                                         textTransform: 'capitalize',
                                     }}
                                 >
-                                    ₱{personnel?.monthlySalary || '---'}
+                                    ₱{personnel?.salary || '---'}
                                 </Descriptions.Item>
                             </Descriptions>
                         </div>
