@@ -427,6 +427,36 @@ const DriverContainer = () => {
                                     label={'Address'}
                                     name="address"
                                 />
+                                
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={"Driver's License"}
+                                            name="license"
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={"License Code"}
+                                            name="licenseCode"
+                                        />
+                                    </Col>
+                                </Row>
+                                
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={"Highest Educational Attainment"}
+                                            name="highestEducationalAttainment"
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormText
+                                            label={"tinNumber"}
+                                            name="TIN Number"
+                                        />
+                                    </Col>
+                                </Row>
                             </ProForm.Item>
 
                             {/* <ProFormDatePicker
