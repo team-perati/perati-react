@@ -34,7 +34,6 @@ import Vehicle from './pages/VehiclesDriver/Vehicle'
 import Driver from './pages/VehiclesDriver/Driver'
 import PersonnelContainer from './pages/Personnel/PersonnelContainer'
 import PersonnelDashboard from './pages/Personnel/PersonnelDashboard'
-import AccountSettings from './pages/Settings/AccountSettings'
 // import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
@@ -88,7 +87,7 @@ const RouteManager = () => {
             children: [
                 {
                     path: 'settings/:userId',
-                    element: <AccountSettings />,
+                    element: <PersonnelDashboard />,
                 },
                 {
                     path: 'teams/:teamId/reports',

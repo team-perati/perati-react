@@ -244,7 +244,12 @@ const DriverContainer = () => {
 
     const { xs } = Grid.useBreakpoint()
     const [value, setValue] = useState('')
-
+    const [gender, setGender] = useState('')
+    const handleSelectGender = (gender: any) => {
+        // eslint-disable-next-line no-console
+        console.log(gender);
+        setGender(gender)
+    }
     return (
         <div
             style={{
@@ -307,8 +312,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message:
-                                                        'This field is required.',
                                                 },
                                             ]}
                                             label="First Name"
@@ -320,8 +323,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message:
-                                                        'This field is required.',
                                                 },
                                             ]}
                                             label="Last Name"
@@ -342,7 +343,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'Missing gender',
                                                 },
                                             ]}
                                             name="birthdate"
@@ -359,7 +359,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'Missing gender',
                                                 },
                                             ]}
                                             options={[
@@ -374,6 +373,9 @@ const DriverContainer = () => {
                                             ]}
                                             name="gender"
                                             label={'Gender'}
+                                            fieldProps={{
+                                                onSelect: handleSelectGender
+                                            }}
                                         />
                                     </Col>
                                 </Row>
@@ -383,8 +385,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message:
-                                                        'Phone is required for text notifications',
                                                 },
                                             ]}
                                             label={'Phone Number'}
@@ -544,8 +544,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message:
-                                                        'This field is required.',
                                                 },
                                             ]}
                                             name={'salary'}
@@ -562,8 +560,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message:
-                                                        'This field is required.',
                                                 },
                                             ]}
                                             name={'startDate'}
@@ -582,7 +578,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'Missing role',
                                                 },
                                             ]}
                                             options={[
@@ -668,7 +663,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message: 'Missing role',
                                                 },
                                             ]}
                                             options={employmentStatusOptions}
@@ -684,8 +678,6 @@ const DriverContainer = () => {
                                             rules={[
                                                 {
                                                     required: true,
-                                                    message:
-                                                        'This field is required.',
                                                 },
                                             ]}
                                             name={'contractTerm'}
@@ -740,7 +732,6 @@ const DriverContainer = () => {
                                     </Col>
                                 </Row>
                             </ProForm.Item>
-
                             <ProForm.Item
                                 label={
                                     <Typography.Text
@@ -754,6 +745,56 @@ const DriverContainer = () => {
                                     </Typography.Text>
                                 }
                             >
+                                <Row gutter={[12, 12]}>
+                                    <Col span={8}>
+                                        <ProFormDigit
+                                            name={'sickLeaveBalance'}
+                                            label="Sick Leave Balance"
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                        />
+                                    </Col>
+                                    <Col span={8}>
+                                        <ProFormDigit
+                                            name={'vacationLeaveBalance'}
+                                            label="Sick Leave Balance"
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                        />
+                                    </Col>
+                                    {gender === 'male' ? (
+                                        <Col span={8}>
+                                            <ProFormDigit
+                                                name={'paternityLeaveBalance'}
+                                                label="Paternity Leave Balance"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                    
+                                                }}
+                                            />
+                                        </Col>
+                                    ) : (
+                                        <Col span={8}>
+                                            <ProFormDigit
+                                                name={'maternityLeaveBalance'}
+                                                label="Maternity Leave Balance"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                            />
+                                        </Col>
+                                    )}
+                                </Row>
                                 <ProFormText
                                     name="sss"
                                     width={'md'}
