@@ -602,6 +602,10 @@ const DriverContainer = () => {
                                                     label: 'Conductor/Assistant',
                                                 },
                                                 {
+                                                    value: 'data_analyst',
+                                                    label: 'Data Analyst',
+                                                },
+                                                {
                                                     value: 'dispatcher',
                                                     label: 'Dispatcher',
                                                 },
