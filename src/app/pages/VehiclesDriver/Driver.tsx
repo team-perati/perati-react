@@ -457,6 +457,20 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
+                                
+                                <Row>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            name={'accountNumber'}
+                                            label="Employee No."
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                        />
+                                    </Col>
+                                </Row>
                             </ProForm.Item>
 
                             {/* <ProFormDatePicker
@@ -676,19 +690,6 @@ const DriverContainer = () => {
                                         <ProFormDigit
                                             name={'monthlyShareCapitalDeductions'}
                                             label="Monthly Share Capital Deductions"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span={12}>
-                                        <ProFormDigit
-                                            name={'accountNumber'}
-                                            label="Employee No."
                                             fieldProps={{
                                                 style: {
                                                     width: '100%',
