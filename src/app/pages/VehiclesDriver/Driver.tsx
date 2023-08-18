@@ -452,8 +452,8 @@ const DriverContainer = () => {
                                     </Col>
                                     <Col span={12}>
                                         <ProFormText
-                                            label={"tinNumber"}
-                                            name="TIN Number"
+                                            label={"TIN Number"}
+                                            name="tinNumber"
                                         />
                                     </Col>
                                 </Row>
