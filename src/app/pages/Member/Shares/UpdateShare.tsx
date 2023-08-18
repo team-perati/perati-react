@@ -68,9 +68,11 @@ function UpdateShare({
             form={form}
             title={
                 <>
-                
                     <Typography.Title level={3}>
-                        <Typography.Text style={{fontWeight: 400}}>Update share: </Typography.Text>{data.displayName}
+                        <Typography.Text style={{ fontWeight: 400 }}>
+                            Update share:{' '}
+                        </Typography.Text>
+                        {data.displayName}
                     </Typography.Title>
                     <div>
                         <Typography.Text

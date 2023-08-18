@@ -90,6 +90,10 @@ const RouteManager = () => {
                     element: <PersonnelDashboard />,
                 },
                 {
+                    path: 'settings/:personnelId/update',
+                    element: <Driver />,
+                },
+                {
                     path: 'teams/:teamId/reports',
                     element: <ReportContainer />,
                 },

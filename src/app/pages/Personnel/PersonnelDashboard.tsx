@@ -1,6 +1,7 @@
 import {
     ArrowLeftOutlined,
     ClockCircleOutlined,
+    EditOutlined,
     UserOutlined,
 } from '@ant-design/icons'
 import { db } from '../../../app/boot'
@@ -94,6 +95,25 @@ const PersonnelDashboard = () => {
             </Row>
             <br />
             <Card
+                extra={
+                    personnel && personnel.id ? (
+                        <Button
+                            type="link"
+                            onClick={() =>
+                                navigate(
+                                    `/settings/${personnel?.id}/update?personal=true`,
+                                    {
+                                        state: {
+                                            ...personnel,
+                                            id: personnel?.id,
+                                        },
+                                    }
+                                )
+                            }
+                            icon={<EditOutlined style={{ fontSize: 24 }} />}
+                        />
+                    ) : null
+                }
                 bordered={false}
                 headStyle={{
                     borderBottom: 'none',
@@ -206,6 +226,24 @@ const PersonnelDashboard = () => {
                                         ? moment
                                               .unix(personnel?.birthdate)
                                               .format('MMM DD, YYYY')
+                                        : '--'}
+                                </div>
+                            </Col>
+                            <Col>
+                                <Typography.Text
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'lighter',
+                                        fontSize: 'smaller',
+                                    }}
+                                >
+                                    Email
+                                </Typography.Text>
+                                <br />
+
+                                <div style={{ fontWeight: 'bolder' }}>
+                                    {personnel && personnel.email
+                                        ? personnel?.email
                                         : '--'}
                                 </div>
                             </Col>
@@ -360,12 +398,12 @@ const PersonnelDashboard = () => {
                     >
                         <div>
                             <Descriptions
-                                layout={'vertical'}
+                                layout={'horizontal'}
                                 colon={false}
                                 style={{ textAlign: 'left' }}
                             >
                                 <Descriptions.Item
-                                    label="Contact Name"
+                                    label="Name:"
                                     span={24}
                                     labelStyle={{
                                         color: 'white',
@@ -380,7 +418,8 @@ const PersonnelDashboard = () => {
                                     {personnel?.emergencyName || '---'}
                                 </Descriptions.Item>
                                 <Descriptions.Item
-                                    label="Contact Number"
+                                    span={24}
+                                    label="Number:"
                                     labelStyle={{
                                         color: 'white',
                                         fontSize: 'smaller',
@@ -394,7 +433,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.emergencyPhone || '---'}
                                 </Descriptions.Item>
                                 <Descriptions.Item
-                                    label="Contact Address"
+                                    label="Address:"
                                     labelStyle={{
                                         color: 'white',
                                         fontSize: 'smaller',

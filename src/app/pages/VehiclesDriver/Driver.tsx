@@ -49,6 +49,7 @@ const DriverContainer = () => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const [isEdit, setIsEdit] = useState(false)
+    const [isPersonal, setIsPersonal] = useState(false)
     const { styles, activeTeam, email, currentTeamMembers } = useAppSelector(
         (state) => ({
             styles: state.styles,
@@ -90,7 +91,7 @@ const DriverContainer = () => {
             myTeams: [activeTeam],
             type: 'admin',
         }
-        if(!payload.status) {
+        if (!payload.status) {
             payload.status = 'active'
         }
         if (!isEdit) {
@@ -137,6 +138,9 @@ const DriverContainer = () => {
     }
     const params = useParams()
     const location = useLocation()
+    // eslint-disable-next-line no-console
+    console.log(location, isPersonal, isEdit)
+
     useEffect(() => {
         if (!params.personnelId || !location.state) return
         form.setFieldsValue({
@@ -151,6 +155,9 @@ const DriverContainer = () => {
             setImageUrl(location.state.idUrl)
         }
         setIsEdit(true)
+        if (location.search && location.search.includes('personal')) {
+            setIsPersonal(true)
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [params, location])
     const [imageUrl, setImageUrl] = useState<string>()
@@ -283,9 +290,13 @@ const DriverContainer = () => {
                                         />
                                     </Button>
                                 </Col>
-                                <Col span={8}>
-                                    {isEdit ? 'Update' : 'New'} Employee
-                                </Col>
+                                {isPersonal ? (
+                                    <Col span={8}>Update Information</Col>
+                                ) : (
+                                    <Col span={8}>
+                                        {isEdit ? 'Update' : 'New'} Employee
+                                    </Col>
+                                )}
                                 <Col span={8}></Col>
                             </Row>
                         }
@@ -293,8 +304,7 @@ const DriverContainer = () => {
                         <ProForm<Personnel>
                             form={form}
                             onFinish={handleFinish}
-                            initialValues={{
-                            }}
+                            initialValues={{}}
                             // onValuesChange={onValuesChange}
                             autoFocusFirstInput
                             submitter={false}
@@ -470,14 +480,9 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                     <Col span={12}>
-                                        <ProFormDigit
-                                            name={'accountNumber'}
-                                            label="Employee No."
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
+                                        <ProFormText
+                                            label={'TIN Number'}
+                                            name="tinNumber"
                                         />
                                     </Col>
                                 </Row>
@@ -492,10 +497,17 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                     <Col span={12}>
-                                        <ProFormText
-                                            label={'TIN Number'}
-                                            name="tinNumber"
-                                        />
+                                        {!isPersonal && (
+                                            <ProFormDigit
+                                                name={'accountNumber'}
+                                                label="Employee No."
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                            />
+                                        )}
                                     </Col>
                                 </Row>
 
@@ -519,256 +531,260 @@ const DriverContainer = () => {
                                 Person With Disablity (PWD)
                             </ProFormCheckbox> */}
 
-                            <ProForm.Item
-                                label={
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        Employment Information
-                                    </Typography.Text>
-                                }
-                            >
-                                <Row gutter={[12, 12]}>
-                                    <Col span={12}>
-                                        <ProFormDigit
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                },
-                                            ]}
-                                            name={'salary'}
-                                            label="Daily Salary"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <ProFormDatePicker
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                },
-                                            ]}
-                                            name={'startDate'}
-                                            label="Start Date"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row gutter={[12, 12]}>
-                                    <Col span={12}>
-                                        <ProFormSelect
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                },
-                                            ]}
-                                            options={[
-                                                {
-                                                    value: 'accounting_manager',
-                                                    label: 'Accounting Manager',
-                                                },
-                                                {
-                                                    value: 'administrative_staff',
-                                                    label: 'Administrative Staff',
-                                                },
-                                                {
-                                                    value: 'chairman',
-                                                    label: 'Chairman',
-                                                },
-                                                {
-                                                    value: 'cooperative_member',
-                                                    label: 'Cooperative Member',
-                                                },
-                                                {
-                                                    value: 'assistant',
-                                                    label: 'Conductor/Assistant',
-                                                },
-                                                {
-                                                    value: 'data_analyst',
-                                                    label: 'Data Analyst',
-                                                },
-                                                {
-                                                    value: 'dispatcher',
-                                                    label: 'Dispatcher',
-                                                },
-                                                {
-                                                    value: 'driver',
-                                                    label: 'Driver',
-                                                },
-                                                {
-                                                    value: 'finance_officer',
-                                                    label: 'Finance Officer',
-                                                },
-                                                {
-                                                    value: 'general_manager',
-                                                    label: 'General Manager',
-                                                },
-                                                {
-                                                    value: 'hr_manager',
-                                                    label: 'HR Manager',
-                                                },
-                                                {
-                                                    value: 'it_support',
-                                                    label: 'IT Support',
-                                                },
-                                                {
-                                                    value: 'liason',
-                                                    label: 'Liason',
-                                                },
-                                                {
-                                                    value: 'maintenance_staff',
-                                                    label: 'Maintenance Staff',
-                                                },
-                                                {
-                                                    value: 'mechanic',
-                                                    label: 'Mechanic',
-                                                },
-                                                {
-                                                    value: 'secretary',
-                                                    label: 'Secretary',
-                                                },
-                                                {
-                                                    value: 'ticketing_staff',
-                                                    label: 'Ticketing Staff',
-                                                },
-                                                {
-                                                    value: 'public_assistant_officer',
-                                                    label: 'Public Assistant Officer',
-                                                },
-                                                {
-                                                    value: 'washer',
-                                                    label: 'Washer',
-                                                },
-                                                // {
-                                                //     value: 'operations_manager',
-                                                //     label: 'Operations Manager',
-                                                // },
-                                                // {
-                                                //     value: 'customer_service_representative',
-                                                //     label: 'Customer Service Representative',
-                                                // },
-                                                // {
-                                                //     value: 'marketing_sales',
-                                                //     label: 'Marketing and Sales',
-                                                // },
-                                            ]}
-                                            name="role"
-                                            label={'Position'}
-                                            fieldProps={{
-                                                onSelect: onSelectPosition,
-                                            }}
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <ProFormSelect
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                },
-                                            ]}
-                                            options={employmentStatusOptions}
-                                            initialValue={'probationary'}
-                                            name="employmentStatus"
-                                            label={'Status'}
-                                        />
-                                    </Col>
-                                </Row>
-                                {position === 'driver' ? (
+                            {!isPersonal && (
+                                <ProForm.Item
+                                    label={
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
+                                        >
+                                            Employment Information
+                                        </Typography.Text>
+                                    }
+                                >
                                     <Row gutter={[12, 12]}>
                                         <Col span={12}>
-                                            <ProFormText
+                                            <ProFormDigit
                                                 rules={[
                                                     {
                                                         required: true,
                                                     },
                                                 ]}
-                                                label={"Driver's License"}
-                                                name="license"
+                                                name={'salary'}
+                                                label="Daily Salary"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
                                             />
                                         </Col>
                                         <Col span={12}>
-                                            <ProFormText
+                                            <ProFormDatePicker
                                                 rules={[
                                                     {
                                                         required: true,
                                                     },
                                                 ]}
-                                                label={'License Code'}
-                                                name="licenseCode"
+                                                name={'startDate'}
+                                                label="Start Date"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
                                             />
                                         </Col>
                                     </Row>
-                                ) : null}
-                                <Row gutter={[12, 12]}>
-                                    <Col span={12}>
-                                        <ProFormSelect
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                },
-                                            ]}
-                                            name={'contractTerm'}
-                                            label="Type"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                            options={[
-                                                {
-                                                    value: 'indefinite',
-                                                    label: 'Indefinite or Permanent',
-                                                },
-                                                {
-                                                    value: 'fixed-term',
-                                                    label: 'Fixed-Term',
-                                                },
-                                                {
-                                                    value: 'probationary',
-                                                    label: 'Probationary',
-                                                },
-                                                {
-                                                    value: 'casual',
-                                                    label: 'Casual or Temporary',
-                                                },
-                                                {
-                                                    value: 'part-time',
-                                                    label: 'Part-Time',
-                                                },
-                                                {
-                                                    value: 'job-order',
-                                                    label: 'Job Order',
-                                                },
-                                                {
-                                                    value: 'agency',
-                                                    label: 'Agency',
-                                                },
-                                            ]}
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <ProFormDigit
-                                            name={
-                                                'monthlyShareCapitalDeductions'
-                                            }
-                                            label="Monthly Share Capital Deductions"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
-                                    </Col>
-                                </Row>
-                            </ProForm.Item>
+                                    <Row gutter={[12, 12]}>
+                                        <Col span={12}>
+                                            <ProFormSelect
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                options={[
+                                                    {
+                                                        value: 'accounting_manager',
+                                                        label: 'Accounting Manager',
+                                                    },
+                                                    {
+                                                        value: 'administrative_staff',
+                                                        label: 'Administrative Staff',
+                                                    },
+                                                    {
+                                                        value: 'chairman',
+                                                        label: 'Chairman',
+                                                    },
+                                                    {
+                                                        value: 'cooperative_member',
+                                                        label: 'Cooperative Member',
+                                                    },
+                                                    {
+                                                        value: 'assistant',
+                                                        label: 'Conductor/Assistant',
+                                                    },
+                                                    {
+                                                        value: 'data_analyst',
+                                                        label: 'Data Analyst',
+                                                    },
+                                                    {
+                                                        value: 'dispatcher',
+                                                        label: 'Dispatcher',
+                                                    },
+                                                    {
+                                                        value: 'driver',
+                                                        label: 'Driver',
+                                                    },
+                                                    {
+                                                        value: 'finance_officer',
+                                                        label: 'Finance Officer',
+                                                    },
+                                                    {
+                                                        value: 'general_manager',
+                                                        label: 'General Manager',
+                                                    },
+                                                    {
+                                                        value: 'hr_manager',
+                                                        label: 'HR Manager',
+                                                    },
+                                                    {
+                                                        value: 'it_support',
+                                                        label: 'IT Support',
+                                                    },
+                                                    {
+                                                        value: 'liason',
+                                                        label: 'Liason',
+                                                    },
+                                                    {
+                                                        value: 'maintenance_staff',
+                                                        label: 'Maintenance Staff',
+                                                    },
+                                                    {
+                                                        value: 'mechanic',
+                                                        label: 'Mechanic',
+                                                    },
+                                                    {
+                                                        value: 'secretary',
+                                                        label: 'Secretary',
+                                                    },
+                                                    {
+                                                        value: 'ticketing_staff',
+                                                        label: 'Ticketing Staff',
+                                                    },
+                                                    {
+                                                        value: 'public_assistant_officer',
+                                                        label: 'Public Assistant Officer',
+                                                    },
+                                                    {
+                                                        value: 'washer',
+                                                        label: 'Washer',
+                                                    },
+                                                    // {
+                                                    //     value: 'operations_manager',
+                                                    //     label: 'Operations Manager',
+                                                    // },
+                                                    // {
+                                                    //     value: 'customer_service_representative',
+                                                    //     label: 'Customer Service Representative',
+                                                    // },
+                                                    // {
+                                                    //     value: 'marketing_sales',
+                                                    //     label: 'Marketing and Sales',
+                                                    // },
+                                                ]}
+                                                name="role"
+                                                label={'Position'}
+                                                fieldProps={{
+                                                    onSelect: onSelectPosition,
+                                                }}
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormSelect
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                options={
+                                                    employmentStatusOptions
+                                                }
+                                                initialValue={'probationary'}
+                                                name="employmentStatus"
+                                                label={'Status'}
+                                            />
+                                        </Col>
+                                    </Row>
+                                    {position === 'driver' ? (
+                                        <Row gutter={[12, 12]}>
+                                            <Col span={12}>
+                                                <ProFormText
+                                                    rules={[
+                                                        {
+                                                            required: true,
+                                                        },
+                                                    ]}
+                                                    label={"Driver's License"}
+                                                    name="license"
+                                                />
+                                            </Col>
+                                            <Col span={12}>
+                                                <ProFormText
+                                                    rules={[
+                                                        {
+                                                            required: true,
+                                                        },
+                                                    ]}
+                                                    label={'License Code'}
+                                                    name="licenseCode"
+                                                />
+                                            </Col>
+                                        </Row>
+                                    ) : null}
+                                    <Row gutter={[12, 12]}>
+                                        <Col span={12}>
+                                            <ProFormSelect
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                name={'contractTerm'}
+                                                label="Type"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                                options={[
+                                                    {
+                                                        value: 'indefinite',
+                                                        label: 'Indefinite or Permanent',
+                                                    },
+                                                    {
+                                                        value: 'fixed-term',
+                                                        label: 'Fixed-Term',
+                                                    },
+                                                    {
+                                                        value: 'probationary',
+                                                        label: 'Probationary',
+                                                    },
+                                                    {
+                                                        value: 'casual',
+                                                        label: 'Casual or Temporary',
+                                                    },
+                                                    {
+                                                        value: 'part-time',
+                                                        label: 'Part-Time',
+                                                    },
+                                                    {
+                                                        value: 'job-order',
+                                                        label: 'Job Order',
+                                                    },
+                                                    {
+                                                        value: 'agency',
+                                                        label: 'Agency',
+                                                    },
+                                                ]}
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                name={
+                                                    'monthlyShareCapitalDeductions'
+                                                }
+                                                label="Monthly Share Capital Deductions"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                            />
+                                        </Col>
+                                    </Row>
+                                </ProForm.Item>
+                            )}
                             <ProForm.Item
                                 label={
                                     <Typography.Text
@@ -782,34 +798,12 @@ const DriverContainer = () => {
                                     </Typography.Text>
                                 }
                             >
-                                <Row gutter={[12, 12]}>
-                                    <Col span={8}>
-                                        <ProFormDigit
-                                            name={'sickLeaveBalance'}
-                                            label="Sick Leave Balance"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
-                                    </Col>
-                                    <Col span={8}>
-                                        <ProFormDigit
-                                            name={'vacationLeaveBalance'}
-                                            label="Sick Leave Balance"
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
-                                    </Col>
-                                    {gender === 'male' ? (
+                                {!isPersonal && (
+                                    <Row gutter={[12, 12]}>
                                         <Col span={8}>
                                             <ProFormDigit
-                                                name={'paternityLeaveBalance'}
-                                                label="Paternity Leave Balance"
+                                                name={'sickLeaveBalance'}
+                                                label="Sick Leave Balance"
                                                 fieldProps={{
                                                     style: {
                                                         width: '100%',
@@ -817,11 +811,10 @@ const DriverContainer = () => {
                                                 }}
                                             />
                                         </Col>
-                                    ) : (
                                         <Col span={8}>
                                             <ProFormDigit
-                                                name={'maternityLeaveBalance'}
-                                                label="Maternity Leave Balance"
+                                                name={'vacationLeaveBalance'}
+                                                label="Sick Leave Balance"
                                                 fieldProps={{
                                                     style: {
                                                         width: '100%',
@@ -829,8 +822,37 @@ const DriverContainer = () => {
                                                 }}
                                             />
                                         </Col>
-                                    )}
-                                </Row>
+                                        {gender === 'male' ? (
+                                            <Col span={8}>
+                                                <ProFormDigit
+                                                    name={
+                                                        'paternityLeaveBalance'
+                                                    }
+                                                    label="Paternity Leave Balance"
+                                                    fieldProps={{
+                                                        style: {
+                                                            width: '100%',
+                                                        },
+                                                    }}
+                                                />
+                                            </Col>
+                                        ) : (
+                                            <Col span={8}>
+                                                <ProFormDigit
+                                                    name={
+                                                        'maternityLeaveBalance'
+                                                    }
+                                                    label="Maternity Leave Balance"
+                                                    fieldProps={{
+                                                        style: {
+                                                            width: '100%',
+                                                        },
+                                                    }}
+                                                />
+                                            </Col>
+                                        )}
+                                    </Row>
+                                )}
                                 <ProFormText
                                     name="sss"
                                     width={'md'}
@@ -1062,6 +1084,42 @@ const DriverContainer = () => {
                                 </Col>
                             </Row>
                         </Card>
+                        {isPersonal && (
+                            <>
+                                <br />
+                                <Card title={'Change Password'}>
+                                    <ProForm>
+                                        <ProFormText.Password
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                },
+                                            ]}
+                                            label={'Current Password'}
+                                            name="currentPass"
+                                        />
+                                        <ProFormText.Password
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                },
+                                            ]}
+                                            label={'New Password'}
+                                            name="newPass"
+                                        />
+                                        <ProFormText.Password
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                },
+                                            ]}
+                                            label={'Confirm New Password'}
+                                            name="confirmNewPass"
+                                        />
+                                    </ProForm>
+                                </Card>
+                            </>
+                        )}
                     </Col>
                 )}
             </Row>

@@ -64,7 +64,7 @@ function AddShare() {
             isRemoved: false,
             memberUid: member?.memberId as string,
             displayName: member?.displayName,
-            type: "common",
+            type: 'common',
         }
         const paymentRef = collection(db, 'shares')
         const resp = await addDoc(paymentRef, payload)
@@ -160,7 +160,7 @@ function AddShare() {
             onFinish={handleSubmit}
             width={540}
             initialValues={{
-                creation: moment()
+                creation: moment(),
             }}
             submitter={{
                 submitButtonProps: {
@@ -232,8 +232,8 @@ function AddShare() {
                         fieldProps={{
                             format: 'MMMM DD, YYYY',
                             style: {
-                                width: '100%'
-                            }
+                                width: '100%',
+                            },
                         }}
                         rules={[
                             {
@@ -258,10 +258,7 @@ function AddShare() {
                     />
                 </Col>
             </Row>
-            <ProFormTextArea 
-                label="Additional Notes"
-                name="notes"
-            />
+            <ProFormTextArea label="Additional Notes" name="notes" />
             {/* <ProFormSelect
                 rules={[
                     {
