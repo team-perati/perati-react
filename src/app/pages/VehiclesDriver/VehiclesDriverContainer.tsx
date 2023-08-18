@@ -310,7 +310,7 @@ function VehiclesDriversContainer() {
             </ProCard.Group>
             <Divider />
             <Layout>
-                <Layout.Sider style={siderStyle} title="Vehicles">
+                <Layout.Sider style={siderStyle} title="Units">
                     <Segmented
                         value={vehicleTypes}
                         onChange={handleSelectVehicleType}
