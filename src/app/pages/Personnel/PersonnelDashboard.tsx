@@ -52,11 +52,11 @@ const PersonnelDashboard = () => {
         shallowEqual
     )
     React.useEffect(() => {
-        if (!params.personnelId) return
-
+        const id = params.personnelId || params.userId
+        if (!id) return
         const main = async () => {
             const personnelSnap = await getDoc(
-                doc(db, PERSONNEL_REPOSITORY, params.personnelId as string)
+                doc(db, PERSONNEL_REPOSITORY, id as string)
             )
             if (personnelSnap) {
                 setPersonnel({
@@ -65,7 +65,7 @@ const PersonnelDashboard = () => {
                 })
             }
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
-            const q = query(ref, where('employeeId', '==', params.personnelId))
+            const q = query(ref, where('employeeId', '==', id))
 
             onSnapshot(q, (data) => {
                 const datum = data.docs.map((docSnap) => ({
@@ -151,7 +151,6 @@ const PersonnelDashboard = () => {
                             justify={'start'}
                             style={{
                                 color: 'white',
-                                maxWidth: 400,
                                 letterSpacing: 1,
                             }}
                         >
@@ -206,7 +205,7 @@ const PersonnelDashboard = () => {
                                     {personnel && personnel.birthdate
                                         ? moment
                                               .unix(personnel?.birthdate)
-                                              .format('MMMM DD YYYY')
+                                              .format('MMM DD, YYYY')
                                         : '--'}
                                 </div>
                             </Col>
@@ -281,7 +280,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.startDate &&
                                         moment
                                             .unix(personnel?.startDate)
-                                            .format('MMMM DD, YYYY')}
+                                            .format('MMM DD, YYYY')}
                                 </Descriptions.Item>
                                 <Descriptions.Item
                                     label="Employement Type"
@@ -298,7 +297,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.employmentStatus}
                                 </Descriptions.Item>
                                 <Descriptions.Item
-                                    label="Monthly Salary"
+                                    label="Daily Salary"
                                     labelStyle={{
                                         color: 'white',
                                         fontSize: 'smaller',
@@ -432,7 +431,7 @@ const PersonnelDashboard = () => {
                                                 color: 'white',
                                             }}
                                         >
-                                            Time Off and Leave Balances
+                                            Leave Balances
                                         </Typography.Title>
                                     </Col>
                                 </Row>
