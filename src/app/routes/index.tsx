@@ -39,7 +39,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/personnel',
     },
     {
-        name: 'Vehicles',
+        name: 'Units',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',

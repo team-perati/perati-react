@@ -356,7 +356,7 @@ function VehiclesDriversContainer() {
                             onChange={handleTabChange}
                             items={[
                                 'Active shift',
-                                'Reservations',
+                                'Unit Scheduling',
                                 'Recent shifts',
                                 'Maintenance log',
                                 'Vehicle settings',
@@ -372,7 +372,7 @@ function VehiclesDriversContainer() {
                         {selectedVehicle && currentTab === 'Active shift' && (
                             <ActiveTrip data={selectedVehicle} />
                         )}
-                        {selectedVehicle && currentTab === 'Reservations' && (
+                        {selectedVehicle && currentTab === 'Unit Scheduling' && (
                             <TripSchedules
                                 data={selectedVehicle}
                                 status="waiting"

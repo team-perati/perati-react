@@ -463,7 +463,7 @@ const DriverContainer = () => {
                                                     value: 'separated',
                                                 },
                                             ]}
-                                            label={"Marital Status"}
+                                            label={"Civil Status"}
                                             name="maritalStatus"
                                         />
                                     </Col>
