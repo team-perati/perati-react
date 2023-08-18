@@ -90,6 +90,9 @@ const DriverContainer = () => {
             myTeams: [activeTeam],
             type: 'admin',
         }
+        if(!payload.status) {
+            payload.status = 'active'
+        }
         if (!isEdit) {
             const respData = await addDoc(
                 collection(db, PERSONNEL_REPOSITORY),
@@ -291,13 +294,6 @@ const DriverContainer = () => {
                             form={form}
                             onFinish={handleFinish}
                             initialValues={{
-                                sss: '',
-                                philhealth: '',
-                                pagibig: '',
-                                isPWD: false,
-                                emergencyName: '',
-                                emergencyPhone: '',
-                                status: 'active',
                             }}
                             // onValuesChange={onValuesChange}
                             autoFocusFirstInput
