@@ -83,10 +83,10 @@ const shareColumns: ProColumns<Share>[] = [
             )
         },
     },
-    {
-        title: 'Share Type',
-        dataIndex: 'type',
-    },
+    // {
+    //     title: 'Share Type',
+    //     dataIndex: 'type',
+    // },
 ]
 
 const SharesContainer = () => {

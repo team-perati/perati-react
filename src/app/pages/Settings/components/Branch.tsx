@@ -17,7 +17,7 @@ const Branch = () => {
     const {
         activeTeam,
         styles,
-        currentTeamPermission,
+        // currentTeamPermission,
         // retainedEarnings,
         team,
         // address,
@@ -38,7 +38,7 @@ const Branch = () => {
             team: state.team.selectedTeamData,
             // retainedEarnings: state.team.selectedTeamData.retainedEarnings || 0,
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
             email: state.auth.user.email,
         }),
@@ -183,10 +183,10 @@ const Branch = () => {
                                 The name or identifier of the branch.
                             </SettingsDescription>
                             <Input
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 style={{
                                     width: '50%',
@@ -237,10 +237,10 @@ const Branch = () => {
                                 cooperative.
                             </SettingsDescription>
                             <Input
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 style={{
                                     width: '50%',
@@ -293,10 +293,10 @@ const Branch = () => {
                                 The physical address of the branch.
                             </SettingsDescription>
                             <Input.TextArea
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 value={values.address}
                                 onChange={(e) =>
@@ -343,10 +343,10 @@ const Branch = () => {
                         <Col span={24}>
                             <SettingsTitle>Registration Number</SettingsTitle>
                             <Input.TextArea
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 value={values.registrationNumber}
                                 onChange={(e) =>
@@ -393,10 +393,10 @@ const Branch = () => {
                         <Col span={24}>
                             <SettingsTitle>Registration Date</SettingsTitle>
                             <ProFormDatePicker
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 fieldProps={{
                                     value: values.registrationDate
                                         ? moment.unix(values.registrationDate)
@@ -454,12 +454,12 @@ const Branch = () => {
                             </Row>
                             <Row>
                                 <Input
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                     size={'large'}
                                     style={{
                                         width: 200,
@@ -478,12 +478,12 @@ const Branch = () => {
                             </Row>
                             <Row>
                                 <Input
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                     size={'large'}
                                     style={{
                                         width: 200,
@@ -597,12 +597,12 @@ const Branch = () => {
                             </Row>
                             <Row>
                                 <Input.TextArea
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                     size={'large'}
                                     value={values.vision}
                                     onChange={(e) =>
@@ -619,12 +619,12 @@ const Branch = () => {
                             </Row>
                             <Row>
                                 <Input.TextArea
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                     size={'large'}
                                     value={values.mission}
                                     onChange={(e) =>
@@ -650,12 +650,12 @@ const Branch = () => {
                                     >
                                         <Col span={22}>
                                             <Input
-                                                disabled={
-                                                    currentTeamPermission.role ===
-                                                        'viewer' ||
-                                                    currentTeamPermission.status !==
-                                                        'accepted'
-                                                }
+                                                // disabled={
+                                                //     currentTeamPermission.role ===
+                                                //         'viewer' ||
+                                                //     currentTeamPermission.status !==
+                                                //         'accepted'
+                                                // }
                                                 size={'large'}
                                                 style={{
                                                     width: '100%',
@@ -712,12 +712,12 @@ const Branch = () => {
                                     >
                                         <Col span={22}>
                                             <Input
-                                                disabled={
-                                                    currentTeamPermission.role ===
-                                                        'viewer' ||
-                                                    currentTeamPermission.status !==
-                                                        'accepted'
-                                                }
+                                                // disabled={
+                                                //     currentTeamPermission.role ===
+                                                //         'viewer' ||
+                                                //     currentTeamPermission.status !==
+                                                //         'accepted'
+                                                // }
                                                 size={'large'}
                                                 style={{
                                                     width: '100%',
@@ -803,10 +803,10 @@ const Branch = () => {
                                 </Button>
                             </Col>
                             <Col>
-                                {currentTeamPermission.role === 'viewer' ||
+                                {/* {currentTeamPermission.role === 'viewer' ||
                                 currentTeamPermission.status !== 'accepted' ? (
                                     <Button disabled>Save</Button>
-                                ) : (
+                                ) : ( */}
                                     <Button
                                         size="large"
                                         loading={loading}
@@ -820,7 +820,7 @@ const Branch = () => {
                                     >
                                         Save Changes
                                     </Button>
-                                )}
+                                {/* )} */}
                             </Col>
                         </Row>
                     </Col>
