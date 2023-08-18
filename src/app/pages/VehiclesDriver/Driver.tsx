@@ -463,9 +463,14 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                     <Col span={12}>
-                                        <ProFormText
-                                            label={"License Code"}
-                                            name="licenseCode"
+                                        <ProFormDigit
+                                            name={'accountNumber'}
+                                            label="Employee No."
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
                                         />
                                     </Col>
                                 </Row><Row gutter={[12, 12]}>
@@ -500,15 +505,6 @@ const DriverContainer = () => {
                                 
                                 <Row>
                                     <Col span={12}>
-                                        <ProFormDigit
-                                            name={'accountNumber'}
-                                            label="Employee No."
-                                            fieldProps={{
-                                                style: {
-                                                    width: '100%',
-                                                },
-                                            }}
-                                        />
                                     </Col>
                                 </Row>
                             </ProForm.Item>
@@ -938,8 +934,8 @@ const DriverContainer = () => {
                             <Row>
                                 <Col span={14}>
                                     <Card.Meta
-                                        title="Proof of Identity"
-                                        description="A government-issued photo identification document such as a passport, driver's license, or national ID card."
+                                        title="Picture"
+                                        description="Photo identification"
                                     />
                                 </Col>
                                 <Col span={10}>
