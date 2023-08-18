@@ -1,13 +1,15 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-console */
 import { useEffect, useState } from 'react'
-import { Form, message } from 'antd'
+import { Col, Form, Row, message } from 'antd'
 import {
     ModalForm,
     ProForm,
     ProFormDatePicker,
     ProFormDigit,
     ProFormSelect,
+    ProFormText,
+    ProFormTextArea,
 } from '@ant-design/pro-components'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
@@ -52,6 +54,7 @@ function AddShare() {
         setLoading(true)
         const member = members.find((member) => member.id === data.memberId)
         const payload: Omit<Share, 'id'> = {
+            ...data,
             memberId: data.memberId,
             amount: data.amount,
             creation: moment(data.creation, 'MMMM DD, YYYY').unix(),
@@ -157,6 +160,7 @@ function AddShare() {
             onFinish={handleSubmit}
             width={540}
             initialValues={{
+                creation: moment()
             }}
             submitter={{
                 submitButtonProps: {
@@ -199,42 +203,65 @@ function AddShare() {
                     },
                 }}
             />
-            <ProForm.Group>
-                <ProFormDigit
-                    rules={[
-                        {
-                            required: true,
-                            type: 'number',
-                            message: 'This field is required',
-                        },
-                    ]}
-                    width="sm"
-                    name="amount"
-                    label="Amount"
-                    placeholder="360.50"
-                    fieldProps={{
-                        onKeyUp: (event) => {
-                            if (event.key === 'Enter') {
-                                form.submit()
+            <Row gutter={[12, 12]}>
+                <Col span={12}>
+                    <ProFormDigit
+                        rules={[
+                            {
+                                required: true,
+                                type: 'number',
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name="amount"
+                        label="Amount"
+                        placeholder="360.50"
+                        fieldProps={{
+                            onKeyUp: (event) => {
+                                if (event.key === 'Enter') {
+                                    form.submit()
+                                }
+                            },
+                        }}
+                    />
+                </Col>
+                <Col span={12}>
+                    <ProFormDatePicker
+                        name={'creation'}
+                        label={'Date added'}
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY',
+                            style: {
+                                width: '100%'
                             }
-                        },
-                    }}
-                />
-                <ProFormDatePicker
-                    name={'creation'}
-                    label={'Date added'}
-                    width={'sm'}
-                    fieldProps={{
-                        format: 'MMMM DD, YYYY',
-                    }}
-                    rules={[
-                        {
-                            required: true,
-                            message: 'This field is required',
-                        },
-                    ]}
-                />
-            </ProForm.Group>
+                        }}
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                    />
+                </Col>
+            </Row>
+            <Row gutter={[12, 12]}>
+                <Col span={12}>
+                    <ProFormText
+                        label="Official Receipt No."
+                        name="receiptNumber"
+                    />
+                </Col>
+                <Col span={12}>
+                    <ProFormText
+                        label="Share Certificate No."
+                        name="shareCertificateNo"
+                    />
+                </Col>
+            </Row>
+            <ProFormTextArea 
+                label="Additional Notes"
+                name="notes"
+            />
             {/* <ProFormSelect
                 rules={[
                     {
