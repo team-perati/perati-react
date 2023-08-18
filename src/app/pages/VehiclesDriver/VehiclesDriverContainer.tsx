@@ -372,22 +372,22 @@ function VehiclesDriversContainer() {
                         {selectedVehicle && currentTab === 'Active shift' && (
                             <ActiveTrip data={selectedVehicle} />
                         )}
-                        {selectedVehicle && currentTab === 'Unit Scheduling' && (
-                            <TripSchedules
-                                data={selectedVehicle}
-                                status="waiting"
-                            />
-                        )}
+                        {selectedVehicle &&
+                            currentTab === 'Unit Scheduling' && (
+                                <TripSchedules
+                                    data={selectedVehicle}
+                                    status="waiting"
+                                />
+                            )}
                         {selectedVehicle && currentTab === 'Recent shifts' && (
                             <TripSchedules
                                 data={selectedVehicle}
                                 status="done"
                             />
                         )}
-                        {selectedVehicle &&
-                            currentTab === 'Unit settings' && (
-                                <VehicleContainer data={selectedVehicle} />
-                            )}
+                        {selectedVehicle && currentTab === 'Unit settings' && (
+                            <VehicleContainer data={selectedVehicle} />
+                        )}
                     </Layout.Content>
                 </Layout>
             </Layout>

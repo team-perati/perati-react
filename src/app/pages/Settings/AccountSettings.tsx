@@ -1,16 +1,9 @@
-import React from 'react';
+import React from 'react'
 
-interface AccountSettingsProps {
-
-}
+interface AccountSettingsProps {}
 
 const AccountSettings = (props: AccountSettingsProps) => {
-    return (
-        <div>
-            
-        </div>
-    );
-};
+    return <div></div>
+}
 
-
-export default AccountSettings;
+export default AccountSettings

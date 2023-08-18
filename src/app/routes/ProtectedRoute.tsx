@@ -544,8 +544,7 @@ function ProtectedRoute() {
                                             fontWeight: 'bolder',
                                         }}
                                     >
-                                        {user?.firstName
-                                         || user?.displayName}
+                                        {user?.firstName || user?.displayName}
                                     </Typography.Text>
                                 </Typography.Text>
                             </Col>

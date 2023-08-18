@@ -141,7 +141,7 @@ const DriverContainer = () => {
             birthdate: moment.unix(location.state.birthdate),
             startDate: moment.unix(location.state.startDate),
         })
-        if(location.state.phone){
+        if (location.state.phone) {
             setValue(location.state.phone)
         }
         if (location.state.idUrl) {
@@ -245,10 +245,16 @@ const DriverContainer = () => {
     const { xs } = Grid.useBreakpoint()
     const [value, setValue] = useState('')
     const [gender, setGender] = useState('')
+    const [position, setPosition] = useState('')
     const handleSelectGender = (gender: any) => {
         // eslint-disable-next-line no-console
-        console.log(gender);
+        console.log(gender)
         setGender(gender)
+    }
+    const onSelectPosition = (position: any) => {
+        // eslint-disable-next-line no-console
+        console.log(position)
+        setPosition(position)
     }
     return (
         <div
@@ -374,7 +380,7 @@ const DriverContainer = () => {
                                             name="gender"
                                             label={'Gender'}
                                             fieldProps={{
-                                                onSelect: handleSelectGender
+                                                onSelect: handleSelectGender,
                                             }}
                                         />
                                     </Col>
@@ -423,7 +429,7 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
-                                <ProFormTextArea 
+                                <ProFormTextArea
                                     rules={[
                                         {
                                             required: true,
@@ -432,7 +438,7 @@ const DriverContainer = () => {
                                     label={'Address'}
                                     name="address"
                                 />
-                                
+
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
                                         <ProFormSelect
@@ -463,7 +469,7 @@ const DriverContainer = () => {
                                                     value: 'separated',
                                                 },
                                             ]}
-                                            label={"Civil Status"}
+                                            label={'Civil Status'}
                                             name="maritalStatus"
                                         />
                                     </Col>
@@ -478,39 +484,27 @@ const DriverContainer = () => {
                                             }}
                                         />
                                     </Col>
-                                </Row><Row gutter={[12, 12]}>
-                                    <Col span={12}>
-                                        <ProFormText
-                                            label={"Driver's License"}
-                                            name="license"
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <ProFormText
-                                            label={"License Code"}
-                                            name="licenseCode"
-                                        />
-                                    </Col>
                                 </Row>
-                                
+
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
                                         <ProFormText
-                                            label={"Highest Educational Attainment"}
+                                            label={
+                                                'Highest Educational Attainment'
+                                            }
                                             name="highestEducationalAttainment"
                                         />
                                     </Col>
                                     <Col span={12}>
                                         <ProFormText
-                                            label={"TIN Number"}
+                                            label={'TIN Number'}
                                             name="tinNumber"
                                         />
                                     </Col>
                                 </Row>
-                                
+
                                 <Row>
-                                    <Col span={12}>
-                                    </Col>
+                                    <Col span={12}></Col>
                                 </Row>
                             </ProForm.Item>
 
@@ -528,7 +522,7 @@ const DriverContainer = () => {
                             {/* <ProFormCheckbox name="isPWD">
                                 Person With Disablity (PWD)
                             </ProFormCheckbox> */}
-                            
+
                             <ProForm.Item
                                 label={
                                     <Typography.Text
@@ -672,6 +666,9 @@ const DriverContainer = () => {
                                             ]}
                                             name="role"
                                             label={'Position'}
+                                            fieldProps={{
+                                                onSelect: onSelectPosition,
+                                            }}
                                         />
                                     </Col>
                                     <Col span={12}>
@@ -688,6 +685,32 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
+                                {position === 'driver' ? (
+                                    <Row gutter={[12, 12]}>
+                                        <Col span={12}>
+                                            <ProFormText
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                label={"Driver's License"}
+                                                name="license"
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormText
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                label={'License Code'}
+                                                name="licenseCode"
+                                            />
+                                        </Col>
+                                    </Row>
+                                ) : null}
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
                                         <ProFormSelect
@@ -737,7 +760,9 @@ const DriverContainer = () => {
                                     </Col>
                                     <Col span={12}>
                                         <ProFormDigit
-                                            name={'monthlyShareCapitalDeductions'}
+                                            name={
+                                                'monthlyShareCapitalDeductions'
+                                            }
                                             label="Monthly Share Capital Deductions"
                                             fieldProps={{
                                                 style: {
@@ -793,7 +818,6 @@ const DriverContainer = () => {
                                                     style: {
                                                         width: '100%',
                                                     },
-                                                    
                                                 }}
                                             />
                                         </Col>
@@ -932,8 +956,8 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
-                                
-                                <ProFormTextArea 
+
+                                <ProFormTextArea
                                     label={'Contact Address'}
                                     name="emergencyContactAddress"
                                 />

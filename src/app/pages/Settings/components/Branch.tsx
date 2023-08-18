@@ -807,19 +807,19 @@ const Branch = () => {
                                 currentTeamPermission.status !== 'accepted' ? (
                                     <Button disabled>Save</Button>
                                 ) : ( */}
-                                    <Button
-                                        size="large"
-                                        loading={loading}
-                                        onClick={handleSave}
-                                        style={{
-                                            backgroundColor: styles.primary,
-                                            color: 'white',
-                                            width: 150,
-                                            border: 'none',
-                                        }}
-                                    >
-                                        Save Changes
-                                    </Button>
+                                <Button
+                                    size="large"
+                                    loading={loading}
+                                    onClick={handleSave}
+                                    style={{
+                                        backgroundColor: styles.primary,
+                                        color: 'white',
+                                        width: 150,
+                                        border: 'none',
+                                    }}
+                                >
+                                    Save Changes
+                                </Button>
                                 {/* )} */}
                             </Col>
                         </Row>

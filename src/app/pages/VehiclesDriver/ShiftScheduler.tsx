@@ -115,86 +115,90 @@ function ShiftScheduler(props: any) {
     return (
         <div className="App">
             <Card bordered>
-              <Typography.Title level={3} style={{ marginBottom: 0 }}>
-                  Available Drivers & Assistants
-              </Typography.Title>
-              <Typography.Paragraph>
-                  Drag a driver/assistant and drop into selected date to manage
-                  vehicle shifts.
-              </Typography.Paragraph>
-              <Row gutter={[6, 6]} id="external-events">
-                  {drivers.map((event) => (
-                      <Col
-                          className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                          key={event.id}
-                          title={`${event.firstName[0]}. ${event.lastName}`}
-                          data-id={event.id}
-                          data-custom={event.id}
-                          data-color={'#1890ff'}
-                          style={{
-                              // backgroundColor: event.color,
-                              // borderColor: event.color,
-                              width: 80,
-                              cursor: 'grab',
-                          }}
-                      >
-                          <div
-                              // data-color={event.}
-                              // data-custom={event.custom}
-                              key={event.id}
-                              style={{
-                                  backgroundColor: '#1890ff',
-                                  borderColor: '#1890ff',
-                                  color: 'white',
-                                  cursor: 'grab',
-                                  padding: '4px 6px',
-                              }}
-                          >
-                              <div className="fc-event-main">
-                                  <div>
-                                      <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
-                                  </div>
-                                  <span style={{ textTransform: 'capitalize' }}>
-                                      {event.role}
-                                  </span>
-                              </div>
-                          </div>
-                      </Col>
-                  ))}
-                  {assistants.map((event, idx) => (
-                      <Col
-                          className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                          title={`${event.firstName[0]}. ${event.lastName}`}
-                          data-id={event.id}
-                          data-color={'#CAC601'}
-                          data-custom={event.id}
-                          style={{
-                              marginLeft: idx === 0 ? 4 : 0,
-                              width: 80,
-                              cursor: 'grab',
-                          }}
-                          key={event.id}
-                      >
-                          <div
-                              style={{
-                                  backgroundColor: '#CAC601',
-                                  borderColor: '#CAC601',
-                                  color: 'black',
-                                  padding: '4px 6px',
-                              }}
-                          >
-                              <div className="fc-event-main">
-                                  <div>
-                                      <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
-                                  </div>
-                                  <span style={{ textTransform: 'capitalize' }}>
-                                      {event.role}
-                                  </span>
-                              </div>
-                          </div>
-                      </Col>
-                  ))}
-              </Row>
+                <Typography.Title level={3} style={{ marginBottom: 0 }}>
+                    Available Drivers & Assistants
+                </Typography.Title>
+                <Typography.Paragraph>
+                    Drag a driver/assistant and drop into selected date to
+                    manage vehicle shifts.
+                </Typography.Paragraph>
+                <Row gutter={[6, 6]} id="external-events">
+                    {drivers.map((event) => (
+                        <Col
+                            className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
+                            key={event.id}
+                            title={`${event.firstName[0]}. ${event.lastName}`}
+                            data-id={event.id}
+                            data-custom={event.id}
+                            data-color={'#1890ff'}
+                            style={{
+                                // backgroundColor: event.color,
+                                // borderColor: event.color,
+                                width: 80,
+                                cursor: 'grab',
+                            }}
+                        >
+                            <div
+                                // data-color={event.}
+                                // data-custom={event.custom}
+                                key={event.id}
+                                style={{
+                                    backgroundColor: '#1890ff',
+                                    borderColor: '#1890ff',
+                                    color: 'white',
+                                    cursor: 'grab',
+                                    padding: '4px 6px',
+                                }}
+                            >
+                                <div className="fc-event-main">
+                                    <div>
+                                        <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
+                                    </div>
+                                    <span
+                                        style={{ textTransform: 'capitalize' }}
+                                    >
+                                        {event.role}
+                                    </span>
+                                </div>
+                            </div>
+                        </Col>
+                    ))}
+                    {assistants.map((event, idx) => (
+                        <Col
+                            className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
+                            title={`${event.firstName[0]}. ${event.lastName}`}
+                            data-id={event.id}
+                            data-color={'#CAC601'}
+                            data-custom={event.id}
+                            style={{
+                                marginLeft: idx === 0 ? 4 : 0,
+                                width: 80,
+                                cursor: 'grab',
+                            }}
+                            key={event.id}
+                        >
+                            <div
+                                style={{
+                                    backgroundColor: '#CAC601',
+                                    borderColor: '#CAC601',
+                                    color: 'black',
+                                    padding: '4px 6px',
+                                }}
+                            >
+                                <div className="fc-event-main">
+                                    <div>
+                                        <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
+                                    </div>
+                                    <span
+                                        style={{ textTransform: 'capitalize' }}
+                                    >
+                                        {event.role}
+                                    </span>
+                                </div>
+                            </div>
+                        </Col>
+                    ))}
+                </Row>
             </Card>
             <br />
             <div style={{ width: '100%' }}>
