@@ -572,10 +572,10 @@ exports.countnumberofpersonnel = onDocumentCreated(
     async (event: any) => {
         const personnelData = event.data.data()
         const id = event.params.documentId
-        logger.info('Personnel creation', personnelData)
+        logger.info('Employee creation', personnelData)
         const { displayName, email, partnerCode } = personnelData
         const password = partnerCode.toUpperCase() + moment().format('YYYY')
-        logger.info('Personnel creation', personnelData, `${password}`)
+        logger.info('Employee creation', personnelData, `${password}`)
         try {
             await auth.createUser({
                 uid: id,

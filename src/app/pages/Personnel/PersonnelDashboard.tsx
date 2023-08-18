@@ -116,7 +116,7 @@ const PersonnelDashboard = () => {
                                     level={4}
                                     style={{ marginBottom: 0, color: 'white' }}
                                 >
-                                    Personnel Details
+                                    Employee Details
                                 </Typography.Title>
                             </Col>
                         </Row>
