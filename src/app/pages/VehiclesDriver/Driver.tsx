@@ -496,6 +496,11 @@ const DriverContainer = () => {
                                         />
                                     </Col>
                                 </Row>
+                                
+                                <ProFormTextArea 
+                                    label={'Contact Address'}
+                                    name="emergencyContactAddress"
+                                />
                             </ProForm.Item>
                             <ProForm.Item
                                 label={
