@@ -53,6 +53,7 @@ import {
 } from 'firebase/firestore'
 import moment from 'moment'
 import { db } from '../../../../app/boot'
+import { Personnel } from '@/domain/entities/Transport'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
@@ -142,7 +143,9 @@ const MyPersonnel = () => {
               ),
             dataIndex: 'displayName',
             width: '50%',
-            
+            sorter: (a: Personnel, b: Personnel) => a.displayName.localeCompare(b.displayName),
+        
+            defaultSortOrder: 'ascend',
             render: (text: string, row: any) => {
                 return (
                     <Row align="middle" gutter={[12, 0]}>
@@ -191,17 +194,19 @@ const MyPersonnel = () => {
                 text: pos.label,
                 value: pos.value
             })),
-              // specify the condition of filtering result
+            sorter: (a: Personnel, b: Personnel) => a.role.localeCompare(b.role),
+            // specify the condition of filtering result
               // here is that finding the name started with `value`
             onFilter: (value: string, record: any) => record.role.indexOf(value) === 0,
             width: '50%',
-            // render: (text: string, data: TeamMember) => {
-            //     return (
-            //         <div>
-            //             {text}
-            //         </div>
-            //     )
-            // },
+            render: (text: string, data: TeamMember) => {
+                const val = positions.find(pos=> pos.value===text)
+                return (
+                    <div>
+                        {val?.label || text}
+                    </div>
+                )
+            },
         },
         {
             title: 'Actions',

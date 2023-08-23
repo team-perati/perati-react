@@ -119,7 +119,7 @@ export const positions = [
     },
     {
         value: 'assistant',
-        label: 'Assistant(Conductor)',
+        label: 'Assistant',
     },
     {
         value: 'data_analyst',
