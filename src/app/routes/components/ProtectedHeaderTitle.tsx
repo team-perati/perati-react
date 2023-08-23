@@ -80,14 +80,14 @@ export const TeamHeader = ({
         loggedIn,
         id,
         userMyTeams,
-        email,
+        partnerCode,
     } = useAppSelector(
         (state) => ({
             currentTeam: state.team.selectedTeamData,
             name: state.team.selectedTeamData.name,
             loggedIn: state.auth.isLoggedIn,
             id: state.auth.user.activeTeam,
-            email: state.auth.user.email,
+            partnerCode: state.auth.user.partnerCode,
             myTeams: state.team.myTeams,
             userMyTeams: state.auth.user.myTeams,
             styles: state.styles,
@@ -223,8 +223,7 @@ export const TeamHeader = ({
                         )}
                         {/* </div> */}
                     </Col>
-                    {email === 'jm@perati.co' ||
-                    email === 'support@perati.co' ? (
+                    {partnerCode === 'perati' ? (
                         <Col>
                             <Dropdown
                                 trigger={['click']}
