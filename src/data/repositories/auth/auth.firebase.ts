@@ -95,19 +95,11 @@ export class AuthFirebaseImplementation implements AuthRepository {
                         )
                         const docData = docSnap.data()
                         if (!docData) return
-                        const payload: User = {
-                            email: docData.email,
-                            emailVerified: docData.emailVerified,
+                        const payload: any = {
+                            ...docData,
                             displayName: docData.displayName,
                             partnerCode: docData.partnerCode || '',
-                            type: docData.type,
-                            myTeams: docData.myTeams || [],
                             id: docSnap.id,
-                            activeTeam: docData.activeTeam || '',
-                            dontShowWelcomeMessage:
-                                docData.dontShowWelcomeMessage,
-                            firstName: docData.firstName || '',
-                            lastName: docData.lastName || '',
                         }
                         res(payload)
                         callback && callback(payload)

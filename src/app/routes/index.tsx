@@ -39,6 +39,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/personnel',
     },
     {
+        name: 'Payroll',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'payroll',
+        path: '/payroll',
+    },
+    {
         name: 'Units',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',

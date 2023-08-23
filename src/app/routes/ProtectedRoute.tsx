@@ -51,6 +51,7 @@ import { randomId } from '../pages/utils'
 import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
 import { MdSettings } from 'react-icons/md'
+import { Personnel } from '@/domain/entities/Transport'
 
 const steps = [
     {
@@ -91,21 +92,53 @@ function ProtectedRoute() {
     const [welcomeOnboarding, setWelcomeOnboarding] = useState(false)
     const [startOnboarding, setStartOnboarding] = useState(false)
 
+    const location = useLocation()
+    const pages = [
+        'Human Resource',
+        'Payroll',
+        'Units',
+        'Loans',
+        'Shares',
+        'Savings Accounts',
+        'Member Ledger',
+        'Expenses',
+        'Content Manager',
+        'Settings',
+        'My Account',
+    ]
     useEffect(() => {
         if (!user.id) return
         // const search = location.search || ''
+
+        // eslint-disable-next-line no-console
+        // @ts-ignore
+        // eslint-disable-next-line no-console
+        const myAccess = getPageAccess(user.role, pages)
+        // eslint-disable-next-line no-console
+        if (!myAccess.includes(currentPage)) {
+            if (myAccess.length >= 2) {
+                const firstPage = myAccess[0]
+                const found = protectedRoutes.find(
+                    (route) => route.name === firstPage
+                )
+                if (found) {
+                    navigate(`/teams/${activeTeam}${found.path}`)
+                    return
+                }
+            }
+            navigate(`/settings/${user.id}`)
+        }
         if (isLoggedInUser && user.id && !activeTeam) {
             // navigate(`/team/${user.id}/onboard${search}`)
             return
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, activeTeam, user])
+    }, [isLoggedInUser, activeTeam, user, location.hash])
     const [currentPage, setCurrentPage] = useState('My Team')
     const [currentKey, setCurrentKey] = useState('my-team')
     const { xs } = Grid.useBreakpoint()
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
-    const location = useLocation()
     const dispatch = useAppDispatch()
     const handleCloseKeys = (collapsed: boolean) => {
         // if (collapsed) {
@@ -117,7 +150,78 @@ function ProtectedRoute() {
 
         if (collapsed) return
     }
+    const getPageAccess = (role: Personnel['role'], pages: string[]) => {
+        // Define pages
 
+        // Define role-based access
+        let accessiblePages: any[] = ['My Account']
+
+        switch (role) {
+            case 'accounting_manager':
+            case 'finance_officer':
+                accessiblePages = ['Payroll', 'Expenses', 'Member Ledger']
+                break
+
+            case 'administrative_staff':
+            case 'assistant':
+            case 'secretary':
+                accessiblePages = ['Human Resource', 'Units', 'Settings']
+                break
+
+            case 'chairman':
+            case 'general_manager':
+                accessiblePages = pages // Full access
+                break
+
+            case 'data_analyst':
+                accessiblePages = [
+                    'Member Ledger',
+                    'Loans',
+                    'Shares',
+                    'Savings Accounts',
+                ]
+                break
+
+            case 'dispatcher':
+            case 'ticketing_staff':
+                accessiblePages = ['Units']
+                break
+
+            case 'driver':
+            case 'puj_operator':
+                accessiblePages = []
+                break
+
+            case 'hr_manager':
+                accessiblePages = ['Human Resource']
+                break
+
+            case 'it_support':
+                accessiblePages = ['Settings', 'Content Manager']
+                break
+
+            case 'liason':
+            case 'public_assistant_officer':
+                accessiblePages = ['Loans', 'Savings Accounts']
+                break
+
+            case 'maintenance_staff':
+            case 'mechanic':
+            case 'washer':
+                accessiblePages = ['Units']
+                break
+
+            case 'regular_member':
+            case 'taxi_operator':
+                accessiblePages = ['Loans', 'Shares', 'Savings Accounts']
+                break
+
+            default:
+                accessiblePages = []
+        }
+
+        return [...accessiblePages, 'My Account']
+    }
     const handleLogout = async () => {
         // @ts-ignore
         await dispatch(logout())
@@ -406,11 +510,24 @@ function ProtectedRoute() {
                     )
                 }}
                 collapsed={collapsed}
+                // @ts-ignore
                 menuDataRender={() => {
                     if (isViewer) {
                         return viewerRoutes
                     }
                     const routes = [...protectedRoutes]
+                    // @ts-ignore
+                    const myAccess = getPageAccess(user.role, pages)
+                    // @ts-ignore
+                    if (user.role === 'general_manager') return routes
+                    // @ts-ignore
+                    if (user.role === 'chairman') return routes
+                    if (!myAccess.includes(currentPage)) {
+                        // eslint-disable-next-line no-console
+                        console.log(routes, viewerRoutes)
+                        // navigate(`/settings/${user.id}`)
+                        return undefined
+                    }
 
                     if (user.type !== 'superadmin') {
                         const managedataIdx = routes.findIndex(

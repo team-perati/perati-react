@@ -16,7 +16,7 @@ interface VehicleFinancialCalculatorProps {
 }
 
 const VehicleFinancialCalculator = (props: VehicleFinancialCalculatorProps) => {
-    const [open, setIsOpen] = useState(true)
+    const [open, setIsOpen] = useState(false)
     const [yrs, setYears] = useState(5)
     const [averageDaiyRevenue, setAverageDaiyRevenue] = useState(3000)
     const [datum, setDatum] = useState<any>([])

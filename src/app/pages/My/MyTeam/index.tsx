@@ -2,17 +2,19 @@ import 'intro.js/introjs.css'
 import './index.css'
 import {
     Button,
-    Card,
     Col,
+    Input,
     Popconfirm,
     Row,
     Table,
     Tooltip,
     Typography,
+    message,
 } from 'antd'
 import {
-    ArrowLeftOutlined,
+    // ArrowLeftOutlined,
     MinusCircleOutlined,
+    SearchOutlined,
     UserOutlined,
 } from '@ant-design/icons'
 // import AddTeammateButton from './components/AddTeammateButton'
@@ -27,14 +29,36 @@ import { shallowEqual } from 'react-redux'
 import { TeamMember } from '../../../../domain/entities/Team'
 import { updateTeamState } from '../../../redux/team/team.slice'
 // import moment from 'moment'
-import { useEffect } from 'react'
-import { FaUserEdit } from 'react-icons/fa'
+import { useEffect, useState } from 'react'
+import { FaUserClock, FaUserEdit } from 'react-icons/fa'
+import {
+    ModalForm,
+    ProForm,
+    ProFormDatePicker,
+    ProFormTimePicker,
+} from '@ant-design/pro-components'
+import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
+    PERSONNEL_REPOSITORY,
+} from '../../../../data/repositories/constants'
+import {
+    query,
+    collection,
+    where,
+    getDocs,
+    addDoc,
+    updateDoc,
+    doc,
+} from 'firebase/firestore'
+import moment from 'moment'
+import { db } from '../../../../app/boot'
 
 const MyPersonnel = () => {
-    const { currentTeamMembers, activeTeam } = useAppSelector(
+    const { currentTeamMembers, activeTeam, email } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
-            activeTeam: state.auth.user.activeTeam,
+            activeTeam: state.auth.user.partnerCode,
+            email: state.auth.user.email,
         }),
         shallowEqual
     )
@@ -157,7 +181,18 @@ const MyPersonnel = () => {
             title: 'Actions',
             render: (data: TeamMember) => {
                 return (
-                    <Row wrap={false}>
+                    <Row wrap={false} gutter={[12, 12]}>
+                        <Col>
+                            <Tooltip title={'Employee Time In/Out'}>
+                                <Button
+                                    type={'link'}
+                                    onClick={() => handleShow(data)}
+                                    style={{ padding: 0 }}
+                                >
+                                    <FaUserClock style={{ fontSize: 20 }} />
+                                </Button>
+                            </Tooltip>
+                        </Col>
                         <Col>
                             <Tooltip title={'Update personnel'}>
                                 <Button
@@ -168,6 +203,7 @@ const MyPersonnel = () => {
                                             { state: data }
                                         )
                                     }
+                                    style={{ padding: 0 }}
                                 >
                                     <FaUserEdit style={{ fontSize: 20 }} />
                                 </Button>
@@ -213,58 +249,266 @@ const MyPersonnel = () => {
         },
     ]
 
+    const [toSearch, setToSearch] = useState('')
+    const [filteredMembers, setFilteredMembers] =
+        useState<any>(currentTeamMembers)
+
+    const handleSearch = (e: string) => {
+        setToSearch(e)
+    }
+
+    useEffect(() => {
+        let timeout: any
+        if (toSearch) {
+            timeout = setTimeout(() => {
+                const filtered = [...currentTeamMembers].filter(
+                    (teamMember: TeamMember) => {
+                        const splittedTitle = (teamMember.displayName as string)
+                            .toLowerCase()
+                            .replace(/ /g, '')
+                        return splittedTitle.includes(toSearch)
+                    }
+                )
+                setFilteredMembers(filtered)
+            }, 100)
+        } else {
+            setFilteredMembers(currentTeamMembers)
+        }
+        return () => {
+            timeout && clearTimeout(timeout)
+        }
+    }, [currentTeamMembers, toSearch])
+
+    const [openTimeInOut, setOpenTimeInOut] = useState(false)
+    const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)
+    const handleShow = async (data: any) => {
+        if (data) {
+            setCurrentEmployee(data)
+        }
+        if (!data) {
+            message.destroy()
+            message.error('Select an employee first and try again.', 5)
+            return
+        }
+        // const dateToday = moment().format('MM-DD-YYYY')
+        // eslint-disable-next-line no-console
+        console.log(data.currentAttendanceId, data)
+        // const attendanceQ = query(
+        //     collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
+        //     where('employeeId', '==', data?.id),
+        //     where('date', '==', dateToday),
+        //     where('partnerCode', '==', data.partnerCode)
+        // )
+        // const querySnapshot = await getDocs(attendanceQ)
+        if (!data.currentAttendanceId) {
+            message.info('No existing attendance')
+        } else {
+            // const attendance = querySnapshot.docs[0]
+            // const attendanceData = attendance.data()
+            // setExistingAttendance({
+            //     ...attendanceData,
+            //     id: attendance.id
+            // })
+            // // eslint-disable-next-line no-console
+            // console.log(attendanceData)
+            const date = moment.unix(data.timeInOfTheDay)
+
+            form.setFieldsValue({
+                date: date,
+                timeIn: date,
+                timeOut: data.timeOutOfTheDay
+                    ? moment.unix(data.timeOutOfTheDay)
+                    : undefined,
+            })
+        }
+        setOpenTimeInOut(true)
+    }
+    const handleCancel = () => {
+        setOpenTimeInOut(false)
+        form.resetFields()
+    }
+
+    const handleFinish = async (data: any) => {
+        // eslint-disable-next-line no-console
+        console.log(data, currentEmployee)
+        if (!currentEmployee.currentAttendanceId) {
+            const currentDate = moment(data.date, 'MMMM DD, YYYY')
+            const timeIn = moment(
+                data.date + ` ${data.timeIn}`,
+                'MMMM DD, YYYY h:mmA'
+            )
+            // eslint-disable-next-line no-console
+            console.log(currentDate.format('MM-DD-YYYY'), timeIn.unix())
+            const timeLogs = {
+                timeIn: timeIn.unix(),
+                partnerCode: currentEmployee.partnerCode,
+                rfid: currentEmployee.rfid || '',
+                employeeId: currentEmployee.id,
+                timeOut: 0,
+                status: 'pending',
+                date: currentDate.format('MM-DD-YYYY'),
+                creation: moment().unix(),
+                modified: moment().unix(),
+                email,
+            }
+            // eslint-disable-next-line no-console
+            console.log(timeLogs)
+            const resp = await addDoc(collection(db, 'attendance'), timeLogs)
+            const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
+            await updateDoc(ref, {
+                timeInOfTheDay: timeIn.unix(),
+                currentAttendanceId: resp.id,
+            })
+
+            message.destroy()
+            message.success('Successfully clocked employee in', 5)
+            handleCancel()
+        } else {
+            const timeIn = moment(
+                data.date + ` ${data.timeIn}`,
+                'MMMM DD, YYYY h:mmA'
+            )
+            const attendanceRef = doc(
+                db,
+                PERSONNEL_ATTENDANCE_REPOSITORY,
+                currentEmployee.currentAttendanceId
+            )
+            const timeOut = moment(
+                data.date + ` ${data.timeOut}`,
+                'MMMM DD, YYYY h:mmA'
+            )
+            await updateDoc(attendanceRef, {
+                timeIn: timeIn.unix(),
+                timeOut: timeOut.unix(),
+                modifiedBy: email,
+                modified: moment().unix(),
+            })
+            const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
+            await updateDoc(ref, {
+                timeOutOfTheDay: timeOut.unix(),
+                modifiedBy: email,
+                modified: moment().unix(),
+            })
+            // eslint-disable-next-line no-console
+            console.log(currentEmployee.currentAttendanceId, timeOut.format())
+            message.destroy()
+            message.success('Successfully clocked employee out', 5)
+            handleCancel()
+        }
+    }
+    // eslint-disable-next-line no-unused-vars
+    const employeeTimeIn = async () => {
+        // empRfid2 = 123223232, empRfid3 = 32323223, 4 = 35225856
+        const employeeRfid = '2321cad23e2'
+        const currentDate = moment('08-01-2023', 'MM-DD-YYYY')
+        // const partnerCode = 'four'
+
+        // Query the shifts collection for relevant shift data
+        const q = query(
+            collection(db, PERSONNEL_REPOSITORY),
+            where('rfid', '==', employeeRfid)
+        )
+        const querySnapshot = await getDocs(q)
+        const ret = querySnapshot.docs.map(async (docSnap) => {
+            const employeeData = docSnap.data()
+            if (employeeData.timeIn) {
+                // const releaseDate = calculateReleaseDate(employeeData.timeIn)
+                const timeLogs = {
+                    timeIn: employeeData.timeIn,
+                    partnerCode: employeeData.partnerCode,
+                    employeeRfid,
+                    employeeId: docSnap.id,
+                    timeOut: currentDate.add(8, 'hours').unix(),
+                    status: 'pending',
+                    date: currentDate.format('MM-DD-YYYY'),
+                    creation: moment().unix(),
+                }
+                await addDoc(collection(db, 'attendance'), timeLogs)
+
+                await updateDoc(docSnap.ref, {
+                    timeIn: 0,
+                })
+            } else {
+                await updateDoc(docSnap.ref, {
+                    timeIn: currentDate.unix(),
+                })
+            }
+        })
+        await Promise.all(ret)
+    }
+
+    const onChangeValue = (values: any) => {
+        // eslint-disable-next-line no-console
+        console.log(values)
+        const currentDate = moment().format('MM-DD-YYYY')
+        if (values.date !== currentDate) {
+            form.setFieldsValue({
+                timeIn: undefined,
+                timeOut: undefined,
+            })
+        }
+    }
+
+    const [form] = ProForm.useForm()
     return (
         <div className="page-layout">
-            {/* <Row align="middle" justify="space-between" gutter={[24, 24]}>
-                <Col>
-                    <Typography.Title
-                        style={{
-                            marginBottom: 0,
-                        }}
-                    >
-                        My Team
-                    </Typography.Title>
-                    <div>
-                        <Typography.Text>
-                            List of people your team leader added to be part of
-                            this team
-                        </Typography.Text>
-                    </div>
-                </Col>
-                <Col>
-                    <AddTeammateButton />
-                </Col>
-            </Row> */}
-
-            <div>
-                <Button type="link" onClick={() => navigate(-1)}>
-                    <ArrowLeftOutlined style={{ fontSize: 32 }} />
-                </Button>
-            </div>
-            <br />
-            <Card
-                bodyStyle={{
-                    padding: 0,
-                    borderRadius: 10,
+            <ModalForm
+                form={form}
+                open={openTimeInOut}
+                onFinish={handleFinish}
+                modalProps={{
+                    onCancel: handleCancel,
+                    centered: true,
                 }}
-                style={{
-                    borderRadius: 10,
-                    padding: 0,
-                    boxShadow:
-                        '0 1px 2px 0 rgb(60 64 67 / 30%), 0 1px 3px 1px rgb(60 64 67 / 15%)',
+                initialValues={{
+                    date: moment(),
                 }}
+                width={300}
+                onValuesChange={onChangeValue}
             >
-                <Table
-                    dataSource={currentTeamMembers}
-                    className="team-table"
-                    style={{
-                        // padding: '0 12px 0',
-                        borderRadius: 10,
+                <ProFormDatePicker
+                    disabled
+                    name="date"
+                    label={'Date'}
+                    fieldProps={{
+                        format: 'MMMM DD, YYYY',
                     }}
-                    columns={columns}
-                    bordered={false}
                 />
-            </Card>
+                <ProFormTimePicker
+                    label={'Time In'}
+                    fieldProps={{
+                        format: 'h:mmA',
+                        use12Hours: true,
+                    }}
+                    name="timeIn"
+                />
+                <ProFormTimePicker
+                    label={'Time Out'}
+                    name="timeOut"
+                    fieldProps={{
+                        format: 'h:mmA',
+                        use12Hours: true,
+                    }}
+                />
+            </ModalForm>
+            <Input
+                value={toSearch}
+                onChange={(e) => handleSearch(e.target.value)}
+                allowClear
+                placeholder={'Search by title'}
+                suffix={<Button icon={<SearchOutlined />} type="link" />}
+                // addonBefore={xs ? null : <>Search name</>}
+                size="large"
+            />
+            <Table
+                dataSource={filteredMembers}
+                style={{
+                    // padding: '0 12px 0',
+                    borderRadius: 10,
+                }}
+                columns={columns}
+                bordered={false}
+            />
         </div>
     )
 }

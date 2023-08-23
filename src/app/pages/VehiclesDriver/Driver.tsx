@@ -45,7 +45,11 @@ import 'react-phone-number-input/style.css'
 import { memberStateInitialValues } from '../Member/UpdateMember'
 // import { addTeamMember } from '@/app/redux/team/team.action'
 import { updateTeamState } from '../../redux/team/team.slice'
-import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth'
+import {
+    EmailAuthProvider,
+    reauthenticateWithCredential,
+    updatePassword,
+} from 'firebase/auth'
 const DriverContainer = () => {
     const [form] = ProForm.useForm()
     const [passForm] = ProForm.useForm()
@@ -75,25 +79,27 @@ const DriverContainer = () => {
         const credential = EmailAuthProvider.credential(
             email,
             data.currentPassword
-          );
-          
-          // Prompt the user to re-provide their sign-in credentials
-          const user = auth.currentUser
-          if(!user) return
-          try {
-            const response = await reauthenticateWithCredential(user, credential)
+        )
+
+        // Prompt the user to re-provide their sign-in credentials
+        const user = auth.currentUser
+        if (!user) return
+        try {
+            const response = await reauthenticateWithCredential(
+                user,
+                credential
+            )
             await updatePassword(response.user, data.newPassword)
             // eslint-disable-next-line no-console
-            console.log(response);
+            console.log(response)
             message.destroy()
-            message.success("Password updated successfully", 5)
+            message.success('Password updated successfully', 5)
             passForm.resetFields()
-          }catch(err: any){
+        } catch (err: any) {
             // eslint-disable-next-line no-console
-            console.log(err.code);
+            console.log(err.code)
             message.error(err.code)
-          }
-          
+        }
     }
     const handleFinish = async (data: any) => {
         setLoading(true)
@@ -1125,29 +1131,35 @@ const DriverContainer = () => {
                             <>
                                 <br />
                                 <Card title={'Change Password'}>
-                                    <ProForm form={passForm} onFinish={handlePassForm}>
+                                    <ProForm
+                                        form={passForm}
+                                        onFinish={handlePassForm}
+                                    >
                                         <ProFormText.Password
                                             name="currentPassword"
                                             label="Current Password"
                                             rules={[
-                                            {
-                                                required: true,
-                                                message: 'Please enter your current password',
-                                            },
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'Please enter your current password',
+                                                },
                                             ]}
                                         />
                                         <ProFormText.Password
                                             name="newPassword"
                                             label="New Password"
                                             rules={[
-                                            {
-                                                required: true,
-                                                message: 'Please enter your new password',
-                                            },
-                                            {
-                                                min: 8,
-                                                message: 'Password must be at least 8 characters',
-                                            },
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'Please enter your new password',
+                                                },
+                                                {
+                                                    min: 8,
+                                                    message:
+                                                        'Password must be at least 8 characters',
+                                                },
                                             ]}
                                         />
                                         <ProFormText.Password
@@ -1155,18 +1167,28 @@ const DriverContainer = () => {
                                             label="Confirm New Password"
                                             dependencies={['newPassword']}
                                             rules={[
-                                            {
-                                                required: true,
-                                                message: 'Please confirm your new password',
-                                            },
-                                            ({ getFieldValue }) => ({
-                                                validator(_, value) {
-                                                if (!value || getFieldValue('newPassword') === value) {
-                                                    return Promise.resolve();
-                                                }
-                                                return Promise.reject(new Error('New passwords do not match'));
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'Please confirm your new password',
                                                 },
-                                            }),
+                                                ({ getFieldValue }) => ({
+                                                    validator(_, value) {
+                                                        if (
+                                                            !value ||
+                                                            getFieldValue(
+                                                                'newPassword'
+                                                            ) === value
+                                                        ) {
+                                                            return Promise.resolve()
+                                                        }
+                                                        return Promise.reject(
+                                                            new Error(
+                                                                'New passwords do not match'
+                                                            )
+                                                        )
+                                                    },
+                                                }),
                                             ]}
                                         />
                                     </ProForm>

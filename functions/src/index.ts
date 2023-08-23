@@ -10,6 +10,7 @@ const admin = require('firebase-admin')
 const { getFirestore } = require('firebase-admin/firestore')
 const logger = require('firebase-functions/logger')
 const moment = require('moment')
+const { onRequest } = require('firebase-functions/v2/https')
 initializeApp()
 // import * as logger from "firebase-functions/logger";
 const auth = admin.auth()
@@ -21,6 +22,60 @@ const db = getFirestore()
 //   logger.info("Hello logs!", {structuredData: true});
 //   response.send("Hello from Firebase!");
 // });
+
+exports.registeremployeerfid = onRequest(async (req: any, res: any) => {
+    // Check for POST request
+    if (req.method !== 'POST') {
+        res.status(400).send('Please send a POST request')
+        return
+    }
+
+    const { id, partnerCode, accountNumber, deviceId, timestamp, location } =
+        req.body
+
+    try {
+        // Query the personnel collection to find the employee
+        const employeeQuerySnapshot = await db
+            .collection('personnel')
+            .where('accountNumber', '==', accountNumber)
+            .where('partnerCode', '==', partnerCode)
+            .get()
+
+        // Check if the employee is found
+        if (employeeQuerySnapshot.empty) {
+            res.status(404).json({
+                status: 'fail',
+                message:
+                    'Employee with the provided accountNumber and partnerCode not found.',
+            })
+            return
+        }
+
+        const employee = employeeQuerySnapshot.docs[0].data()
+
+        // Here, you can update the RFID registration details for the employee
+        // For this example, I'm assuming there's an RFID collection to store these details
+        await db.collection('RFIDRegistrations').doc(id).set({
+            employeeId: employee.id,
+            partnerCode,
+            accountNumber,
+            deviceId,
+            timestamp,
+            location,
+        })
+
+        res.status(200).json({
+            status: 'success',
+            message: 'RFID registration successful.',
+        })
+    } catch (error) {
+        console.error('Error registering RFID:', error)
+        res.status(500).json({
+            status: 'fail',
+            message: 'Error occurred during registration.',
+        })
+    }
+})
 const calculateExpense = onDocumentCreated(
     '/expense/{documentId}',
     async (event: any) => {

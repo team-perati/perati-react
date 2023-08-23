@@ -42,7 +42,28 @@ export interface Personnel extends Actions {
     email: string
     firstName: string
     lastName: string
-    role: 'driver' | 'assistant' | 'helper' | 'dispatcher' | 'management-staff'
+    role:
+        | 'accounting_manager'
+        | 'administrative_staff'
+        | 'chairman'
+        | 'assistant'
+        | 'data_analyst'
+        | 'dispatcher'
+        | 'driver'
+        | 'finance_officer'
+        | 'general_manager'
+        | 'hr_manager'
+        | 'it_support'
+        | 'liason'
+        | 'maintenance_staff'
+        | 'mechanic'
+        | 'regular_member'
+        | 'secretary'
+        | 'taxi_operator'
+        | 'ticketing_staff'
+        | 'public_assistant_officer'
+        | 'puj_operator'
+        | 'washer'
     phone: string
     photoUrl: string
     unpaidTrips: []
@@ -61,6 +82,7 @@ export interface Personnel extends Actions {
     philhealth: string
     pagibig: string
     hourlyRate: number
+    numberOfHoursPerShift: number
     salary: number
     status: 'active' | 'inactive' | 'resigned' | 'terminated'
     employmentStatus:

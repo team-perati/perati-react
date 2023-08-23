@@ -40,17 +40,20 @@ import GoogleMap from '../../../components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
 import CountdownTimer from '../../../../app/components/Timer'
 import VehicleFinancialCalculator from '../VehicleFinancialCalculator'
+import { useNavigate } from 'react-router-dom'
 
 interface ActiveTripProps {
     data: Vehicle
 }
 const ActiveTrip = ({ data }: ActiveTripProps) => {
-    const { email } = useAppSelector(
+    const { email, activeTeam } = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
+            activeTeam: state.auth.user.partnerCode,
         }),
         shallowEqual
     )
+    const navigate = useNavigate()
     const [isAvailable, setIsAvailable] = useState(false)
     const [loading, setLoading] = useState(false)
     const [driverData, setDriverData] = useState<Personnel | undefined>(
@@ -116,6 +119,11 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     // }
     const endVehicleTrip = async () => {
         endForm.setFieldValue('notes', data?.activeTrip?.notes)
+        endForm.setFieldsValue({
+            notes: data?.activeTrip?.notes,
+            driverSalary: driverData?.salary,
+            assistantSalary: assistantData?.salary,
+        })
         setEndDrawerOpen(true)
     }
 
@@ -142,6 +150,10 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     const [endForm] = ProForm.useForm()
 
     const onSubmitEndTrip = async (values: any) => {
+        // eslint-disable-next-line no-console
+        console.log(values, driverData, assistantData)
+        return
+        // eslint-disable-next-line no-unreachable
         await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
             activeTripId: '',
             status: 'available',
@@ -157,8 +169,8 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 : {
                       timeOut: values.timeOut,
                   }
-
         const cash = parseFloat(values?.cashCollected || '0')
+        const card = parseFloat(values?.cardRevenue || '0')
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
@@ -171,6 +183,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 modified: moment().unix(),
                 modifiedBy: email,
                 shiftEndTime: moment().unix(),
+                totalRevenue: cash + card,
                 ...fieldName,
             }
         )
@@ -387,7 +400,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
             </Modal>
             <Modal
                 footer={false}
-                title={`Confirm end for shift: ${data.title}-${data.plate}?`}
+                title={`Confirm end shift for: ${data.title}-${data.plate}?`}
                 onCancel={closeEndDrawer}
                 open={endDrawerOpen}
                 getContainer={false}
@@ -431,15 +444,15 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="totalRevenue"
-                                label="Total shift revenue"
+                                name="cashCollected"
+                                label="Total cash collected"
                             />
                         </Col>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="cashCollected"
-                                label="Total cash collected"
+                                name="cardRevenue"
+                                label="Total card revenue"
                             />
                         </Col>
                     </Row>
@@ -456,6 +469,22 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                 addonAfter={'Liter'}
                                 name="totalGasConsumed"
                                 label="Total gas consumed"
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="driverSalary"
+                                label="Driver Salary"
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="assistantSalary"
+                                label="Assistant Salary"
                             />
                         </Col>
                     </Row>
@@ -670,7 +699,21 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                                 icon={<UserOutlined />}
                                             />
                                         }
-                                        title={driverData?.displayName}
+                                        title={
+                                            <Typography.Link
+                                                style={{
+                                                    fontSize: 18,
+                                                    color: '#1890ff',
+                                                }}
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/teams/${activeTeam}/personnel/${driverData.id}`
+                                                    )
+                                                }
+                                            >
+                                                {driverData?.displayName}
+                                            </Typography.Link>
+                                        }
                                         description={
                                             <div>
                                                 <Row>
@@ -680,17 +723,43 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                                 </Row>
                                                 <Row>{driverData?.phone}</Row>
 
-                                                <Row>
-                                                    In:
-                                                    {driverData.timeInOfTheDay
-                                                        ? driverData.timeInOfTheDay
-                                                        : '--'}
+                                                <Row
+                                                    wrap={false}
+                                                    gutter={[4, 0]}
+                                                >
+                                                    <Col>In:</Col>
+                                                    <Col>
+                                                        <Typography.Text>
+                                                            {driverData.timeInOfTheDay
+                                                                ? moment
+                                                                      .unix(
+                                                                          driverData.timeInOfTheDay
+                                                                      )
+                                                                      .format(
+                                                                          ' h:mmA'
+                                                                      )
+                                                                : '--'}
+                                                        </Typography.Text>
+                                                    </Col>
                                                 </Row>
-                                                <Row>
-                                                    Out:
-                                                    {driverData.timeOutOfTheDay
-                                                        ? driverData.timeOutOfTheDay
-                                                        : '--'}
+                                                <Row
+                                                    wrap={false}
+                                                    gutter={[4, 0]}
+                                                >
+                                                    <Col>Out:</Col>
+                                                    <Col>
+                                                        <Typography.Text>
+                                                            {driverData.timeOutOfTheDay
+                                                                ? moment
+                                                                      .unix(
+                                                                          driverData.timeOutOfTheDay
+                                                                      )
+                                                                      .format(
+                                                                          ' h:mmA'
+                                                                      )
+                                                                : '--'}
+                                                        </Typography.Text>
+                                                    </Col>
                                                 </Row>
                                             </div>
                                         }
@@ -708,7 +777,21 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                                 icon={<UserOutlined />}
                                             />
                                         }
-                                        title={assistantData?.displayName}
+                                        title={
+                                            <Typography.Link
+                                                style={{
+                                                    fontSize: 18,
+                                                    color: '#1890ff',
+                                                }}
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/teams/${activeTeam}/personnel/${assistantData.id}`
+                                                    )
+                                                }
+                                            >
+                                                {assistantData?.displayName}
+                                            </Typography.Link>
+                                        }
                                         description={
                                             <div>
                                                 <Row>
@@ -719,17 +802,44 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                                                 <Row>
                                                     {assistantData?.phone}
                                                 </Row>
-                                                <Row>
-                                                    In:
-                                                    {assistantData?.timeInOfTheDay
-                                                        ? assistantData.timeInOfTheDay
-                                                        : '--'}
+
+                                                <Row
+                                                    wrap={false}
+                                                    gutter={[4, 0]}
+                                                >
+                                                    <Col>In:</Col>
+                                                    <Col>
+                                                        <Typography.Text>
+                                                            {assistantData.timeInOfTheDay
+                                                                ? moment
+                                                                      .unix(
+                                                                          assistantData.timeInOfTheDay
+                                                                      )
+                                                                      .format(
+                                                                          ' h:mmA'
+                                                                      )
+                                                                : '--'}
+                                                        </Typography.Text>
+                                                    </Col>
                                                 </Row>
-                                                <Row>
-                                                    Out:
-                                                    {assistantData.timeOutOfTheDay
-                                                        ? assistantData.timeOutOfTheDay
-                                                        : '--'}
+                                                <Row
+                                                    wrap={false}
+                                                    gutter={[4, 0]}
+                                                >
+                                                    <Col>Out:</Col>
+                                                    <Col>
+                                                        <Typography.Text>
+                                                            {assistantData.timeOutOfTheDay
+                                                                ? moment
+                                                                      .unix(
+                                                                          assistantData.timeOutOfTheDay
+                                                                      )
+                                                                      .format(
+                                                                          ' h:mmA'
+                                                                      )
+                                                                : '--'}
+                                                        </Typography.Text>
+                                                    </Col>
                                                 </Row>
                                             </div>
                                         }

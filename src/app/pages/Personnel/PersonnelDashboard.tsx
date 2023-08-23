@@ -44,11 +44,11 @@ const PersonnelDashboard = () => {
     // eslint-disable-next-line no-console
     console.log(personnel)
 
-    const { styles } = useAppSelector(
+    const { styles, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
+            activeTeam: state.auth.user.partnerCode,
         }),
         shallowEqual
     )
@@ -101,7 +101,7 @@ const PersonnelDashboard = () => {
                             type="link"
                             onClick={() =>
                                 navigate(
-                                    `/settings/${personnel?.id}/update?personal=true`,
+                                    `/teams/${activeTeam}/personnel/${personnel?.id}/update`,
                                     {
                                         state: {
                                             ...personnel,
@@ -497,7 +497,66 @@ const PersonnelDashboard = () => {
                             height: '100%',
                         }}
                     >
-                        <div></div>
+                        <div>
+                            <Descriptions
+                                layout={'horizontal'}
+                                colon={false}
+                                style={{ textAlign: 'left' }}
+                            >
+                                <Descriptions.Item
+                                    label="Sick Leave Balance:"
+                                    span={24}
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.sickLeaveBalance || '---'}
+                                </Descriptions.Item>
+                                <Descriptions.Item
+                                    span={24}
+                                    label="Vacation Leave Balance:"
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.vacationLeaveBalance || '---'}
+                                </Descriptions.Item>
+                                <Descriptions.Item
+                                    label={
+                                        personnel?.gender === 'female'
+                                            ? 'Paternity Leave Balance:'
+                                            : 'Maternity Leave Balance:'
+                                    }
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.gender === 'female'
+                                        ? personnel?.maternityLeaveBalance ||
+                                          '---'
+                                        : personnel?.paternityLeaveBalance ||
+                                          '---'}
+                                </Descriptions.Item>
+                            </Descriptions>
+                        </div>
                     </Card>
                 </Col>
                 <Col xs={24} md={12}>

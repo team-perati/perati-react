@@ -5,7 +5,7 @@ import ProtectedRoute from './routes/ProtectedRoute'
 import Login from './pages/Login/Login'
 import MemberContainer from './pages/Member/MemberContainer'
 // import SettingsContainer from './pages/Settings/SettingsContainer'
-import ReportContainer from './pages/Reports/ReportContainer'
+// import ReportContainer from './pages/Reports/ReportContainer'
 import AddMember from './pages/Member/AddMember'
 import UpdateMember from './pages/Member/UpdateMember'
 import ViewMemberLoans from './pages/Member/loans/ViewMemberLoans'
@@ -34,6 +34,7 @@ import Vehicle from './pages/VehiclesDriver/Vehicle'
 import Driver from './pages/VehiclesDriver/Driver'
 import PersonnelContainer from './pages/Personnel/PersonnelContainer'
 import PersonnelDashboard from './pages/Personnel/PersonnelDashboard'
+import Payroll from './pages/Accounting/Payroll'
 // import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
@@ -42,6 +43,8 @@ const RouteManager = () => {
     //     dispatch(isLoggedIn())
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [])
+    // eslint-disable-next-line no-unused-vars
+
     const router = createBrowserRouter([
         {
             path: '/',
@@ -94,8 +97,12 @@ const RouteManager = () => {
                     element: <Driver />,
                 },
                 {
-                    path: 'teams/:teamId/reports',
-                    element: <ReportContainer />,
+                    path: 'teams/:teamId/payroll',
+                    element: <Payroll />,
+                },
+                {
+                    path: 'teams/:teamId/hr',
+                    element: <PersonnelContainer />,
                 },
                 {
                     path: 'teams/:teamId/receivable',

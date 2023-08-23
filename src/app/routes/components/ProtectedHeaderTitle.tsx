@@ -67,7 +67,7 @@ const sizeMapping: {
 export const TeamHeader = ({
     sizeLevel,
     withAvatar = true,
-    withSwitch = true,
+    withSwitch = false,
 }: TeamHeaderProps) => {
     const dispatch = useAppDispatch()
     const {
@@ -80,12 +80,14 @@ export const TeamHeader = ({
         loggedIn,
         id,
         userMyTeams,
+        email,
     } = useAppSelector(
         (state) => ({
             currentTeam: state.team.selectedTeamData,
             name: state.team.selectedTeamData.name,
             loggedIn: state.auth.isLoggedIn,
             id: state.auth.user.activeTeam,
+            email: state.auth.user.email,
             myTeams: state.team.myTeams,
             userMyTeams: state.auth.user.myTeams,
             styles: state.styles,
@@ -221,7 +223,8 @@ export const TeamHeader = ({
                         )}
                         {/* </div> */}
                     </Col>
-                    {withSwitch && (
+                    {email === 'jm@perati.co' ||
+                    email === 'support@perati.co' ? (
                         <Col>
                             <Dropdown
                                 trigger={['click']}
@@ -360,7 +363,7 @@ export const TeamHeader = ({
                                 </div>
                             </Dropdown>
                         </Col>
-                    )}
+                    ) : null}
                 </Row>
             </Col>
         </Row>
@@ -369,9 +372,9 @@ export const TeamHeader = ({
 
 const ProtectedHeaderTitle = () => {
     const navigate = useNavigate()
-    const { activeTeam } = useAppSelector(
+    const { user } = useAppSelector(
         (state) => ({
-            activeTeam: state.auth.user.activeTeam,
+            user: state.auth.user,
         }),
         shallowEqual
     )
@@ -380,7 +383,7 @@ const ProtectedHeaderTitle = () => {
         <Row justify={'center'} align="middle" gutter={[6, 0]}>
             <Col>
                 <img
-                    onClick={() => navigate(`teams/${activeTeam}/members`)}
+                    onClick={() => navigate(`settings/${user.id}`)}
                     src={logo}
                     style={{
                         height: 30,
