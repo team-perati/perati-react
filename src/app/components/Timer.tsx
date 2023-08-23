@@ -26,7 +26,7 @@ const CountdownTimer = ({ date }: { date: Moment }) => {
 
     useEffect(() => {
         handleStart()
-        return () => handleStop()
+        // return () => handleStop()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [date])
 
@@ -37,9 +37,9 @@ const CountdownTimer = ({ date }: { date: Moment }) => {
         }
     }
 
-    const handleStop = () => {
-        setIsRunning(false)
-    }
+    // const handleStop = () => {
+    //     setIsRunning(false)
+    // }
 
     // const handleReset = () => {
     //   setStartTime(null);

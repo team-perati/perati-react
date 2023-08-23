@@ -134,7 +134,7 @@ function ShiftScheduler(props: any) {
                             style={{
                                 // backgroundColor: event.color,
                                 // borderColor: event.color,
-                                width: 80,
+                                width: 90,
                                 cursor: 'grab',
                             }}
                         >
@@ -171,8 +171,8 @@ function ShiftScheduler(props: any) {
                             data-color={'#CAC601'}
                             data-custom={event.id}
                             style={{
-                                marginLeft: idx === 0 ? 4 : 0,
-                                width: 80,
+                                marginLeft: 0,
+                                width: 90,
                                 cursor: 'grab',
                             }}
                             key={event.id}
@@ -205,9 +205,9 @@ function ShiftScheduler(props: any) {
                 <FullCalendar
                     plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                     headerToolbar={{
-                        left: 'prev,next today',
+                        left: 'prev,next',
                         center: 'title',
-                        right: undefined,
+                        right: "today",
                         // right: "dayGridMonth,"
                     }}
                     initialView="dayGridMonth"
@@ -215,6 +215,8 @@ function ShiftScheduler(props: any) {
                     selectable={true}
                     selectMirror={true}
                     weekends={state.weekendsVisible}
+                    fixedWeekCount
+                    dayCount={14}
                     events={state.calendarEvents}
                     droppable={true}
                     eventAllow={(dropLocation: any, draggedEvent: any) => {

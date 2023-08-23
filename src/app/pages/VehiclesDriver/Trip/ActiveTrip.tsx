@@ -150,9 +150,6 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     const [endForm] = ProForm.useForm()
 
     const onSubmitEndTrip = async (values: any) => {
-        // eslint-disable-next-line no-console
-        console.log(values, driverData, assistantData)
-        return
         // eslint-disable-next-line no-unreachable
         await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
             activeTripId: '',
