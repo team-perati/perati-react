@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { useAppSelector } from '../../../app/store'
 import { db, storage } from '../../../app/boot'
 import {
@@ -138,7 +139,7 @@ function Payroll(props: PayrollInterface) {
     }
 
     const [, setImageUrl] = useState<string>()
-    const [loading, setLoading] = useState(false)
+    const [, setLoading] = useState(false)
     // eslint-disable-next-line no-unused-vars
     const handleUploadChange = async (files: any) => {
         const logoRef = ref(
@@ -214,7 +215,7 @@ function Payroll(props: PayrollInterface) {
 
     //State to store the values
     const [, setValues] = useState<any[]>([])
-    const { xs } = Grid.useBreakpoint()
+    // const { xs } = Grid.useBreakpoint()
 
     function calculateTotalWorkingHours(trip: any) {
         const timeIn = moment(trip.timeIn, 'h:mm A')
@@ -495,7 +496,7 @@ function Payroll(props: PayrollInterface) {
                     name=""
                 />
             </ModalForm>
-            <ProCard
+            {/* <ProCard
                 style={{
                     maxHeight: 100,
                     cursor: 'pointer',
@@ -541,7 +542,7 @@ function Payroll(props: PayrollInterface) {
                         </Col>
                     </Row>
                 </Upload>
-            </ProCard>
+            </ProCard> */}
             {showPayroll.show && (
                 <PayrollContainer
                     onCancel={handleClosePayroll}

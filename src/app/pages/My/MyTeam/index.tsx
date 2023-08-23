@@ -63,7 +63,7 @@ const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
-            activeTeam: state.auth.user.partnerCode,
+            activeTeam: state.team.selectedTeamData.partnerCode,
             email: state.auth.user.email,
         }),
         shallowEqual
