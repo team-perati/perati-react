@@ -78,14 +78,13 @@ const steps = [
     },
 ]
 function ProtectedRoute() {
-    const { isLoggedInUser, user, activeTeam, styles, isViewer } =
+    const { isLoggedInUser, user, activeTeam, styles } =
         useAppSelector(
             (state) => ({
                 user: state.auth.user,
                 isLoggedInUser: state?.auth?.isLoggedIn,
                 activeTeam: state?.auth?.user?.activeTeam,
                 styles: state.styles,
-                isViewer: state?.team?.currentTeamPermission?.role === 'viewer',
             }),
             shallowEqual
         )
@@ -509,12 +508,12 @@ function ProtectedRoute() {
                 collapsed={collapsed}
                 // @ts-ignore
                 menuDataRender={() => {
-                    if (isViewer) {
-                        return viewerRoutes
-                    }
+                    // if (isViewer) {
+                    //     return viewerRoutes
+                    // }
                     const routes = [...protectedRoutes]
                     // @ts-ignore
-                    const myAccess = getPageAccess(user.role, pages)
+                    // const myAccess = getPageAccess(user.role, pages)
                     // @ts-ignore
                     if (user.role === 'general_manager') return routes
                     // @ts-ignore
@@ -523,26 +522,10 @@ function ProtectedRoute() {
                     if(user.role === 'hr_manager') return hrRoutes
                     // @ts-ignore
                     if(user.role === 'accounting_manager') return acRoutes
-                    if (!myAccess.includes(currentPage)) {
-                        return undefined
-                    }
 
-                    if (user.type !== 'superadmin') {
-                        const managedataIdx = routes.findIndex(
-                            (route: any) => route.key === 'managedata'
-                        )
-                        if (managedataIdx !== -1) {
-                            routes.splice(managedataIdx, 1)
-                        }
-                        // const settingsIdx = routes.findIndex(
-                        //     (route: any) => route.key === 'settings'
-                        // )
-                        // if (settingsIdx !== -1) {
-                        //     routes.splice(settingsIdx, 1)
-                        // }
-                    }
+                    
 
-                    return routes
+                    return viewerRoutes
                 }}
                 menuItemRender={(item: any, dom: ReactNode) => {
                     if (item.key === 'managedata') {

@@ -42,7 +42,7 @@ const PersonnelDashboard = () => {
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles, activeTeam } = useAppSelector(
+    const { styles, activeTeam, email } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
@@ -99,7 +99,7 @@ const PersonnelDashboard = () => {
                             type="link"
                             onClick={() =>
                                 navigate(
-                                    `/teams/${activeTeam}/personnel/${personnel?.id}/update`,
+                                    email === personnel.email ? `/my/${personnel?.id}` : `/teams/${activeTeam}/personnel/${personnel?.id}/update`,
                                     {
                                         state: {
                                             ...personnel,

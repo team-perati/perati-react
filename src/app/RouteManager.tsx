@@ -35,6 +35,7 @@ import Driver from './pages/VehiclesDriver/Driver'
 import PersonnelContainer from './pages/Personnel/PersonnelContainer'
 import PersonnelDashboard from './pages/Personnel/PersonnelDashboard'
 import Payroll from './pages/Accounting/Payroll'
+import ChangePassword from './pages/My/ChangePassword'
 // import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
@@ -88,6 +89,10 @@ const RouteManager = () => {
             path: '/',
             element: <ProtectedRoute />,
             children: [
+                {
+                    path: 'my/:userId',
+                    element: <ChangePassword />,
+                },
                 {
                     path: 'settings/:userId',
                     element: <PersonnelDashboard />,

@@ -1,16 +1,26 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../store'
 import MyTotalReceivable from '../../Member/components/MyTotalReceivable'
 import MemberReceivableReport from './MembersReceivableReport'
 
 const MembersReceivableContainer = () => {
-    const { isViewer } = useAppSelector(
+    const { user } = useAppSelector(
         (state) => ({
-            isViewer: state.team.currentTeamPermission.role === 'viewer',
+            user: state.auth.user,
         }),
         shallowEqual
     )
+    const [isViewer, ] = useState(true)
+    useEffect(() => {
+        const perms = ["general_manager",
+            "chairman",
+            "hr_manager",
+            "accounting_manager"]
+            // eslint-disable-next-line no-console
+            console.log(user, perms);
+            
+    }, [user])
     return isViewer ? <MyTotalReceivable /> : <MemberReceivableReport />
 }
 

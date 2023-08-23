@@ -817,50 +817,26 @@ const DriverContainer = () => {
                                     </Row>
                                 </ProForm.Item>
                             )}
-                            <ProForm.Item
-                                label={
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        Employment Benefits (
-                                        <Typography.Text type="secondary">
-                                            Leave blank if not yet available
+                            {!isPersonal && (
+                                <ProForm.Item
+                                    label={
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bold' }}
+                                        >
+                                            Employment Benefits (
+                                            <Typography.Text type="secondary">
+                                                Leave blank if not yet available
+                                            </Typography.Text>
+                                            )
                                         </Typography.Text>
-                                        )
-                                    </Typography.Text>
-                                }
-                            >
-                                {!isPersonal && (
-                                    <Row gutter={[12, 12]}>
-                                        <Col span={8}>
-                                            <ProFormDigit
-                                                name={'sickLeaveBalance'}
-                                                label="Sick Leave Balance"
-                                                fieldProps={{
-                                                    style: {
-                                                        width: '100%',
-                                                    },
-                                                }}
-                                            />
-                                        </Col>
-                                        <Col span={8}>
-                                            <ProFormDigit
-                                                name={'vacationLeaveBalance'}
-                                                label="Sick Leave Balance"
-                                                fieldProps={{
-                                                    style: {
-                                                        width: '100%',
-                                                    },
-                                                }}
-                                            />
-                                        </Col>
-                                        {gender === 'male' ? (
+                                    }
+                                >
+                                    {!isPersonal && (
+                                        <Row gutter={[12, 12]}>
                                             <Col span={8}>
                                                 <ProFormDigit
-                                                    name={
-                                                        'paternityLeaveBalance'
-                                                    }
-                                                    label="Paternity Leave Balance"
+                                                    name={'sickLeaveBalance'}
+                                                    label="Sick Leave Balance"
                                                     fieldProps={{
                                                         style: {
                                                             width: '100%',
@@ -868,13 +844,10 @@ const DriverContainer = () => {
                                                     }}
                                                 />
                                             </Col>
-                                        ) : (
                                             <Col span={8}>
                                                 <ProFormDigit
-                                                    name={
-                                                        'maternityLeaveBalance'
-                                                    }
-                                                    label="Maternity Leave Balance"
+                                                    name={'vacationLeaveBalance'}
+                                                    label="Sick Leave Balance"
                                                     fieldProps={{
                                                         style: {
                                                             width: '100%',
@@ -882,107 +855,136 @@ const DriverContainer = () => {
                                                     }}
                                                 />
                                             </Col>
-                                        )}
-                                    </Row>
-                                )}
-                                <ProFormText
-                                    name="sss"
-                                    width={'md'}
-                                    label={
-                                        <div>
-                                            SSS Member I.D{' '}
-                                            <Tooltip
-                                                color={styles.primary}
-                                                title={
-                                                    <div>
-                                                        <Typography.Text
-                                                            style={{
-                                                                fontWeight:
-                                                                    'bold',
-                                                                color: 'white',
-                                                            }}
-                                                        >
-                                                            Below ₱20,000:
-                                                        </Typography.Text>
-                                                        <br />
-                                                        4.5% of monthly Income.
-                                                        <br />
-                                                        Employer 9.5%
-                                                        <br />
-                                                        <Typography.Text
-                                                            style={{
-                                                                fontWeight:
-                                                                    'bold',
-                                                                color: 'white',
-                                                            }}
-                                                        >
-                                                            Above ₱20,000:
-                                                        </Typography.Text>{' '}
-                                                        <br />
-                                                        Employee ₱900. <br />
-                                                        Employer ₱1900.
-                                                    </div>
-                                                }
-                                            >
-                                                <InfoCircleOutlined
-                                                    style={{
-                                                        fontSize: 16,
-                                                        marginLeft: 6,
-                                                        color: styles.primary,
-                                                        fontWeight: 'bold',
-                                                    }}
-                                                />
-                                            </Tooltip>
-                                        </div>
-                                    }
-                                />
+                                            {gender === 'male' ? (
+                                                <Col span={8}>
+                                                    <ProFormDigit
+                                                        name={
+                                                            'paternityLeaveBalance'
+                                                        }
+                                                        label="Paternity Leave Balance"
+                                                        fieldProps={{
+                                                            style: {
+                                                                width: '100%',
+                                                            },
+                                                        }}
+                                                    />
+                                                </Col>
+                                            ) : (
+                                                <Col span={8}>
+                                                    <ProFormDigit
+                                                        name={
+                                                            'maternityLeaveBalance'
+                                                        }
+                                                        label="Maternity Leave Balance"
+                                                        fieldProps={{
+                                                            style: {
+                                                                width: '100%',
+                                                            },
+                                                        }}
+                                                    />
+                                                </Col>
+                                            )}
+                                        </Row>
+                                    )}
+                                    <ProFormText
+                                        name="sss"
+                                        width={'md'}
+                                        label={
+                                            <div>
+                                                SSS Member I.D{' '}
+                                                <Tooltip
+                                                    color={styles.primary}
+                                                    title={
+                                                        <div>
+                                                            <Typography.Text
+                                                                style={{
+                                                                    fontWeight:
+                                                                        'bold',
+                                                                    color: 'white',
+                                                                }}
+                                                            >
+                                                                Below ₱20,000:
+                                                            </Typography.Text>
+                                                            <br />
+                                                            4.5% of monthly Income.
+                                                            <br />
+                                                            Employer 9.5%
+                                                            <br />
+                                                            <Typography.Text
+                                                                style={{
+                                                                    fontWeight:
+                                                                        'bold',
+                                                                    color: 'white',
+                                                                }}
+                                                            >
+                                                                Above ₱20,000:
+                                                            </Typography.Text>{' '}
+                                                            <br />
+                                                            Employee ₱900. <br />
+                                                            Employer ₱1900.
+                                                        </div>
+                                                    }
+                                                >
+                                                    <InfoCircleOutlined
+                                                        style={{
+                                                            fontSize: 16,
+                                                            marginLeft: 6,
+                                                            color: styles.primary,
+                                                            fontWeight: 'bold',
+                                                        }}
+                                                    />
+                                                </Tooltip>
+                                            </div>
+                                        }
+                                    />
 
-                                <ProFormText
-                                    name="philhealth"
-                                    width={'md'}
-                                    label={
-                                        <div>
-                                            PhilHealth I.D Number{' '}
-                                            <Tooltip
-                                                color={styles.primary}
-                                                title="4.5% of monthly income."
-                                            >
-                                                <InfoCircleOutlined
-                                                    style={{
-                                                        fontSize: 16,
-                                                        marginLeft: 6,
-                                                        color: styles.primary,
-                                                        fontWeight: 'bold',
-                                                    }}
-                                                />
-                                            </Tooltip>
-                                        </div>
-                                    }
-                                />
+                                    <ProFormText
+                                        name="philhealth"
+                                        width={'md'}
+                                        label={
+                                            <div>
+                                                PhilHealth I.D Number{' '}
+                                                <Tooltip
+                                                    color={styles.primary}
+                                                    title="4.5% of monthly income."
+                                                >
+                                                    <InfoCircleOutlined
+                                                        style={{
+                                                            fontSize: 16,
+                                                            marginLeft: 6,
+                                                            color: styles.primary,
+                                                            fontWeight: 'bold',
+                                                        }}
+                                                    />
+                                                </Tooltip>
+                                            </div>
+                                        }
+                                    />
 
-                                <ProFormText
-                                    label={
-                                        <div>
-                                            Pag-IBIG MID Number{' '}
-                                            <Tooltip
-                                                color={styles.primary}
-                                                title="₱100 employee. ₱100 employer"
-                                            >
-                                                <InfoCircleOutlined
-                                                    style={{
-                                                        fontSize: 16,
-                                                        marginLeft: 6,
-                                                        color: styles.primary,
-                                                        fontWeight: 'bold',
-                                                    }}
-                                                />
-                                            </Tooltip>
-                                        </div>
-                                    }
-                                    name="pagibig"
-                                    width={'md'}
-                                />
-                            </ProForm.Item>
+                                    <ProFormText
+                                        label={
+                                            <div>
+                                                Pag-IBIG MID Number{' '}
+                                                <Tooltip
+                                                    color={styles.primary}
+                                                    title="₱100 employee. ₱100 employer"
+                                                >
+                                                    <InfoCircleOutlined
+                                                        style={{
+                                                            fontSize: 16,
+                                                            marginLeft: 6,
+                                                            color: styles.primary,
+                                                            fontWeight: 'bold',
+                                                        }}
+                                                    />
+                                                </Tooltip>
+                                            </div>
+                                        }
+                                        name="pagibig"
+                                        width={'md'}
+                                    />
+                                </ProForm.Item>
+                            )}
                             <ProForm.Item
                                 label={
                                     <Typography.Text

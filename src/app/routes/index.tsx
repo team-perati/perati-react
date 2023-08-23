@@ -10,7 +10,7 @@ import {
     CarOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
-import { FaCreativeCommonsShare, FaHandHoldingUsd } from 'react-icons/fa'
+import { FaCreativeCommonsShare } from 'react-icons/fa'
 import {
     MdCardMembership,
     MdOutlineSavings,
@@ -174,12 +174,12 @@ export const viewerRoutes: Array<MenuDataItem> = [
         icon: <TransactionOutlined style={iconStyle} />,
     },
 
-    {
-        name: 'My Loans',
-        key: 'loans',
-        path: '/loans',
-        icon: <FaHandHoldingUsd style={iconStyle} />,
-    },
+    // {
+    //     name: 'My Loans',
+    //     key: 'loans',
+    //     path: '/loans',
+    //     icon: <FaHandHoldingUsd style={iconStyle} />,
+    // },
     // {
     //     name: 'My Team',
     //     icon: <TeamOutlined style={iconStyle} />,
