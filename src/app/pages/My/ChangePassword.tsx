@@ -145,118 +145,129 @@ function ChangePassword() {
         </div>
     )
     return (
-        <div>
-            <Row>
-                                <Col span={14}>
-                                    <Card.Meta
-                                        title="Picture"
-                                        description="Photo identification"
-                                    />
-                                </Col>
-                                <Col span={10}>
-                                    {imageUrl ? (
-                                        <div>
-                                            <Image
-                                                src={imageUrl}
-                                                alt="avatar"
-                                                style={{ width: '100%' }}
-                                            />
-                                            <Upload
-                                                showUploadList={false}
-                                                beforeUpload={beforeUpload}
-                                                multiple={false}
-                                                customRequest={() => null}
-                                                onChange={handleChange}
+        <div >
+            <br />
+            <br />
+            <Row gutter={[12, 12]}>
+                <Col>
+                    <Card>
+                        <Row>
+                            <Col span={14}>
+                                <Card.Meta
+                                    title="Picture"
+                                    description="Photo identification"
+                                />
+                            </Col>
+                            <Col span={10}>
+                                {imageUrl ? (
+                                    <div>
+                                        <Image
+                                            src={imageUrl}
+                                            alt="avatar"
+                                            style={{ width: '100%' }}
+                                        />
+                                        <Upload
+                                            showUploadList={false}
+                                            beforeUpload={beforeUpload}
+                                            multiple={false}
+                                            customRequest={() => null}
+                                            onChange={handleChange}
+                                        >
+                                            <Button
+                                                type="text"
+                                                icon={<UploadOutlined />}
                                             >
-                                                <Button
-                                                    type="text"
-                                                    icon={<UploadOutlined />}
-                                                >
-                                                    Replace
-                                                </Button>
-                                            </Upload>
-                                        </div>
-                                    ) : (
-                                        <div>
-                                            <Upload
-                                                name="avatar"
-                                                listType="picture-card"
-                                                className="avatar-uploader"
-                                                showUploadList={false}
-                                                beforeUpload={beforeUpload}
-                                                multiple={false}
-                                                customRequest={() => null}
-                                                onChange={handleChange}
-                                            >
-                                                {uploadButton}
-                                            </Upload>
-                                        </div>
-                                    )}
-                                </Col>
-                            </Row>
-            <Card title={'Change Password'}>
-                <ProForm
-                    form={passForm}
-                    onFinish={handlePassForm}
-                >
-                    <ProFormText.Password
-                        name="currentPassword"
-                        label="Current Password"
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    'Please enter your current password',
-                            },
-                        ]}
-                    />
-                    <ProFormText.Password
-                        name="newPassword"
-                        label="New Password"
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    'Please enter your new password',
-                            },
-                            {
-                                min: 8,
-                                message:
-                                    'Password must be at least 8 characters',
-                            },
-                        ]}
-                    />
-                    <ProFormText.Password
-                        name="confirmNewPassword"
-                        label="Confirm New Password"
-                        dependencies={['newPassword']}
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    'Please confirm your new password',
-                            },
-                            ({ getFieldValue }) => ({
-                                validator(_, value) {
-                                    if (
-                                        !value ||
-                                        getFieldValue(
-                                            'newPassword'
-                                        ) === value
-                                    ) {
-                                        return Promise.resolve()
-                                    }
-                                    return Promise.reject(
-                                        new Error(
-                                            'New passwords do not match'
-                                        )
-                                    )
-                                },
-                            }),
-                        ]}
-                    />
-                </ProForm>
-            </Card>
+                                                Replace
+                                            </Button>
+                                        </Upload>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <Upload
+                                            name="avatar"
+                                            listType="picture-card"
+                                            className="avatar-uploader"
+                                            showUploadList={false}
+                                            beforeUpload={beforeUpload}
+                                            multiple={false}
+                                            customRequest={() => null}
+                                            onChange={handleChange}
+                                        >
+                                            {uploadButton}
+                                        </Upload>
+                                    </div>
+                                )}
+                            </Col>
+                        </Row>
+                    </Card>
+                </Col>
+                <Col>
+                    <Card title={'Change Password'}>
+                        <ProForm
+                            form={passForm}
+                            onFinish={handlePassForm}
+                        >
+                            <ProFormText.Password
+                                name="currentPassword"
+                                label="Current Password"
+                                rules={[
+                                    {
+                                        required: true,
+                                        message:
+                                            'Please enter your current password',
+                                    },
+                                ]}
+                            />
+                            <ProFormText.Password
+                                name="newPassword"
+                                label="New Password"
+                                rules={[
+                                    {
+                                        required: true,
+                                        message:
+                                            'Please enter your new password',
+                                    },
+                                    {
+                                        min: 8,
+                                        message:
+                                            'Password must be at least 8 characters',
+                                    },
+                                ]}
+                            />
+                            <ProFormText.Password
+                                name="confirmNewPassword"
+                                label="Confirm New Password"
+                                dependencies={['newPassword']}
+                                rules={[
+                                    {
+                                        required: true,
+                                        message:
+                                            'Please confirm your new password',
+                                    },
+                                    ({ getFieldValue }) => ({
+                                        validator(_, value) {
+                                            if (
+                                                !value ||
+                                                getFieldValue(
+                                                    'newPassword'
+                                                ) === value
+                                            ) {
+                                                return Promise.resolve()
+                                            }
+                                            return Promise.reject(
+                                                new Error(
+                                                    'New passwords do not match'
+                                                )
+                                            )
+                                        },
+                                    }),
+                                ]}
+                            />
+                        </ProForm>
+                    </Card>
+                </Col>
+            </Row>
+            
         </div>
     );
 }

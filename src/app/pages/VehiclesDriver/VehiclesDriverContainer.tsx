@@ -86,7 +86,11 @@ function VehiclesDriversContainer() {
     const handleNewVehicle = (e: any) => {
         e.preventDefault()
         e.stopPropagation()
-        navigate(`new-vehicle`)
+        navigate(`new-vehicle`, {
+            state: {
+                new: true
+            }
+        })
     }
     // const handleNewDriver = (e: any) => {
     //     e.preventDefault()
