@@ -31,8 +31,11 @@ export const vehicleSlice = createSlice({
             }
             return state
         },
+        restoreVehicleState() {
+            return initialState
+        }
     },
 })
 
-export const { addVehicle, setAllVehicles, updateVehicleState } =
+export const { addVehicle, setAllVehicles, updateVehicleState, restoreVehicleState } =
     vehicleSlice.actions

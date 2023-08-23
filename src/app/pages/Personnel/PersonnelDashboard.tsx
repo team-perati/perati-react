@@ -25,7 +25,7 @@ import {
     collection,
     doc,
     getDoc,
-    onSnapshot,
+    getDocs,
     query,
     where,
 } from 'firebase/firestore'
@@ -65,14 +65,12 @@ const PersonnelDashboard = () => {
             }
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
             const q = query(ref, where('employeeId', '==', id))
-
-            onSnapshot(q, (data) => {
-                const datum = data.docs.map((docSnap) => ({
-                    ...docSnap.data(),
-                    id: docSnap.id,
-                }))
-                setAttendance(datum)
-            })
+            const snaps = await getDocs(q)
+            const datum = snaps.docs.map((docSnap) => ({
+                ...docSnap.data(),
+                id: docSnap.id,
+            }))
+            setAttendance(datum)
         }
 
         main()

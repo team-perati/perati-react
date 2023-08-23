@@ -41,6 +41,7 @@ import TripSchedules from './Trip/TripSchedules'
 import VehicleContainer from './Vehicle'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
 import {
+    restoreVehicleState,
     setAllVehicles,
     updateVehicleState,
 } from '../../../app/redux/vehicle/vehicle.slice'
@@ -176,7 +177,10 @@ function VehiclesDriversContainer() {
             setLoading(false)
         })
 
-        return () => unsub()
+        return () => {
+            unsub()
+            dispatch(restoreVehicleState())
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
