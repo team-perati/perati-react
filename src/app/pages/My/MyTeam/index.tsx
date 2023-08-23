@@ -119,12 +119,30 @@ const MyPersonnel = () => {
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+    const [toSearch, setToSearch] = useState('')
 
     const columns: any = [
         {
-            title: 'Name',
+            title: (
+                <Row wrap={false} align={'middle'} justify={'space-between'}>
+                    <Col>
+                        Name
+                    </Col>
+                    <Col>
+                        <Input
+                            value={toSearch}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            allowClear
+                            placeholder={'Search name'}
+                            suffix={<Button icon={<SearchOutlined />} type="link" />}
+                            // addonBefore={xs ? null : <>Search name</>}
+                        />
+                    </Col>
+                </Row>
+              ),
             dataIndex: 'displayName',
             width: '50%',
+            
             render: (text: string, row: any) => {
                 return (
                     <Row align="middle" gutter={[12, 0]}>
@@ -257,7 +275,6 @@ const MyPersonnel = () => {
         },
     ]
 
-    const [toSearch, setToSearch] = useState('')
     const [filteredMembers, setFilteredMembers] =
         useState<any>(currentTeamMembers)
 
@@ -274,7 +291,10 @@ const MyPersonnel = () => {
                         const splittedTitle = (teamMember.displayName as string)
                             .toLowerCase()
                             .replace(/ /g, '')
-                        return splittedTitle.includes(toSearch)
+                        const splittedEmail = (teamMember.email as string)
+                            .toLowerCase()
+                            .replace(/ /g, '')
+                        return splittedTitle.includes(toSearch.toLowerCase()) || splittedEmail.includes(toSearch.toLowerCase())
                     }
                 )
                 setFilteredMembers(filtered)
@@ -485,15 +505,6 @@ const MyPersonnel = () => {
                     }}
                 />
             </ModalForm>
-            <Input
-                value={toSearch}
-                onChange={(e) => handleSearch(e.target.value)}
-                allowClear
-                placeholder={'Search by title'}
-                suffix={<Button icon={<SearchOutlined />} type="link" />}
-                // addonBefore={xs ? null : <>Search name</>}
-                size="large"
-            />
             <Table
                 dataSource={filteredMembers}
                 pagination={{
