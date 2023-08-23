@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { UserOutlined } from '@ant-design/icons'
 import {
     ProForm,
@@ -124,7 +125,15 @@ const ActiveTrip = () => {
     //     // if(activeTrip.status === 'active')
     // }
     const endVehicleTrip = async () => {
-        endForm.setFieldValue('notes', data?.activeTrip?.notes)
+        // endForm.setFieldValue('notes', data?.activeTrip?.notes)
+        console.log(driverData,
+        assistantData);
+        if(driverData && !driverData.salary){
+            message.error("Driver has no salary")
+        }
+        if(assistantData && !assistantData.salary){
+            message.error("Assistant has no salary")
+        }
         endForm.setFieldsValue({
             notes: data?.activeTrip?.notes,
             driverSalary: driverData?.salary,
@@ -134,6 +143,7 @@ const ActiveTrip = () => {
     }
 
     const closeEndDrawer = () => {
+        endForm.resetFields()
         setEndDrawerOpen(false)
     }
 
@@ -182,6 +192,11 @@ const ActiveTrip = () => {
         const miscellaneousExpenses = parseFloat(
             values?.miscellaneousExpenses || '0'
         )
+        const dt = moment(data?.activeTrip?.date)
+        const end = moment(values?.shiftEndTime, 'h:mmA')
+            .month(dt.month())
+            .date(dt.date())
+
         const totalExpenses =
             gasCost + miscellaneousExpenses + driverSalary + assistantSalary
         await updateDoc(
@@ -195,7 +210,7 @@ const ActiveTrip = () => {
                 assistant: assistantData,
                 modified: moment().unix(),
                 modifiedBy: email,
-                shiftEndTime: moment().unix(),
+                shiftEndTime: end.unix(),
                 totalRevenue: cash + card,
                 totalExpenses,
                 ...fieldName,
@@ -416,7 +431,7 @@ const ActiveTrip = () => {
             </Modal>
             <Modal
                 footer={false}
-                title={`Confirm end shift for: ${data.title}-${data.plate}?`}
+                title={`Confirm end shift for: ${data.title}-${data.routeName}?`}
                 onCancel={closeEndDrawer}
                 open={endDrawerOpen}
                 getContainer={false}
@@ -430,7 +445,7 @@ const ActiveTrip = () => {
                     onFinish={onSubmitEndTrip}
                 >
                     <Row gutter={[12, 12]}>
-                        {/* <Col span={12}>
+                        <Col span={24}>
                             <ProFormTimePicker
                                 fieldProps={{
                                     format: 'h:mm A',
@@ -439,16 +454,8 @@ const ActiveTrip = () => {
                                         width: '100%',
                                     },
                                 }}
-                                name={
-                                    data?.activeTrip?.status === 'overtime'
-                                        ? 'endOvertime'
-                                        : 'timeOut'
-                                }
-                                label={
-                                    data?.activeTrip?.status === 'overtime'
-                                        ? 'End Overtime'
-                                        : 'Clock-out Time'
-                                }
+                                name={"shiftEndTime"}
+                                label={"Unit Arrival"}
                                 rules={[
                                     {
                                         required: true,
@@ -456,7 +463,9 @@ const ActiveTrip = () => {
                                     },
                                 ]}
                             />
-                        </Col> */}
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
@@ -733,11 +742,16 @@ const ActiveTrip = () => {
                                         description={
                                             <div>
                                                 <Row>
+                                                    
+                                                    <Typography.Text style={{}}>
+                                                        {driverData?.phone}
+                                                    </Typography.Text>
+                                                </Row>
+                                                <Row>
                                                     <Typography.Text style={{}}>
                                                         Driver
                                                     </Typography.Text>
                                                 </Row>
-                                                <Row>{driverData?.phone}</Row>
 
                                                 <Row
                                                     wrap={false}
@@ -810,13 +824,15 @@ const ActiveTrip = () => {
                                         }
                                         description={
                                             <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    {assistantData?.phone}
+                                                </Typography.Text>
+                                            </Row>
                                                 <Row>
                                                     <Typography.Text style={{}}>
                                                         Assistant
                                                     </Typography.Text>
-                                                </Row>
-                                                <Row>
-                                                    {assistantData?.phone}
                                                 </Row>
 
                                                 <Row

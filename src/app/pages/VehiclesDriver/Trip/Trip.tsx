@@ -464,7 +464,7 @@ function TripContainer() {
                                     message: 'This field is required',
                                 },
                             ]}
-                            label={'Start Shift'}
+                            label={'Unit Departure'}
                             fieldProps={{
                                 format: 'h:mmA',
                                 style: {
