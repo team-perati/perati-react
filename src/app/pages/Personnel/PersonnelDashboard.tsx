@@ -34,7 +34,7 @@ import React, { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
-import { isLate } from '../Borrowers/helper'
+// import { isLate } from '../Borrowers/helper'
 import { Personnel } from '@/domain/entities/Transport'
 
 const PersonnelDashboard = () => {
@@ -99,7 +99,9 @@ const PersonnelDashboard = () => {
                             type="link"
                             onClick={() =>
                                 navigate(
-                                    email === personnel.email ? `/my/${personnel?.id}` : `/teams/${activeTeam}/personnel/${personnel?.id}/update`,
+                                    email === personnel.email
+                                        ? `/my/${personnel?.id}`
+                                        : `/teams/${activeTeam}/personnel/${personnel?.id}/update`,
                                     {
                                         state: {
                                             ...personnel,
@@ -172,6 +174,26 @@ const PersonnelDashboard = () => {
                                 letterSpacing: 1,
                             }}
                         >
+                            <Col>
+                                <Typography.Text
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'lighter',
+                                        fontSize: 'smaller',
+                                    }}
+                                >
+                                    Earned
+                                </Typography.Text>
+                                <br />
+                                <div
+                                    style={{
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    ₱{personnel?.salaryBalance || 0}
+                                </div>
+                            </Col>
                             <Col>
                                 <Typography.Text
                                     style={{
@@ -665,7 +687,8 @@ const PersonnelDashboard = () => {
                                                 <Col>
                                                     <Tag
                                                         color={
-                                                            isLate(att)
+                                                            att.status ===
+                                                            'pending'
                                                                 ? 'darkorange'
                                                                 : 'darkgreen'
                                                         }
@@ -673,9 +696,10 @@ const PersonnelDashboard = () => {
                                                             borderRadius: 10,
                                                         }}
                                                     >
-                                                        {isLate(att)
-                                                            ? 'Late'
-                                                            : 'On Time'}
+                                                        {att.status ===
+                                                        'pending'
+                                                            ? 'Pending'
+                                                            : 'Done'}
                                                     </Tag>
                                                 </Col>
                                             </Row>
@@ -689,8 +713,37 @@ const PersonnelDashboard = () => {
                                     }}
                                     bodyStyle={{
                                         color: 'white',
+                                        paddingTop: 0,
                                     }}
                                 >
+                                    <Row
+                                        wrap={false}
+                                        style={{ fontSize: 'smaller' }}
+                                    >
+                                        <Col span={12}>Salary</Col>
+                                        <Col span={12}>Quota Incentives</Col>
+                                    </Row>
+                                    <Row
+                                        wrap={false}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            ₱{att.salary ? att.salary : '---'}
+                                        </Col>
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            ₱
+                                            {att.incentives
+                                                ? att.incentives
+                                                : '---'}
+                                        </Col>
+                                    </Row>
+
                                     <Row
                                         wrap={false}
                                         style={{ fontSize: 'smaller' }}
@@ -711,9 +764,11 @@ const PersonnelDashboard = () => {
                                             span={12}
                                             style={{ fontWeight: 'bolder' }}
                                         >
-                                            {att.timeOut ? moment
-                                                .unix(att.timeOut)
-                                                .format('hh:mm a') : '---'}
+                                            {att.timeOut
+                                                ? moment
+                                                      .unix(att.timeOut)
+                                                      .format('hh:mm a')
+                                                : '---'}
                                         </Col>
                                     </Row>
                                 </Card>

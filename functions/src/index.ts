@@ -124,33 +124,153 @@ exports.calculatetripmetrics = onDocumentUpdated(
         // Grab the current value of what was written to Firestore.
         // const monthOfLoan = moment.unix(data.creation).format('MMMM')
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-        const afterVehicleData = event.data.after.data()
+        const afterTripData = event.data.after.data()
         const prevVehicleId = event.data.before.data().vehicleId
-        // const id = event.params.documentId
-        if (
-            afterVehicleData.status === 'available' &&
-            afterVehicleData.activeTripId === ''
-        ) {
-            return db
-                .collection('vehicles')
-                .doc(prevVehicleId)
-                .update({
-                    totalRevenue: FieldValue.increment(
-                        afterVehicleData.totalRevenue
-                    ),
-                    totalCashCollected: FieldValue.increment(
-                        afterVehicleData.cashCollected
-                    ),
-                    totalGasCost: FieldValue.increment(
-                        afterVehicleData.totalGasCost
-                    ),
-                    totalGasConsumed: FieldValue.increment(
-                        afterVehicleData.totalGasConsumed
-                    ),
-                    totalExpenses: FieldValue.increment(
-                        afterVehicleData.totalExpenses
-                    ),
-                })
+        const tripId = event.params.documentId
+        if (afterTripData.status === 'done' && !afterTripData.tallied) {
+            const driverId = afterTripData.driverId
+            if (driverId) {
+                // const driverSnap = await db.collection('personnel').doc(driverId).get()
+                const driverData = afterTripData.driver
+                if (driverData) {
+                    const driverTimeLog = {
+                        timeIn: driverData.timeInOfTheDay,
+                        timeOut: driverData.timeOutOfTheDay,
+                        date: driverData.currentAttendanceId,
+                        rfid: driverData.rfid || '',
+                        employeeId: driverData.id,
+                        vehicleId: prevVehicleId,
+                        tripId,
+                        status: 'pending',
+                        creation: moment().unix(),
+                        modified: moment().unix(),
+                        partnerCode: afterTripData.partnerCode,
+                        incentives: afterTripData.dailyQuotaIncentives / 2,
+                        salary: afterTripData.driverSalary,
+                        employeeRole: 'driver',
+                    }
+                    await db.collection('attendance').add(driverTimeLog)
+                    await db
+                        .collection('personnel')
+                        .doc(driverId)
+                        .update({
+                            timeInOfTheDay: 0,
+                            timeOutOfTheDay: 0,
+                            currentAttendanceId: '',
+                            salaryBalance: FieldValue.increment(
+                                driverTimeLog.salary + driverTimeLog.incentives
+                            ),
+                        })
+                }
+            }
+            const assistantId = afterTripData.assistantId
+            if (assistantId) {
+                const assistantData = afterTripData.assistant
+                if (assistantData) {
+                    const assistantTimeLog = {
+                        timeIn: assistantData.timeInOfTheDay,
+                        timeOut: assistantData.timeOutOfTheDay,
+                        rfid: assistantData.rfid || '',
+                        date: assistantData.currentAttendanceId,
+                        employeeId: assistantData.id,
+                        vehicleId: prevVehicleId,
+                        tripId,
+                        status: 'pending',
+                        creation: moment().unix(),
+                        modified: moment().unix(),
+                        partnerCode: afterTripData.partnerCode,
+                        incentives: afterTripData.dailyQuotaIncentives / 2,
+                        salary: afterTripData.assistantSalary || 0,
+                        employeeRole: 'assistant',
+                    }
+
+                    await db.collection('attendance').add(assistantTimeLog)
+                    await db
+                        .collection('personnel')
+                        .doc(assistantId)
+                        .update({
+                            timeInOfTheDay: 0,
+                            timeOutOfTheDay: 0,
+                            currentAttendanceId: '',
+                            salaryBalance: FieldValue.increment(
+                                assistantTimeLog.salary +
+                                    assistantTimeLog.incentives
+                            ),
+                        })
+                }
+            }
+            try {
+                await db
+                    .collection('team')
+                    .doc(afterTripData.partnerCode)
+                    .update({
+                        [`transportPerformance.totalRevenue`]:
+                            FieldValue.increment(afterTripData.totalRevenue),
+                        [`transportPerformance.totalCashCollected`]:
+                            FieldValue.increment(afterTripData.cashCollected),
+                        [`transportPerformance.totalCardRevenue`]:
+                            FieldValue.increment(
+                                afterTripData.totalRevenue -
+                                    afterTripData.cashCollected
+                            ),
+                        [`transportPerformance.totalQuotaIncentives`]:
+                            FieldValue.increment(
+                                afterTripData.dailyQuotaIncentives
+                            ),
+
+                        [`transportPerformance.totalDriverSalary`]:
+                            FieldValue.increment(
+                                afterTripData.driverSalary || 0
+                            ),
+
+                        [`transportPerformance.totalAssistantSalary`]:
+                            FieldValue.increment(
+                                afterTripData.assistantSalary || 0
+                            ),
+                        // totalGasConsumed: FieldValue.increment(
+                        //     afterVehicleData.totalGasConsumed
+                        // ),
+                        [`transportPerformance.totalExpense`]:
+                            FieldValue.increment(afterTripData.totalExpenses),
+                    })
+                await db
+                    .collection('vehicles')
+                    .doc(prevVehicleId)
+                    .update({
+                        totalRevenue: FieldValue.increment(
+                            afterTripData.totalRevenue
+                        ),
+                        totalCashCollected: FieldValue.increment(
+                            afterTripData.cashCollected
+                        ),
+                        totalCardRevenue: FieldValue.increment(
+                            afterTripData.totalRevenue -
+                                afterTripData.cashCollected
+                        ),
+                        totalQuotaIncentives: FieldValue.increment(
+                            afterTripData.dailyQuotaIncentives
+                        ),
+
+                        totalDriverSalary: FieldValue.increment(
+                            afterTripData.driverSalary || 0
+                        ),
+
+                        totalAssistantSalary: FieldValue.increment(
+                            afterTripData.assistantSalary || 0
+                        ),
+                        // totalGasConsumed: FieldValue.increment(
+                        //     afterVehicleData.totalGasConsumed
+                        // ),
+                        totalExpenses: FieldValue.increment(
+                            afterTripData.totalExpenses
+                        ),
+                    })
+            } catch (err) {
+                logger.log(err)
+            }
+            return event.data.ref.update({
+                tallied: true,
+            })
         }
     }
 )

@@ -88,8 +88,8 @@ function VehiclesDriversContainer() {
         e.stopPropagation()
         navigate(`new-vehicle`, {
             state: {
-                new: true
-            }
+                new: true,
+            },
         })
     }
     // const handleNewDriver = (e: any) => {

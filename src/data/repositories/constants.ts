@@ -103,7 +103,6 @@ export const averageUsefulLife = [
     { value: 'ferries', label: '20-30 years' },
 ]
 
-
 export const positions = [
     {
         value: 'accounting_manager',

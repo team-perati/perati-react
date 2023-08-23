@@ -112,6 +112,7 @@ export interface Personnel extends Actions {
     vacationLeaveBalance: number
     paternityLeaveBalance: number
     maternityLeaveBalance: number
+    salaryBalance: number
 }
 
 export interface Trip extends Actions {
@@ -149,6 +150,7 @@ export interface Trip extends Actions {
     cardRevenue: number
     driverSalary: number
     assistantSalary: number
+    dailyQuotaIncentives: number
 }
 
 export interface Reservation {

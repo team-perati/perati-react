@@ -51,7 +51,7 @@ const VehicleContainer = () => {
         shallowEqual
     )
     const navigate = useNavigate()
-        const location = useLocation()
+    const location = useLocation()
     const handleFinish = async (data: Vehicle) => {
         setLoading(true)
         const payload: Vehicle = {
@@ -111,7 +111,7 @@ const VehicleContainer = () => {
     }
 
     useEffect(() => {
-        if(location.state && location.state.new){
+        if (location.state && location.state.new) {
             form.resetFields()
             return
         }

@@ -57,7 +57,7 @@ import {
 } from 'firebase/firestore'
 import moment from 'moment'
 import { db } from '../../../../app/boot'
-import { Personnel,  } from '@/domain/entities/Transport'
+import { Personnel } from '@/domain/entities/Transport'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
@@ -125,7 +125,6 @@ const MyPersonnel = () => {
         const unsub = onSnapshot(q, async (docSnap) => {
             // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
             const data = docSnap.docs.map((docSnaps) => {
-                
                 return {
                     ...docSnaps.data(),
                     id: docSnaps.id,
@@ -134,7 +133,7 @@ const MyPersonnel = () => {
             // const promises = await Promise.all(data)
             dispatch(
                 updateTeamState({
-                    currentTeamMembers: data
+                    currentTeamMembers: data,
                 })
             )
         })
@@ -147,25 +146,26 @@ const MyPersonnel = () => {
         {
             title: (
                 <Row wrap={false} align={'middle'} justify={'space-between'}>
-                    <Col>
-                        Name
-                    </Col>
+                    <Col>Name</Col>
                     <Col>
                         <Input
                             value={toSearch}
                             onChange={(e) => handleSearch(e.target.value)}
                             allowClear
                             placeholder={'Search name'}
-                            suffix={<Button icon={<SearchOutlined />} type="link" />}
+                            suffix={
+                                <Button icon={<SearchOutlined />} type="link" />
+                            }
                             // addonBefore={xs ? null : <>Search name</>}
                         />
                     </Col>
                 </Row>
-              ),
+            ),
             dataIndex: 'displayName',
             width: '50%',
-            sorter: (a: Personnel, b: Personnel) => a.displayName.localeCompare(b.displayName),
-        
+            sorter: (a: Personnel, b: Personnel) =>
+                a.displayName.localeCompare(b.displayName),
+
             defaultSortOrder: 'ascend',
             render: (text: string, row: any) => {
                 return (
@@ -211,22 +211,20 @@ const MyPersonnel = () => {
         {
             title: 'Position',
             dataIndex: 'role',
-            filters: positions.map(pos=>({
+            filters: positions.map((pos) => ({
                 text: pos.label,
-                value: pos.value
+                value: pos.value,
             })),
-            sorter: (a: Personnel, b: Personnel) => a.role.localeCompare(b.role),
+            sorter: (a: Personnel, b: Personnel) =>
+                a.role.localeCompare(b.role),
             // specify the condition of filtering result
-              // here is that finding the name started with `value`
-            onFilter: (value: string, record: any) => record.role.indexOf(value) === 0,
+            // here is that finding the name started with `value`
+            onFilter: (value: string, record: any) =>
+                record.role.indexOf(value) === 0,
             width: '50%',
             render: (text: string, data: TeamMember) => {
-                const val = positions.find(pos=> pos.value===text)
-                return (
-                    <div>
-                        {val?.label || text}
-                    </div>
-                )
+                const val = positions.find((pos) => pos.value === text)
+                return <div>{val?.label || text}</div>
             },
         },
         {
@@ -320,7 +318,10 @@ const MyPersonnel = () => {
                         const splittedEmail = (teamMember.email as string)
                             .toLowerCase()
                             .replace(/ /g, '')
-                        return splittedTitle.includes(toSearch.toLowerCase()) || splittedEmail.includes(toSearch.toLowerCase())
+                        return (
+                            splittedTitle.includes(toSearch.toLowerCase()) ||
+                            splittedEmail.includes(toSearch.toLowerCase())
+                        )
                     }
                 )
                 setFilteredMembers(filtered)
@@ -363,7 +364,7 @@ const MyPersonnel = () => {
             // })
             const date = moment.unix(data.timeInOfTheDay)
             // eslint-disable-next-line no-console
-            console.log(date, data);
+            console.log(date, data)
 
             form.setFieldValue('date', date)
             form.setFieldValue('timeIn', date)
@@ -378,25 +379,36 @@ const MyPersonnel = () => {
     const handleFinish = async (data: any) => {
         if (!currentEmployee.currentAttendanceId) {
             const currentDate = moment(data.date, 'MMMM DD, YYYY')
-            const timeIn = moment(
-                data.timeIn,
-                'h:mmA'
-            ).set("M", currentDate.month()).set("D", currentDate.date())
-            
-        
+            const timeIn = moment(data.timeIn, 'h:mmA')
+                .set('M', currentDate.month())
+                .set('D', currentDate.date())
+
+            if (currentEmployee && !currentEmployee.salary) {
+                message.destroy()
+                message.error('Employee has no salary', 5)
+            }
+            // if(currentEmployee && !currentEmployee.salary){
+            //     message.error("Assistant has no salary")
+            // }
+
             // eslint-disable-next-line no-console
-            console.log(timeIn, data );
+            console.log(timeIn, data)
             const timeLogs = {
                 timeIn: timeIn.unix(),
                 partnerCode: currentEmployee.partnerCode,
                 rfid: currentEmployee.rfid || '',
                 employeeId: currentEmployee.id,
+                vehicleId: '',
+                tripId: '',
                 timeOut: 0,
                 status: 'pending',
                 date: currentDate.format('MM-DD-YYYY'),
                 creation: moment().unix(),
                 modified: moment().unix(),
                 email,
+                employeeRole: currentEmployee.role,
+                salary: currentEmployee.salary,
+                incentives: 0,
             }
             const resp = await addDoc(collection(db, 'attendance'), timeLogs)
             const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
@@ -409,19 +421,15 @@ const MyPersonnel = () => {
             message.success('Successfully clocked employee in', 5)
             handleCancel()
         } else {
-            
             const currentDate = moment(data.date, 'MMMM DD, YYYY')
-            const timeIn = moment(
-                data.timeIn,
-                'h:mmA'
-            ).set("M", currentDate.month()).set("D", currentDate.date())
-            
-            const timeOut = moment(
-                data.timeOut,
-                'h:mmA'
-            ).set("M", currentDate.month()).set("D", currentDate.date())
+            const timeIn = moment(data.timeIn, 'h:mmA')
+                .set('M', currentDate.month())
+                .set('D', currentDate.date())
 
-            
+            const timeOut = moment(data.timeOut, 'h:mmA')
+                .set('M', currentDate.month())
+                .set('D', currentDate.date())
+
             const attendanceRef = doc(
                 db,
                 PERSONNEL_ATTENDANCE_REPOSITORY,
@@ -432,7 +440,7 @@ const MyPersonnel = () => {
             //     'MMMM DD, YYYY h:mmA'
             // )
             // eslint-disable-next-line no-console
-            console.log(timeIn.unix(), timeOut.unix(), data, currentEmployee);
+            console.log(timeIn.unix(), timeOut.unix(), data, currentEmployee)
 
             // eslint-disable-next-line no-unreachable
             await updateDoc(attendanceRef, {
@@ -447,7 +455,7 @@ const MyPersonnel = () => {
                 modifiedBy: email,
                 modified: moment().unix(),
                 timeInOfTheDay: 0,
-                currentAttendanceId: ''
+                currentAttendanceId: '',
             })
             message.destroy()
             message.success('Successfully clocked employee out', 5)
@@ -550,19 +558,19 @@ const MyPersonnel = () => {
             <Table
                 dataSource={filteredMembers}
                 pagination={{
-                    showTotal(total, range){
+                    showTotal(total, range) {
                         return (
                             <Typography.Text>
-                                
-                                <Typography.Text type='secondary'>
+                                <Typography.Text type="secondary">
                                     {range[0]} - {range[1]}
-                                </Typography.Text>{" of "}
-                                <Typography.Text style={{fontWeight: 'bold'}}> 
+                                </Typography.Text>
+                                {' of '}
+                                <Typography.Text style={{ fontWeight: 'bold' }}>
                                     {total}
                                 </Typography.Text>
                             </Typography.Text>
                         )
-                    }
+                    },
                 }}
                 style={{
                     // padding: '0 12px 0',

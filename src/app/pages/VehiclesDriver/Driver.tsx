@@ -756,7 +756,9 @@ const DriverContainer = () => {
                                             </Col>
                                             <Col span={8}>
                                                 <ProFormDigit
-                                                    name={'vacationLeaveBalance'}
+                                                    name={
+                                                        'vacationLeaveBalance'
+                                                    }
                                                     label="Vacation Leave Balance"
                                                     fieldProps={{
                                                         style: {
@@ -816,7 +818,8 @@ const DriverContainer = () => {
                                                                 Below ₱20,000:
                                                             </Typography.Text>
                                                             <br />
-                                                            4.5% of monthly Income.
+                                                            4.5% of monthly
+                                                            Income.
                                                             <br />
                                                             Employer 9.5%
                                                             <br />
@@ -830,7 +833,8 @@ const DriverContainer = () => {
                                                                 Above ₱20,000:
                                                             </Typography.Text>{' '}
                                                             <br />
-                                                            Employee ₱900. <br />
+                                                            Employee ₱900.{' '}
+                                                            <br />
                                                             Employer ₱1900.
                                                         </div>
                                                     }

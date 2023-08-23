@@ -189,7 +189,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     return (
         <div>
             {status === 'waiting' ? (
-                    <ShiftScheduler />
+                <ShiftScheduler />
             ) : (
                 <ProList<Trip>
                     rowKey="id"
@@ -577,6 +577,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                         </Typography.Text>
                                                                     </td>
                                                                 </tr>
+
                                                                 <tr>
                                                                     <td>
                                                                         <Typography.Text
@@ -585,9 +586,8 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Total
-                                                                            gas
-                                                                            cost
+                                                                            Quota
+                                                                            Incentives
                                                                         </Typography.Text>
                                                                     </td>
                                                                     <td
@@ -604,52 +604,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                             }}
                                                                         >
                                                                             ₱
-                                                                            {schedule.totalGasCost ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            |
-                                                                            {schedule.totalGasConsumed ||
-                                                                                '---'}
-                                                                            L
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Other
-                                                                            expense
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.miscellaneousExpenses ||
+                                                                            {schedule.dailyQuotaIncentives ||
                                                                                 '---'}
                                                                         </Typography.Text>
                                                                     </td>
@@ -753,7 +708,11 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 <Typography.Text
                                                                     style={{}}
                                                                 >
-                                                                    {schedule?.driver?.phone}
+                                                                    {
+                                                                        schedule
+                                                                            ?.driver
+                                                                            ?.phone
+                                                                    }
                                                                 </Typography.Text>
                                                             </Row>
                                                             <Row>
@@ -851,7 +810,11 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                     <Typography.Text
                                                                         style={{}}
                                                                     >
-                                                                        {schedule?.assistant?.phone}
+                                                                        {
+                                                                            schedule
+                                                                                ?.assistant
+                                                                                ?.phone
+                                                                        }
                                                                     </Typography.Text>
                                                                 </Row>
                                                                 <Row>

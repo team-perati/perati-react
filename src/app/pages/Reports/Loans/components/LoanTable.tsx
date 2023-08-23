@@ -446,7 +446,7 @@ LoanTableProps) => {
                     {
                         title: '',
                         valueType: 'option',
-                        hideInTable: isViewer,
+                        // hideInTable: isViewer,
                         render: (_, row, _index) => {
                             let toReturn
                             if (row.remainingBalance === 0) {

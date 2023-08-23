@@ -1,5 +1,5 @@
 import {
-    DatabaseOutlined,
+    // DatabaseOutlined,
     // LogoutOutlined,
     // TeamOutlined,
     TransactionOutlined,
@@ -8,6 +8,7 @@ import {
     DollarOutlined,
     ContainerOutlined,
     CarOutlined,
+    DashboardOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
 import { FaCreativeCommonsShare } from 'react-icons/fa'
@@ -32,7 +33,6 @@ export const hrRoutes: Array<MenuDataItem> = [
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
     },
-
 ]
 export const acRoutes: Array<MenuDataItem> = [
     {
@@ -66,16 +66,14 @@ export const acRoutes: Array<MenuDataItem> = [
         key: 'expenses',
         path: '/expenses',
     },
-
-
 ]
 export const protectedRoutes: Array<MenuDataItem> = [
-    // {
-    //     name: 'Dashboard',
-    //     key: 'my-dashboard',
-    //     path: '/dashboard',
-    //     icon: <DashboardOutlined style={iconStyle} />,
-    // },
+    {
+        name: 'Dashboard',
+        key: 'my-dashboard',
+        path: '/dashboard',
+        icon: <DashboardOutlined style={iconStyle} />,
+    },
     // {
     //     name: 'Members',
     //     icon: <TeamOutlined style={iconStyle} />,
@@ -158,12 +156,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         key: 'settings',
         path: '/settings',
     },
-    {
-        name: 'Upload',
-        icon: <DatabaseOutlined style={iconStyle} />,
-        key: 'managedata',
-        path: '/',
-    },
+    // {
+    //     name: 'Upload',
+    //     icon: <DatabaseOutlined style={iconStyle} />,
+    //     key: 'managedata',
+    //     path: '/',
+    // },
 ]
 
 export const viewerRoutes: Array<MenuDataItem> = [

@@ -1,24 +1,40 @@
-import { LoadingOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
-import { auth, db, storage } from '../../../app/boot';
-import { useAppSelector } from '../../../app/store';
-import { ProForm, ProFormText } from '@ant-design/pro-components';
-import { Button, Card, Col, Image, Row, Upload, UploadProps, message } from 'antd';
-import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
-import React, { useState } from 'react';
-import { shallowEqual } from 'react-redux';
-import { PERSONNEL_REPOSITORY } from '../../../data/repositories/constants';
-import { updateDoc, doc } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import moment from 'moment';
-import { useParams } from 'react-router-dom';
-
+import {
+    LoadingOutlined,
+    PlusOutlined,
+    UploadOutlined,
+} from '@ant-design/icons'
+import { auth, db, storage } from '../../../app/boot'
+import { useAppSelector } from '../../../app/store'
+import { ProForm, ProFormText } from '@ant-design/pro-components'
+import {
+    Button,
+    Card,
+    Col,
+    Image,
+    Row,
+    Upload,
+    UploadProps,
+    message,
+} from 'antd'
+import {
+    EmailAuthProvider,
+    reauthenticateWithCredential,
+    updatePassword,
+} from 'firebase/auth'
+import React, { useState } from 'react'
+import { shallowEqual } from 'react-redux'
+import { PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
+import { updateDoc, doc } from 'firebase/firestore'
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
+import moment from 'moment'
+import { useParams } from 'react-router-dom'
 
 function ChangePassword() {
     const [passForm] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const params = useParams()
-    
-    const {  email, activeTeam } = useAppSelector(
+
+    const { email, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
@@ -145,7 +161,7 @@ function ChangePassword() {
         </div>
     )
     return (
-        <div >
+        <div>
             <br />
             <br />
             <Row gutter={[12, 12]}>
@@ -203,10 +219,7 @@ function ChangePassword() {
                 </Col>
                 <Col>
                     <Card title={'Change Password'}>
-                        <ProForm
-                            form={passForm}
-                            onFinish={handlePassForm}
-                        >
+                        <ProForm form={passForm} onFinish={handlePassForm}>
                             <ProFormText.Password
                                 name="currentPassword"
                                 label="Current Password"
@@ -248,9 +261,8 @@ function ChangePassword() {
                                         validator(_, value) {
                                             if (
                                                 !value ||
-                                                getFieldValue(
-                                                    'newPassword'
-                                                ) === value
+                                                getFieldValue('newPassword') ===
+                                                    value
                                             ) {
                                                 return Promise.resolve()
                                             }
@@ -267,9 +279,8 @@ function ChangePassword() {
                     </Card>
                 </Col>
             </Row>
-            
         </div>
-    );
+    )
 }
 
-export default ChangePassword;
+export default ChangePassword

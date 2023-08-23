@@ -1,7 +1,9 @@
 /* eslint-disable no-console */
-import { UserOutlined } from '@ant-design/icons'
+import { EditFilled, UserOutlined } from '@ant-design/icons'
 import {
+    ModalForm,
     ProForm,
+    ProFormDatePicker,
     // ProFormCheckbox,
     ProFormDigit,
     ProFormText,
@@ -19,12 +21,13 @@ import {
     Modal,
     message,
     Divider,
-    Statistic,
+    // Statistic,
 } from 'antd'
-import { doc, getDoc, updateDoc } from 'firebase/firestore'
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import {
+    // PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
@@ -69,56 +72,120 @@ const ActiveTrip = () => {
     const [assistantData, setAssistantData] = useState<Personnel | undefined>(
         undefined
     )
+    console.log(data)
+
+    // useEffect(() => {
+    //     if (data?.activeTrip) {
+    //         const main = async () => {
+    //             setLoading(true)
+    //             try {
+    //                 const tripData = data.activeTrip
+    //                 if (tripData && tripData.driverId) {
+    //                     const driverData = (
+    //                         await getDoc(
+    //                             doc(
+    //                                 db,
+    //                                 PERSONNEL_REPOSITORY,
+    //                                 tripData?.driverId
+    //                             )
+    //                         )
+    //                     ).data()
+    //                     setDriverData({
+    //                         ...(driverData as Personnel),
+    //                         id: tripData.driverId,
+    //                     })
+    //                 } else {
+    //                     setDriverData(undefined)
+    //                 }
+    //                 setIsAvailable(true)
+    //             } catch (err: any) {
+    //                 message.error(err.message)
+    //             }
+    //             setLoading(false)
+    //         }
+    //         main()
+    //         // setIsAvailable(true)
+    //     } else {
+    //         setIsAvailable(false)
+    //     }
+    // }, [data, selectedVehicleId])
     useEffect(() => {
-        if (data?.activeTrip) {
-            const main = async () => {
-                setLoading(true)
+        if (data?.activeTrip && data.activeTripId) {
+            const main = () => {
                 try {
                     const tripData = data.activeTrip
                     if (tripData && tripData.driverId) {
-                        const driverData = (
-                            await getDoc(
-                                doc(
-                                    db,
-                                    PERSONNEL_REPOSITORY,
-                                    tripData?.driverId
-                                )
-                            )
-                        ).data()
-                        setDriverData({
-                            ...(driverData as Personnel),
-                            id: tripData.driverId,
+                        const ref = doc(
+                            db,
+                            PERSONNEL_REPOSITORY,
+                            tripData?.driverId
+                        )
+
+                        return onSnapshot(ref, async (snap) => {
+                            const driverData = snap.data()
+                            setIsAvailable(true)
+                            setDriverData({
+                                ...(driverData as Personnel),
+                                id: tripData.driverId,
+                            })
                         })
                     } else {
                         setDriverData(undefined)
                     }
+                } catch (err: any) {
+                    message.error(err.message)
+                }
+
+                return false
+            }
+            const sub = main()
+
+            return () => {
+                if (sub) {
+                    sub()
+                }
+            }
+            // setIsAvailable(true)
+        } else if (data?.status === 'available') {
+            setIsAvailable(false)
+        }
+    }, [data, selectedVehicleId])
+    useEffect(() => {
+        if (data?.activeTrip && data.activeTripId) {
+            const main = () => {
+                try {
+                    const tripData = data.activeTrip
                     if (tripData && tripData.assistantId) {
-                        const assistantData = (
-                            await getDoc(
-                                doc(
-                                    db,
-                                    PERSONNEL_REPOSITORY,
-                                    tripData?.assistantId
-                                )
-                            )
-                        ).data()
-                        setAssistantData({
-                            ...(assistantData as Personnel),
-                            id: tripData.assistantId,
+                        const ref = doc(
+                            db,
+                            PERSONNEL_REPOSITORY,
+                            tripData?.assistantId
+                        )
+                        return onSnapshot(ref, async (snap) => {
+                            const assistantData = snap.data()
+                            setIsAvailable(true)
+                            setAssistantData({
+                                ...(assistantData as Personnel),
+                                id: tripData.assistantId,
+                            })
                         })
                     } else {
                         setAssistantData(undefined)
                     }
-                    setIsAvailable(true)
                 } catch (err: any) {
                     message.error(err.message)
                 }
-                setLoading(false)
+
+                return false
             }
-            main()
+            const sub = main()
+
+            return () => {
+                if (sub) {
+                    sub()
+                }
+            }
             // setIsAvailable(true)
-        } else {
-            setIsAvailable(false)
         }
     }, [data, selectedVehicleId])
     // const calculateActiveVehicleTripButtons = (activeTrip: Trip) => {
@@ -126,13 +193,12 @@ const ActiveTrip = () => {
     // }
     const endVehicleTrip = async () => {
         // endForm.setFieldValue('notes', data?.activeTrip?.notes)
-        console.log(driverData,
-        assistantData);
-        if(driverData && !driverData.salary){
-            message.error("Driver has no salary")
+        console.log(driverData, assistantData)
+        if (driverData && !driverData.salary) {
+            message.error('Driver has no salary')
         }
-        if(assistantData && !assistantData.salary){
-            message.error("Assistant has no salary")
+        if (assistantData && !assistantData.salary) {
+            message.error('Assistant has no salary')
         }
         endForm.setFieldsValue({
             notes: data?.activeTrip?.notes,
@@ -189,16 +255,15 @@ const ActiveTrip = () => {
         const gasCost = parseFloat(values?.totalGasCost || '0')
         const driverSalary = parseFloat(values?.driverSalary || '0')
         const assistantSalary = parseFloat(values?.assistantSalary || '0')
-        const miscellaneousExpenses = parseFloat(
-            values?.miscellaneousExpenses || '0'
-        )
+        const dailyQuotaIncentives =
+            parseFloat(values?.dailyQuotaIncentives || '0') * 2
         const dt = moment(data?.activeTrip?.date)
         const end = moment(values?.shiftEndTime, 'h:mmA')
             .month(dt.month())
             .date(dt.date())
 
         const totalExpenses =
-            gasCost + miscellaneousExpenses + driverSalary + assistantSalary
+            gasCost + dailyQuotaIncentives + driverSalary + assistantSalary
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
@@ -207,6 +272,7 @@ const ActiveTrip = () => {
                 status: 'done',
                 cashCollected: cash,
                 driver: driverData,
+                dailyQuotaIncentives,
                 assistant: assistantData,
                 modified: moment().unix(),
                 modifiedBy: email,
@@ -282,11 +348,168 @@ const ActiveTrip = () => {
     useEffect(() => {
         if (!startDrawerOpen) return
     }, [startDrawerOpen])
-    if (!data) return null
+    const [openTimeInOut, setOpenTimeInOut] = useState(false)
+    const [form] = ProForm.useForm()
+    const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)
 
+    if (!data) return null
+    const handleShow = async (values: any, type: 'in' | 'out') => {
+        if (!values) {
+            message.destroy()
+            message.error('Select an employee first and try again.', 5)
+            return
+        }
+        if (values) {
+            setCurrentEmployee(values)
+        }
+        // const dateToday = moment().format('MM-DD-YYYY')
+        // const attendanceQ = query(
+        //     collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
+        //     where('employeeId', '==', data?.id),
+        //     where('date', '==', dateToday),
+        //     where('partnerCode', '==', data.partnerCode)
+        // )
+        // const querySnapshot = await getDocs(attendanceQ)
+        if (!values.currentAttendanceId) {
+            // message.info('No existing attendance')
+            const date = moment(data?.activeTrip?.date, 'ddd, MMMM DD, YYYY')
+            form.setFieldValue('date', date)
+        } else {
+            // const attendance = querySnapshot.docs[0]
+            // const attendanceData = attendance.data()
+            // setExistingAttendance({
+            //     ...attendanceData,
+            //     id: attendance.id
+            // })
+            const date = moment.unix(values.timeInOfTheDay)
+            // eslint-disable-next-line no-console
+            console.log(date, values)
+
+            form.setFieldValue('date', date)
+            form.setFieldValue('timeIn', date)
+        }
+        setOpenTimeInOut(true)
+    }
+    const handleCancel = () => {
+        setOpenTimeInOut(false)
+        form.resetFields()
+    }
+
+    const handleFinish = async (data: any) => {
+        if (!currentEmployee.currentAttendanceId) {
+            const currentDate = moment(data.date, 'MMMM DD, YYYY')
+            const timeIn = moment(data.timeIn, 'h:mmA')
+                .set('M', currentDate.month())
+                .set('D', currentDate.date())
+
+            // eslint-disable-next-line no-console
+            console.log(timeIn, data)
+            // const timeLogs = {
+            //     timeIn: timeIn.unix(),
+            //     partnerCode: currentEmployee.partnerCode,
+            //     rfid: currentEmployee.rfid || '',
+            //     employeeId: currentEmployee.id,
+            //     timeOut: 0,
+            //     status: 'pending',
+            //     date: currentDate.format('MM-DD-YYYY'),
+            //     creation: moment().unix(),
+            //     modified: moment().unix(),
+            //     email,
+            // }
+            // const resp = await addDoc(collection(db, 'attendance'), timeLogs)
+            const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
+            await updateDoc(ref, {
+                timeInOfTheDay: timeIn.unix(),
+                currentAttendanceId: currentDate.format('MM-DD-YYYY'),
+            })
+
+            message.destroy()
+            message.success('Successfully clocked employee in', 5)
+            handleCancel()
+        } else {
+            const currentDate = moment(data.date, 'MMMM DD, YYYY')
+            const timeIn = moment(data.timeIn, 'h:mmA')
+                .set('M', currentDate.month())
+                .set('D', currentDate.date())
+
+            const timeOut = moment(data.timeOut, 'h:mmA')
+                .set('M', currentDate.month())
+                .set('D', currentDate.date())
+
+            // const attendanceRef = doc(
+            //     db,
+            //     PERSONNEL_ATTENDANCE_REPOSITORY,
+            //     currentEmployee.currentAttendanceId
+            // )
+            // const timeOut = moment(
+            //     data.date + ` ${data.timeOut}`,
+            //     'MMMM DD, YYYY h:mmA'
+            // )
+            // eslint-disable-next-line no-console
+            console.log(timeIn.unix(), timeOut.unix(), data, currentEmployee)
+
+            // eslint-disable-next-line no-unreachable
+            // await updateDoc(attendanceRef, {
+            //     timeIn: timeIn.unix(),
+            //     timeOut: timeOut.unix(),
+            //     modifiedBy: email,
+            //     modified: moment().unix(),
+            // })
+            const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
+            await updateDoc(ref, {
+                // timeInOfTheDay: timeIn.unix(),
+                timeOutOfTheDay: timeOut.unix(),
+                modifiedBy: email,
+                modified: moment().unix(),
+            })
+            message.destroy()
+            message.success('Successfully clocked employee out', 5)
+            handleCancel()
+        }
+    }
     return isAvailable ? (
         <div style={containerStyle}>
             <VehicleFinancialCalculator data={data} />
+            <ModalForm
+                form={form}
+                open={openTimeInOut}
+                onFinish={handleFinish}
+                modalProps={{
+                    onCancel: handleCancel,
+                    centered: true,
+                }}
+                initialValues={{
+                    date: moment(),
+                }}
+                width={300}
+                title={currentEmployee?.displayName || ''}
+                // onValuesChange={onChangeValue}
+            >
+                <ProFormDatePicker
+                    disabled
+                    name="date"
+                    label={'Date'}
+                    fieldProps={{
+                        format: 'MMMM DD, YYYY',
+                    }}
+                />
+                <ProFormTimePicker
+                    name="timeIn"
+                    label={'Time In'}
+                    fieldProps={{
+                        format: 'h:mmA',
+                        use12Hours: true,
+                    }}
+                />
+                <ProFormTimePicker
+                    label={'Time Out'}
+                    name="timeOut"
+                    fieldProps={{
+                        format: 'h:mmA',
+                        use12Hours: true,
+                    }}
+                />
+            </ModalForm>
             <Modal
                 footer={false}
                 title={`Confirm start for shift: ${data.title} | ${data.plate}?`}
@@ -296,8 +519,8 @@ const ActiveTrip = () => {
             >
                 <ProForm
                     initialValues={{
-                        driverPayoutStatus: false,
-                        assistantPayoutStatus: false,
+                        // driverPayoutStatus: false,
+                        // assistantPayoutStatus: false,
                         notes: '',
                         date: moment(),
                     }}
@@ -437,10 +660,12 @@ const ActiveTrip = () => {
                 getContainer={false}
             >
                 <ProForm
-                    initialValues={{
-                        driverPayoutStatus: false,
-                        assistantPayoutStatus: false,
-                    }}
+                    initialValues={
+                        {
+                            // driverPayoutStatus: false,
+                            // assistantPayoutStatus: false,
+                        }
+                    }
                     form={endForm}
                     onFinish={onSubmitEndTrip}
                 >
@@ -454,8 +679,8 @@ const ActiveTrip = () => {
                                         width: '100%',
                                     },
                                 }}
-                                name={"shiftEndTime"}
-                                label={"Unit Arrival"}
+                                name={'shiftEndTime'}
+                                label={'Unit Arrival/Standby Time'}
                                 rules={[
                                     {
                                         required: true,
@@ -481,7 +706,7 @@ const ActiveTrip = () => {
                             />
                         </Col>
                     </Row>
-                    <Row gutter={[12, 12]}>
+                    {/* <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
@@ -496,7 +721,7 @@ const ActiveTrip = () => {
                                 label="Total gas consumed"
                             />
                         </Col>
-                    </Row>
+                    </Row> */}
                     <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
@@ -517,8 +742,9 @@ const ActiveTrip = () => {
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="miscellaneousExpenses"
-                                label="Other expense"
+                                name="dailyQuotaIncentives"
+                                label="Daily Quota Incentives"
+                                addonAfter={'each'}
                             />
                         </Col>
                         <Col span={12}></Col>
@@ -690,11 +916,11 @@ const ActiveTrip = () => {
                                 )}
                             />
 
-                            <Statistic
+                            {/* <Statistic
                                 title="Gross"
                                 value={data?.activeTrip?.totalRevenue}
                                 prefix={'₱'}
-                            />
+                            /> */}
                         </Card>
                     </Col>
                 </Row>
@@ -742,7 +968,6 @@ const ActiveTrip = () => {
                                         description={
                                             <div>
                                                 <Row>
-                                                    
                                                     <Typography.Text style={{}}>
                                                         {driverData?.phone}
                                                     </Typography.Text>
@@ -760,15 +985,32 @@ const ActiveTrip = () => {
                                                     <Col>In:</Col>
                                                     <Col>
                                                         <Typography.Text>
-                                                            {driverData.timeInOfTheDay
-                                                                ? moment
-                                                                      .unix(
-                                                                          driverData.timeInOfTheDay
-                                                                      )
-                                                                      .format(
-                                                                          ' h:mmA'
-                                                                      )
-                                                                : '--'}
+                                                            {driverData.timeInOfTheDay ? (
+                                                                moment
+                                                                    .unix(
+                                                                        driverData.timeInOfTheDay
+                                                                    )
+                                                                    .format(
+                                                                        ' h:mmA'
+                                                                    )
+                                                            ) : (
+                                                                <div>
+                                                                    <span>
+                                                                        --
+                                                                    </span>{' '}
+                                                                    <EditFilled
+                                                                        style={{
+                                                                            color: '#1890ff',
+                                                                        }}
+                                                                        onClick={() =>
+                                                                            handleShow(
+                                                                                driverData,
+                                                                                'in'
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            )}
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
@@ -779,15 +1021,32 @@ const ActiveTrip = () => {
                                                     <Col>Out:</Col>
                                                     <Col>
                                                         <Typography.Text>
-                                                            {driverData.timeOutOfTheDay
-                                                                ? moment
-                                                                      .unix(
-                                                                          driverData.timeOutOfTheDay
-                                                                      )
-                                                                      .format(
-                                                                          ' h:mmA'
-                                                                      )
-                                                                : '--'}
+                                                            {driverData.timeOutOfTheDay ? (
+                                                                moment
+                                                                    .unix(
+                                                                        driverData.timeOutOfTheDay
+                                                                    )
+                                                                    .format(
+                                                                        ' h:mmA'
+                                                                    )
+                                                            ) : (
+                                                                <div>
+                                                                    <span>
+                                                                        --
+                                                                    </span>{' '}
+                                                                    <EditFilled
+                                                                        style={{
+                                                                            color: '#1890ff',
+                                                                        }}
+                                                                        onClick={() =>
+                                                                            handleShow(
+                                                                                driverData,
+                                                                                'out'
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            )}
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
@@ -824,11 +1083,11 @@ const ActiveTrip = () => {
                                         }
                                         description={
                                             <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {assistantData?.phone}
-                                                </Typography.Text>
-                                            </Row>
+                                                <Row>
+                                                    <Typography.Text style={{}}>
+                                                        {assistantData?.phone}
+                                                    </Typography.Text>
+                                                </Row>
                                                 <Row>
                                                     <Typography.Text style={{}}>
                                                         Assistant
@@ -842,15 +1101,32 @@ const ActiveTrip = () => {
                                                     <Col>In:</Col>
                                                     <Col>
                                                         <Typography.Text>
-                                                            {assistantData.timeInOfTheDay
-                                                                ? moment
-                                                                      .unix(
-                                                                          assistantData.timeInOfTheDay
-                                                                      )
-                                                                      .format(
-                                                                          ' h:mmA'
-                                                                      )
-                                                                : '--'}
+                                                            {assistantData.timeInOfTheDay ? (
+                                                                moment
+                                                                    .unix(
+                                                                        assistantData.timeInOfTheDay
+                                                                    )
+                                                                    .format(
+                                                                        ' h:mmA'
+                                                                    )
+                                                            ) : (
+                                                                <div>
+                                                                    <span>
+                                                                        --
+                                                                    </span>{' '}
+                                                                    <EditFilled
+                                                                        style={{
+                                                                            color: '#1890ff',
+                                                                        }}
+                                                                        onClick={() =>
+                                                                            handleShow(
+                                                                                assistantData,
+                                                                                'in'
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            )}
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
@@ -861,15 +1137,32 @@ const ActiveTrip = () => {
                                                     <Col>Out:</Col>
                                                     <Col>
                                                         <Typography.Text>
-                                                            {assistantData.timeOutOfTheDay
-                                                                ? moment
-                                                                      .unix(
-                                                                          assistantData.timeOutOfTheDay
-                                                                      )
-                                                                      .format(
-                                                                          ' h:mmA'
-                                                                      )
-                                                                : '--'}
+                                                            {assistantData.timeOutOfTheDay ? (
+                                                                moment
+                                                                    .unix(
+                                                                        assistantData.timeOutOfTheDay
+                                                                    )
+                                                                    .format(
+                                                                        ' h:mmA'
+                                                                    )
+                                                            ) : (
+                                                                <div>
+                                                                    <span>
+                                                                        --
+                                                                    </span>{' '}
+                                                                    <EditFilled
+                                                                        style={{
+                                                                            color: '#1890ff',
+                                                                        }}
+                                                                        onClick={() =>
+                                                                            handleShow(
+                                                                                assistantData,
+                                                                                'out'
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            )}
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>

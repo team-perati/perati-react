@@ -78,16 +78,15 @@ const steps = [
     },
 ]
 function ProtectedRoute() {
-    const { isLoggedInUser, user, activeTeam, styles } =
-        useAppSelector(
-            (state) => ({
-                user: state.auth.user,
-                isLoggedInUser: state?.auth?.isLoggedIn,
-                activeTeam: state?.auth?.user?.activeTeam,
-                styles: state.styles,
-            }),
-            shallowEqual
-        )
+    const { isLoggedInUser, user, activeTeam, styles } = useAppSelector(
+        (state) => ({
+            user: state.auth.user,
+            isLoggedInUser: state?.auth?.isLoggedIn,
+            activeTeam: state?.auth?.user?.activeTeam,
+            styles: state.styles,
+        }),
+        shallowEqual
+    )
     const [welcomeOnboarding, setWelcomeOnboarding] = useState(false)
     const [startOnboarding, setStartOnboarding] = useState(false)
 
@@ -519,11 +518,9 @@ function ProtectedRoute() {
                     // @ts-ignore
                     if (user.role === 'chairman') return routes
                     // @ts-ignore
-                    if(user.role === 'hr_manager') return hrRoutes
+                    if (user.role === 'hr_manager') return hrRoutes
                     // @ts-ignore
-                    if(user.role === 'accounting_manager') return acRoutes
-
-                    
+                    if (user.role === 'accounting_manager') return acRoutes
 
                     return viewerRoutes
                 }}

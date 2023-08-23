@@ -164,7 +164,7 @@ function ShiftScheduler() {
 
     useEffect(() => {
         // eslint-disable-next-line no-console
-        console.log(isReady);
+        console.log(isReady)
         if (isReady) {
             const main = async () => {
                 await updateDoc(
@@ -197,91 +197,87 @@ function ShiftScheduler() {
     }, [currentVehicleId, vehicle])
     return (
         <div className="App" key={currentVehicleId}>
-                <Typography.Title level={3} style={{ marginBottom: 0 }}>
-                    Available Drivers & Assistants
-                </Typography.Title>
-                <Typography.Paragraph>
-                    Drag a driver/assistant and drop into selected date to
-                    manage vehicle shifts.
-                </Typography.Paragraph>
-                <Row gutter={[6, 6]} id="external-events">
-                    {drivers.map((event) => (
-                        <Col
-                            className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
+            <Typography.Title level={3} style={{ marginBottom: 0 }}>
+                Available Drivers & Assistants
+            </Typography.Title>
+            <Typography.Paragraph>
+                Drag a driver/assistant and drop into selected date to manage
+                vehicle shifts.
+            </Typography.Paragraph>
+            <Row gutter={[6, 6]} id="external-events">
+                {drivers.map((event) => (
+                    <Col
+                        className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
+                        key={event.id}
+                        title={`${event.firstName[0]}. ${event.lastName}`}
+                        data-id={event.id}
+                        data-custom={event.id}
+                        data-color={'#1890ff'}
+                        style={{
+                            // backgroundColor: event.color,
+                            // borderColor: event.color,
+                            width: 90,
+                            cursor: 'grab',
+                        }}
+                    >
+                        <div
+                            // data-color={event.}
+                            // data-custom={event.custom}
                             key={event.id}
-                            title={`${event.firstName[0]}. ${event.lastName}`}
-                            data-id={event.id}
-                            data-custom={event.id}
-                            data-color={'#1890ff'}
                             style={{
-                                // backgroundColor: event.color,
-                                // borderColor: event.color,
-                                width: 90,
+                                backgroundColor: '#1890ff',
+                                borderColor: '#1890ff',
+                                color: 'white',
                                 cursor: 'grab',
+                                padding: '4px 6px',
                             }}
                         >
-                            <div
-                                // data-color={event.}
-                                // data-custom={event.custom}
-                                key={event.id}
-                                style={{
-                                    backgroundColor: '#1890ff',
-                                    borderColor: '#1890ff',
-                                    color: 'white',
-                                    cursor: 'grab',
-                                    padding: '4px 6px',
-                                }}
-                            >
-                                <div className="fc-event-main">
-                                    <div>
-                                        <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
-                                    </div>
-                                    <span
-                                        style={{ textTransform: 'capitalize' }}
-                                    >
-                                        {event.role}
-                                    </span>
+                            <div className="fc-event-main">
+                                <div>
+                                    <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
                                 </div>
+                                <span style={{ textTransform: 'capitalize' }}>
+                                    {event.role}
+                                </span>
                             </div>
-                        </Col>
-                    ))}
-                    {assistants.map((event, idx) => (
-                        <Col
-                            className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                            title={`${event.firstName[0]}. ${event.lastName}`}
-                            data-id={event.id}
-                            data-color={'#CAC601'}
-                            data-custom={event.id}
+                        </div>
+                    </Col>
+                ))}
+                {assistants.map((event, idx) => (
+                    <Col
+                        className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
+                        title={`${event.firstName[0]}. ${event.lastName}`}
+                        data-id={event.id}
+                        data-color={'#CAC601'}
+                        data-custom={event.id}
+                        style={{
+                            marginLeft: 0,
+                            width: 90,
+                            cursor: 'grab',
+                        }}
+                        key={event.id}
+                    >
+                        <div
                             style={{
-                                marginLeft: 0,
-                                width: 90,
-                                cursor: 'grab',
+                                backgroundColor: '#CAC601',
+                                borderColor: '#CAC601',
+                                color: 'black',
+                                padding: '4px 6px',
                             }}
-                            key={event.id}
                         >
-                            <div
-                                style={{
-                                    backgroundColor: '#CAC601',
-                                    borderColor: '#CAC601',
-                                    color: 'black',
-                                    padding: '4px 6px',
-                                }}
-                            >
-                                <div className="fc-event-main">
-                                    <div>
-                                        <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
-                                    </div>
-                                    <span
-                                        style={{ textTransform: 'capitalize' }}
-                                    >
-                                        {event.role}
-                                    </span>
+                            <div className="fc-event-main">
+                                <div>
+                                    <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
                                 </div>
+                                <span style={{ textTransform: 'capitalize' }}>
+                                    {event.role}
+                                </span>
                             </div>
-                        </Col>
-                    ))}
-                </Row>
-                <Divider />
+                        </div>
+                    </Col>
+                ))}
+            </Row>
+            <Divider />
             <div style={{ width: '100%' }}>
                 <FullCalendar
                     plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -326,15 +322,12 @@ function ShiftScheduler() {
                                     ...newEvents[idx],
                                     custom: employeeId,
                                     start: date.hours(5).format(),
-                                    end: date
-                                    .clone()
-                                    .add(8, 'hours')
-                                    .format()
+                                    end: date.clone().add(8, 'hours').format(),
                                 }
                                 newEvents[idx] = newObjs
                                 // eslint-disable-next-line no-console
-                                console.log(newEvents);
-                                if(!isReady){
+                                console.log(newEvents)
+                                if (!isReady) {
                                     setIsReady(true)
                                 }
                                 setReservations(newEvents)
@@ -343,7 +336,7 @@ function ShiftScheduler() {
                                     calendarEvents: newEvents,
                                 })
                             }
-                            
+
                             return true // or return false to disallow
                         }
                     }}
