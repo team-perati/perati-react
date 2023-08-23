@@ -19,6 +19,56 @@ import {
 const iconStyle = {
     fontSize: 16,
 }
+export const hrRoutes: Array<MenuDataItem> = [
+    {
+        name: 'Human Resource',
+        icon: <MdOutlineVerifiedUser style={iconStyle} />,
+        key: 'personnel',
+        path: '/personnel',
+    },
+    {
+        name: 'Units',
+        icon: <CarOutlined style={iconStyle} />,
+        key: 'vehicles-drivers',
+        path: '/vehicles-drivers',
+    },
+
+]
+export const acRoutes: Array<MenuDataItem> = [
+    {
+        name: 'Payroll',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'payroll',
+        path: '/payroll',
+    },
+    {
+        name: 'Units',
+        icon: <CarOutlined style={iconStyle} />,
+        key: 'vehicles-drivers',
+        path: '/vehicles-drivers',
+    },
+    {
+        name: 'Shares',
+        icon: <FaCreativeCommonsShare style={iconStyle} />,
+        key: 'shares',
+        path: '/shares',
+    },
+
+    {
+        name: 'Member Ledger',
+        key: 'receivable',
+        path: '/receivable',
+        icon: <TransactionOutlined style={iconStyle} />,
+    },
+    {
+        name: 'Expenses',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'expenses',
+        path: '/expenses',
+    },
+
+
+]
 export const protectedRoutes: Array<MenuDataItem> = [
     // {
     //     name: 'Dashboard',
