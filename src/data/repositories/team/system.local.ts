@@ -90,6 +90,11 @@ export class SystemLocalImplementation
                 currentSavingsBalance: 0,
                 overallWithdrawals: 0,
                 overallDeposits: 0,
+                monthlyShareCapitalDeductions: 0,
+                sickLeaveBalance: 5,
+                vacationLeaveBalance: 5,
+                paternityLeaveBalance: 7,
+                maternityLeaveBalance: 105,
             }
             const resp = this.AddMember(memberData)
             if (resp) {

@@ -20,7 +20,7 @@ import {
 // import AddTeammateButton from './components/AddTeammateButton'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import {
-    getTeamMembers,
+    // getTeamMembers,
     removeTeamMember,
     // updateTeamMember,
 } from '../../../redux/team/team.action'
@@ -40,6 +40,8 @@ import {
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
+    // TRIPS_REPOSITORY,
+    // VEHICLE_REPOSITORY,
     positions,
 } from '../../../../data/repositories/constants'
 import {
@@ -50,10 +52,12 @@ import {
     addDoc,
     updateDoc,
     doc,
+    // getDoc,
+    onSnapshot,
 } from 'firebase/firestore'
 import moment from 'moment'
 import { db } from '../../../../app/boot'
-import { Personnel } from '@/domain/entities/Transport'
+import { Personnel,  } from '@/domain/entities/Transport'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
@@ -111,13 +115,30 @@ const MyPersonnel = () => {
 
     useEffect(() => {
         if (!activeTeam) return
-
-        dispatch(
-            getTeamMembers({
-                activeTeam: activeTeam,
-                pageName: 'My Team',
-            })
+        const ref = collection(db, PERSONNEL_REPOSITORY)
+        const q = query(
+            ref,
+            where('partnerCode', '==', activeTeam),
+            where('isRemoved', '==', false)
         )
+
+        const unsub = onSnapshot(q, async (docSnap) => {
+            // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
+            const data = docSnap.docs.map((docSnaps) => {
+                
+                return {
+                    ...docSnaps.data(),
+                    id: docSnaps.id,
+                } as any
+            })
+            // const promises = await Promise.all(data)
+            dispatch(
+                updateTeamState({
+                    currentTeamMembers: data
+                })
+            )
+        })
+        return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     const [toSearch, setToSearch] = useState('')
@@ -315,13 +336,13 @@ const MyPersonnel = () => {
     const [openTimeInOut, setOpenTimeInOut] = useState(false)
     const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)
     const handleShow = async (data: any) => {
-        if (data) {
-            setCurrentEmployee(data)
-        }
         if (!data) {
             message.destroy()
             message.error('Select an employee first and try again.', 5)
             return
+        }
+        if (data) {
+            setCurrentEmployee(data)
         }
         // const dateToday = moment().format('MM-DD-YYYY')
         // const attendanceQ = query(
@@ -341,14 +362,11 @@ const MyPersonnel = () => {
             //     id: attendance.id
             // })
             const date = moment.unix(data.timeInOfTheDay)
+            // eslint-disable-next-line no-console
+            console.log(date, data);
 
-            form.setFieldsValue({
-                date: date,
-                timeIn: date,
-                timeOut: data.timeOutOfTheDay
-                    ? moment.unix(data.timeOutOfTheDay)
-                    : undefined,
-            })
+            form.setFieldValue('date', date)
+            form.setFieldValue('timeIn', date)
         }
         setOpenTimeInOut(true)
     }
@@ -361,9 +379,13 @@ const MyPersonnel = () => {
         if (!currentEmployee.currentAttendanceId) {
             const currentDate = moment(data.date, 'MMMM DD, YYYY')
             const timeIn = moment(
-                data.date + ` ${data.timeIn}`,
-                'MMMM DD, YYYY h:mmA'
-            )
+                data.timeIn,
+                'h:mmA'
+            ).set("M", currentDate.month()).set("D", currentDate.date())
+            
+        
+            // eslint-disable-next-line no-console
+            console.log(timeIn, data );
             const timeLogs = {
                 timeIn: timeIn.unix(),
                 partnerCode: currentEmployee.partnerCode,
@@ -387,19 +409,32 @@ const MyPersonnel = () => {
             message.success('Successfully clocked employee in', 5)
             handleCancel()
         } else {
+            
+            const currentDate = moment(data.date, 'MMMM DD, YYYY')
             const timeIn = moment(
-                data.date + ` ${data.timeIn}`,
-                'MMMM DD, YYYY h:mmA'
-            )
+                data.timeIn,
+                'h:mmA'
+            ).set("M", currentDate.month()).set("D", currentDate.date())
+            
+            const timeOut = moment(
+                data.timeOut,
+                'h:mmA'
+            ).set("M", currentDate.month()).set("D", currentDate.date())
+
+            
             const attendanceRef = doc(
                 db,
                 PERSONNEL_ATTENDANCE_REPOSITORY,
                 currentEmployee.currentAttendanceId
             )
-            const timeOut = moment(
-                data.date + ` ${data.timeOut}`,
-                'MMMM DD, YYYY h:mmA'
-            )
+            // const timeOut = moment(
+            //     data.date + ` ${data.timeOut}`,
+            //     'MMMM DD, YYYY h:mmA'
+            // )
+            // eslint-disable-next-line no-console
+            console.log(timeIn.unix(), timeOut.unix(), data, currentEmployee);
+
+            // eslint-disable-next-line no-unreachable
             await updateDoc(attendanceRef, {
                 timeIn: timeIn.unix(),
                 timeOut: timeOut.unix(),
@@ -411,6 +446,8 @@ const MyPersonnel = () => {
                 timeOutOfTheDay: timeOut.unix(),
                 modifiedBy: email,
                 modified: moment().unix(),
+                timeInOfTheDay: 0,
+                currentAttendanceId: ''
             })
             message.destroy()
             message.success('Successfully clocked employee out', 5)
@@ -461,10 +498,10 @@ const MyPersonnel = () => {
     const onChangeValue = (values: any) => {
         const currentDate = moment().format('MM-DD-YYYY')
         if (values.date !== currentDate) {
-            form.setFieldsValue({
-                timeIn: undefined,
-                timeOut: undefined,
-            })
+            // form.setFieldsValue({
+            //     timeIn: undefined,
+            //     timeOut: undefined,
+            // })
         }
     }
 
@@ -494,12 +531,12 @@ const MyPersonnel = () => {
                     }}
                 />
                 <ProFormTimePicker
+                    name="timeIn"
                     label={'Time In'}
                     fieldProps={{
                         format: 'h:mmA',
                         use12Hours: true,
                     }}
-                    name="timeIn"
                 />
                 <ProFormTimePicker
                     label={'Time Out'}

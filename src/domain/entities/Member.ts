@@ -57,4 +57,9 @@ export interface Member extends Actions {
     }
     memberShares: number
     memberPreferredShares: number
+    monthlyShareCapitalDeductions: number
+    sickLeaveBalance: number
+    vacationLeaveBalance: number
+    paternityLeaveBalance: number
+    maternityLeaveBalance: number
 }

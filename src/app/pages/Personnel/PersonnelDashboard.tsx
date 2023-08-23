@@ -534,8 +534,8 @@ const PersonnelDashboard = () => {
                                 <Descriptions.Item
                                     label={
                                         personnel?.gender === 'female'
-                                            ? 'Paternity Leave Balance:'
-                                            : 'Maternity Leave Balance:'
+                                            ? 'Maternity Leave Balance:'
+                                            : 'Paternity Leave Balance:'
                                     }
                                     labelStyle={{
                                         color: 'white',
@@ -704,16 +704,16 @@ const PersonnelDashboard = () => {
                                             style={{ fontWeight: 'bolder' }}
                                         >
                                             {moment
-                                                .unix(att.timeOut)
+                                                .unix(att.timeIn)
                                                 .format('hh:mm a')}
                                         </Col>
                                         <Col
                                             span={12}
                                             style={{ fontWeight: 'bolder' }}
                                         >
-                                            {moment
+                                            {att.timeOut ? moment
                                                 .unix(att.timeOut)
-                                                .format('hh:mm a')}
+                                                .format('hh:mm a') : '---'}
                                         </Col>
                                     </Row>
                                 </Card>

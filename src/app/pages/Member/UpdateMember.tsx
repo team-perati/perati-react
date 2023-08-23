@@ -71,6 +71,11 @@ export const memberStateInitialValues: Member = {
     presentAddress: '',
     overallUnpaidInterest: 0,
     overallLoan: 0,
+    monthlyShareCapitalDeductions: 0,
+    sickLeaveBalance: 5,
+    vacationLeaveBalance: 5,
+    paternityLeaveBalance: 7,
+    maternityLeaveBalance: 105,
 }
 function UpdateMember() {
     const dispatch = useAppDispatch()

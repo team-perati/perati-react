@@ -183,6 +183,12 @@ const DriverContainer = () => {
         if (location.state.idUrl) {
             setImageUrl(location.state.idUrl)
         }
+        if (location.state.gender) {
+            setGender(location.state.gender)
+        }
+        if (location.state.role) {
+            setPosition(location.state.role)
+        }
         setIsEdit(true)
         if (location.search && location.search.includes('personal')) {
             setIsPersonal(true)
@@ -751,7 +757,7 @@ const DriverContainer = () => {
                                             <Col span={8}>
                                                 <ProFormDigit
                                                     name={'vacationLeaveBalance'}
-                                                    label="Sick Leave Balance"
+                                                    label="Vacation Leave Balance"
                                                     fieldProps={{
                                                         style: {
                                                             width: '100%',
