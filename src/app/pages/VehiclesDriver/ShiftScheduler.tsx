@@ -305,8 +305,8 @@ function ShiftScheduler() {
                         const employeeId =
                             draggedEvent.extendedProps.custom.split('-')[0] +
                             date.format('-YYYY-MM-DD')
-                        const newEvents = [...reservations]
-                        const found = [...newEvents].find((ev: any, idx) => {
+                        let newEvents = [...reservations]
+                        const found = newEvents.find((ev: any, idx) => {
                             if (ev.custom === employeeId) {
                                 return true
                             }
@@ -316,16 +316,20 @@ function ShiftScheduler() {
                             return false
                             // return date.isAfter('2016-01-01'); // a boolean
                         } else {
-                            const idx = [...newEvents].findIndex(
+                            const idx = newEvents.findIndex(
                                 (evt) => evt.id === draggedEvent.id
                             )
                             if (idx >= 0) {
-                                newEvents[idx].custom = employeeId
-                                newEvents[idx].start = date.hours(5).format()
-                                newEvents[idx].end = date
+                                const newObjs = {
+                                    ...newEvents[idx],
+                                    custom: employeeId,
+                                    start: date.hours(5).format(),
+                                    end: date
                                     .clone()
                                     .add(8, 'hours')
                                     .format()
+                                }
+                                newEvents[idx] = newObjs
                                 setReservations(newEvents)
                                 setState({
                                     ...state,
