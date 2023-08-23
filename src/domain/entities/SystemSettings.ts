@@ -109,6 +109,15 @@ export interface SystemSettings {
         highestBalance: number
         lowestBalance: number
     }
+    transportPerformance: {
+        totalAssistantSalary: number
+        totalCardRevenue: number
+        totalCashCollected: number
+        totalDriverSalary: number
+        totalExpense: number
+        totalQuotaIncentives: number
+        totalRevenue: number
+    }
     // loanPenaltyUniformity: boolean
 }
 

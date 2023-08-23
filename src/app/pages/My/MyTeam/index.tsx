@@ -142,8 +142,8 @@ const MyPersonnel = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     // eslint-disable-next-line no-console
-    console.log(activeTeam, currentTeamMembers);
-    
+    console.log(activeTeam, currentTeamMembers)
+
     const [toSearch, setToSearch] = useState('')
 
     const columns: any = [

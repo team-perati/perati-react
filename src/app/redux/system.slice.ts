@@ -109,6 +109,15 @@ export const initialSystemState: SystemSettings = {
         lowestBalance: 0,
     },
     loanCategories: [],
+    transportPerformance: {
+        totalAssistantSalary: 0,
+        totalCardRevenue: 0,
+        totalCashCollected: 0,
+        totalDriverSalary: 0,
+        totalExpense: 0,
+        totalQuotaIncentives: 0,
+        totalRevenue: 0,
+    },
 }
 
 const localImpl = new SystemLocalImplementation()
