@@ -160,23 +160,11 @@ const PersonnelContainer = () => {
                             </Col>
                         </Row>
                     </ProCard>
-
-                    <ProCard
-                        style={{
-                            maxHeight: 100,
-                            cursor: 'pointer',
-                        }}
-                        bodyStyle={{
-                            maxHeight: 100,
-                            padding: 16,
-                        }}
-                        // onClick={handleNewDriver}
-                        colSpan={xs ? 100 : '200px'}
-                    ></ProCard>
                     <ProCard
                         bordered
                         style={{
                             cursor: 'default',
+                            maxWidth: 200,
                             borderRadius: 0,
                             height: '100%',
                         }}
@@ -206,53 +194,6 @@ const PersonnelContainer = () => {
                             //         </Row>
                             //     )
                             // }}
-                        />
-                    </ProCard>
-                    {/* <ProCard
-                        hoverable
-                        bordered
-                        style={{
-                            cursor: 'default',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                            textAlign: 'center'
-                        }}
-                    >
-                        <Statistic
-                            title={
-                                <Typography.Title level={5}>
-                                    Total Drivers
-                                </Typography.Title>
-                            }
-                            value={0}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                        />
-                    </ProCard> */}
-                    <ProCard
-                        bordered
-                        style={{
-                            cursor: 'default',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                        subTitle={<div></div>}
-                        title={'Issued Payslips Amount'}
-                    >
-                        <Statistic
-                            value={0}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                            }}
-                            prefix="₱"
-                            precision={2}
                         />
                     </ProCard>
                 </ProCard.Group>
