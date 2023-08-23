@@ -46,7 +46,7 @@ const PersonnelDashboard = () => {
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
-            activeTeam: state.auth.user.partnerCode,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )

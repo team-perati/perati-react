@@ -42,7 +42,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     const { currentVehicleId, activeTeam, data } = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
-            activeTeam: state.auth.user.partnerCode,
+            activeTeam: state.auth.user.activeTeam,
             data: state.vehicle.selectedVehicleId
                 ? state.vehicle.vehicles.entities[
                       state.vehicle.selectedVehicleId

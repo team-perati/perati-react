@@ -51,7 +51,7 @@ function Payroll(props: PayrollInterface) {
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
-            activeTeam: state.auth.user.partnerCode,
+            activeTeam: state.team.selectedTeamData.partnerCode,
             totalPersonnel: state.team.selectedTeamData.totalPersonnel,
         }),
         shallowEqual

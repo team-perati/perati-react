@@ -15,7 +15,7 @@ const PersonnelContainer = () => {
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
-            activeTeam: state.auth.user.partnerCode,
+            activeTeam: state.auth.user.activeTeam,
             totalPersonnel: state.team.selectedTeamData.totalPersonnel,
         }),
         shallowEqual
