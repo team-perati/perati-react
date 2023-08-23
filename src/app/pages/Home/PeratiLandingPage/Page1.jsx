@@ -4,10 +4,10 @@ import TweenOne from 'rc-tween-one';
 import { Button } from 'antd';
 import QueueAnim from 'rc-queue-anim';
 import RcScrollElement from 'rc-scroll-anim/lib/ScrollElement';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 
 export default function Page1({ isMobile }) {
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
   return (
     <RcScrollElement id="page1" className="content-wrapper page"
       style={{
@@ -28,8 +28,8 @@ export default function Page1({ isMobile }) {
         <h2 key="h2">Customization</h2>
         <p key="p" style={{ maxWidth: 420 }}>Tailor the system to your organization's unique requirements with flexible customization options: reports, analytics, branding, interest formulas, and many more.</p>
         <div key="button">
-          <Button type="primary" size="large" shape='round' onClick={() => navigate("/login")}>
-            Get Started
+          <Button type="primary" size="large" shape='round' href={"https://forms.gle/neunDBX3eJZd9a1UA"} target="_blank" rel={'noopener'}>
+            BOOK A DEMO
           </Button>
         </div>
       </QueueAnim>

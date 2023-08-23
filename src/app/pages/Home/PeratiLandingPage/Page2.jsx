@@ -3,10 +3,10 @@ import TweenOne from 'rc-tween-one';
 import { Button } from 'antd';
 import QueueAnim from 'rc-queue-anim';
 import RcScrollElement from 'rc-scroll-anim/lib/ScrollElement';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 
 export default function Page2() {
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
   return (
     <RcScrollElement
       id="page2"
@@ -23,8 +23,8 @@ export default function Page2() {
         <p key="p" style={{ maxWidth: 310 }}>From data migration to reports generation, our knowledgeable team is there to guide and assist you, your staff, and your members every step of the way.</p>
         <div key="button">
 
-          <Button type="primary" size="large" shape='round' onClick={() => navigate("/login")}>
-            Get Started
+          <Button type="primary" size="large" shape='round' href={"https://forms.gle/neunDBX3eJZd9a1UA"} target="_blank" rel={'noopener'}>
+            BOOK A DEMO
           </Button>
         </div>
       </QueueAnim>

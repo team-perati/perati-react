@@ -4,10 +4,10 @@ import TweenOne from 'rc-tween-one';
 import { Button } from 'antd';
 import QueueAnim from 'rc-queue-anim';
 import RcScrollElement from 'rc-scroll-anim/lib/ScrollElement';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 
 export default function Page3({ isMobile }) {
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
   return (
     <RcScrollElement id="page3" className="content-wrapper page">
       <TweenOne
@@ -28,8 +28,8 @@ export default function Page3({ isMobile }) {
           Leveraging Cloud Services for real-time updates, scalable infrastructure, and data security. Seamless member access to financial information, efficient website admin management all in one end-to-end system.
         </p>
         <div key="button">
-          <Button type="primary" size="large" shape='round' onClick={() => navigate("/login")}>
-            Get Started
+          <Button type="primary" size="large" shape='round' href={"https://forms.gle/neunDBX3eJZd9a1UA"} target="_blank" rel={'noopener'}>
+            BOOK A DEMO
           </Button>
         </div>
       </QueueAnim>
