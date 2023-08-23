@@ -232,6 +232,8 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         // ),
                         [`transportPerformance.totalExpense`]:
                             FieldValue.increment(afterTripData.totalExpenses),
+                        [`transportPerformance.totalShiftSchedule`]:
+                            FieldValue.increment(1),
                     })
                 await db
                     .collection('vehicles')
@@ -264,6 +266,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         totalExpenses: FieldValue.increment(
                             afterTripData.totalExpenses
                         ),
+                        totalShift: FieldValue.increment(1),
                     })
             } catch (err) {
                 logger.log(err)

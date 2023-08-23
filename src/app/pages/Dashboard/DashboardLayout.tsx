@@ -5,6 +5,7 @@ import {
     VictoryAxis,
     VictoryChart,
     VictoryLabel,
+    VictoryLegend,
     VictoryLine,
     VictoryPie,
     VictoryTheme,
@@ -68,7 +69,9 @@ const DashboardLayout = () => {
             revenue: revenueArr,
         })
     }, [selectedTeamData])
-    const [histData, setHistData] = useState<any>([])
+    const [revenueHistData, setRevenueHistData] = useState<any>([])
+    const [expenseHistData, setExpenseHistData] = useState<any>([])
+
     const onSelect = async (data: any) => {
         // eslint-disable-next-line no-console
         console.log(data)
@@ -94,12 +97,17 @@ const DashboardLayout = () => {
 
         const snapshot = await getDocs(q)
         const objs: any = {}
+        const objsExpenses: any = {}
         const datums = snapshot.docs.map((doc) => {
             const trip = doc.data()
             const x = moment.unix(trip.shiftStartTime).format('MMM DD')
             const y = trip.totalRevenue || 0
-            if (!objs[x] && y !== 0) {
+            const yExpense = trip.totalExpenses || 0
+            if (!objs[x] ) {
                 objs[x] = y
+            }
+            if (!objsExpenses[x] ) {
+                objsExpenses[x] = yExpense
             }
             return {
                 x,
@@ -110,10 +118,15 @@ const DashboardLayout = () => {
         const revenueArr = Object.keys(objs).map((key) => {
             return { x: key, y: objs[key] }
         })
-        // eslint-disable-next-line no-console
-        console.log(datums, revenueArr)
 
-        setHistData(revenueArr)
+        const expenseArr = Object.keys(objsExpenses).map((key) => {
+            return { x: key, y: objsExpenses[key] }
+        })
+        // eslint-disable-next-line no-console
+        console.log(datums, revenueArr, expenseArr)
+
+        setRevenueHistData(data === 'today' ? [ ...revenueArr, {x: 1, y: 0},] : revenueArr)
+        setExpenseHistData(data === 'today' ? [ ...expenseArr, {x: 1, y: 0},] : expenseArr)
     }
     return (
         <div className="page-layout">
@@ -142,8 +155,16 @@ const DashboardLayout = () => {
                     />
                 </Col>
             </Row>
-            {histData.length ? (
+            <Row justify={'center'}>
+                <Col>
+                    <Typography.Title style={{marginBottom: -24}}>
+                        Financial Report
+                    </Typography.Title>
+                </Col>
+            </Row>
+            {revenueHistData.length ? (
                 <VictoryChart
+                title='Unit Performance'
                     theme={VictoryTheme.material}
                     width={700}
                     style={{
@@ -152,22 +173,46 @@ const DashboardLayout = () => {
                         },
                     }}
                 >
+                    
+                <VictoryLegend
+                    x={150}
+                    y={60}
+                    orientation="horizontal"
+                    gutter={20}
+                    style={{ border: { stroke: 'black' } }}
+                    data={[
+                        { name: 'Revenue', symbol: { fill: 'blue' } },
+                        { name: 'Expenses', symbol: { fill: 'red' } },
+                    ]}
+                />
                     <VictoryAxis
-                        tickValues={histData.length}
+                        tickValues={revenueHistData.length}
                         tickFormat={(t) => `${t}`}
                     />
                     <VictoryAxis
                         tickLabelComponent={<VictoryLabel dx={0} />}
                         dependentAxis
-                        // tickFormat={(t) => `₱${t}`}
+                        tickFormat={(t) => `₱${t}`}
+                        
                     />
                     <VictoryLine
-                        data={histData}
+                        data={revenueHistData}
+                        labels={({ datum }) => '₱' + datum.y}
+                        style={{
+                            data: { stroke: 'blue' },
+                            parent: { border: '1px solid #ccc' },
+                        }}
+                        
+                        // y={(d) => Math.sin(5 * Math.PI * d.y)}
+                    />
+                    <VictoryLine
+                        data={expenseHistData}
                         labels={({ datum }) => '₱' + datum.y}
                         style={{
                             data: { stroke: 'red' },
                             parent: { border: '1px solid #ccc' },
                         }}
+                        
                         // y={(d) => Math.sin(5 * Math.PI * d.y)}
                     />
                     {/* <VictoryLine
