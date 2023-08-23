@@ -19,7 +19,7 @@ import {
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
     PERSONNEL_REPOSITORY,
     VEHICLE_REPOSITORY,
@@ -51,7 +51,6 @@ const VehicleContainer = () => {
         shallowEqual
     )
     const navigate = useNavigate()
-        const params = useParams()
         const location = useLocation()
     const handleFinish = async (data: Vehicle) => {
         setLoading(true)
