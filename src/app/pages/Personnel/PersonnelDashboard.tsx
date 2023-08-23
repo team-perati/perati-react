@@ -41,8 +41,6 @@ const PersonnelDashboard = () => {
     const params = useParams()
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
-    // eslint-disable-next-line no-console
-    console.log(personnel)
 
     const { styles, activeTeam } = useAppSelector(
         (state) => ({

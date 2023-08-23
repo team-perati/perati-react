@@ -28,7 +28,7 @@ import {
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../../data/repositories/constants'
-import { Personnel, Vehicle } from '../../../../domain/entities/Transport'
+import { Personnel } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import TripContainer from './Trip'
 import { shallowEqual } from 'react-redux'
@@ -42,14 +42,20 @@ import CountdownTimer from '../../../../app/components/Timer'
 import VehicleFinancialCalculator from '../VehicleFinancialCalculator'
 import { useNavigate } from 'react-router-dom'
 
-interface ActiveTripProps {
-    data: Vehicle
-}
-const ActiveTrip = ({ data }: ActiveTripProps) => {
-    const { email, activeTeam } = useAppSelector(
+// interface ActiveTripProps {
+//     data: Vehicle
+// }
+const ActiveTrip = () => {
+    const { email, activeTeam, data, selectedVehicleId } = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
             activeTeam: state.auth.user.partnerCode,
+            data: state.vehicle.selectedVehicleId
+                ? state.vehicle.vehicles.entities[
+                      state.vehicle.selectedVehicleId
+                  ]
+                : undefined,
+            selectedVehicleId: state.vehicle.selectedVehicleId,
         }),
         shallowEqual
     )
@@ -113,7 +119,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
         } else {
             setIsAvailable(false)
         }
-    }, [data?.activeTrip, data.status, data.id])
+    }, [data, selectedVehicleId])
     // const calculateActiveVehicleTripButtons = (activeTrip: Trip) => {
     //     // if(activeTrip.status === 'active')
     // }
@@ -166,8 +172,18 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 : {
                       timeOut: values.timeOut,
                   }
+        //                   driverSalary
+        // assistantSalary
         const cash = parseFloat(values?.cashCollected || '0')
         const card = parseFloat(values?.cardRevenue || '0')
+        const gasCost = parseFloat(values?.totalGasCost || '0')
+        const driverSalary = parseFloat(values?.driverSalary || '0')
+        const assistantSalary = parseFloat(values?.assistantSalary || '0')
+        const miscellaneousExpenses = parseFloat(
+            values?.miscellaneousExpenses || '0'
+        )
+        const totalExpenses =
+            gasCost + miscellaneousExpenses + driverSalary + assistantSalary
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
@@ -181,6 +197,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                 modifiedBy: email,
                 shiftEndTime: moment().unix(),
                 totalRevenue: cash + card,
+                totalExpenses,
                 ...fieldName,
             }
         )
@@ -250,6 +267,8 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
     useEffect(() => {
         if (!startDrawerOpen) return
     }, [startDrawerOpen])
+    if (!data) return null
+
     return isAvailable ? (
         <div style={containerStyle}>
             <VehicleFinancialCalculator data={data} />
@@ -489,7 +508,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
-                                name="totalExpenses"
+                                name="miscellaneousExpenses"
                                 label="Other expense"
                             />
                         </Col>
@@ -849,7 +868,7 @@ const ActiveTrip = ({ data }: ActiveTripProps) => {
             </Card>
         </div>
     ) : (
-        <TripContainer data={data} />
+        <TripContainer />
     )
 }
 

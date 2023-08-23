@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 // import { Loader } from "@googlemaps/js-api-loader"
 // @ts-ignore
 import GoogleMapReact from 'google-map-react'
-import { Spin } from 'antd'
+import { Spin, message } from 'antd'
 
 function GoogleMap(props: any) {
     const [currentPos, setCurrentPos] = useState({
@@ -20,9 +20,12 @@ function GoogleMap(props: any) {
             setLoading(false)
         }
 
-        const errorCallback = (error: any) => {
-            // eslint-disable-next-line no-console
-            console.log(error)
+        const errorCallback = (err: any) => {
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
             setLoading(false)
         }
 

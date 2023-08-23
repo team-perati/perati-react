@@ -34,6 +34,7 @@ export interface Vehicle extends Actions {
     totalCashCollected: number
     totalGasCost: number
     totalGasConsumed: number
+    reservations: any[]
 }
 
 export interface Personnel extends Actions {
@@ -145,6 +146,9 @@ export interface Trip extends Actions {
     totalRevenue: number
     cashCollected: number
     miscellaneousExpenses: number
+    cardRevenue: number
+    driverSalary: number
+    assistantSalary: number
 }
 
 export interface Reservation {

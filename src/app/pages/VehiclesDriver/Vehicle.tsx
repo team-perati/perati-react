@@ -30,18 +30,23 @@ import { db } from '../../boot'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
 
-interface VehicleContainerProps {
-    data?: Vehicle
-}
+// interface VehicleContainerProps {
+//     data?: Vehicle
+// }
 
-const VehicleContainer = ({ data }: VehicleContainerProps) => {
+const VehicleContainer = () => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
-    const { styles, activeTeam, email } = useAppSelector(
+    const { styles, activeTeam, email, data } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
+            data: state.vehicle.selectedVehicleId
+                ? state.vehicle.vehicles.entities[
+                      state.vehicle.selectedVehicleId
+                  ]
+                : undefined,
         }),
         shallowEqual
     )
@@ -96,8 +101,11 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
                 dateOfLoan: moment(datum.dateOfLoan).unix(),
             })
         } catch (err) {
-            // eslint-disable-next-line no-console
-            console.log(err, email)
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
         setLoading(false)
     }
@@ -111,6 +119,9 @@ const VehicleContainer = ({ data }: VehicleContainerProps) => {
             plate: data.plate,
             routeName: data.routeName,
             serviceStartDate: moment.unix(data.serviceStartDate),
+            dateOfLoan: data.dateOfLoan
+                ? moment.unix(data.dateOfLoan)
+                : undefined,
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data])

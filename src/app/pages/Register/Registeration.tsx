@@ -104,11 +104,12 @@ function UserRegister() {
                 setIsLoading(false)
                 // ...
             })
-            .catch((error) => {
-                const errorCode = error.code
-                const errorMessage = error.message
-                // eslint-disable-next-line no-console
-                console.log(errorCode, errorMessage)
+            .catch((err) => {
+                if (err instanceof Error) {
+                    message.error(err.message)
+                } else {
+                    message.error('An unknown error occurred.')
+                }
 
                 // ...
                 setIsLoading(false)

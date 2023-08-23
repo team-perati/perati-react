@@ -53,8 +53,6 @@ export class TeamFirebaseImplementation implements TeamRepository {
         const ref = doc(db, TEAM_REPOSITORY, teamId)
         return onSnapshot(ref, (doc) => {
             const data = doc.data()
-            // eslint-disable-next-line no-console
-            console.log(data, teamId)
 
             if (!data) return
             callback && callback(data as Team)

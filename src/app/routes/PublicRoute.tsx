@@ -43,8 +43,6 @@ const PublicRoute = () => {
                         isLoggedIn: true,
                     })
                 )
-                // eslint-disable-next-line no-console
-                console.log(callback)
 
                 if (!callback.activeTeam) return
                 navigate(
@@ -97,8 +95,6 @@ const PublicRoute = () => {
             // invitedBy = searchParams.get('invitedBy')
 
             const teamData = await getTeam(host)
-            // eslint-disable-next-line no-console
-            console.log(teamData)
 
             dispatch(
                 updateTeamState({

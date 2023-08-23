@@ -2,6 +2,7 @@ import { ShareRepository } from '../../../domain/repositories/share.repository'
 import { Share } from '../../../domain/entities/Share'
 import { Member } from '../../../domain/entities/Member'
 import { MemberLocalImplementation } from '../team/member.localImp'
+import { message } from 'antd'
 
 export class ShareLocalImplementation
     extends MemberLocalImplementation
@@ -48,8 +49,11 @@ export class ShareLocalImplementation
             // this.addShareToMember(payload)
             this.calculateMemberShare(payload)
         } catch (err) {
-            // eslint-disable-next-line no-console
-            console.log(err)
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
         return payload
     }

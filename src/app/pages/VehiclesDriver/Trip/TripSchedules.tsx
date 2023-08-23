@@ -1,5 +1,4 @@
-/* eslint-disable no-unused-vars */
-import { UserOutlined } from '@ant-design/icons'
+import { DownOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
 import { ProList } from '@ant-design/pro-components'
 import {
     Card,
@@ -9,16 +8,15 @@ import {
     List,
     Avatar,
     Divider,
-    Badge,
-    BadgeProps,
-    Calendar,
-    Spin,
+    // Badge,
+    // BadgeProps,
     Statistic,
+    Tooltip,
 } from 'antd'
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { TRIPS_REPOSITORY } from '../../../../data/repositories/constants'
-import { Trip, Vehicle } from '../../../../domain/entities/Transport'
+import { Trip } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import moment from 'moment'
 
@@ -28,19 +26,35 @@ import { MdTimerOff } from 'react-icons/md'
 import GoogleMap from '../../../../app/components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
 import ShiftScheduler from '../ShiftScheduler'
+import { useAppSelector } from '../../../../app/store'
+import { shallowEqual } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 
 interface TripSchedulesProps {
-    data: Vehicle
     status: Trip['status']
 }
 
-const TripSchedules = ({ data, status }: TripSchedulesProps) => {
+const TripSchedules = ({ status }: TripSchedulesProps) => {
     const [schedules, setSchedules] = useState<any[]>([])
     const [expandedRowKeys, setExpandedRowKeys] = useState<readonly any[]>([])
     const [loading, setLoading] = useState(false)
+
+    const { currentVehicleId, activeTeam, data } = useAppSelector(
+        (state) => ({
+            email: state.auth.user.email,
+            activeTeam: state.auth.user.partnerCode,
+            data: state.vehicle.selectedVehicleId
+                ? state.vehicle.vehicles.entities[
+                      state.vehicle.selectedVehicleId
+                  ]
+                : undefined,
+            currentVehicleId: state.vehicle.selectedVehicleId,
+        }),
+        shallowEqual
+    )
     // const dispatch = useAppDispatch()
     useEffect(() => {
-        if (!data.id) return
+        if (!data?.id) return
 
         const main = async () => {
             setLoading(true)
@@ -92,40 +106,40 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
         }
 
         main()
-    }, [data, status])
+    }, [data, status, currentVehicleId])
 
-    const getListData = (date: any) => {
-        const nowMonth = date.format('DDDD')
-        const nowYear = date.format('YYYY')
-        return schedules
-            .map((sched: Trip) => {
-                const schedMonth = sched.shiftStartTime
-                    ? moment.unix(sched.shiftStartTime).format('DDDD')
-                    : sched.date
-                const schedYear = sched.shiftStartTime
-                    ? moment.unix(sched.shiftStartTime).format('YYYY')
-                    : sched.date
-                if (
-                    schedMonth.includes(nowMonth) &&
-                    schedYear.includes(nowYear)
-                )
-                    return {
-                        type:
-                            sched.paymentStatus === 'pending'
-                                ? 'warning'
-                                : 'success',
-                        content: `${
-                            sched.shiftStartTime
-                                ? moment
-                                      .unix(sched.shiftStartTime)
-                                      .format('h:mm A')
-                                : ''
-                        }`,
-                    }
-                return false
-            })
-            .filter(Boolean)
-    }
+    // const getListData = (date: any) => {
+    //     const nowMonth = date.format('DDDD')
+    //     const nowYear = date.format('YYYY')
+    //     return schedules
+    //         .map((sched: Trip) => {
+    //             const schedMonth = sched.shiftStartTime
+    //                 ? moment.unix(sched.shiftStartTime).format('DDDD')
+    //                 : sched.date
+    //             const schedYear = sched.shiftStartTime
+    //                 ? moment.unix(sched.shiftStartTime).format('YYYY')
+    //                 : sched.date
+    //             if (
+    //                 schedMonth.includes(nowMonth) &&
+    //                 schedYear.includes(nowYear)
+    //             )
+    //                 return {
+    //                     type:
+    //                         sched.paymentStatus === 'pending'
+    //                             ? 'warning'
+    //                             : 'success',
+    //                     content: `${
+    //                         sched.shiftStartTime
+    //                             ? moment
+    //                                   .unix(sched.shiftStartTime)
+    //                                   .format('h:mm A')
+    //                             : ''
+    //                     }`,
+    //                 }
+    //             return false
+    //         })
+    //         .filter(Boolean)
+    // }
 
     // const getMonthData = (date: Moment) => {
     //     const nowMonth = date.format("MMMM")
@@ -147,21 +161,21 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
     //     ) : null;
     //   };
 
-    const dateCellRender = (value: any) => {
-        const listData = getListData(value)
-        return (
-            <ul className="events">
-                {listData.map((item: any) => (
-                    <li key={item.content}>
-                        <Badge
-                            status={item.type as BadgeProps['status']}
-                            text={item.content}
-                        />
-                    </li>
-                ))}
-            </ul>
-        )
-    }
+    // const dateCellRender = (value: any) => {
+    //     const listData = getListData(value)
+    //     return (
+    //         <ul className="events">
+    //             {listData.map((item: any) => (
+    //                 <li key={item.content}>
+    //                     <Badge
+    //                         status={item.type as BadgeProps['status']}
+    //                         text={item.content}
+    //                     />
+    //                 </li>
+    //             ))}
+    //         </ul>
+    //     )
+    // }
 
     //   const cellRender = (current: any, info: any) => {
     //     if (info.type === 'date') return dateCellRender(current);
@@ -169,22 +183,23 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
     //     return info.originNode;
     //   };
 
-    // eslint-disable-next-line no-console
-    // console.log(kalendObjs)
+    const navigate = useNavigate()
+    if (!data) return null
+
     return (
         <div>
             {status === 'waiting' ? (
                 <div>
                     <div></div>
                     <br />
-                    {loading ? <Spin /> : <ShiftScheduler />}
+                    <ShiftScheduler />
                 </div>
             ) : (
                 <ProList<Trip>
                     rowKey="id"
                     headerTitle={
                         <Typography.Title level={3}>
-                            {data.title}
+                            {data.title} - {data.routeName}
                         </Typography.Title>
                     }
                     // toolBarRender={() => {
@@ -197,6 +212,13 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                     expandable={{
                         expandedRowKeys,
                         onExpandedRowsChange: setExpandedRowKeys,
+                        expandIcon: (prop) => {
+                            if (prop.expanded) {
+                                return <DownOutlined />
+                            } else {
+                                return <RightOutlined />
+                            }
+                        },
                     }}
                     loading={loading}
                     dataSource={schedules}
@@ -206,16 +228,24 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                     metas={{
                         title: {
                             dataIndex: 'date',
-                            render: (date, record) => {
+                            render: (date, record, idx, action, schema) => {
                                 return (
-                                    <>
+                                    <div
+                                        onClick={() =>
+                                            expandedRowKeys.includes(record.id)
+                                                ? setExpandedRowKeys([])
+                                                : setExpandedRowKeys([
+                                                      record.id,
+                                                  ])
+                                        }
+                                    >
                                         {date} -{' '}
                                         {record?.shiftStartTime
                                             ? moment
                                                   .unix(record.shiftStartTime)
                                                   .format('h:mm A')
                                             : ''}
-                                    </>
+                                    </div>
                                 )
                             },
                         },
@@ -402,25 +432,246 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                     >
                                         <Row gutter={[24, 24]}>
                                             <Col span={8}>
-                                                <Statistic
-                                                    title="Total Gross"
-                                                    value={
-                                                        schedule.totalRevenue
+                                                <Tooltip
+                                                    title={
+                                                        <table>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Total
+                                                                            cash
+                                                                            collected
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.cashCollected ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Total
+                                                                            card
+                                                                            revenue
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.cardRevenue ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
                                                     }
-                                                    prefix={'₱'}
-                                                    precision={2}
-                                                />
+                                                >
+                                                    <Statistic
+                                                        title="Total Gross"
+                                                        value={
+                                                            schedule.totalRevenue
+                                                        }
+                                                        prefix={'₱'}
+                                                        precision={2}
+                                                    />
+                                                </Tooltip>
                                             </Col>
                                             <Col span={8}>
-                                                <Statistic
-                                                    title="Total Expenses"
-                                                    value={
-                                                        schedule.totalExpenses ||
-                                                        0
+                                                <Tooltip
+                                                    title={
+                                                        <table>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Driver
+                                                                            Salary
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.driverSalary ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Assistant
+                                                                            Salary
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.assistantSalary ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Total
+                                                                            gas
+                                                                            cost
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.totalGasCost ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            |
+                                                                            {schedule.totalGasConsumed ||
+                                                                                '---'}
+                                                                            L
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Other
+                                                                            expense
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.miscellaneousExpenses ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
                                                     }
-                                                    prefix={'₱'}
-                                                    precision={2}
-                                                />
+                                                >
+                                                    <Statistic
+                                                        title="Total Expenses"
+                                                        value={
+                                                            schedule.totalExpenses ||
+                                                            0
+                                                        }
+                                                        prefix={'₱'}
+                                                        precision={2}
+                                                    />
+                                                </Tooltip>
                                             </Col>
                                             <Col>
                                                 <Statistic
@@ -431,7 +682,25 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                         (schedule?.totalExpenses ||
                                                             0)
                                                     }
-                                                    prefix={'₱'}
+                                                    valueStyle={{
+                                                        color:
+                                                            (schedule?.totalRevenue ||
+                                                                0) -
+                                                                (schedule?.totalExpenses ||
+                                                                    0) >=
+                                                            0
+                                                                ? 'green'
+                                                                : 'red',
+                                                    }}
+                                                    prefix={
+                                                        (schedule?.totalRevenue ||
+                                                            0) -
+                                                            (schedule?.totalExpenses ||
+                                                                0) >=
+                                                        0
+                                                            ? '+₱'
+                                                            : '-₱'
+                                                    }
                                                     precision={2}
                                                 />
                                             </Col>
@@ -465,8 +734,22 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                         />
                                                     }
                                                     title={
-                                                        schedule?.driver
-                                                            ?.displayName
+                                                        <Typography.Link
+                                                            style={{
+                                                                fontSize: 18,
+                                                                color: '#1890ff',
+                                                            }}
+                                                            onClick={() =>
+                                                                navigate(
+                                                                    `/teams/${activeTeam}/personnel/${schedule?.driver?.id}`
+                                                                )
+                                                            }
+                                                        >
+                                                            {
+                                                                schedule?.driver
+                                                                    ?.displayName
+                                                            }
+                                                        </Typography.Link>
                                                     }
                                                     description={
                                                         <div>
@@ -477,32 +760,51 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                     Driver
                                                                 </Typography.Text>
                                                             </Row>
-                                                            <Row>
-                                                                {
-                                                                    schedule
-                                                                        ?.driver
-                                                                        ?.phone
-                                                                }
+                                                            <Row
+                                                                wrap={false}
+                                                                gutter={[4, 0]}
+                                                            >
+                                                                <Col>In:</Col>
+                                                                <Col>
+                                                                    <Typography.Text>
+                                                                        {schedule
+                                                                            ?.driver
+                                                                            ?.timeInOfTheDay
+                                                                            ? moment
+                                                                                  .unix(
+                                                                                      schedule
+                                                                                          ?.driver
+                                                                                          .timeInOfTheDay
+                                                                                  )
+                                                                                  .format(
+                                                                                      ' h:mmA'
+                                                                                  )
+                                                                            : '--'}
+                                                                    </Typography.Text>
+                                                                </Col>
                                                             </Row>
-                                                            <Row>
-                                                                In:
-                                                                {schedule
-                                                                    ?.driver
-                                                                    ?.timeInOfTheDay
-                                                                    ? schedule
-                                                                          ?.driver
-                                                                          ?.timeInOfTheDay
-                                                                    : '--'}
-                                                            </Row>
-                                                            <Row>
-                                                                Out:
-                                                                {schedule
-                                                                    ?.driver
-                                                                    ?.timeOutOfTheDay
-                                                                    ? schedule
-                                                                          ?.driver
-                                                                          ?.timeOutOfTheDay
-                                                                    : '--'}
+                                                            <Row
+                                                                wrap={false}
+                                                                gutter={[4, 0]}
+                                                            >
+                                                                <Col>Out:</Col>
+                                                                <Col>
+                                                                    <Typography.Text>
+                                                                        {schedule
+                                                                            ?.driver
+                                                                            ?.timeOutOfTheDay
+                                                                            ? moment
+                                                                                  .unix(
+                                                                                      schedule
+                                                                                          ?.driver
+                                                                                          ?.timeOutOfTheDay
+                                                                                  )
+                                                                                  .format(
+                                                                                      ' h:mmA'
+                                                                                  )
+                                                                            : '--'}
+                                                                    </Typography.Text>
+                                                                </Col>
                                                             </Row>
                                                         </div>
                                                     }
@@ -522,8 +824,23 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                             />
                                                         }
                                                         title={
-                                                            schedule?.assistant
-                                                                ?.displayName
+                                                            <Typography.Link
+                                                                style={{
+                                                                    fontSize: 18,
+                                                                    color: '#1890ff',
+                                                                }}
+                                                                onClick={() =>
+                                                                    navigate(
+                                                                        `/teams/${activeTeam}/personnel/${schedule?.assistant?.id}`
+                                                                    )
+                                                                }
+                                                            >
+                                                                {
+                                                                    schedule
+                                                                        ?.assistant
+                                                                        ?.displayName
+                                                                }
+                                                            </Typography.Link>
                                                         }
                                                         description={
                                                             <div>
@@ -534,32 +851,60 @@ const TripSchedules = ({ data, status }: TripSchedulesProps) => {
                                                                         Assistant
                                                                     </Typography.Text>
                                                                 </Row>
-                                                                <Row>
-                                                                    {
-                                                                        schedule
-                                                                            ?.assistant
-                                                                            ?.phone
-                                                                    }
+
+                                                                <Row
+                                                                    wrap={false}
+                                                                    gutter={[
+                                                                        4, 0,
+                                                                    ]}
+                                                                >
+                                                                    <Col>
+                                                                        In:
+                                                                    </Col>
+                                                                    <Col>
+                                                                        <Typography.Text>
+                                                                            {schedule
+                                                                                ?.assistant
+                                                                                ?.timeInOfTheDay
+                                                                                ? moment
+                                                                                      .unix(
+                                                                                          schedule
+                                                                                              ?.assistant
+                                                                                              .timeInOfTheDay
+                                                                                      )
+                                                                                      .format(
+                                                                                          ' h:mmA'
+                                                                                      )
+                                                                                : '--'}
+                                                                        </Typography.Text>
+                                                                    </Col>
                                                                 </Row>
-                                                                <Row>
-                                                                    In:
-                                                                    {schedule
-                                                                        ?.assistant
-                                                                        ?.timeInOfTheDay
-                                                                        ? schedule
-                                                                              ?.assistant
-                                                                              ?.timeInOfTheDay
-                                                                        : '--'}
-                                                                </Row>
-                                                                <Row>
-                                                                    Out:
-                                                                    {schedule
-                                                                        ?.assistant
-                                                                        ?.timeOutOfTheDay
-                                                                        ? schedule
-                                                                              ?.assistant
-                                                                              ?.timeOutOfTheDay
-                                                                        : '--'}
+                                                                <Row
+                                                                    wrap={false}
+                                                                    gutter={[
+                                                                        4, 0,
+                                                                    ]}
+                                                                >
+                                                                    <Col>
+                                                                        Out:
+                                                                    </Col>
+                                                                    <Col>
+                                                                        <Typography.Text>
+                                                                            {schedule
+                                                                                ?.assistant
+                                                                                ?.timeOutOfTheDay
+                                                                                ? moment
+                                                                                      .unix(
+                                                                                          schedule
+                                                                                              ?.assistant
+                                                                                              ?.timeOutOfTheDay
+                                                                                      )
+                                                                                      .format(
+                                                                                          ' h:mmA'
+                                                                                      )
+                                                                                : '--'}
+                                                                        </Typography.Text>
+                                                                    </Col>
                                                                 </Row>
                                                             </div>
                                                         }

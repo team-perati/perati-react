@@ -36,12 +36,7 @@ function PayrollContainer({
         }
         main()
     }, [data.payrollData])
-    // eslint-disable-next-line no-console
-    console.log(data)
 
-    // const iconStyle = {
-    //     color: '#007BFF',
-    // }
     return (
         <Modal
             open={true}

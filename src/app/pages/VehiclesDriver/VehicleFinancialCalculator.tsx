@@ -27,8 +27,6 @@ const VehicleFinancialCalculator = (props: VehicleFinancialCalculatorProps) => {
             averageDaiyRevenue,
             props.data
         )
-        // eslint-disable-next-line no-console
-        console.log(performance, props.data)
         setDatum(performance.timeLogs)
         setDatum2(performance.obj)
     }, [props.data, averageDaiyRevenue, yrs])

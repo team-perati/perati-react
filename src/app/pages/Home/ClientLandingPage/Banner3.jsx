@@ -61,8 +61,6 @@ const Banner = ({ company, ...props }) => {
     );
   });
 
-  // eslint-disable-next-line no-console
-  console.log(props, dataSource, company);
 
   // useEffect(() => {
   //   var myElement = document.getElementById('Banner3_0');

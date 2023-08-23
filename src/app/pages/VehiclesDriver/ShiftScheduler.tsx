@@ -4,21 +4,41 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction'
 import moment from 'moment'
-import { Card, Col, Row, Typography } from 'antd'
+import { Card, Col, Row, Typography, message } from 'antd'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { randomId } from '../utils'
+import { VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+import { doc, updateDoc } from 'firebase/firestore'
+import { db } from '../../../app/boot'
 
-ShiftScheduler.propTypes = {}
+// interface ShiftSchedulerProps {
+//     vehicle: Vehicle
+// }
 
-function ShiftScheduler(props: any) {
+function ShiftScheduler() {
+    // const { email, activeTeam, data, selectedVehicleId } = useAppSelector(
+    //     (state) => ({
+    //         email: state.auth.user.email,
+    //         activeTeam: state.auth.user.partnerCode,
+    //         data: state.vehicle.selectedVehicleId
+    //             ? state.vehicle.vehicles.entities[
+    //                   state.vehicle.selectedVehicleId
+    //               ]
+    //             : undefined,
+    //             selectedVehicleId: state.vehicle.selectedVehicleId
+    //     }),
+    //     shallowEqual
+    // )
     const {
         // // categories,
         // email,
         // styles,
         // activeTeam,
+        vehicle,
         drivers,
         assistants,
+        currentVehicleId,
     } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
@@ -28,6 +48,13 @@ function ShiftScheduler(props: any) {
             activeTeam: state.team.selectedTeamData.partnerCode,
             drivers: state.team.drivers,
             assistants: state.team.assistants,
+            vehicle: state.vehicle.selectedVehicleId
+                ? state.vehicle.vehicles.entities[
+                      state.vehicle.selectedVehicleId
+                  ]
+                : undefined,
+            currentVehicleId: state.vehicle.selectedVehicleId,
+
             // categories: state.team.selectedTeamData.tripCategories,
         }),
         shallowEqual
@@ -36,7 +63,8 @@ function ShiftScheduler(props: any) {
     const [state, setState] = useState<any>({
         weekendsVisible: true,
         externalEvents: [],
-        calendarEvents: [],
+        calendarEvents: vehicle?.reservations || [],
+        isReady: false,
     })
 
     // load external events
@@ -85,14 +113,12 @@ function ShiftScheduler(props: any) {
     // handle event receive
     const handleEventReceive = (eventInfo: any) => {
         if (!eventInfo.draggedEl.getAttribute('data-custom')) return
-        const found = state.calendarEvents.find((ev: any) => {
+        const found = reservations.find((ev: any) => {
             if (ev.custom === eventInfo.draggedEl.getAttribute('data-custom'))
                 return true
             return false
         })
         if (found) return
-        // eslint-disable-next-line no-console
-        console.log('ah', eventInfo.draggedEl.getAttribute('data-custom'))
         const date = moment(eventInfo.event.startStr, 'YYYY-MM-DD').hours(5)
         const end = date.clone().add(8, 'hours')
         const newEvent = {
@@ -105,15 +131,70 @@ function ShiftScheduler(props: any) {
                 eventInfo.draggedEl.getAttribute('data-id') +
                 `-${eventInfo.event.startStr}`,
         }
+        if (!isReady) {
+            setIsReady(true)
+        }
+        setReservations([...reservations, newEvent])
         setState({
             ...state,
             calendarEvents: [...state.calendarEvents, newEvent],
         })
     }
-    // eslint-disable-next-line no-console
-    console.log(state)
+
+    // useEffect(() => {
+    //     if(!state.isReady) return
+    //     if(!vehicle) return
+    //     // eslint-disable-next-line no-console
+    //     if (!vehicle.id || state.calendarEvents.length === 0) return
+
+    //     return () => {
+
+    //         clearTimeout(time)
+    //         // setState({
+    //         //     weekendsVisible: true,
+    //         //     externalEvents: [],
+    //         //     calendarEvents: [],
+    //         //     isReady: false
+    //         // })
+    //     }
+    // }, [state, vehicle, currentVehicleId])
+
+    const [reservations, setReservations] = useState<any[]>([])
+    const [isReady, setIsReady] = useState(false)
+
+    useEffect(() => {
+        if (isReady) {
+            const main = async () => {
+                await updateDoc(
+                    doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
+                    {
+                        reservations: reservations,
+                    }
+                )
+                message.destroy()
+                message.success('Successfully updated reservation list')
+            }
+            const time = setTimeout(() => {
+                main()
+            }, 2000)
+
+            return () => clearTimeout(time)
+        }
+    }, [isReady, reservations, currentVehicleId])
+    useEffect(() => {
+        return () => {
+            setIsReady(false)
+            setReservations([])
+        }
+    }, [currentVehicleId])
+
+    useEffect(() => {
+        if (!vehicle) return
+
+        setReservations(vehicle.reservations)
+    }, [currentVehicleId, vehicle])
     return (
-        <div className="App">
+        <div className="App" key={currentVehicleId}>
             <Card bordered>
                 <Typography.Title level={3} style={{ marginBottom: 0 }}>
                     Available Drivers & Assistants
@@ -207,7 +288,7 @@ function ShiftScheduler(props: any) {
                     headerToolbar={{
                         left: 'prev,next',
                         center: 'title',
-                        right: "today",
+                        right: 'today',
                         // right: "dayGridMonth,"
                     }}
                     initialView="dayGridMonth"
@@ -217,15 +298,16 @@ function ShiftScheduler(props: any) {
                     weekends={state.weekendsVisible}
                     fixedWeekCount
                     dayCount={14}
-                    events={state.calendarEvents}
+                    events={reservations}
                     droppable={true}
+                    displayEventTime={false}
                     eventAllow={(dropLocation: any, draggedEvent: any) => {
                         const date = moment(dropLocation.startStr, 'YYYY-MM-DD')
                         // const id = dropLocation.startStr
                         const employeeId =
                             draggedEvent.extendedProps.custom.split('-')[0] +
                             date.format('-YYYY-MM-DD')
-                        const newEvents = [...state.calendarEvents]
+                        const newEvents = [...reservations]
                         const found = [...newEvents].find((ev: any, idx) => {
                             if (ev.custom === employeeId) {
                                 return true
@@ -246,8 +328,7 @@ function ShiftScheduler(props: any) {
                                     .clone()
                                     .add(8, 'hours')
                                     .format()
-                                // eslint-disable-next-line no-console
-                                console.log('eh', newEvents)
+                                setReservations(newEvents)
                                 setState({
                                     ...state,
                                     calendarEvents: newEvents,

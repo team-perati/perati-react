@@ -4,6 +4,7 @@ import moment from 'moment'
 import { Loan } from '../../../domain/entities/Loan'
 import { Share } from '../../../domain/entities/Share'
 import { getWeight } from '../../../app/pages/Reports/MembersReceivableReport/helper'
+import { message } from 'antd'
 
 export class MemberLocalImplementation implements MemberRepository {
     setStorage(key: string, data: any) {
@@ -315,8 +316,11 @@ export class MemberLocalImplementation implements MemberRepository {
                         // const weightedShare = share.amount * weights
                         this.calculateMemberShare(share, true)
                     } catch (err) {
-                        // eslint-disable-next-line no-console
-                        console.log(err)
+                        if (err instanceof Error) {
+                            message.error(err.message)
+                        } else {
+                            message.error('An unknown error occurred.')
+                        }
                     }
                     // this.calculateWeightedMemberShare(share, true)
                 }
@@ -351,8 +355,11 @@ export class MemberLocalImplementation implements MemberRepository {
                             -loan.totalPrincipalPaid
                         )
                     } catch (err) {
-                        // eslint-disable-next-line no-console
-                        console.log(err)
+                        if (err instanceof Error) {
+                            message.error(err.message)
+                        } else {
+                            message.error('An unknown error occurred.')
+                        }
                     }
                 }
             })

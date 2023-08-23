@@ -232,8 +232,11 @@ LoanTableProps) => {
                 ...member,
             })
         } catch (err) {
-            // eslint-disable-next-line no-console
-            console.log(err)
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
 
         dispatch(

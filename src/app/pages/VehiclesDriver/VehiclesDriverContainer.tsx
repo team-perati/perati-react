@@ -15,8 +15,9 @@ import {
     Typography,
 } from 'antd'
 import { CarFilled } from '@ant-design/icons'
-import // getSystemConfig,
-'../../redux/system.slice'
+// import // getSystemConfig,
+// '../../redux/system.slice'
+
 import {
     collection,
     query,
@@ -39,6 +40,10 @@ import {
 import TripSchedules from './Trip/TripSchedules'
 import VehicleContainer from './Vehicle'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
+import {
+    setAllVehicles,
+    updateVehicleState,
+} from '../../../app/redux/vehicle/vehicle.slice'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 // const headerStyle: React.CSSProperties = {
 //     paddingInline: 24,
@@ -61,20 +66,19 @@ const siderStyle: React.CSSProperties = {
 //     backgroundColor: '#7dbcea',
 // };
 function VehiclesDriversContainer() {
-    const { styles, activeTeam } = useAppSelector(
+    const { styles, activeTeam, selectedVehicleId } = useAppSelector(
         (state) => ({
             styles: state.styles,
             activeTeam: state.team.selectedTeamData.partnerCode,
+            selectedVehicleId: state.vehicle.selectedVehicleId,
         }),
         shallowEqual
     )
-    const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(
-        undefined
-    )
+    // const [selectedVehicle, setSelectedVehicle] = useState<string>('')
 
     const navigate = useNavigate()
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
-    const [loading, setLoading] = useState(false)
+    const [, setLoading] = useState(false)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
     const [currentTab, setCurrentTab] = useState('Active shift')
@@ -94,7 +98,12 @@ function VehiclesDriversContainer() {
     }
 
     const handleSelectVehicle = (data: Vehicle) => {
-        setSelectedVehicle(data)
+        dispatch(
+            updateVehicleState({
+                selectedVehicleId: data.id,
+            })
+        )
+        // setSelectedVehicle(data)
     }
     const [vehicleTypes, setVehicleType] = useState('All')
     const handleSelectVehicleType = (type: any) => {
@@ -150,9 +159,15 @@ function VehiclesDriversContainer() {
                 return 0 // names are equal, maintain their relative order
             })
             const first = datum[0]
-            if (first) {
-                setSelectedVehicle(first)
+            if (first && !selectedVehicleId) {
+                // setSelectedVehicle(first.id)
+                dispatch(
+                    updateVehicleState({
+                        selectedVehicleId: first.id,
+                    })
+                )
             }
+            dispatch(setAllVehicles(datum))
             setVehicles(datum)
             setLoading(false)
         })
@@ -226,7 +241,7 @@ function VehiclesDriversContainer() {
     return (
         <div className="page-layout">
             {xs && <br />}
-            <ProCard.Group direction={'row'} loading={loading}>
+            <ProCard.Group direction={'row'}>
                 <ProCard
                     hoverable
                     style={{
@@ -316,13 +331,7 @@ function VehiclesDriversContainer() {
                         onChange={handleSelectVehicleType}
                         options={['All', 'Available', 'Occupied']}
                     />
-                    <Menu
-                        selectedKeys={
-                            selectedVehicle
-                                ? [selectedVehicle.id as string]
-                                : undefined
-                        }
-                    >
+                    <Menu selectedKeys={[selectedVehicleId]}>
                         {filterVehicles.map((vehicle) => (
                             <Menu.Item
                                 title={vehicle.title}
@@ -369,25 +378,14 @@ function VehiclesDriversContainer() {
                                 }
                             })}
                         />
-                        {selectedVehicle && currentTab === 'Active shift' && (
-                            <ActiveTrip data={selectedVehicle} />
+                        {currentTab === 'Active shift' && <ActiveTrip />}
+                        {currentTab === 'Unit Scheduling' && (
+                            <TripSchedules status="waiting" />
                         )}
-                        {selectedVehicle &&
-                            currentTab === 'Unit Scheduling' && (
-                                <TripSchedules
-                                    data={selectedVehicle}
-                                    status="waiting"
-                                />
-                            )}
-                        {selectedVehicle && currentTab === 'Recent shifts' && (
-                            <TripSchedules
-                                data={selectedVehicle}
-                                status="done"
-                            />
+                        {currentTab === 'Recent shifts' && (
+                            <TripSchedules status="done" />
                         )}
-                        {selectedVehicle && currentTab === 'Unit settings' && (
-                            <VehicleContainer data={selectedVehicle} />
-                        )}
+                        {currentTab === 'Unit settings' && <VehicleContainer />}
                     </Layout.Content>
                 </Layout>
             </Layout>

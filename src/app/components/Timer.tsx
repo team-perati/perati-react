@@ -59,8 +59,6 @@ const CountdownTimer = ({ date }: { date: Moment }) => {
     //   return `${hours}:${minutes}:${seconds}.${milliseconds}`;
     // };
 
-    // eslint-disable-next-line no-console
-
     return (
         <Row gutter={16}>
             <Col span={12}>

@@ -61,8 +61,6 @@ function Payroll(props: PayrollInterface) {
         data: undefined,
     })
     const handleShowPayroll = (data: any) => {
-        // eslint-disable-next-line no-console
-        console.log(data)
         setShowPayroll({
             show: true,
             data,
@@ -95,14 +93,10 @@ function Payroll(props: PayrollInterface) {
         })
     }
     const handleChange: UploadProps['onChange'] = (info: any) => {
-        // eslint-disable-next-line no-console
-
         Papa.parse(info.file.originFileObj, {
             header: true,
             skipEmptyLines: true,
             complete: function (results) {
-                // eslint-disable-next-line no-console
-                console.log(results)
                 const rowsArray: any[] = []
                 const valuesArray: any[] = []
 
@@ -214,16 +208,14 @@ function Payroll(props: PayrollInterface) {
     }
 
     // State to store parsed data
-    const [parsedData, setParsedData] = useState<any[]>([])
+    const [, setParsedData] = useState<any[]>([])
     //State to store table Column name
-    const [tableRows, setTableRows] = useState<any[]>([])
+    const [, setTableRows] = useState<any[]>([])
 
     //State to store the values
-    const [values, setValues] = useState<any[]>([])
+    const [, setValues] = useState<any[]>([])
     const { xs } = Grid.useBreakpoint()
 
-    // eslint-disable-next-line no-console
-    console.log(parsedData, tableRows, values)
     function calculateTotalWorkingHours(trip: any) {
         const timeIn = moment(trip.timeIn, 'h:mm A')
         const timeOut = moment(trip.timeOut, 'h:mm A')
@@ -281,8 +273,6 @@ function Payroll(props: PayrollInterface) {
         const pq = personnelQSnapshot.docs.map(async (personnelSnap) => {
             try {
                 const employee = personnelSnap.data() as Personnel
-                // eslint-disable-next-line no-console
-                console.log(employee)
 
                 if (!personnelPayslipObj[employee.partnerCode]) {
                     personnelPayslipObj[employee.partnerCode] = []
@@ -328,8 +318,6 @@ function Payroll(props: PayrollInterface) {
                 const totalDays = totalEmployeeHours / totalShiftHours
                 const totalEmployeePay = employee.salary * totalDays
                 const deductions = calculateDeductions(totalEmployeePay)
-                // eslint-disable-next-line no-console
-                console.log(deductions)
                 const pagIbigDeductions = is15th
                     ? deductions.pagIbig.employee
                     : deductions.pagIbig.employer
@@ -374,8 +362,11 @@ function Payroll(props: PayrollInterface) {
                     payslipObject.netPay
                 personnelPayslipObj[employee.partnerCode].push(payslipObject)
             } catch (err) {
-                // eslint-disable-next-line no-console
-                console.log(err)
+                if (err instanceof Error) {
+                    message.error(err.message)
+                } else {
+                    message.error('An unknown error occurred.')
+                }
             }
         })
         try {
@@ -401,11 +392,12 @@ function Payroll(props: PayrollInterface) {
             })
 
             await Promise.all(promised)
-            // eslint-disable-next-line no-console
-            console.log(keys)
         } catch (err) {
-            // eslint-disable-next-line no-console
-            console.log(err)
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
     }
 

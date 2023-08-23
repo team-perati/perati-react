@@ -4,6 +4,7 @@ import { Loan, LoanPayment } from '../../../domain/entities/Loan'
 import { MemberLocalImplementation } from '../team/member.localImp'
 import moment from 'moment'
 import { Member } from '../../../domain/entities/Member'
+import { message } from 'antd'
 // import { SystemSettings } from '../../domain/entities/SystemSettings'
 
 export class LoanLocalImplementation
@@ -151,8 +152,11 @@ export class LoanLocalImplementation
                 this.addIncomeToMember(payload, payload.payments[0])
             }
         } catch (err) {
-            // eslint-disable-next-line no-console
-            console.log(err)
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
         return payload
     }
@@ -393,8 +397,11 @@ export class LoanLocalImplementation
                     )
                     return loans[loanIdx]
                 } catch (err) {
-                    // eslint-disable-next-line no-console
-                    console.log(err)
+                    if (err instanceof Error) {
+                        message.error(err.message)
+                    } else {
+                        message.error('An unknown error occurred.')
+                    }
                 }
             }
         }

@@ -110,11 +110,8 @@ function ProtectedRoute() {
         if (!user.id) return
         // const search = location.search || ''
 
-        // eslint-disable-next-line no-console
         // @ts-ignore
-        // eslint-disable-next-line no-console
         const myAccess = getPageAccess(user.role, pages)
-        // eslint-disable-next-line no-console
         if (!myAccess.includes(currentPage)) {
             if (myAccess.length >= 2) {
                 const firstPage = myAccess[0]
@@ -523,9 +520,6 @@ function ProtectedRoute() {
                     // @ts-ignore
                     if (user.role === 'chairman') return routes
                     if (!myAccess.includes(currentPage)) {
-                        // eslint-disable-next-line no-console
-                        console.log(routes, viewerRoutes)
-                        // navigate(`/settings/${user.id}`)
                         return undefined
                     }
 

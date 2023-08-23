@@ -959,8 +959,6 @@ const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
             const totalEmployeePay = employee.monthlySalary / 2
 
             const deductions = calculateDeductions(employee.monthlySalary)
-            // eslint-disable-next-line no-console
-            console.log(deductions)
             const pagIbigDeductions = is15th
                 ? deductions.pagIbig.employee
                 : deductions.pagIbig.employer

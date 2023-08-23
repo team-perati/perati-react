@@ -29,7 +29,6 @@ export class ExpenseFirebaseImplementation
             payload.id = resp.id
             return payload
         } catch (err) {
-            // eslint-disable-next-line no-console
             message.error(getErrorMessage(err))
             return false
         }

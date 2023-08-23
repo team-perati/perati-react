@@ -49,8 +49,6 @@ const PeratiHeader = ({
             // invitedBy = searchParams.get('invitedBy')
 
             const teamData = await getTeam(host)
-            // eslint-disable-next-line no-console
-            console.log(teamData)
 
             dispatch(
                 updateTeamState({

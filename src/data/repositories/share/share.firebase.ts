@@ -60,7 +60,6 @@ export class ShareFirebaseImplementation
             })
             return payload
         } catch (err) {
-            // eslint-disable-next-line no-console
             message.error(getErrorMessage(err))
             return false
         }

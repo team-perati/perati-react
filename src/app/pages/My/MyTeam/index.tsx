@@ -291,8 +291,6 @@ const MyPersonnel = () => {
             return
         }
         // const dateToday = moment().format('MM-DD-YYYY')
-        // eslint-disable-next-line no-console
-        console.log(data.currentAttendanceId, data)
         // const attendanceQ = query(
         //     collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
         //     where('employeeId', '==', data?.id),
@@ -309,8 +307,6 @@ const MyPersonnel = () => {
             //     ...attendanceData,
             //     id: attendance.id
             // })
-            // // eslint-disable-next-line no-console
-            // console.log(attendanceData)
             const date = moment.unix(data.timeInOfTheDay)
 
             form.setFieldsValue({
@@ -329,16 +325,12 @@ const MyPersonnel = () => {
     }
 
     const handleFinish = async (data: any) => {
-        // eslint-disable-next-line no-console
-        console.log(data, currentEmployee)
         if (!currentEmployee.currentAttendanceId) {
             const currentDate = moment(data.date, 'MMMM DD, YYYY')
             const timeIn = moment(
                 data.date + ` ${data.timeIn}`,
                 'MMMM DD, YYYY h:mmA'
             )
-            // eslint-disable-next-line no-console
-            console.log(currentDate.format('MM-DD-YYYY'), timeIn.unix())
             const timeLogs = {
                 timeIn: timeIn.unix(),
                 partnerCode: currentEmployee.partnerCode,
@@ -351,8 +343,6 @@ const MyPersonnel = () => {
                 modified: moment().unix(),
                 email,
             }
-            // eslint-disable-next-line no-console
-            console.log(timeLogs)
             const resp = await addDoc(collection(db, 'attendance'), timeLogs)
             const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
             await updateDoc(ref, {
@@ -389,8 +379,6 @@ const MyPersonnel = () => {
                 modifiedBy: email,
                 modified: moment().unix(),
             })
-            // eslint-disable-next-line no-console
-            console.log(currentEmployee.currentAttendanceId, timeOut.format())
             message.destroy()
             message.success('Successfully clocked employee out', 5)
             handleCancel()
@@ -438,8 +426,6 @@ const MyPersonnel = () => {
     }
 
     const onChangeValue = (values: any) => {
-        // eslint-disable-next-line no-console
-        console.log(values)
         const currentDate = moment().format('MM-DD-YYYY')
         if (values.date !== currentDate) {
             form.setFieldsValue({

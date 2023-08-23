@@ -74,8 +74,6 @@ const DriverContainer = () => {
     const dispatch = useAppDispatch()
 
     const handlePassForm = async (data: any) => {
-        // eslint-disable-next-line no-console
-        console.log(data)
         const credential = EmailAuthProvider.credential(
             email,
             data.currentPassword
@@ -90,21 +88,19 @@ const DriverContainer = () => {
                 credential
             )
             await updatePassword(response.user, data.newPassword)
-            // eslint-disable-next-line no-console
-            console.log(response)
             message.destroy()
             message.success('Password updated successfully', 5)
             passForm.resetFields()
-        } catch (err: any) {
-            // eslint-disable-next-line no-console
-            console.log(err.code)
-            message.error(err.code)
+        } catch (err) {
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
     }
     const handleFinish = async (data: any) => {
         setLoading(true)
-        // eslint-disable-next-line no-console
-        console.log(data)
 
         const payload: any = {
             ...memberStateInitialValues,
@@ -173,9 +169,6 @@ const DriverContainer = () => {
     }
     const params = useParams()
     const location = useLocation()
-    // eslint-disable-next-line no-console
-    console.log(location, isPersonal, isEdit)
-
     useEffect(() => {
         if (!params.personnelId || !location.state) return
         form.setFieldsValue({
@@ -292,13 +285,9 @@ const DriverContainer = () => {
     const [gender, setGender] = useState('')
     const [position, setPosition] = useState('')
     const handleSelectGender = (gender: any) => {
-        // eslint-disable-next-line no-console
-        console.log(gender)
         setGender(gender)
     }
     const onSelectPosition = (position: any) => {
-        // eslint-disable-next-line no-console
-        console.log(position)
         setPosition(position)
     }
     return (
