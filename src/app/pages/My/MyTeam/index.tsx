@@ -63,9 +63,9 @@ const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
-            // activeTeam: state.team.selectedTeamData.partnerCode,
+            activeTeam: state.team.selectedTeamData.partnerCode,
             email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
+            // activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
@@ -141,6 +141,9 @@ const MyPersonnel = () => {
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+    // eslint-disable-next-line no-console
+    console.log(activeTeam, currentTeamMembers);
+    
     const [toSearch, setToSearch] = useState('')
 
     const columns: any = [
@@ -333,7 +336,7 @@ const MyPersonnel = () => {
         return () => {
             timeout && clearTimeout(timeout)
         }
-    }, [currentTeamMembers, toSearch])
+    }, [currentTeamMembers, toSearch, activeTeam])
 
     const [openTimeInOut, setOpenTimeInOut] = useState(false)
     const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)

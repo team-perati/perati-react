@@ -167,9 +167,9 @@ export const protectedRoutes: Array<MenuDataItem> = [
 export const viewerRoutes: Array<MenuDataItem> = [
     {
         name: 'Dashboard',
-        key: 'receivable',
-        path: '/receivable',
-        icon: <TransactionOutlined style={iconStyle} />,
+        key: 'my-dashboard',
+        path: '/dashboard',
+        icon: <DashboardOutlined style={iconStyle} />,
     },
 
     // {
