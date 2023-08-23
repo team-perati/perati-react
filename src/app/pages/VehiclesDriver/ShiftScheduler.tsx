@@ -163,6 +163,8 @@ function ShiftScheduler() {
     const [isReady, setIsReady] = useState(false)
 
     useEffect(() => {
+        // eslint-disable-next-line no-console
+        console.log(isReady);
         if (isReady) {
             const main = async () => {
                 await updateDoc(
@@ -330,12 +332,18 @@ function ShiftScheduler() {
                                     .format()
                                 }
                                 newEvents[idx] = newObjs
+                                // eslint-disable-next-line no-console
+                                console.log(newEvents);
+                                if(!isReady){
+                                    setIsReady(true)
+                                }
                                 setReservations(newEvents)
                                 setState({
                                     ...state,
                                     calendarEvents: newEvents,
                                 })
                             }
+                            
                             return true // or return false to disallow
                         }
                     }}
