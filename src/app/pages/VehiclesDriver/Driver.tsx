@@ -35,6 +35,7 @@ import {
     PERSONNEL_REPOSITORY,
     TEAM_REPOSITORY,
     employmentStatusOptions,
+    positions,
 } from '../../../data/repositories/constants'
 import { Personnel } from '../../../domain/entities/Transport'
 import { auth, db, storage } from '../../boot'
@@ -607,104 +608,7 @@ const DriverContainer = () => {
                                                         required: true,
                                                     },
                                                 ]}
-                                                options={[
-                                                    {
-                                                        value: 'accounting_manager',
-                                                        label: 'Accounting Manager',
-                                                    },
-                                                    {
-                                                        value: 'administrative_staff',
-                                                        label: 'Administrative Staff',
-                                                    },
-                                                    {
-                                                        value: 'chairman',
-                                                        label: 'Chairman',
-                                                    },
-                                                    {
-                                                        value: 'assistant',
-                                                        label: 'Conductor/Assistant',
-                                                    },
-                                                    {
-                                                        value: 'data_analyst',
-                                                        label: 'Data Analyst',
-                                                    },
-                                                    {
-                                                        value: 'dispatcher',
-                                                        label: 'Dispatcher',
-                                                    },
-                                                    {
-                                                        value: 'driver',
-                                                        label: 'Driver',
-                                                    },
-                                                    {
-                                                        value: 'finance_officer',
-                                                        label: 'Finance Officer',
-                                                    },
-                                                    {
-                                                        value: 'general_manager',
-                                                        label: 'General Manager',
-                                                    },
-                                                    {
-                                                        value: 'hr_manager',
-                                                        label: 'HR Manager',
-                                                    },
-                                                    {
-                                                        value: 'it_support',
-                                                        label: 'IT Support',
-                                                    },
-                                                    {
-                                                        value: 'liason',
-                                                        label: 'Liason',
-                                                    },
-                                                    {
-                                                        value: 'maintenance_staff',
-                                                        label: 'Maintenance Staff',
-                                                    },
-                                                    {
-                                                        value: 'mechanic',
-                                                        label: 'Mechanic',
-                                                    },
-                                                    {
-                                                        value: 'regular_member',
-                                                        label: 'Regular Member',
-                                                    },
-                                                    {
-                                                        value: 'secretary',
-                                                        label: 'Secretary',
-                                                    },
-                                                    {
-                                                        value: 'taxi_operator',
-                                                        label: 'Taxi Operator',
-                                                    },
-                                                    {
-                                                        value: 'ticketing_staff',
-                                                        label: 'Ticketing Staff',
-                                                    },
-                                                    {
-                                                        value: 'public_assistant_officer',
-                                                        label: 'Public Assistant Officer',
-                                                    },
-                                                    {
-                                                        value: 'puj_operator',
-                                                        label: 'PUJ Operator',
-                                                    },
-                                                    {
-                                                        value: 'washer',
-                                                        label: 'Washer',
-                                                    },
-                                                    // {
-                                                    //     value: 'operations_manager',
-                                                    //     label: 'Operations Manager',
-                                                    // },
-                                                    // {
-                                                    //     value: 'customer_service_representative',
-                                                    //     label: 'Customer Service Representative',
-                                                    // },
-                                                    // {
-                                                    //     value: 'marketing_sales',
-                                                    //     label: 'Marketing and Sales',
-                                                    // },
-                                                ]}
+                                                options={positions}
                                                 name="role"
                                                 label={'Position'}
                                                 fieldProps={{

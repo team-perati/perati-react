@@ -40,6 +40,7 @@ import {
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
+    positions,
 } from '../../../../data/repositories/constants'
 import {
     query,
@@ -119,7 +120,7 @@ const MyPersonnel = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
-    const columns = [
+    const columns: any = [
         {
             title: 'Name',
             dataIndex: 'displayName',
@@ -168,6 +169,13 @@ const MyPersonnel = () => {
         {
             title: 'Position',
             dataIndex: 'role',
+            filters: positions.map(pos=>({
+                text: pos.label,
+                value: pos.value
+            })),
+              // specify the condition of filtering result
+              // here is that finding the name started with `value`
+            onFilter: (value: string, record: any) => record.role.indexOf(value) === 0,
             width: '50%',
             // render: (text: string, data: TeamMember) => {
             //     return (
@@ -488,6 +496,21 @@ const MyPersonnel = () => {
             />
             <Table
                 dataSource={filteredMembers}
+                pagination={{
+                    showTotal(total, range){
+                        return (
+                            <Typography.Text>
+                                
+                                <Typography.Text type='secondary'>
+                                    {range[0]} - {range[1]}
+                                </Typography.Text>{" of "}
+                                <Typography.Text style={{fontWeight: 'bold'}}> 
+                                    {total}
+                                </Typography.Text>
+                            </Typography.Text>
+                        )
+                    }
+                }}
                 style={{
                     // padding: '0 12px 0',
                     borderRadius: 10,
