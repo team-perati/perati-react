@@ -17,10 +17,10 @@ import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 
 const DashboardLayout = () => {
-    const { selectedTeamData } = useAppSelector(
+    const { selectedTeamData, activeTeam} = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
-            activeTeam: state.auth.user.partnerCode,
+            activeTeam: state.auth.user.activeTeam,
             selectedTeamData: state.team.selectedTeamData,
             data: state.vehicle.selectedVehicleId
                 ? state.vehicle.vehicles.entities[
@@ -46,15 +46,15 @@ const DashboardLayout = () => {
         // const financialPerformance: any = selectedTeamData.transportPerformance
 
         const revenuePie: any = {
-            Cash: selectedTeamData.transportPerformance.totalCashCollected,
-            Card: selectedTeamData.transportPerformance.totalCardRevenue,
+            Cash: selectedTeamData.transportPerformance?.totalCashCollected || 0,
+            Card: selectedTeamData.transportPerformance?.totalCardRevenue || 0,
         }
 
         const salaryPie: any = {
-            Driver: selectedTeamData.transportPerformance.totalDriverSalary,
-            Assistant: selectedTeamData.transportPerformance.totalDriverSalary,
+            Driver: selectedTeamData.transportPerformance?.totalDriverSalary || 0,
+            Assistant: selectedTeamData.transportPerformance?.totalDriverSalary || 0,
             'Quota Incentives':
-                selectedTeamData.transportPerformance.totalQuotaIncentives,
+                selectedTeamData.transportPerformance?.totalQuotaIncentives || 0,
         }
         const revenueArr = Object.keys(revenuePie).map((key) => {
             return { x: key, y: revenuePie[key] }
@@ -89,7 +89,8 @@ const DashboardLayout = () => {
             ref,
             where('shiftStartTime', '>=', startOfDay),
             where('shiftStartTime', '<=', endOfDay),
-            where('status', '==', 'done')
+            where('status', '==', 'done'),
+            where('partnerCode', '==', activeTeam),
         )
         // const query = db.collection("yourCollection")
         //   .where("created_at", ">=", startOfDay)
