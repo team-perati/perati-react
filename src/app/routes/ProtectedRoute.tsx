@@ -625,6 +625,7 @@ function ProtectedRoute() {
                         overlay={
                             <Menu>
                                 <Menu.Item
+                                    key="my-account-settings"
                                     icon={<MdSettings />}
                                     onClick={() => {
                                         navigate(`/settings/${user.id}`, {
