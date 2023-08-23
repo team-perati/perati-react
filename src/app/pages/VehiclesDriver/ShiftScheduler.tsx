@@ -4,7 +4,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction'
 import moment from 'moment'
-import { Card, Col, Row, Typography, message } from 'antd'
+import { Col, Divider, Row, Typography, message } from 'antd'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { randomId } from '../utils'
@@ -195,7 +195,6 @@ function ShiftScheduler() {
     }, [currentVehicleId, vehicle])
     return (
         <div className="App" key={currentVehicleId}>
-            <Card bordered>
                 <Typography.Title level={3} style={{ marginBottom: 0 }}>
                     Available Drivers & Assistants
                 </Typography.Title>
@@ -280,8 +279,7 @@ function ShiftScheduler() {
                         </Col>
                     ))}
                 </Row>
-            </Card>
-            <br />
+                <Divider />
             <div style={{ width: '100%' }}>
                 <FullCalendar
                     plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}

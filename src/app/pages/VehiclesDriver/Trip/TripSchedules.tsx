@@ -189,11 +189,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     return (
         <div>
             {status === 'waiting' ? (
-                <div>
-                    <div></div>
-                    <br />
                     <ShiftScheduler />
-                </div>
             ) : (
                 <ProList<Trip>
                     rowKey="id"
