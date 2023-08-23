@@ -191,7 +191,7 @@ function ShiftScheduler() {
     useEffect(() => {
         if (!vehicle) return
 
-        setReservations(vehicle.reservations)
+        setReservations(vehicle?.reservations || [])
     }, [currentVehicleId, vehicle])
     return (
         <div className="App" key={currentVehicleId}>

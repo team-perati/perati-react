@@ -753,6 +753,13 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 <Typography.Text
                                                                     style={{}}
                                                                 >
+                                                                    {schedule?.driver?.phone}
+                                                                </Typography.Text>
+                                                            </Row>
+                                                            <Row>
+                                                                <Typography.Text
+                                                                    style={{}}
+                                                                >
                                                                     Driver
                                                                 </Typography.Text>
                                                             </Row>
@@ -840,6 +847,13 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                         }
                                                         description={
                                                             <div>
+                                                                <Row>
+                                                                    <Typography.Text
+                                                                        style={{}}
+                                                                    >
+                                                                        {schedule?.assistant?.phone}
+                                                                    </Typography.Text>
+                                                                </Row>
                                                                 <Row>
                                                                     <Typography.Text
                                                                         style={{}}
