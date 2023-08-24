@@ -21,6 +21,7 @@ import {
     Image,
     Row,
     Tag,
+    Tooltip,
     Typography,
     message,
 } from 'antd'
@@ -785,10 +786,14 @@ const PersonnelDashboard = () => {
                                     {att.status === 'pending' && (
                                         <Row justify='space-evenly' style={{borderTop: "1px solid #d3d3d3", paddingTop: 12}}>
                                             <Col>
+                                                <Tooltip title="Mark as Absent">
                                                 <Button type='link' key="edit" onClick={() => handleUpdateAttendance(att, "absent")}><CloseCircleFilled style={{fontSize: 24, fontWeight: 'bold', color: '#bd4c5f'}} /></Button>
+                                                </Tooltip>
                                             </Col>
                                             <Col>
+                                                <Tooltip title="Mark as Done">
                                                 <Button type='link' key="accept" onClick={() => handleUpdateAttendance(att, "done")}><CheckCircleFilled style={{fontSize: 24, fontWeight: 'bold', color: '#5cb85c', }} /></Button>
+                                                </Tooltip>
                                             </Col>
                                         </Row>
                                     )}
