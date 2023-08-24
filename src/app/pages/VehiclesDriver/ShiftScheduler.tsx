@@ -76,7 +76,7 @@ function ShiftScheduler() {
             eventData: function (eventEl) {
                 let id = eventEl.dataset.id
                 let title = eventEl.getAttribute('title')
-                let color = eventEl.dataset.color
+                let color = eventEl.getAttribute('data-color')
                 let custom = eventEl.dataset.custom
 
                 return {
