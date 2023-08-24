@@ -23,7 +23,7 @@ const db = getFirestore()
 //   response.send("Hello from Firebase!");
 // });
 
-exports.registeremployeerfid = onRequest(async (req: any, res: any) => {
+const registeremployeerfid = onRequest(async (req: any, res: any) => {
     // Check for POST request
     if (req.method !== 'POST') {
         res.status(400).send('Please send a POST request')
@@ -76,6 +76,8 @@ exports.registeremployeerfid = onRequest(async (req: any, res: any) => {
         })
     }
 })
+
+export { registeremployeerfid }
 const calculateExpense = onDocumentCreated(
     '/expense/{documentId}',
     async (event: any) => {

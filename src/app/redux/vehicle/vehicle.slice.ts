@@ -31,8 +31,9 @@ export const vehicleSlice = createSlice({
             }
             return state
         },
-        restoreVehicleState() {
-            return initialState
+        restoreVehicleState(state) {
+            state.vehicles = initialState.vehicles
+            return state
         },
     },
 })

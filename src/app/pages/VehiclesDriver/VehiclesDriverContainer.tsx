@@ -164,7 +164,7 @@ function VehiclesDriversContainer() {
                 return 0 // names are equal, maintain their relative order
             })
             const first = datum[0]
-            if (first && !selectedVehicleId) {
+            if (first && vehicles.length === 0) {
                 // setSelectedVehicle(first.id)
                 dispatch(
                     updateVehicleState({
