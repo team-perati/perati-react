@@ -35,6 +35,7 @@ import { DatabaseFilled } from '@ant-design/icons'
 import {
     ModalForm,
     ProCard,
+    ProFormDateRangePicker,
     ProFormDigit,
     ProFormSelect,
 } from '@ant-design/pro-components'
@@ -191,7 +192,7 @@ function Payroll(props: PayrollInterface) {
         columns: [],
         data: undefined,
     })
-
+    const [showCreatePayroll, setShowCreatePayroll] = useState(false)
     const handleShowImporter = (columns: any[], data: any) => {
         setImporter({
             ...importer,
@@ -199,6 +200,12 @@ function Payroll(props: PayrollInterface) {
             columns,
             data,
         })
+    }
+    const handleShowPayrollDate = () => {
+        setShowCreatePayroll(true)
+    }
+    const handleCancelPayrollDate = () => {
+        setShowCreatePayroll(false)
     }
 
     const handleCloseImporter = () => {
@@ -244,7 +251,7 @@ function Payroll(props: PayrollInterface) {
         // Format the current date to YYYY-MM-DD for comparison
         // const currentDateString = currentDate.toISOString().split('T')[0]
         // Check if it's the 10th or 25th of the month
-        const releaseDate = moment('2023-08-15')
+        const releaseDate = moment('2023-08-30')
             .hours(0)
             .minutes(0)
             .seconds(0)
@@ -494,6 +501,17 @@ function Payroll(props: PayrollInterface) {
                     label={'Number of hours per shift'}
                     options={importer.columns}
                     name=""
+                />
+            </ModalForm>
+            <ModalForm
+                open={importer.show}
+                modalProps={{ onCancel: handleCloseImporter }}
+                title={'Select column correspondence'}
+                onFinish={handleSubmitPayroll}
+            >
+                <ProFormDateRangePicker
+                    name="rangge"
+                    label="Payroll schedule"
                 />
             </ModalForm>
             {/* <ProCard

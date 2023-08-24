@@ -1,6 +1,8 @@
 import {
     ArrowLeftOutlined,
+    CheckCircleFilled,
     ClockCircleOutlined,
+    CloseCircleFilled,
     EditOutlined,
     UserOutlined,
 } from '@ant-design/icons'
@@ -20,6 +22,7 @@ import {
     Row,
     Tag,
     Typography,
+    message,
 } from 'antd'
 import {
     collection,
@@ -27,6 +30,7 @@ import {
     getDoc,
     getDocs,
     query,
+    updateDoc,
     where,
 } from 'firebase/firestore'
 import moment from 'moment'
@@ -80,7 +84,13 @@ const PersonnelDashboard = () => {
     const { xs } = Grid.useBreakpoint()
     // eslint-disable-next-line no-console
     console.log(attendance);
-    
+    const handleUpdateAttendance = async (att: any, status: 'done' | 'absent') => {
+        
+        await updateDoc(doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string), {
+            status
+        })
+        message.success("Successfully updated.")
+    }
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
             <br />
@@ -690,7 +700,7 @@ const PersonnelDashboard = () => {
                                                             att.status ===
                                                             'pending'
                                                                 ? 'darkorange'
-                                                                : 'darkgreen'
+                                                                : att.status === 'absent' ? '#bd4c5f' : 'darkgreen'
                                                         }
                                                         style={{
                                                             borderRadius: 10,
@@ -699,7 +709,7 @@ const PersonnelDashboard = () => {
                                                         {att.status ===
                                                         'pending'
                                                             ? 'Pending'
-                                                            : 'Done'}
+                                                            : att.status === 'absent' ? 'Absent' : 'Done'}
                                                     </Tag>
                                                 </Col>
                                             </Row>
@@ -771,6 +781,17 @@ const PersonnelDashboard = () => {
                                                 : '---'}
                                         </Col>
                                     </Row>
+                                    <br />
+                                    {att.status === 'pending' && (
+                                        <Row justify='space-evenly' style={{borderTop: "1px solid #d3d3d3", paddingTop: 12}}>
+                                            <Col>
+                                                <Button type='link' key="edit" onClick={() => handleUpdateAttendance(att, "absent")}><CloseCircleFilled style={{fontSize: 24, fontWeight: 'bold', color: '#bd4c5f'}} /></Button>
+                                            </Col>
+                                            <Col>
+                                                <Button type='link' key="accept" onClick={() => handleUpdateAttendance(att, "done")}><CheckCircleFilled style={{fontSize: 24, fontWeight: 'bold', color: '#5cb85c', }} /></Button>
+                                            </Col>
+                                        </Row>
+                                    )}
                                 </Card>
                             </Col>
                         )

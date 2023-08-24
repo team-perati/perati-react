@@ -129,7 +129,7 @@ function PayrollContainer({
                                                             }
                                                             prefixCls="₱"
                                                             suffix={
-                                                                ' / monthly'
+                                                                ' / daily'
                                                             }
                                                         />{' '}
                                                     </Typography.Text>

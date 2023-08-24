@@ -267,7 +267,6 @@ const ActiveTrip = () => {
             {
                 // timeI
                 ...values,
-                status: 'done',
                 cashCollected: cash,
                 driver: driverData,
                 dailyQuotaIncentives,
