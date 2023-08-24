@@ -149,6 +149,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         salary: afterTripData.driverSalary,
                         trip: afterTripData,
                         employeeRole: 'driver',
+                        dispatchingCost: afterTripData.dispatchingCost,
                     }
                     await db.collection('attendance').add(driverTimeLog)
                     await db
@@ -160,6 +161,9 @@ exports.calculatetripmetrics = onDocumentUpdated(
                             currentAttendanceId: '',
                             salaryBalance: FieldValue.increment(
                                 driverTimeLog.salary + driverTimeLog.incentives
+                            ),
+                            totalDispatchingCost: FieldValue.increment(
+                                afterTripData.dispatchingCost
                             ),
                         })
                 }
@@ -184,6 +188,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         salary: afterTripData.assistantSalary || 0,
                         employeeRole: 'assistant',
                         trip: afterTripData,
+                        dispatchingCost: afterTripData.dispatchingCost,
                     }
 
                     await db.collection('attendance').add(assistantTimeLog)
@@ -197,6 +202,9 @@ exports.calculatetripmetrics = onDocumentUpdated(
                             salaryBalance: FieldValue.increment(
                                 assistantTimeLog.salary +
                                     assistantTimeLog.incentives
+                            ),
+                            totalDispatchingCost: FieldValue.increment(
+                                afterTripData.dispatchingCost
                             ),
                         })
                 }
@@ -237,6 +245,8 @@ exports.calculatetripmetrics = onDocumentUpdated(
                             FieldValue.increment(afterTripData.totalExpenses),
                         [`transportPerformance.totalShiftSchedule`]:
                             FieldValue.increment(1),
+                        [`transportPerformance.totalDispatchingCost`]:
+                            FieldValue.increment(afterTripData.dispatchingCost),
                     })
                 await db
                     .collection('vehicles')
@@ -268,6 +278,9 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         ),
                         totalExpenses: FieldValue.increment(
                             afterTripData.totalExpenses
+                        ),
+                        totalDispatchingCost: FieldValue.increment(
+                            afterTripData.dispatchingCost || 0
                         ),
                         totalShift: FieldValue.increment(1),
                     })

@@ -90,14 +90,14 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
           <Col style={{ display: 'flex', alignItems: 'center' }}>
             <Row align="middle">
               <Col>
-                <Button type="text" size="large" shape="round" onClick={() => navigate('/login')}>
+                <Button size="large" shape="round" onClick={() => navigate('/login')}>
                   Log in
                 </Button>
               </Col>
               <Col>
-                <Button size="large" shape="round" onClick={() => navigate('/register')}>
+                {/* <Button size="large" shape="round" onClick={() => navigate('/register')}>
                   Sign up
-                </Button>
+                </Button> */}
               </Col>
             </Row>
           </Col>

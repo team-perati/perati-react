@@ -252,6 +252,7 @@ const ActiveTrip = () => {
         const gasCost = parseFloat(values?.totalGasCost || '0')
         const driverSalary = parseFloat(values?.driverSalary || '0')
         const assistantSalary = parseFloat(values?.assistantSalary || '0')
+        const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
         const dt = moment(data?.activeTrip?.date)
@@ -260,7 +261,7 @@ const ActiveTrip = () => {
             .date(dt.date())
 
         const totalExpenses =
-            gasCost + dailyQuotaIncentives + driverSalary + assistantSalary
+            gasCost + dailyQuotaIncentives + driverSalary + assistantSalary + dispatchingCost
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
@@ -738,7 +739,13 @@ const ActiveTrip = () => {
                                 addonAfter={'each'}
                             />
                         </Col>
-                        <Col span={12}></Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="dispatchingCost"
+                                label="Dispatching Cost"
+                            />
+                        </Col>
                     </Row>
 
                     <ProFormTextArea name="notes" label="Notes" />
