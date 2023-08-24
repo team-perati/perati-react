@@ -22,7 +22,7 @@ import moment from 'moment'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 const DashboardLayout = () => {
-    const { selectedTeamData, } = useAppSelector(
+    const { selectedTeamData, activeTeam } = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
@@ -41,7 +41,7 @@ const DashboardLayout = () => {
     console.log(selectedTeamData)
     const [data, setData] = useState<{
         revenue: any[]
-        salary: any[]
+        expense: any[]
         transport: any[]
         totalExpense: number
         totalRevenue: number
@@ -49,7 +49,7 @@ const DashboardLayout = () => {
         profitMargin: number
     }>({
         revenue: [],
-        salary: [],
+        expense: [],
         transport: [],
         totalExpense: 0,
         totalRevenue: 0,
@@ -68,14 +68,14 @@ const DashboardLayout = () => {
             "Transport Revenue": transportRevenuePie['Cash'] + transportRevenuePie['Card']
         }
 
-        const salaryPie: any = {
+        const expensePie: any = {
             Driver: selectedTeamData.transportPerformance?.totalDriverSalary || 0,
-            Assistant: selectedTeamData.transportPerformance?.totalDriverSalary || 0,
-            'Quota Incentives':
+            Assistant: selectedTeamData.transportPerformance?.totalAssistantSalary || 0,
+            'Incentives':
                 selectedTeamData.transportPerformance?.totalQuotaIncentives || 0,
-            // "Others": selectedTeamData?.financialPerformance?.totalExpense || 0,
+            "Operations": selectedTeamData?.financialPerformance?.totalExpense || 0,
         }
-        const totalSalary = salaryPie['Driver'] + salaryPie['Assistant'] + salaryPie['Quota Incentives']
+        const totalSalary = expensePie['Driver'] + expensePie['Assistant'] + expensePie['Incentives']
         const totalExpense = totalSalary + selectedTeamData?.financialPerformance?.totalExpense || 0
         const totalRevenue = selectedTeamData?.transportPerformance?.totalRevenue || 0 + selectedTeamData?.financialPerformance?.totalPaymentsReceived || 0
         const totalTransportRevenue = transportRevenuePie['Cash'] + transportRevenuePie['Card']
@@ -92,25 +92,26 @@ const DashboardLayout = () => {
 
             return { x: key, y: revenuePie[key], label: `${beutified}%` }
         })
-        const salaryArr = Object.keys(salaryPie).map((key) => {
-            const label = salaryPie[key] / totalSalary
+        const expenseArr = Object.keys(expensePie).map((key) => {
+            const label = expensePie[key] / totalExpense
             const beutified = (label * 100).toFixed(2)
-            return { x: key, y: salaryPie[key], label:  `${beutified}%`}
+            return { x: key, y: expensePie[key], label:  `${beutified}%`}
         })
         const net = totalRevenue - totalExpense
         const profitMargin = net / totalRevenue
         onSelect('week')
-        // eslint-disable-next-line no-console
-        console.log(net, profitMargin, totalExpense)
-        setData({
-            salary: salaryArr,
+        const payloadData = {
+            expense: expenseArr,
             revenue: revenueArr,
             transport: transportRevenueArr,
             totalExpense,
             totalRevenue,
             totalSalary,
             profitMargin: profitMargin * 100
-        })
+        }
+        setData(payloadData)
+        // eslint-disable-next-line no-console
+        console.log(net, profitMargin, totalExpense, payloadData)
     }, [selectedTeamData])
     const [revenueHistData, setRevenueHistData] = useState<any>([])
     const [expenseHistData, setExpenseHistData] = useState<any>([])
@@ -119,7 +120,7 @@ const DashboardLayout = () => {
         // eslint-disable-next-line no-console
         console.log(data)
         setCurrentFilter(data || '')
-        const endOfDay = moment().endOf('day').unix() // Today
+        // const endOfDay = moment().endOf('day').unix() // Today
         const startOfDay =
             data === 'today'
                 ? moment().startOf('day').unix()
@@ -132,9 +133,9 @@ const DashboardLayout = () => {
         const q = query(
             ref,
             where('shiftStartTime', '>=', startOfDay),
-            where('shiftStartTime', '<=', endOfDay),
+            // where('shiftStartTime', '<=', endOfDay),
             where('status', '==', 'done'),
-            // where('partnerCode', '==', activeTeam),
+            where('partnerCode', '==', activeTeam),
         )
         // const query = db.collection("yourCollection")
         //   .where("created_at", ">=", startOfDay)
@@ -150,10 +151,15 @@ const DashboardLayout = () => {
             const yExpense = trip.totalExpenses || 0
             if (!objs[x] ) {
                 objs[x] = y
+            }else {
+                objs[x] += y
             }
             if (!objsExpenses[x] ) {
                 objsExpenses[x] = yExpense
+            }else {
+                objsExpenses[x] += yExpense
             }
+            
             return {
                 x,
                 y: trip.totalRevenue || 0,
@@ -242,7 +248,7 @@ const DashboardLayout = () => {
                     
                     <VictoryGroup
                         color="blue"
-                        labels={({ datum }) => `₱${datum.y}`}
+                        labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
                         labelComponent={
                             <VictoryTooltip
                                 style={{ fontSize: 14 }}
@@ -267,7 +273,7 @@ const DashboardLayout = () => {
                     </VictoryGroup>
                     <VictoryGroup
                         color="red"
-                        labels={({ datum }) => `₱${datum.y}`}
+                        labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
                         labelComponent={
                         <VictoryTooltip
                             style={{ fontSize: 14 }}
@@ -328,27 +334,22 @@ const DashboardLayout = () => {
             ) : null}
             <Divider />
             <Row>
-                <Col span={8}>
-                    <Typography.Title level={4} style={{ textAlign: 'center' }}>
-                        Overall Revenue
-                    </Typography.Title>
+                <Col xs={24} lg={8}>
+                    
                 </Col>
-                <Col span={8}>
-                    <Typography.Title level={4} style={{ textAlign: 'center' }}>
-                        Overall Unit Expense
-                    </Typography.Title>
+                <Col xs={24} lg={8}>
                 </Col>
-                <Col span={8}>
-                    <Typography.Title level={4} style={{ textAlign: 'center' }}>
-                        Overall Profit Margin
-                    </Typography.Title>
+                <Col xs={24} lg={8}>
                 </Col>
             </Row>
             <Row>
-                <Col span={8}>
-                    <VictoryContainer height={400} width={400}>
+                <Col xs={24} lg={8}>
+                    <Typography.Title level={3} style={{ textAlign: 'center' }}>
+                        Overall Revenue
+                    </Typography.Title>
+                    <VictoryContainer title='Overall Revenue' height={400} width={400}>
                         <VictoryPie
-                            colorScale={["tomato", "orange", "gold", "cyan", "navy" ]}
+                            colorScale={["tomato", "orange", "gold", "navy" ]}
                             data={data.revenue}
                             standalone={false}
                             style={{
@@ -361,9 +362,11 @@ const DashboardLayout = () => {
                         <VictoryLegend
                             standalone={false} // Important to work in the same container
                                 y={0}
+                                x={50}
                             orientation="horizontal"
-                            gutter={20}
-                            colorScale={['tomato', 'orange', 'gold', "cyan", "navy"]}
+                            gutter={12}
+                            colorScale={['tomato', 'orange', 'gold', "navy"]}
+                            style={{ labels: {fontSize: 16} }}
                             data={data.revenue.map(data=> ({name: data.x}))}
                         />
                         <VictoryLabel
@@ -374,11 +377,15 @@ const DashboardLayout = () => {
                         />
                     </VictoryContainer>
                 </Col>
-                <Col span={8}>
+                <Col xs={24} lg={8}>
+                    
+                    <Typography.Title level={3} style={{ textAlign: 'center' }}>
+                        Overall Expense
+                    </Typography.Title>
                     <VictoryContainer height={400} width={400}>
                         <VictoryPie
-                            colorScale={["tomato", "orange", "gold", ]}
-                            data={data.salary}
+                            colorScale={["tomato", "orange", "gold", "navy" ]}
+                            data={data.expense}
                             
                             standalone={false}
                             style={{
@@ -391,10 +398,12 @@ const DashboardLayout = () => {
                         <VictoryLegend
                             standalone={false} // Important to work in the same container
                                 y={0}
+                                x={0}
                             orientation="horizontal"
-                            gutter={20}
-                            colorScale={['tomato', 'orange', 'gold']}
-                            data={data.salary.map(data=> ({name: data.x,}))}
+                            gutter={12}
+                            style={{ labels: {fontSize: 16} }}
+                            colorScale={['tomato', 'orange', 'gold', "navy" ]}
+                            data={data.expense.map(expense=> ({name: expense.x,}))}
                         />
                         <VictoryLabel
                             textAnchor="middle"
@@ -404,34 +413,38 @@ const DashboardLayout = () => {
                         />
                     </VictoryContainer>
                 </Col>
-                <Col span={8}>
-                    <VictoryContainer width={400} height={400}>
-                        <VictoryPie
-                            standalone={false}
-                            animate={{ duration: 1000 }}
-                            width={400} 
-                            height={400}
-                            data={datum.data}
-                            innerRadius={120}
-                            cornerRadius={25}
-                            labels={() => null}
-                            style={{
-                                data: { fill: ({ datum }) => {
-                                    const color = datum.y > 60 ? 'green' : datum.y > 30 ? "yellow" : "red";
-                                    return datum.x === 1 ? color : "transparent";
+                <Col xs={24} lg={8}>
+                    
+                    <div style={{height: "100%"}}>
+                        <Typography.Title level={3} style={{ textAlign: 'center', marginBottom: -20 }}>
+                            Overall Profit Margins
+                        </Typography.Title>
+                        <VictoryContainer width={400} height={400}>
+                            <VictoryPie
+                                standalone={false}
+                                animate={{ duration: 1000 }}
+                                data={datum.data}
+                                innerRadius={120}
+                                cornerRadius={25}
+                                labels={() => null}
+                                style={{
+                                    data: { fill: ({ datum }) => {
+                                        const color = datum.y > 60 ? 'green' : datum.y > 30 ? "yellow" : "red";
+                                        return datum.x === 1 ? color : "transparent";
+                                    }}
                                 }}
-                            }}
-                        />
-                        
-                        <VictoryLabel
-                            textAnchor="middle" 
-                            verticalAnchor="middle"
-                            x={200} 
-                            y={200}
-                            text={`${Math.round(datum.percent)}%`}
-                            style={{ fontSize: 45 }}
-                        />
-                    </VictoryContainer>
+                            />
+                            
+                            <VictoryLabel
+                                textAnchor="middle" 
+                                verticalAnchor="middle"
+                                x={200} 
+                                y={200}
+                                text={`${Math.round(datum.percent)}%`}
+                                style={{ fontSize: 45 }}
+                            />
+                        </VictoryContainer>
+                    </div>
                     {/* <VictoryContainer width={400} height={400}>
                         <VictoryPie
                             colorScale={["tomato", "orange", "gold", "cyan", "navy" ]}

@@ -102,16 +102,16 @@ const calculateExpenseMetricOnUpdate = onDocumentUpdated(
         // const monthOfLoan = moment.unix(data.creation).format('MMMM')
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
         const newAmount = event.data.after.data().amount
-        const prevAmount = event.data.before.data().amount
+        // const prevAmount = event.data.before.data().amount
 
-        if (newAmount !== prevAmount) {
+        if (event.data.after.data().status === 'approved') {
             return db
                 .collection('team')
                 .doc(event.data.after.data().partnerCode)
                 .update({
-                    [`financialPerformance.totalExpense`]: FieldValue.increment(
-                        newAmount - prevAmount
-                    ),
+                    [`financialPerformance.totalExpense`]:
+                        FieldValue.increment(newAmount),
+                    accountsPayable: FieldValue.increment(newAmount),
                 })
         }
     }
@@ -227,9 +227,10 @@ exports.calculatetripmetrics = onDocumentUpdated(
                             FieldValue.increment(
                                 afterTripData.assistantSalary || 0
                             ),
-                        // totalGasConsumed: FieldValue.increment(
-                        //     afterVehicleData.totalGasConsumed
-                        // ),
+                        [`transportPerformance.totalGasConsumed`]:
+                            FieldValue.increment(
+                                afterTripData.totalGasConsumed || 0
+                            ),
                         [`transportPerformance.totalExpense`]:
                             FieldValue.increment(afterTripData.totalExpenses),
                         [`transportPerformance.totalShiftSchedule`]:
@@ -260,9 +261,9 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         totalAssistantSalary: FieldValue.increment(
                             afterTripData.assistantSalary || 0
                         ),
-                        // totalGasConsumed: FieldValue.increment(
-                        //     afterVehicleData.totalGasConsumed
-                        // ),
+                        totalGasConsumed: FieldValue.increment(
+                            afterTripData.totalGasConsumed || 0
+                        ),
                         totalExpenses: FieldValue.increment(
                             afterTripData.totalExpenses
                         ),

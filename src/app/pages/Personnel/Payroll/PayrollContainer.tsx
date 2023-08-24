@@ -79,6 +79,7 @@ function PayrollContainer({
             <Row>
                 <Col span={24}>
                     <Table
+                        scroll={{ x: 800 }}
                         pagination={false}
                         dataSource={payslips}
                         rowSelection={{

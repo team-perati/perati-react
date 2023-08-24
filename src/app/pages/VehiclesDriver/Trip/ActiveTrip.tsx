@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { EditFilled, UserOutlined } from '@ant-design/icons'
 import {
     ModalForm,
@@ -72,7 +71,6 @@ const ActiveTrip = () => {
     const [assistantData, setAssistantData] = useState<Personnel | undefined>(
         undefined
     )
-    console.log(data)
 
     // useEffect(() => {
     //     if (data?.activeTrip) {
@@ -193,7 +191,6 @@ const ActiveTrip = () => {
     // }
     const endVehicleTrip = async () => {
         // endForm.setFieldValue('notes', data?.activeTrip?.notes)
-        console.log(driverData, assistantData)
         if (driverData && !driverData.salary) {
             message.error('Driver has no salary')
         }
@@ -382,8 +379,6 @@ const ActiveTrip = () => {
             //     id: attendance.id
             // })
             const date = moment.unix(values.timeInOfTheDay)
-            // eslint-disable-next-line no-console
-            console.log(date, values)
 
             form.setFieldValue('date', date)
             form.setFieldValue('timeIn', date)
@@ -402,8 +397,6 @@ const ActiveTrip = () => {
                 .set('M', currentDate.month())
                 .set('D', currentDate.date())
 
-            // eslint-disable-next-line no-console
-            console.log(timeIn, data)
             // const timeLogs = {
             //     timeIn: timeIn.unix(),
             //     partnerCode: currentEmployee.partnerCode,
@@ -428,9 +421,9 @@ const ActiveTrip = () => {
             handleCancel()
         } else {
             const currentDate = moment(data.date, 'MMMM DD, YYYY')
-            const timeIn = moment(data.timeIn, 'h:mmA')
-                .set('M', currentDate.month())
-                .set('D', currentDate.date())
+            // const timeIn = moment(data.timeIn, 'h:mmA')
+            //     .set('M', currentDate.month())
+            //     .set('D', currentDate.date())
 
             const timeOut = moment(data.timeOut, 'h:mmA')
                 .set('M', currentDate.month())
@@ -445,8 +438,6 @@ const ActiveTrip = () => {
             //     data.date + ` ${data.timeOut}`,
             //     'MMMM DD, YYYY h:mmA'
             // )
-            // eslint-disable-next-line no-console
-            console.log(timeIn.unix(), timeOut.unix(), data, currentEmployee)
 
             // eslint-disable-next-line no-unreachable
             // await updateDoc(attendanceRef, {
@@ -706,7 +697,7 @@ const ActiveTrip = () => {
                             />
                         </Col>
                     </Row>
-                    {/* <Row gutter={[12, 12]}>
+                    <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
@@ -721,7 +712,7 @@ const ActiveTrip = () => {
                                 label="Total gas consumed"
                             />
                         </Col>
-                    </Row> */}
+                    </Row>
                     <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit

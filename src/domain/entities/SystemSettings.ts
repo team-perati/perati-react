@@ -123,11 +123,12 @@ export interface SystemSettings {
 
 export interface Expense extends Actions {
     amount: number
-    title: string
+    vendor: string
     purpose: string
     releaseDate: number
     requestDate: number
     category: string
     id?: string
     partnerCode: string
+    status: 'draft' | 'approved'
 }

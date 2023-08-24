@@ -78,11 +78,11 @@ function NewExpense() {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, title, purpose, requestDate, releaseDate, category } =
+        const { amount, vendor, purpose, requestDate, releaseDate, category } =
             data
         const payload: Expense = {
             amount,
-            title,
+            vendor,
             purpose,
             requestDate: moment(requestDate).unix(),
             releaseDate: moment(releaseDate).unix(),
@@ -92,6 +92,7 @@ function NewExpense() {
             modifiedBy: email,
             isRemoved: false,
             partnerCode: activeTeam,
+            status: 'draft'
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -205,8 +206,8 @@ function NewExpense() {
                             message: 'This field is required',
                         },
                     ]}
-                    name="title"
-                    label="Title"
+                    name="vendor"
+                    label="Vendor"
                     placeholder="Please Enter"
                 />
 

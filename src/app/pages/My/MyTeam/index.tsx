@@ -519,6 +519,7 @@ const MyPersonnel = () => {
 
     const [form] = ProForm.useForm()
     return (
+        <>
         <div className="page-layout">
             <ModalForm
                 form={form}
@@ -560,6 +561,7 @@ const MyPersonnel = () => {
                 />
             </ModalForm>
             <Table
+                scroll={{ x: 800 }}
                 dataSource={filteredMembers}
                 pagination={{
                     showTotal(total, range) {
@@ -584,6 +586,12 @@ const MyPersonnel = () => {
                 bordered={false}
             />
         </div>
+        
+        <br />
+        <br />
+        <br />
+        <br />
+        </>
     )
 }
 

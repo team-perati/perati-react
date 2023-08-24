@@ -554,6 +554,7 @@ function Payroll(props: PayrollInterface) {
             {/* <Button onClick={employeeTimeIn}>Driver Time In</Button> */}
             {/* <Button onClick={employeeTimeIn}>Assistant Time In</Button> */}
             <Table
+                scroll={{ x: 800 }}
                 pagination={false}
                 dataSource={data}
                 columns={[
