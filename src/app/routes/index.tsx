@@ -185,3 +185,12 @@ export const viewerRoutes: Array<MenuDataItem> = [
     //     path: '/',
     // },
 ]
+
+export const dispatcherRoutes: Array<MenuDataItem> = [
+    {
+        name: 'Units',
+        icon: <CarOutlined style={iconStyle} />,
+        key: 'vehicles-drivers',
+        path: '/vehicles-drivers',
+    },
+]

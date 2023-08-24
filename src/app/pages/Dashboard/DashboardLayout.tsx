@@ -112,15 +112,18 @@ const DashboardLayout = () => {
         setData(payloadData)
         // eslint-disable-next-line no-console
         console.log(net, profitMargin, totalExpense, payloadData)
-    }, [selectedTeamData])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ selectedTeamData, activeTeam])
     const [revenueHistData, setRevenueHistData] = useState<any>([])
     const [expenseHistData, setExpenseHistData] = useState<any>([])
     const [currentFilter, setCurrentFilter] = useState('')
+    const [drivers, setDrivers] = useState<any>([])
+    const [assistants, setAssistants] = useState<any>([])
     const onSelect = async (data: any) => {
         // eslint-disable-next-line no-console
         console.log(data)
         setCurrentFilter(data || '')
-        // const endOfDay = moment().endOf('day').unix() // Today
+        const endOfDay = moment().endOf('day').unix() // Today
         const startOfDay =
             data === 'today'
                 ? moment().startOf('day').unix()
@@ -133,7 +136,7 @@ const DashboardLayout = () => {
         const q = query(
             ref,
             where('shiftStartTime', '>=', startOfDay),
-            // where('shiftStartTime', '<=', endOfDay),
+            where('shiftStartTime', '<=', endOfDay),
             where('status', '==', 'done'),
             where('partnerCode', '==', activeTeam),
         )
@@ -144,11 +147,17 @@ const DashboardLayout = () => {
         const snapshot = await getDocs(q)
         const objs: any = {}
         const objsExpenses: any = {}
+        const objArrs: any[] = []
+        const objArrs2: any[] = []
         const datums = snapshot.docs.map((doc) => {
             const trip = doc.data()
             const x = moment.unix(trip.shiftStartTime).format('MMM DD')
             const y = trip.totalRevenue || 0
             const yExpense = trip.totalExpenses || 0
+            objArrs.push([trip.driver.displayName, trip.totalRevenue])
+            if(trip.assistant){
+                objArrs2.push([trip.assistant.displayName, trip.totalRevenue])
+            }
             if (!objs[x] ) {
                 objs[x] = y
             }else {
@@ -174,8 +183,9 @@ const DashboardLayout = () => {
             return { x: key, y: objsExpenses[key] }
         })
         // eslint-disable-next-line no-console
-        console.log(datums, revenueArr, expenseArr)
-
+        console.log(datums, revenueArr, expenseArr, objArrs)
+        setDrivers(objArrs)
+        setAssistants(objArrs2)
         setRevenueHistData(revenueArr)
         setExpenseHistData(expenseArr)
     }
@@ -195,6 +205,16 @@ const DashboardLayout = () => {
             percent, data: getData(percent)
         })
     }, [data.profitMargin])
+    
+    const data2 = drivers.map(([driverId, revenue]: any) => {
+      return { x: driverId, y: revenue };
+    }).sort((a: any, b: any) => b.y - a.y);;
+  
+    
+    const assistants2 = assistants.map(([assistantId, revenue]: any) => {
+        return { x: assistantId, y: revenue };
+      }).sort((a: any, b: any) => b.y - a.y);;
+        
     return (
         <div className="page-layout">
             <Row>
@@ -225,9 +245,99 @@ const DashboardLayout = () => {
                     />
                 </Col>
             </Row>
+            
+            <Row>
+                <Col span={24}>
+                    <Row justify={'center'}>
+                        <Col>
+                            <Typography.Title style={{marginBottom: -38}}>
+                                Driver's KPI
+                            </Typography.Title>
+                        </Col>
+                    </Row>
+                    <VictoryChart
+                        theme={VictoryTheme.material}
+                        width={700}
+                        style={{
+                            parent: {
+                                height: 400,
+                            },
+                        }}
+                    >
+                    <VictoryGroup
+                        color="#1890ff"
+                        labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
+                        labelComponent={
+                            <VictoryTooltip
+                                style={{ fontSize: 14 }}
+                            />
+                        }
+                        data={data2}
+                    >
+                        <VictoryBar
+                            x="x"
+                            y="y"
+                            barWidth={20}
+                        />
+                        
+                        <VictoryScatter
+                            size={({ active }) => active ? 5 : 3}
+                        />
+                    </VictoryGroup>
+                    </VictoryChart>
+                </Col>
+                <Col span={24}>
+                    <Row justify={'center'}>
+                        <Col>
+                            <Typography.Title style={{marginBottom: -38}}>
+                                Assistant's KPI
+                            </Typography.Title>
+                        </Col>
+                    </Row>
+                    <VictoryChart
+                        theme={VictoryTheme.material}
+                        width={700}
+                        style={{
+                            parent: {
+                                height: 400,
+                            },
+                        }}
+                    >
+                        <VictoryGroup
+                            color="#CAC601"
+                            labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
+                            labelComponent={
+                                <VictoryTooltip
+                                    style={{ fontSize: 14 }}
+                                />
+                            }
+                            data={assistants2}
+                        >
+                            <VictoryBar
+                                x="x"
+                                y="y"
+                                barWidth={20}
+                            />
+                            
+                            <VictoryScatter
+                                size={({ active }) => active ? 5 : 3}
+                            />
+                        </VictoryGroup>
+                        <VictoryAxis
+                        // tickValues={drivers.map(([driverId]: any) => driverId)}
+                        // label="Driver ID"
+                        />
+                        <VictoryAxis
+                        dependentAxis
+                        label="Total Revenue"
+                        />
+                    </VictoryChart>
+                </Col>
+            </Row>
+            
             <Row justify={'center'}>
                 <Col>
-                    <Typography.Title style={{marginBottom: -24}}>
+                    <Typography.Title style={{marginBottom: -38}}>
                         Financial Report
                     </Typography.Title>
                 </Col>
@@ -258,7 +368,7 @@ const DashboardLayout = () => {
                     >
                         
                         <VictoryLine
-                            // data={revenueHistData}
+                        // data={revenueHistData}
                             // labels={({ datum }) => '₱' + datum.y}
                             style={{
                                 data: { stroke: 'blue' },

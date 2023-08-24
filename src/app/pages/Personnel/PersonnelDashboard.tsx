@@ -78,7 +78,9 @@ const PersonnelDashboard = () => {
 
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
-
+    // eslint-disable-next-line no-console
+    console.log(attendance);
+    
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
             <br />

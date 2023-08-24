@@ -471,7 +471,7 @@ function TripContainer() {
                                 style: {
                                     width: '100%',
                                 },
-                                minuteStep: 30,
+                                minuteStep: 15,
                                 use12Hours: true,
                                 showSecond: false,
                             }}

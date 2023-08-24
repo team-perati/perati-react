@@ -147,6 +147,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         partnerCode: afterTripData.partnerCode,
                         incentives: afterTripData.dailyQuotaIncentives / 2,
                         salary: afterTripData.driverSalary,
+                        trip: afterTripData,
                         employeeRole: 'driver',
                     }
                     await db.collection('attendance').add(driverTimeLog)
@@ -182,6 +183,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         incentives: afterTripData.dailyQuotaIncentives / 2,
                         salary: afterTripData.assistantSalary || 0,
                         employeeRole: 'assistant',
+                        trip: afterTripData,
                     }
 
                     await db.collection('attendance').add(assistantTimeLog)

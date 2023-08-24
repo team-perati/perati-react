@@ -501,7 +501,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                     }
                                                 >
                                                     <Statistic
-                                                        title="Total Gross"
+                                                        title="Gross Revenue"
                                                         value={
                                                             schedule.totalRevenue
                                                         }
@@ -523,8 +523,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Driver
-                                                                            Salary
+                                                                            Driver Salary
                                                                         </Typography.Text>
                                                                     </td>
                                                                     <td
@@ -554,8 +553,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Assistant
-                                                                            Salary
+                                                                            Assistant Salary
                                                                         </Typography.Text>
                                                                     </td>
                                                                     <td
@@ -577,7 +575,52 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                         </Typography.Text>
                                                                     </td>
                                                                 </tr>
-
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Total
+                                                                            gas
+                                                                            cost
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.totalGasCost ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            |
+                                                                            {schedule.totalGasConsumed ||
+                                                                                '---'}
+                                                                            L
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
                                                                 <tr>
                                                                     <td>
                                                                         <Typography.Text
