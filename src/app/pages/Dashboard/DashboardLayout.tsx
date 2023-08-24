@@ -46,6 +46,7 @@ const DashboardLayout = () => {
         totalExpense: number
         totalRevenue: number
         totalSalary: number
+        profitMargin: number
     }>({
         revenue: [],
         salary: [],
@@ -53,6 +54,7 @@ const DashboardLayout = () => {
         totalExpense: 0,
         totalRevenue: 0,
         totalSalary: 0,
+        profitMargin: 0,
     })
 
     useEffect(() => {
@@ -71,6 +73,7 @@ const DashboardLayout = () => {
             Assistant: selectedTeamData.transportPerformance?.totalDriverSalary || 0,
             'Quota Incentives':
                 selectedTeamData.transportPerformance?.totalQuotaIncentives || 0,
+            // "Others": selectedTeamData?.financialPerformance?.totalExpense || 0,
         }
         const totalSalary = salaryPie['Driver'] + salaryPie['Assistant'] + salaryPie['Quota Incentives']
         const totalExpense = totalSalary + selectedTeamData?.financialPerformance?.totalExpense || 0
@@ -94,9 +97,11 @@ const DashboardLayout = () => {
             const beutified = (label * 100).toFixed(2)
             return { x: key, y: salaryPie[key], label:  `${beutified}%`}
         })
+        const net = totalRevenue - totalExpense
+        const profitMargin = net / totalRevenue
         onSelect('week')
         // eslint-disable-next-line no-console
-        console.log(revenueArr)
+        console.log(net, profitMargin, totalExpense)
         setData({
             salary: salaryArr,
             revenue: revenueArr,
@@ -104,6 +109,7 @@ const DashboardLayout = () => {
             totalExpense,
             totalRevenue,
             totalSalary,
+            profitMargin: profitMargin * 100
         })
     }, [selectedTeamData])
     const [revenueHistData, setRevenueHistData] = useState<any>([])
@@ -167,6 +173,22 @@ const DashboardLayout = () => {
         setRevenueHistData(revenueArr)
         setExpenseHistData(expenseArr)
     }
+
+    const getData = (percent: number) => {
+        return [{ x: 1, y: percent }, { x: 2, y: 100 - percent }];
+      }
+    const [datum, setDatum] = useState({
+        percent: 0,
+        data: getData(0)
+    })
+
+    useEffect(() => {
+        if(!data.profitMargin) return
+        const percent = data.profitMargin
+        setDatum({
+            percent, data: getData(percent)
+        })
+    }, [data.profitMargin])
     return (
         <div className="page-layout">
             <Row>
@@ -318,7 +340,7 @@ const DashboardLayout = () => {
                 </Col>
                 <Col span={8}>
                     <Typography.Title level={4} style={{ textAlign: 'center' }}>
-                        Overall Transport Service Revenue
+                        Overall Profit Margin
                     </Typography.Title>
                 </Col>
             </Row>
@@ -348,7 +370,7 @@ const DashboardLayout = () => {
                             textAnchor="middle"
                             style={{ fontSize: 20 }}
                             x={200} y={200}
-                            text={`₱${selectedTeamData?.transportPerformance?.totalRevenue || 0}`}
+                            text={`₱${data.totalRevenue || 0}`}
                         />
                     </VictoryContainer>
                 </Col>
@@ -378,12 +400,39 @@ const DashboardLayout = () => {
                             textAnchor="middle"
                             style={{ fontSize: 20 }}
                             x={200} y={200}
-                            text={`₱${selectedTeamData?.transportPerformance?.totalExpense || 0}`}
+                            text={`₱${data.totalExpense || 0}`}
                         />
                     </VictoryContainer>
                 </Col>
                 <Col span={8}>
                     <VictoryContainer width={400} height={400}>
+                        <VictoryPie
+                            standalone={false}
+                            animate={{ duration: 1000 }}
+                            width={400} 
+                            height={400}
+                            data={datum.data}
+                            innerRadius={120}
+                            cornerRadius={25}
+                            labels={() => null}
+                            style={{
+                                data: { fill: ({ datum }) => {
+                                    const color = datum.y > 60 ? 'green' : datum.y > 30 ? "yellow" : "red";
+                                    return datum.x === 1 ? color : "transparent";
+                                }}
+                            }}
+                        />
+                        
+                        <VictoryLabel
+                            textAnchor="middle" 
+                            verticalAnchor="middle"
+                            x={200} 
+                            y={200}
+                            text={`${Math.round(datum.percent)}%`}
+                            style={{ fontSize: 45 }}
+                        />
+                    </VictoryContainer>
+                    {/* <VictoryContainer width={400} height={400}>
                         <VictoryPie
                             colorScale={["tomato", "orange", "gold", "cyan", "navy" ]}
                             data={data.transport}
@@ -410,7 +459,7 @@ const DashboardLayout = () => {
                             x={200} y={200}
                             text={`₱${selectedTeamData?.transportPerformance?.totalRevenue || 0}`}
                         />
-                    </VictoryContainer>
+                    </VictoryContainer> */}
                 </Col>
             </Row>
         </div>
