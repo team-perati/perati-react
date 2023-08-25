@@ -165,6 +165,10 @@ export const positions = [
         label: 'Regular Member',
     },
     {
+        value: 'safety_officer',
+        label: 'Safety Officer',
+    },
+    {
         value: 'secretary',
         label: 'Secretary',
     },

@@ -747,6 +747,18 @@ const ActiveTrip = () => {
                             />
                         </Col>
                     </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="totalCashReceived"
+                                label="Total Cash Received"
+                                addonAfter={'each'}
+                            />
+                        </Col>
+                        <Col span={12}>
+                        </Col>
+                    </Row>
 
                     <ProFormTextArea name="notes" label="Notes" />
 

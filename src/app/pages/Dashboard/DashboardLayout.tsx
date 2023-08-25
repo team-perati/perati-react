@@ -475,7 +475,7 @@ const DashboardLayout = () => {
                             textAnchor="middle"
                             style={{ fontSize: 20 }}
                             x={200} y={200}
-                            text={`₱${data.totalRevenue || 0}`}
+                            text={`₱${(data.totalRevenue || 0).toFixed(2)}`}
                         />
                     </VictoryContainer>
                 </Col>
