@@ -168,7 +168,7 @@ export const viewerRoutes: Array<MenuDataItem> = [
     {
         name: 'Dashboard',
         key: 'my-dashboard',
-        path: '/dashboard',
+        path: '/settings',
         icon: <DashboardOutlined style={iconStyle} />,
     },
 

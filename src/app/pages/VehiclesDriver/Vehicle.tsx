@@ -274,7 +274,7 @@ const VehicleContainer = () => {
                     /> */}
 
                     <ProFormDigit
-                        label={'Total cost of asset'}
+                        label={'Principal Cost'}
                         name="totalCost"
                     />
 
