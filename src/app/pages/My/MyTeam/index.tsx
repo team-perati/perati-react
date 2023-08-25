@@ -141,8 +141,6 @@ const MyPersonnel = () => {
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
-    // eslint-disable-next-line no-console
-    console.log(activeTeam, currentTeamMembers)
 
     const [toSearch, setToSearch] = useState('')
 
@@ -367,8 +365,6 @@ const MyPersonnel = () => {
             //     id: attendance.id
             // })
             const date = moment.unix(data.timeInOfTheDay)
-            // eslint-disable-next-line no-console
-            console.log(date, data)
 
             form.setFieldValue('date', date)
             form.setFieldValue('timeIn', date)
@@ -395,8 +391,6 @@ const MyPersonnel = () => {
             //     message.error("Assistant has no salary")
             // }
 
-            // eslint-disable-next-line no-console
-            console.log(timeIn, data)
             const timeLogs = {
                 timeIn: timeIn.unix(),
                 partnerCode: currentEmployee.partnerCode,
@@ -443,8 +437,6 @@ const MyPersonnel = () => {
             //     data.date + ` ${data.timeOut}`,
             //     'MMMM DD, YYYY h:mmA'
             // )
-            // eslint-disable-next-line no-console
-            console.log(timeIn.unix(), timeOut.unix(), data, currentEmployee)
 
             // eslint-disable-next-line no-unreachable
             await updateDoc(attendanceRef, {

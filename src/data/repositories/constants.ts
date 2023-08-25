@@ -106,7 +106,7 @@ export const averageUsefulLife = [
 export const positions = [
     {
         value: 'accounting_manager',
-        label: 'Accounting Manager',
+        label: 'Accounting',
     },
     {
         value: 'administrative_staff',
@@ -175,6 +175,10 @@ export const positions = [
     {
         value: 'ticketing_staff',
         label: 'Ticketing Staff',
+    },
+    {
+        value: 'treasurer',
+        label: 'Treasurer',
     },
     {
         value: 'public_assistant_officer',

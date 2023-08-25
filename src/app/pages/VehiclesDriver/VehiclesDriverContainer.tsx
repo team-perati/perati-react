@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { ProCard } from '@ant-design/pro-components'
 import {
+    Badge,
     Button,
     Col,
     Divider,
@@ -115,6 +116,11 @@ function VehiclesDriversContainer() {
         setVehicleType(type)
     }
 
+    const [vehicleCounts, setVehicleCounts] = useState({
+        available: 0,
+        occupied: 0
+    })
+    
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
@@ -128,8 +134,13 @@ function VehiclesDriversContainer() {
         const unsub = onSnapshot(q, async (docSnap) => {
             setLoading(true)
             // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
+            const obj: any = {}
             const data = docSnap.docs.map(async (docSnaps) => {
                 const vehicleData = docSnaps.data()
+                if(!obj[vehicleData.status]){
+                    obj[vehicleData.status] = 0
+                }
+                obj[vehicleData.status] += 1
                 const tripId = vehicleData.activeTripId
                 if (tripId) {
                     const docData = (
@@ -172,6 +183,7 @@ function VehiclesDriversContainer() {
                     })
                 )
             }
+            setVehicleCounts(obj)
             dispatch(setAllVehicles(datum))
             setVehicles(datum)
             setLoading(false)
@@ -337,7 +349,8 @@ function VehiclesDriversContainer() {
                     <Segmented
                         value={vehicleTypes}
                         onChange={handleSelectVehicleType}
-                        options={['All', 'Available', 'Occupied']}
+                        
+                        options={[{label: 'All', value: 'All', className: vehicleTypes === 'All' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show'}, { className: vehicleTypes === 'Available' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', label: <Badge  count={vehicleCounts['available']} offset={[0, -8]} >Available</Badge>, value: 'Available'}, {className: vehicleTypes === 'Occupied' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', value: 'Occupied', label: <Badge count={vehicleCounts['occupied']} offset={[0, -8]} >Occupied</Badge>}]}
                     />
                     <Menu selectedKeys={[selectedVehicleId]}>
                         {filterVehicles.map((vehicle) => (

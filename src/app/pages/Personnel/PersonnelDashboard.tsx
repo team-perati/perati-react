@@ -83,8 +83,6 @@ const PersonnelDashboard = () => {
 
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
-    // eslint-disable-next-line no-console
-    console.log(attendance);
     const handleUpdateAttendance = async (att: any, status: 'done' | 'absent') => {
         
         await updateDoc(doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string), {

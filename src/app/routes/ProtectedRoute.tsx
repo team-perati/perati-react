@@ -6,7 +6,7 @@ import { shallowEqual } from 'react-redux'
 import { ProLayout } from '@ant-design/pro-components'
 import logo from '../../assets/mainicon1280x654.png'
 
-import { acRoutes, dispatcherRoutes, hrRoutes, protectedRoutes, viewerRoutes } from './index'
+import { acRoutes, dispatcherRoutes, hrRoutes, itRoutes, protectedRoutes, viewerRoutes } from './index'
 import {
     CloseOutlined,
     LeftOutlined,
@@ -522,7 +522,7 @@ function ProtectedRoute() {
                     // @ts-ignore
                     if (user.role === 'accounting_manager') return acRoutes
                     // @ts-ignore
-                    if (user.role === 'it_support') return protectedRoutes
+                    if (user.role === 'it_support') return itRoutes
                     // @ts-ignore
                     if (user.role === 'dispatcher') return dispatcherRoutes
 

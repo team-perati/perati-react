@@ -154,8 +154,6 @@ export class AuthFirebaseImplementation implements AuthRepository {
                 user: userRecord,
             }
         } catch (err: any) {
-            // eslint-disable-next-line no-console
-            console.log(err)
             return {
                 status: err.code,
                 message: err.message as string,

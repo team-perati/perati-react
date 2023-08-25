@@ -114,6 +114,10 @@ const RouteManager = () => {
                     element: <PersonnelContainer />,
                 },
                 {
+                    path: 'teams/:teamId/my-dashboard',
+                    element: <PersonnelDashboard />,
+                },
+                {
                     path: 'teams/:teamId/receivable',
                     element: <MembersReceivableContainer />,
                 },
@@ -148,6 +152,10 @@ const RouteManager = () => {
                 {
                     path: 'teams/:teamId/vehicles-drivers/new-vehicle',
                     element: <Vehicle />,
+                },
+                {
+                    path: 'teams/:teamId/unit-scheduling',
+                    element: <PersonnelDashboard />,
                 },
                 {
                     path: 'teams/:teamId/settings',

@@ -37,8 +37,6 @@ const DashboardLayout = () => {
         shallowEqual
     )
 
-    // eslint-disable-next-line no-console
-    console.log(selectedTeamData)
     const [data, setData] = useState<{
         revenue: any[]
         expense: any[]
@@ -65,7 +63,7 @@ const DashboardLayout = () => {
         }
         const revenuePie: any = {
             "Loans Revenue": selectedTeamData?.financialPerformance?.totalPaymentsReceived || 0,
-            "Transport Revenue": transportRevenuePie['Cash'] + transportRevenuePie['Card']
+            "Fare Revenue": transportRevenuePie['Cash'] + transportRevenuePie['Card']
         }
 
         const expensePie: any = {
@@ -110,8 +108,6 @@ const DashboardLayout = () => {
             profitMargin: profitMargin * 100
         }
         setData(payloadData)
-        // eslint-disable-next-line no-console
-        console.log(net, profitMargin, totalExpense, payloadData)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [ selectedTeamData, activeTeam])
     const [revenueHistData, setRevenueHistData] = useState<any>([])
@@ -120,8 +116,6 @@ const DashboardLayout = () => {
     const [drivers, setDrivers] = useState<any>([])
     const [assistants, setAssistants] = useState<any>([])
     const onSelect = async (data: any) => {
-        // eslint-disable-next-line no-console
-        console.log(data)
         setCurrentFilter(data || '')
         const endOfDay = moment().endOf('day').unix() // Today
         const startOfDay =
@@ -149,7 +143,7 @@ const DashboardLayout = () => {
         const objsExpenses: any = {}
         const objArrs: any[] = []
         const objArrs2: any[] = []
-        const datums = snapshot.docs.map((doc) => {
+        snapshot.docs.forEach((doc) => {
             const trip = doc.data()
             const x = moment.unix(trip.shiftStartTime).format('MMM DD')
             const y = trip.totalRevenue || 0
@@ -182,8 +176,6 @@ const DashboardLayout = () => {
         const expenseArr = Object.keys(objsExpenses).map((key) => {
             return { x: key, y: objsExpenses[key] }
         })
-        // eslint-disable-next-line no-console
-        console.log(datums, revenueArr, expenseArr, objArrs)
         setDrivers(objArrs)
         setAssistants(objArrs2)
         setRevenueHistData(revenueArr)

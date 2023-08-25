@@ -163,8 +163,6 @@ function ShiftScheduler() {
     const [isReady, setIsReady] = useState(false)
 
     useEffect(() => {
-        // eslint-disable-next-line no-console
-        console.log(isReady)
         if (isReady) {
             const main = async () => {
                 await updateDoc(
@@ -325,8 +323,6 @@ function ShiftScheduler() {
                                     end: date.clone().add(8, 'hours').format(),
                                 }
                                 newEvents[idx] = newObjs
-                                // eslint-disable-next-line no-console
-                                console.log(newEvents)
                                 if (!isReady) {
                                     setIsReady(true)
                                 }

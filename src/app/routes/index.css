@@ -42,6 +42,20 @@
 .divider-section {
     background-color: #fafafa;
 }
+
+/* .badge-show {
+    z-index: 99999;
+} */
+
+.badge-show .ant-segmented-item-label {
+    overflow: visible;
+}
+
+.badge-show-bold .ant-segmented-item-label {
+    overflow: visible;
+    font-weight: bold;
+}
+
 @media only screen and (max-width: 984px) {
     .main-layout-content {
         display: block;

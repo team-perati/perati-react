@@ -267,6 +267,7 @@ const ActiveTrip = () => {
             {
                 // timeI
                 ...values,
+                status: 'done',
                 cashCollected: cash,
                 driver: driverData,
                 dailyQuotaIncentives,
@@ -709,7 +710,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonAfter={'Liter'}
                                 name="totalGasConsumed"
-                                label="Total gas consumed"
+                                label="Gas Equivalent in Liters"
                             />
                         </Col>
                     </Row>

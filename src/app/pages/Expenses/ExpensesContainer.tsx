@@ -192,7 +192,7 @@ function ExpensesContainer() {
                                 type={'text'}
                                 onClick={handleNewExpense}
                             >
-                                New Expense
+                                Pay To
                             </Button>
                         </Col>
                     </Row>
