@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import {
     ProForm,
@@ -37,7 +38,7 @@ import { updateTeamState } from '../../../app/redux/team/team.slice'
 const VehicleContainer = () => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
-    const { styles, activeTeam, email, data } = useAppSelector(
+    const { styles, activeTeam, email, data, selectedVehicleId } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
@@ -47,6 +48,7 @@ const VehicleContainer = () => {
                       state.vehicle.selectedVehicleId
                   ]
                 : undefined,
+                selectedVehicleId: state.vehicle.selectedVehicleId
         }),
         shallowEqual
     )
@@ -88,6 +90,8 @@ const VehicleContainer = () => {
     }
 
     const handleUpdate = async (datum: any) => {
+        console.log(datum);
+        
         setLoading(true)
         if (!data) return
         try {
@@ -117,6 +121,7 @@ const VehicleContainer = () => {
         }
         if (!data) return
 
+        form.resetFields()
         form.setFieldsValue({
             ...data,
             title: data.title,
@@ -128,7 +133,7 @@ const VehicleContainer = () => {
                 : undefined,
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data])
+    }, [data, selectedVehicleId])
 
     const dispatch = useAppDispatch()
     useEffect(() => {
