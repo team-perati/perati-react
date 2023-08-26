@@ -16,7 +16,7 @@ import {
     VictoryTooltip,
     VictoryVoronoiContainer,
 } from 'victory'
-import { Avatar, Card, Col, Divider, Row,  Typography } from 'antd'
+import { Avatar, Card, Col, Divider, Row,  Statistic,  Tooltip,  Typography } from 'antd'
 import { ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
@@ -120,6 +120,7 @@ const DashboardLayout = () => {
     const [assistants, setAssistants] = useState<any>([])
     const [schedule, setSchedule] = useState<any>([])
     const [suggestions, setSuggestions] = useState<any>([])
+    const [dates, setDates] = useState<any>([])
     function createPeerMentorPairs(drivers: any, assistants: any) {
         // Sort the array by rank in ascending order, assuming lower rank is better.
       
@@ -213,6 +214,7 @@ const DashboardLayout = () => {
             where('status', '==', 'done'),
             where('partnerCode', '==', activeTeam),
         )
+        setDates([startOfDay, endOfDay])
         // const query = db.collection("yourCollection")
         //   .where("created_at", ">=", startOfDay)
         //   .where("created_at", "<=", endOfDay);
@@ -284,7 +286,7 @@ const DashboardLayout = () => {
             }));
         const sortedDrivers = sortableEarningsDriver.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));;
         const sortedAssistant = sortableEarningsAssistant.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
-        const sortedVehicles = vehicleSortable.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
+        const sortedVehicles = vehicleSortable.sort((a: any, b: any) => a.totalEarnings - b.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
 
         const pairs = createPeerMentorPairs(sortedDrivers, sortedAssistant)   
         const updatedPairs = checkForDuplicates(pairs)     
@@ -354,6 +356,7 @@ const DashboardLayout = () => {
                         rank: suggest.assistant.rank,
                         id: assistantSnap.id
                     },
+                    totalEarnings: suggest.totalEarnings,
                     id: snap.id
                 }
             })
@@ -388,10 +391,49 @@ const DashboardLayout = () => {
     const navigate = useNavigate()
     return (
         <div className="page-layout">
+            <Row>
+                <Col>
+                    <ProFormSelect
+                        fieldProps={{
+                            onSelect: onSelect,
+                            value: currentFilter,
+                            allowClear: false
+                        }}
+                        
+                        label={'Time Range'}
+                        name="gender"
+                        options={[
+                            {
+                                value: 'today',
+                                label: 'Today',
+                            },
+                            {
+                                value: 'week',
+                                label: 'Last 7 days',
+                            },
+                            {
+                                value: 'month',
+                                label: 'Last 30 days',
+                            },
+                        ]}
+                    />
+                </Col>
+            </Row>
             <Row gutter={[24, 24]}>
-                {schedule.sort((a: any, b: any)=> b.title-a.title ).map((sched: any) => (
+                {schedule.map((sched: any) => (
                     <Col span={12} key={sched.id}>
-                        <Card title={sched.title} headStyle={{
+                        <Card title={(
+                            <Row justify='space-between' >
+                                <Col >
+                                    {sched.title} 
+                                </Col>
+                                <Col >
+                                    <Tooltip title={dates.length ? `${moment.unix(dates[0]).format("MMM DD")}-${moment.unix(dates[1]).format("MMM DD, YYYY")}` : null}>
+                                        <Statistic value={sched.totalEarnings}  prefix={'₱'} valueStyle={{color: 'green', fontSize: 18}} precision={2}/>
+                                    </Tooltip>
+                                </Col>
+                            </Row>
+                        )} headStyle={{
                             textAlign: 'center',
                             fontSize: 24,
                             fontWeight: 'bold'
@@ -462,34 +504,7 @@ const DashboardLayout = () => {
                     </Col>
                 ))}
             </Row>
-            <Row>
-                <Col>
-                    <ProFormSelect
-                        fieldProps={{
-                            onSelect: onSelect,
-                            value: currentFilter,
-                            allowClear: false
-                        }}
-                        
-                        label={'Time Range'}
-                        name="gender"
-                        options={[
-                            {
-                                value: 'today',
-                                label: 'Today',
-                            },
-                            {
-                                value: 'week',
-                                label: 'Last 7 days',
-                            },
-                            {
-                                value: 'month',
-                                label: 'Last 30 days',
-                            },
-                        ]}
-                    />
-                </Col>
-            </Row>
+            
             
             <Row>
                 <Col span={24}>

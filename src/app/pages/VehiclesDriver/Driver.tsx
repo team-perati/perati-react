@@ -713,6 +713,24 @@ const DriverContainer = () => {
                                         </Col>
                                         <Col span={12}>
                                             <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                name={'dailyAllowance'}
+                                                label="Daily Allowance"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={[24, 24]}>
+                                        <Col span={12}>
+                                        <ProFormDigit
                                                 name={
                                                     'monthlyShareCapitalDeductions'
                                                 }
@@ -723,6 +741,9 @@ const DriverContainer = () => {
                                                     },
                                                 }}
                                             />
+                                        </Col>
+                                        <Col span={12}>
+                                        
                                         </Col>
                                     </Row>
                                 </ProForm.Item>
