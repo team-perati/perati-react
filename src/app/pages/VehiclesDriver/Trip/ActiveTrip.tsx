@@ -1,4 +1,4 @@
-import { EditFilled, UserOutlined } from '@ant-design/icons'
+import {  UserOutlined } from '@ant-design/icons'
 import {
     ModalForm,
     ProForm,
@@ -19,7 +19,6 @@ import {
     Avatar,
     Modal,
     message,
-    Divider,
     // Statistic,
 } from 'antd'
 import { doc, onSnapshot, updateDoc } from 'firebase/firestore'
@@ -37,11 +36,10 @@ import TripContainer from './Trip'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../../app/store'
 // import { GiPathDistance } from 'react-icons/gi'
-import { BiTimer } from 'react-icons/bi'
 // import { MdTimerOff } from 'react-icons/md'
 import GoogleMap from '../../../components/GoogleMap'
 import Marker from '../../../../app/components/Marker'
-import CountdownTimer from '../../../../app/components/Timer'
+// import CountdownTimer from '../../../../app/components/Timer'
 import VehicleFinancialCalculator from '../VehicleFinancialCalculator'
 import { useNavigate } from 'react-router-dom'
 
@@ -351,6 +349,7 @@ const ActiveTrip = () => {
     const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)
 
     if (!data) return null
+    // eslint-disable-next-line no-unused-vars
     const handleShow = async (values: any, type: 'in' | 'out') => {
         if (!values) {
             message.destroy()
@@ -827,111 +826,21 @@ const ActiveTrip = () => {
             >
                 <Row>
                     <Col span={12}>
-                        <Card style={{ height: '100%' }} bordered={false}>
-                            <p style={{ margin: 0, fontSize: 24 }}>
-                                {data.title}
-                            </p>
-
-                            <Typography.Paragraph style={{ marginBottom: 6 }}>
-                                <Typography.Text>{data.plate}</Typography.Text>{' '}
-                                {' | '}
-                                <Typography.Text>
-                                    {data.routeName}
-                                </Typography.Text>
-                            </Typography.Paragraph>
-                            <Row>
-                                <Col span={24}>
-                                    <Row gutter={[6, 12]} align={'middle'}>
-                                        <Col span={2}>
-                                            <BiTimer
-                                                style={{
-                                                    color: 'yellowgreen',
-                                                    fontSize: 20,
-                                                    marginLeft: -2,
-                                                    marginTop: 6,
-                                                }}
-                                            />
-                                        </Col>
-                                        <Col>
-                                            <Typography.Text
-                                                style={{ marginBottom: 4 }}
-                                            >
-                                                {data?.activeTrip
-                                                    ?.shiftStartTime
-                                                    ? moment
-                                                          .unix(
-                                                              data.activeTrip
-                                                                  .shiftStartTime
-                                                          )
-                                                          .format(
-                                                              'ddd · MMM DD · h:mmA'
-                                                          )
-                                                    : '--'}
-                                            </Typography.Text>
-                                        </Col>
-                                    </Row>
-                                    {/* <Row gutter={[6, 12]} align={'middle'}>
-                                        <Col span={2}>
-                                            <MdTimerOff
-                                                style={{
-                                                    color: 'red',
-                                                    fontSize: 18,
-                                                    marginTop: 6,
-                                                }}
-                                            />
-                                        </Col>
-                                        <Col>
-                                            <Typography.Text
-                                                style={{ marginBottom: 4 }}
-                                            >
-                                                {data?.activeTrip?.shiftEndTime
-                                                    ? data?.activeTrip
-                                                          ?.shiftEndTime
-                                                    : '--'}
-                                            </Typography.Text>
-                                        </Col>
-                                    </Row> */}
-                                </Col>
-                            </Row>
-                            {/* <Row>
-                                <Col span={24}>
-                                    <Row gutter={[6, 12]} align={'middle'}>
-                                        <Col span={2}>
-                                            <GiPathDistance
-                                                style={{
-                                                    color: 'lightblue',
-                                                    fontSize: 18,
-                                                    marginTop: 6,
-                                                }}
-                                            />
-                                        </Col>
-                                        <Col>
-                                            <Typography.Text
-                                                style={{ marginBottom: 4 }}
-                                            >
-                                                {data?.activeTrip
-                                                    ?.distanceTraveled || '--'}
-                                            </Typography.Text>
-                                        </Col>
-                                    </Row>
-                                </Col>
-                            </Row> */}
-                        </Card>
                     </Col>
                     <Col span={12}>
-                        <Card loading={loading} bordered={false}>
-                            <CountdownTimer
+                        {/* <Card loading={loading} bordered={false}> */}
+                            {/* <CountdownTimer
                                 date={moment.unix(
                                     data?.activeTrip?.shiftStartTime as number
                                 )}
-                            />
+                            /> */}
 
                             {/* <Statistic
                                 title="Gross"
                                 value={data?.activeTrip?.totalRevenue}
                                 prefix={'₱'}
                             /> */}
-                        </Card>
+                        {/* </Card> */}
                     </Col>
                 </Row>
                 {data.withGps ? (
@@ -945,9 +854,7 @@ const ActiveTrip = () => {
                             />
                         )}
                     </GoogleMap>
-                ) : (
-                    <Divider />
-                )}
+                ) : null}
                 <Card bodyStyle={{ paddingTop: 16 }} bordered={false}>
                     <Row>
                         <Col span={12}>
@@ -988,7 +895,7 @@ const ActiveTrip = () => {
                                                     </Typography.Text>
                                                 </Row>
 
-                                                <Row
+                                                {/* <Row
                                                     wrap={false}
                                                     gutter={[4, 0]}
                                                 >
@@ -1023,8 +930,8 @@ const ActiveTrip = () => {
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
-                                                </Row>
-                                                <Row
+                                                </Row> */}
+                                                {/* <Row
                                                     wrap={false}
                                                     gutter={[4, 0]}
                                                 >
@@ -1059,7 +966,7 @@ const ActiveTrip = () => {
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
-                                                </Row>
+                                                </Row> */}
                                             </div>
                                         }
                                     />
@@ -1104,7 +1011,7 @@ const ActiveTrip = () => {
                                                     </Typography.Text>
                                                 </Row>
 
-                                                <Row
+                                                {/* <Row
                                                     wrap={false}
                                                     gutter={[4, 0]}
                                                 >
@@ -1175,7 +1082,7 @@ const ActiveTrip = () => {
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
-                                                </Row>
+                                                </Row> */}
                                             </div>
                                         }
                                     />

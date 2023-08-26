@@ -111,7 +111,7 @@ function VehiclesDriversContainer() {
         )
         // setSelectedVehicle(data)
     }
-    const [vehicleTypes, setVehicleType] = useState('All')
+    const [vehicleTypes, setVehicleType] = useState('Occupied')
     const handleSelectVehicleType = (type: any) => {
         setVehicleType(type)
     }
@@ -350,7 +350,7 @@ function VehiclesDriversContainer() {
                         value={vehicleTypes}
                         onChange={handleSelectVehicleType}
                         
-                        options={[{label: 'All', value: 'All', className: vehicleTypes === 'All' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show'}, { className: vehicleTypes === 'Available' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', label: <Badge  count={vehicleCounts['available']} offset={[0, -8]} >Available</Badge>, value: 'Available'}, {className: vehicleTypes === 'Occupied' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', value: 'Occupied', label: <Badge count={vehicleCounts['occupied']} offset={[0, -8]} >Occupied</Badge>}]}
+                        options={[{className: vehicleTypes === 'Occupied' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', value: 'Occupied', label: <Badge count={vehicleCounts['occupied']} offset={[0, -8]} >Occupied</Badge>}, { className: vehicleTypes === 'Available' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', label: <Badge  count={vehicleCounts['available']} offset={[0, -8]} >Available</Badge>, value: 'Available'}]}
                     />
                     <Menu selectedKeys={[selectedVehicleId]}>
                         {filterVehicles.map((vehicle) => (

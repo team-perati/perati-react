@@ -16,11 +16,14 @@ import {
     VictoryTooltip,
     VictoryVoronoiContainer,
 } from 'victory'
-import { Col, Divider, Row,  Typography } from 'antd'
+import { Avatar, Card, Col, Divider, Row,  Typography } from 'antd'
 import { ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
-import { collection, getDocs, query, where } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../../../app/boot'
+import { PERSONNEL_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+import { FaMedal } from 'react-icons/fa'
+import { useNavigate } from 'react-router-dom'
 const DashboardLayout = () => {
     const { selectedTeamData, activeTeam } = useAppSelector(
         (state) => ({
@@ -115,6 +118,82 @@ const DashboardLayout = () => {
     const [currentFilter, setCurrentFilter] = useState('')
     const [drivers, setDrivers] = useState<any>([])
     const [assistants, setAssistants] = useState<any>([])
+    const [schedule, setSchedule] = useState<any>([])
+    const [suggestions, setSuggestions] = useState<any>([])
+    function createPeerMentorPairs(drivers: any, assistants: any) {
+        // Sort the array by rank in ascending order, assuming lower rank is better.
+      
+        // Separate drivers and assistants.
+      
+        // Initialize an array to hold the assistant-driver pairs.
+        const pairs: any = [];
+      
+        // Pair a top-performing driver with a low-performing assistant, and vice-versa.
+        for (let i = 0; i < Math.min(drivers.length, assistants.length); i++) {
+          const topDriver = drivers[i];
+          const lowAssistant = assistants[assistants.length - 1 - i];
+          const topAssistant = assistants[i];
+          const lowDriver = drivers[drivers.length - 1 - i];
+      
+          pairs.push({
+            topDriver: topDriver,
+            lowAssistant: lowAssistant,
+          });
+          pairs.push({
+            topAssistant: topAssistant,
+            lowDriver: lowDriver,
+          });
+        }
+      
+        return pairs;
+      }
+      function checkForDuplicates(arr: any) {
+        const seenDrivers = new Set();
+        const seenAssistants = new Set();
+        const leftOvers: any = []
+        for (const item of arr) {
+            if (item.topDriver) {
+                if (seenDrivers.has(item.topDriver)) {
+                    // return true;
+                    delete item.topDriver
+                }
+                seenDrivers.add(item.topDriver);
+            }
+
+            if (item.lowDriver) {
+            if (seenDrivers.has(item.lowDriver)) {
+                // return true;
+                delete item.lowDriver
+            }
+            seenDrivers.add(item.lowDriver);
+            }
+
+            if (item.topAssistant) {
+                if (seenAssistants.has(item.topAssistant)) {
+                    // return true;
+                    delete item.topAssistant
+
+                }
+                seenAssistants.add(item.topAssistant);
+            }
+
+            if (item.lowAssistant) {
+                if (seenAssistants.has(item.lowAssistant)) {
+                    delete item.lowAssistant
+                    // return true;
+                }
+                seenAssistants.add(item.lowAssistant);
+            }
+            const keys = Object.keys(item)
+            if(keys.length){
+                leftOvers.push(item)
+            }
+
+        }
+
+        return leftOvers;
+        }
+
     const onSelect = async (data: any) => {
         setCurrentFilter(data || '')
         const endOfDay = moment().endOf('day').unix() // Today
@@ -143,11 +222,32 @@ const DashboardLayout = () => {
         const objsExpenses: any = {}
         const objArrs: any[] = []
         const objArrs2: any[] = []
+
+        const driverEarnings: any = {}
+        const assistantEarnings: any = {}
+        const vehiclePerformance: any = {}
         snapshot.docs.forEach((doc) => {
             const trip = doc.data()
             const x = moment.unix(trip.shiftStartTime).format('MMM DD')
             const y = trip.totalRevenue || 0
+            // const tripId = doc.id
+            if (!vehiclePerformance[trip.vehicleId]) {
+                vehiclePerformance[trip.vehicleId] = 0;
+            }
+            vehiclePerformance[trip.vehicleId] += trip.totalRevenue;
+            
+            if (!driverEarnings[trip.driverId]) {
+                driverEarnings[trip.driverId] = 0;
+            }
+            if (!assistantEarnings[trip.assistantId]) {
+                assistantEarnings[trip.assistantId] = 0;
+            }
+            assistantEarnings[trip.assistantId] += trip.totalRevenue;
+            driverEarnings[trip.driverId] += trip.totalRevenue;
+
+
             const yExpense = trip.totalExpenses || 0
+            // const tripId = doc.id
             objArrs.push([trip.driver.displayName, trip.totalRevenue])
             if(trip.assistant){
                 objArrs2.push([trip.assistant.displayName, trip.totalRevenue])
@@ -168,7 +268,26 @@ const DashboardLayout = () => {
                 y: trip.totalRevenue || 0,
             }
         })
+        const sortableEarningsDriver = Object.keys(driverEarnings).map((driverId, idx) => ({
+            id:driverId,
+            totalEarnings: driverEarnings[driverId],
+            type: 'driver'
+          }));
+          const sortableEarningsAssistant = Object.keys(assistantEarnings).map((assistantId, idx) => ({
+              id: assistantId,
+              totalEarnings: assistantEarnings[assistantId],
+              type: 'assistant'
+            }));
+        const vehicleSortable = Object.keys(vehiclePerformance).map((vehicleId, idx) => ({
+            id: vehicleId,
+            totalEarnings: vehiclePerformance[vehicleId],
+            }));
+        const sortedDrivers = sortableEarningsDriver.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));;
+        const sortedAssistant = sortableEarningsAssistant.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
+        const sortedVehicles = vehicleSortable.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
 
+        const pairs = createPeerMentorPairs(sortedDrivers, sortedAssistant)   
+        const updatedPairs = checkForDuplicates(pairs)     
         const revenueArr = Object.keys(objs).map((key) => {
             return { x: key, y: objs[key] }
         })
@@ -178,6 +297,28 @@ const DashboardLayout = () => {
         })
         setDrivers(objArrs)
         setAssistants(objArrs2)
+        const suggestions = sortedVehicles.map((vehicle, idx)=> {
+            const pair = updatedPairs[idx]
+            // const newObjs: any = {}
+
+            const pairKeys = Object.keys(pair)
+            const obj: any = {}
+            pairKeys.forEach(key=> {
+                const type = key.toLowerCase().replace("top", "").replace("low", "")
+                if(!obj[type]){
+                    obj[type] = pair[key]
+                }
+            })
+            return {
+                ...obj,
+                ...vehicle
+            }
+        })
+        
+        // eslint-disable-next-line no-console
+        console.log(sortedVehicles, updatedPairs, suggestions);
+        setSuggestions(suggestions)
+        // setSchedule(updatedPairs)
         setRevenueHistData(revenueArr)
         setExpenseHistData(expenseArr)
     }
@@ -189,6 +330,40 @@ const DashboardLayout = () => {
         percent: 0,
         data: getData(0)
     })
+
+    useEffect(() => {
+        const main = async () => {
+            const mapped = suggestions.map(async (suggest: any)=> {
+                const ref = doc(db, VEHICLE_REPOSITORY, suggest.id as string)
+                const snap = await getDoc(ref)
+                const data =snap.data()
+
+                const driverRef = doc(db, PERSONNEL_REPOSITORY, suggest.driver.id as string)
+                const driversnap = await getDoc(driverRef)
+                const assistantRef = doc(db, PERSONNEL_REPOSITORY, suggest.assistant.id as string)
+                const assistantSnap = await getDoc(assistantRef)
+                return {
+                    ...data,
+                    driver: {
+                        ...driversnap.data(),
+                        rank: suggest.driver.rank,
+                        id: driversnap.id
+                    },
+                    assistant: {
+                        ...assistantSnap.data(),
+                        rank: suggest.assistant.rank,
+                        id: assistantSnap.id
+                    },
+                    id: snap.id
+                }
+            })
+            const promises = await Promise.all(mapped)
+            setSchedule(promises)
+            
+        }
+
+        main()
+    }, [suggestions])
 
     useEffect(() => {
         if(!data.profitMargin) return
@@ -207,8 +382,86 @@ const DashboardLayout = () => {
         return { x: assistantId, y: revenue };
       }).sort((a: any, b: any) => b.y - a.y);;
         
+            // eslint-disable-next-line no-console
+            console.log(schedule);
+
+    const navigate = useNavigate()
     return (
         <div className="page-layout">
+            <Row gutter={[24, 24]}>
+                {schedule.sort((a: any, b: any)=> b.title-a.title ).map((sched: any) => (
+                    <Col span={12} key={sched.id}>
+                        <Card title={sched.title} headStyle={{
+                            textAlign: 'center',
+                            fontSize: 24,
+                            fontWeight: 'bold'
+                        }}>
+                            <Row>
+                                <Col span={12}>
+                                    <Card.Meta
+                                        avatar={
+                                            <div style={{position: 'relative'}}>
+                                                {sched.driver.idUrl ? <Avatar src={sched.driver.idUrl} style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} /> : (
+                                                    <Avatar  style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} />
+                                                )}
+                                                {sched.driver.rank <= 3 ? (
+                                                    <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
+                                                        <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.driver.rank === 1 ? '#FFD700' : sched.driver.rank === 2 ? 'silver' : sched.driver.rank === 3 ? '#cd7f32' :''}} />
+                                                    </div>
+                                                ): null}
+                                            </div>
+                                        }
+                                        title={
+                                            <Typography.Link
+                                                style={{ fontSize: 18 }}
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/teams/${activeTeam}/personnel/${sched.driver.id}`
+                                                    )
+                                                }
+                                            >
+                                                {sched.driver.firstName[0]}. {sched.driver.lastName}
+                                            </Typography.Link>}
+                                        description={<Typography.Text>{sched.driver.phone}</Typography.Text>}
+                                    />
+                                </Col>
+                                <Col span={12}>
+                                    <Card.Meta
+                                        avatar={(
+                                        
+                                            <div style={{position: 'relative'}}>
+                                                {sched.assistant.idUrl ? <Avatar src={sched.assistant.idUrl} style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} /> : (
+                                                    <Avatar  style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} />
+                                                )}
+                                                {sched.assistant.rank <= 3 ? (
+                                                    <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
+                                                        <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.assistant.rank === 1 ? '#FFD700' : sched.assistant.rank === 2 ? 'silver' : sched.assistant.rank === 3 ? '#cd7f32' :''}} />
+                                                    </div>
+                                                ) : null}
+                                            </div>
+                                            )}
+                                        title={
+                                            <Typography.Link
+                                                style={{ fontSize: 18 }}
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/teams/${activeTeam}/personnel/${sched.assistant.id}`
+                                                    )
+                                                }
+                                            >
+                                                {sched.assistant.firstName[0]}. {sched.assistant.lastName}
+                                            </Typography.Link>}
+                                       
+                                        description={<Typography.Text>{sched.assistant.phone}</Typography.Text>}
+                                        
+                                    />
+                                    
+                                </Col>
+                            </Row>
+                        </Card>
+                    </Col>
+                ))}
+            </Row>
             <Row>
                 <Col>
                     <ProFormSelect

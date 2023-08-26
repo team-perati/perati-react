@@ -68,6 +68,14 @@ export const acRoutes: Array<MenuDataItem> = [
     },
 ]
 export const protectedRoutes: Array<MenuDataItem> = [
+
+    // {
+    //     name: 'Scheduling',
+    //     icon: <MdCardMembership style={iconStyle} />,
+    //     key: 'scheduling',
+    //     path: '/scheduling',
+    // },
+
     {
         name: 'Dashboard',
         key: 'my-dashboard',
@@ -188,6 +196,13 @@ export const itRoutes: Array<MenuDataItem> = [
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
     },
+
+    // {
+    //     name: 'Scheduling',
+    //     icon: <MdCardMembership style={iconStyle} />,
+    //     key: 'scheduling',
+    //     path: '/scheduling',
+    // },
 
     {
         name: 'Loans',
