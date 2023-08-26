@@ -29,6 +29,7 @@ export interface SystemSettings {
     expenseState: any
     loanCategories: string[]
     expenseCategories: string[]
+    routeNames: string[]
     currentYear: string
     expenses: Expense[]
     notice: {

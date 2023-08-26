@@ -83,12 +83,17 @@ const PersonnelDashboard = () => {
 
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
-    const handleUpdateAttendance = async (att: any, status: 'done' | 'absent') => {
-        
-        await updateDoc(doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string), {
-            status
-        })
-        message.success("Successfully updated.")
+    const handleUpdateAttendance = async (
+        att: any,
+        status: 'done' | 'absent'
+    ) => {
+        await updateDoc(
+            doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string),
+            {
+                status,
+            }
+        )
+        message.success('Successfully updated.')
     }
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
@@ -699,7 +704,10 @@ const PersonnelDashboard = () => {
                                                             att.status ===
                                                             'pending'
                                                                 ? 'darkorange'
-                                                                : att.status === 'absent' ? '#bd4c5f' : 'darkgreen'
+                                                                : att.status ===
+                                                                  'absent'
+                                                                ? '#bd4c5f'
+                                                                : 'darkgreen'
                                                         }
                                                         style={{
                                                             borderRadius: 10,
@@ -708,7 +716,10 @@ const PersonnelDashboard = () => {
                                                         {att.status ===
                                                         'pending'
                                                             ? 'Pending'
-                                                            : att.status === 'absent' ? 'Absent' : 'Done'}
+                                                            : att.status ===
+                                                              'absent'
+                                                            ? 'Absent'
+                                                            : 'Done'}
                                                     </Tag>
                                                 </Col>
                                             </Row>
@@ -782,15 +793,57 @@ const PersonnelDashboard = () => {
                                     </Row>
                                     <br />
                                     {att.status === 'pending' && (
-                                        <Row justify='space-evenly' style={{borderTop: "1px solid #d3d3d3", paddingTop: 12}}>
+                                        <Row
+                                            justify="space-evenly"
+                                            style={{
+                                                borderTop: '1px solid #d3d3d3',
+                                                paddingTop: 12,
+                                            }}
+                                        >
                                             <Col>
                                                 <Tooltip title="Mark as Absent">
-                                                <Button type='link' key="edit" onClick={() => handleUpdateAttendance(att, "absent")}><CloseCircleFilled style={{fontSize: 24, fontWeight: 'bold', color: '#bd4c5f'}} /></Button>
+                                                    <Button
+                                                        type="link"
+                                                        key="edit"
+                                                        onClick={() =>
+                                                            handleUpdateAttendance(
+                                                                att,
+                                                                'absent'
+                                                            )
+                                                        }
+                                                    >
+                                                        <CloseCircleFilled
+                                                            style={{
+                                                                fontSize: 24,
+                                                                fontWeight:
+                                                                    'bold',
+                                                                color: '#bd4c5f',
+                                                            }}
+                                                        />
+                                                    </Button>
                                                 </Tooltip>
                                             </Col>
                                             <Col>
                                                 <Tooltip title="Mark as Done">
-                                                <Button type='link' key="accept" onClick={() => handleUpdateAttendance(att, "done")}><CheckCircleFilled style={{fontSize: 24, fontWeight: 'bold', color: '#5cb85c', }} /></Button>
+                                                    <Button
+                                                        type="link"
+                                                        key="accept"
+                                                        onClick={() =>
+                                                            handleUpdateAttendance(
+                                                                att,
+                                                                'done'
+                                                            )
+                                                        }
+                                                    >
+                                                        <CheckCircleFilled
+                                                            style={{
+                                                                fontSize: 24,
+                                                                fontWeight:
+                                                                    'bold',
+                                                                color: '#5cb85c',
+                                                            }}
+                                                        />
+                                                    </Button>
                                                 </Tooltip>
                                             </Col>
                                         </Row>

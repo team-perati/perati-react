@@ -1,4 +1,4 @@
-import {  UserOutlined } from '@ant-design/icons'
+import { UserOutlined } from '@ant-design/icons'
 import {
     ModalForm,
     ProForm,
@@ -259,7 +259,11 @@ const ActiveTrip = () => {
             .date(dt.date())
 
         const totalExpenses =
-            gasCost + dailyQuotaIncentives + driverSalary + assistantSalary + dispatchingCost
+            gasCost +
+            dailyQuotaIncentives +
+            driverSalary +
+            assistantSalary +
+            dispatchingCost
         await updateDoc(
             doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
             {
@@ -671,7 +675,7 @@ const ActiveTrip = () => {
                                     },
                                 }}
                                 name={'shiftEndTime'}
-                                label={'Unit Arrival/Standby Time'}
+                                label={'Vehicle Arrival/Standby Time'}
                                 rules={[
                                     {
                                         required: true,
@@ -755,8 +759,7 @@ const ActiveTrip = () => {
                                 addonAfter={'each'}
                             />
                         </Col>
-                        <Col span={12}>
-                        </Col>
+                        <Col span={12}></Col>
                     </Row>
 
                     <ProFormTextArea name="notes" label="Notes" />
@@ -825,17 +828,16 @@ const ActiveTrip = () => {
                 ]}
             >
                 <Row>
-                    <Col span={12}>
-                    </Col>
+                    <Col span={12}></Col>
                     <Col span={12}>
                         {/* <Card loading={loading} bordered={false}> */}
-                            {/* <CountdownTimer
+                        {/* <CountdownTimer
                                 date={moment.unix(
                                     data?.activeTrip?.shiftStartTime as number
                                 )}
                             /> */}
 
-                            {/* <Statistic
+                        {/* <Statistic
                                 title="Gross"
                                 value={data?.activeTrip?.totalRevenue}
                                 prefix={'₱'}

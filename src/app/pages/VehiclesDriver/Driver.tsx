@@ -730,7 +730,7 @@ const DriverContainer = () => {
                                     </Row>
                                     <Row gutter={[24, 24]}>
                                         <Col span={12}>
-                                        <ProFormDigit
+                                            <ProFormDigit
                                                 name={
                                                     'monthlyShareCapitalDeductions'
                                                 }
@@ -742,9 +742,7 @@ const DriverContainer = () => {
                                                 }}
                                             />
                                         </Col>
-                                        <Col span={12}>
-                                        
-                                        </Col>
+                                        <Col span={12}></Col>
                                     </Row>
                                 </ProForm.Item>
                             )}

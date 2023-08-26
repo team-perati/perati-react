@@ -16,22 +16,34 @@ import {
     VictoryTooltip,
     VictoryVoronoiContainer,
 } from 'victory'
-import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber';
 
-import { Avatar, Button, Card, Col, Divider, Dropdown, Menu, Row,  Statistic,  Tooltip,  Typography } from 'antd'
+import { Col, Divider, Row, Typography } from 'antd'
 import { ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
+import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    where,
+} from 'firebase/firestore'
 import { db } from '../../../app/boot'
-import { PERSONNEL_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
-import { FaMedal } from 'react-icons/fa'
-import { useNavigate } from 'react-router-dom'
-import { EllipsisOutlined,  } from '@ant-design/icons';
+import {
+    PERSONNEL_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../data/repositories/constants'
+// import { FaMedal } from 'react-icons/fa'
+// import { useNavigate } from 'react-router-dom'
+// import { EllipsisOutlined,  } from '@ant-design/icons';
+import {
+    checkForDuplicates,
+    createPeerMentorPairs,
+} from '../Scheduling/suggestUtil'
 // import { PhoneInput } from 'react-international-phone'
 
-
 // Get an instance of PhoneNumberUtil
-const phoneUtil = PhoneNumberUtil.getInstance();
+// const phoneUtil = PhoneNumberUtil.getInstance();
 
 const DashboardLayout = () => {
     const { selectedTeamData, activeTeam } = useAppSelector(
@@ -70,32 +82,56 @@ const DashboardLayout = () => {
     useEffect(() => {
         // const financialPerformance: any = selectedTeamData.transportPerformance
         const transportRevenuePie: any = {
-            Cash: selectedTeamData.transportPerformance?.totalCashCollected || 0,
+            Cash:
+                selectedTeamData.transportPerformance?.totalCashCollected || 0,
             Card: selectedTeamData.transportPerformance?.totalCardRevenue || 0,
         }
         const revenuePie: any = {
-            "Loans Revenue": selectedTeamData?.financialPerformance?.totalPaymentsReceived || 0,
-            "Fare Revenue": transportRevenuePie['Cash'] + transportRevenuePie['Card']
+            'Loans Revenue':
+                selectedTeamData?.financialPerformance?.totalPaymentsReceived ||
+                0,
+            'Fare Revenue':
+                transportRevenuePie['Cash'] + transportRevenuePie['Card'],
         }
 
         const expensePie: any = {
-            Driver: selectedTeamData.transportPerformance?.totalDriverSalary || 0,
-            Assistant: selectedTeamData.transportPerformance?.totalAssistantSalary || 0,
-            'Incentives':
-                selectedTeamData.transportPerformance?.totalQuotaIncentives || 0,
-            "Operations": selectedTeamData?.financialPerformance?.totalExpense || 0,
+            Driver:
+                selectedTeamData.transportPerformance?.totalDriverSalary || 0,
+            Assistant:
+                selectedTeamData.transportPerformance?.totalAssistantSalary ||
+                0,
+            Incentives:
+                selectedTeamData.transportPerformance?.totalQuotaIncentives ||
+                0,
+            Operations:
+                selectedTeamData?.financialPerformance?.totalExpense || 0,
         }
-        const totalSalary = expensePie['Driver'] + expensePie['Assistant'] + expensePie['Incentives']
-        const totalExpense = totalSalary + selectedTeamData?.financialPerformance?.totalExpense || 0
-        const totalRevenue = selectedTeamData?.transportPerformance?.totalRevenue || 0 + selectedTeamData?.financialPerformance?.totalPaymentsReceived || 0
-        const totalTransportRevenue = transportRevenuePie['Cash'] + transportRevenuePie['Card']
+        const totalSalary =
+            expensePie['Driver'] +
+            expensePie['Assistant'] +
+            expensePie['Incentives']
+        const totalExpense =
+            totalSalary +
+                selectedTeamData?.financialPerformance?.totalExpense || 0
+        const totalRevenue =
+            selectedTeamData?.transportPerformance?.totalRevenue ||
+            0 + selectedTeamData?.financialPerformance?.totalPaymentsReceived ||
+            0
+        const totalTransportRevenue =
+            transportRevenuePie['Cash'] + transportRevenuePie['Card']
 
-        const transportRevenueArr = Object.keys(transportRevenuePie).map((key) => {
-            const label = transportRevenuePie[key] / totalTransportRevenue
-            const beutified = (label * 100).toFixed(2)
+        const transportRevenueArr = Object.keys(transportRevenuePie).map(
+            (key) => {
+                const label = transportRevenuePie[key] / totalTransportRevenue
+                const beutified = (label * 100).toFixed(2)
 
-            return { x: key, y: transportRevenuePie[key], label: `${beutified}%` }
-        })
+                return {
+                    x: key,
+                    y: transportRevenuePie[key],
+                    label: `${beutified}%`,
+                }
+            }
+        )
         const revenueArr = Object.keys(revenuePie).map((key) => {
             const label = revenuePie[key] / totalRevenue
             const beutified = (label * 100).toFixed(2)
@@ -105,7 +141,7 @@ const DashboardLayout = () => {
         const expenseArr = Object.keys(expensePie).map((key) => {
             const label = expensePie[key] / totalExpense
             const beutified = (label * 100).toFixed(2)
-            return { x: key, y: expensePie[key], label:  `${beutified}%`}
+            return { x: key, y: expensePie[key], label: `${beutified}%` }
         })
         const net = totalRevenue - totalExpense
         const profitMargin = net / totalRevenue
@@ -117,11 +153,11 @@ const DashboardLayout = () => {
             totalExpense,
             totalRevenue,
             totalSalary,
-            profitMargin: profitMargin * 100
+            profitMargin: profitMargin * 100,
         }
         setData(payloadData)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ selectedTeamData, activeTeam])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedTeamData, activeTeam])
     const [revenueHistData, setRevenueHistData] = useState<any>([])
     const [expenseHistData, setExpenseHistData] = useState<any>([])
     const [currentFilter, setCurrentFilter] = useState('')
@@ -129,80 +165,7 @@ const DashboardLayout = () => {
     const [assistants, setAssistants] = useState<any>([])
     const [schedule, setSchedule] = useState<any>([])
     const [suggestions, setSuggestions] = useState<any>([])
-    const [dates, setDates] = useState<any>([])
-    function createPeerMentorPairs(drivers: any, assistants: any) {
-        // Sort the array by rank in ascending order, assuming lower rank is better.
-      
-        // Separate drivers and assistants.
-      
-        // Initialize an array to hold the assistant-driver pairs.
-        const pairs: any = [];
-      
-        // Pair a top-performing driver with a low-performing assistant, and vice-versa.
-        for (let i = 0; i < Math.min(drivers.length, assistants.length); i++) {
-          const topDriver = drivers[i];
-          const lowAssistant = assistants[assistants.length - 1 - i];
-          const topAssistant = assistants[i];
-          const lowDriver = drivers[drivers.length - 1 - i];
-      
-          pairs.push({
-            topDriver: topDriver,
-            lowAssistant: lowAssistant,
-          });
-          pairs.push({
-            topAssistant: topAssistant,
-            lowDriver: lowDriver,
-          });
-        }
-      
-        return pairs;
-      }
-      function checkForDuplicates(arr: any) {
-        const seenDrivers = new Set();
-        const seenAssistants = new Set();
-        const leftOvers: any = []
-        for (const item of arr) {
-            if (item.topDriver) {
-                if (seenDrivers.has(item.topDriver)) {
-                    // return true;
-                    delete item.topDriver
-                }
-                seenDrivers.add(item.topDriver);
-            }
-
-            if (item.lowDriver) {
-            if (seenDrivers.has(item.lowDriver)) {
-                // return true;
-                delete item.lowDriver
-            }
-            seenDrivers.add(item.lowDriver);
-            }
-
-            if (item.topAssistant) {
-                if (seenAssistants.has(item.topAssistant)) {
-                    // return true;
-                    delete item.topAssistant
-
-                }
-                seenAssistants.add(item.topAssistant);
-            }
-
-            if (item.lowAssistant) {
-                if (seenAssistants.has(item.lowAssistant)) {
-                    delete item.lowAssistant
-                    // return true;
-                }
-                seenAssistants.add(item.lowAssistant);
-            }
-            const keys = Object.keys(item)
-            if(keys.length){
-                leftOvers.push(item)
-            }
-
-        }
-
-        return leftOvers;
-        }
+    // const [dates, setDates] = useState<any>([])
 
     const onSelect = async (data: any) => {
         setCurrentFilter(data || '')
@@ -221,9 +184,9 @@ const DashboardLayout = () => {
             where('shiftStartTime', '>=', startOfDay),
             where('shiftStartTime', '<=', endOfDay),
             where('status', '==', 'done'),
-            where('partnerCode', '==', activeTeam),
+            where('partnerCode', '==', activeTeam)
         )
-        setDates([startOfDay, endOfDay])
+        // setDates([startOfDay, endOfDay])
         // const query = db.collection("yourCollection")
         //   .where("created_at", ">=", startOfDay)
         //   .where("created_at", "<=", endOfDay);
@@ -243,62 +206,74 @@ const DashboardLayout = () => {
             const y = trip.totalRevenue || 0
             // const tripId = doc.id
             if (!vehiclePerformance[trip.vehicleId]) {
-                vehiclePerformance[trip.vehicleId] = 0;
+                vehiclePerformance[trip.vehicleId] = 0
             }
-            vehiclePerformance[trip.vehicleId] += trip.totalRevenue;
-            
+            vehiclePerformance[trip.vehicleId] += trip.totalRevenue
+            const driverName = `${trip.driver.firstName[0]}. ${trip.driver.lastName}`
+            const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant.lastName}`
             if (!driverEarnings[trip.driverId]) {
-                driverEarnings[trip.driverId] = 0;
+                driverEarnings[trip.driverId] = 0
             }
+            driverEarnings[trip.driverId] += trip.totalRevenue
             if (!assistantEarnings[trip.assistantId]) {
-                assistantEarnings[trip.assistantId] = 0;
+                assistantEarnings[trip.assistantId] = 0
             }
-            assistantEarnings[trip.assistantId] += trip.totalRevenue;
-            driverEarnings[trip.driverId] += trip.totalRevenue;
-
+            assistantEarnings[trip.assistantId] += trip.totalRevenue
 
             const yExpense = trip.totalExpenses || 0
             // const tripId = doc.id
-            objArrs.push([trip.driver.displayName, trip.totalRevenue])
-            if(trip.assistant){
-                objArrs2.push([trip.assistant.displayName, trip.totalRevenue])
+            objArrs.push([driverName, trip.totalRevenue])
+            if (trip.assistant) {
+                objArrs2.push([assistantName, trip.totalRevenue])
             }
-            if (!objs[x] ) {
+            if (!objs[x]) {
                 objs[x] = y
-            }else {
+            } else {
                 objs[x] += y
             }
-            if (!objsExpenses[x] ) {
+            if (!objsExpenses[x]) {
                 objsExpenses[x] = yExpense
-            }else {
+            } else {
                 objsExpenses[x] += yExpense
             }
-            
+
             return {
                 x,
                 y: trip.totalRevenue || 0,
             }
         })
-        const sortableEarningsDriver = Object.keys(driverEarnings).map((driverId, idx) => ({
-            id:driverId,
-            totalEarnings: driverEarnings[driverId],
-            type: 'driver'
-          }));
-          const sortableEarningsAssistant = Object.keys(assistantEarnings).map((assistantId, idx) => ({
-              id: assistantId,
-              totalEarnings: assistantEarnings[assistantId],
-              type: 'assistant'
-            }));
-        const vehicleSortable = Object.keys(vehiclePerformance).map((vehicleId, idx) => ({
-            id: vehicleId,
-            totalEarnings: vehiclePerformance[vehicleId],
-            }));
-        const sortedDrivers = sortableEarningsDriver.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));;
-        const sortedAssistant = sortableEarningsAssistant.sort((a: any, b: any) => b.totalEarnings - a.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
-        const sortedVehicles = vehicleSortable.sort((a: any, b: any) => a.totalEarnings - b.totalEarnings).map((earning, idx)=>({...earning, rank: idx + 1}));
+        const sortableEarningsDriver = Object.keys(driverEarnings).map(
+            (driverId, idx) => ({
+                id: driverId,
+                totalEarnings: driverEarnings[driverId],
+                type: 'driver',
+            })
+        )
+        const sortableEarningsAssistant = Object.keys(assistantEarnings).map(
+            (assistantId, idx) => ({
+                id: assistantId,
+                totalEarnings: assistantEarnings[assistantId],
+                type: 'assistant',
+            })
+        )
+        const vehicleSortable = Object.keys(vehiclePerformance).map(
+            (vehicleId, idx) => ({
+                id: vehicleId,
+                totalEarnings: vehiclePerformance[vehicleId],
+            })
+        )
+        const sortedDrivers = sortableEarningsDriver
+            .sort((a: any, b: any) => b.totalEarnings - a.totalEarnings)
+            .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
+        const sortedAssistant = sortableEarningsAssistant
+            .sort((a: any, b: any) => b.totalEarnings - a.totalEarnings)
+            .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
+        const sortedVehicles = vehicleSortable
+            .sort((a: any, b: any) => a.totalEarnings - b.totalEarnings)
+            .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
 
-        const pairs = createPeerMentorPairs(sortedDrivers, sortedAssistant)   
-        const updatedPairs = checkForDuplicates(pairs)     
+        const pairs = createPeerMentorPairs(sortedDrivers, sortedAssistant)
+        const updatedPairs = checkForDuplicates(pairs)
         const revenueArr = Object.keys(objs).map((key) => {
             return { x: key, y: objs[key] }
         })
@@ -308,26 +283,29 @@ const DashboardLayout = () => {
         })
         setDrivers(objArrs)
         setAssistants(objArrs2)
-        const suggestions = sortedVehicles.map((vehicle, idx)=> {
+        const suggestions = sortedVehicles.map((vehicle, idx) => {
             const pair = updatedPairs[idx]
             // const newObjs: any = {}
 
             const pairKeys = Object.keys(pair)
             const obj: any = {}
-            pairKeys.forEach(key=> {
-                const type = key.toLowerCase().replace("top", "").replace("low", "")
-                if(!obj[type]){
+            pairKeys.forEach((key) => {
+                const type = key
+                    .toLowerCase()
+                    .replace('top', '')
+                    .replace('low', '')
+                if (!obj[type]) {
                     obj[type] = pair[key]
                 }
             })
             return {
                 ...obj,
-                ...vehicle
+                ...vehicle,
             }
         })
-        
+
         // eslint-disable-next-line no-console
-        console.log(sortedVehicles, updatedPairs, suggestions);
+        console.log(sortedVehicles, updatedPairs, suggestions)
         setSuggestions(suggestions)
         // setSchedule(updatedPairs)
         setRevenueHistData(revenueArr)
@@ -335,70 +313,83 @@ const DashboardLayout = () => {
     }
 
     const getData = (percent: number) => {
-        return [{ x: 1, y: percent }, { x: 2, y: 100 - percent }];
-      }
+        return [
+            { x: 1, y: percent },
+            { x: 2, y: 100 - percent },
+        ]
+    }
     const [datum, setDatum] = useState({
         percent: 0,
-        data: getData(0)
+        data: getData(0),
     })
 
     useEffect(() => {
         const main = async () => {
-            const mapped = suggestions.map(async (suggest: any)=> {
+            const mapped = suggestions.map(async (suggest: any) => {
                 const ref = doc(db, VEHICLE_REPOSITORY, suggest.id as string)
                 const snap = await getDoc(ref)
-                const data =snap.data()
+                const data = snap.data()
 
-                const driverRef = doc(db, PERSONNEL_REPOSITORY, suggest.driver.id as string)
+                const driverRef = doc(
+                    db,
+                    PERSONNEL_REPOSITORY,
+                    suggest.driver.id as string
+                )
                 const driversnap = await getDoc(driverRef)
-                const assistantRef = doc(db, PERSONNEL_REPOSITORY, suggest.assistant.id as string)
+                const assistantRef = doc(
+                    db,
+                    PERSONNEL_REPOSITORY,
+                    suggest.assistant.id as string
+                )
                 const assistantSnap = await getDoc(assistantRef)
                 return {
                     ...data,
                     driver: {
                         ...driversnap.data(),
                         rank: suggest.driver.rank,
-                        id: driversnap.id
+                        id: driversnap.id,
                     },
                     assistant: {
                         ...assistantSnap.data(),
                         rank: suggest.assistant.rank,
-                        id: assistantSnap.id
+                        id: assistantSnap.id,
                     },
                     totalEarnings: suggest.totalEarnings,
-                    id: snap.id
+                    id: snap.id,
                 }
             })
             const promises = await Promise.all(mapped)
             setSchedule(promises)
-            
         }
 
         main()
     }, [suggestions])
 
     useEffect(() => {
-        if(!data.profitMargin) return
+        if (!data.profitMargin) return
         const percent = data.profitMargin
         setDatum({
-            percent, data: getData(percent)
+            percent,
+            data: getData(percent),
         })
     }, [data.profitMargin])
-    
-    const data2 = drivers.map(([driverId, revenue]: any) => {
-      return { x: driverId, y: revenue };
-    }).sort((a: any, b: any) => b.y - a.y);;
-  
-    
-    const assistants2 = assistants.map(([assistantId, revenue]: any) => {
-        return { x: assistantId, y: revenue };
-      }).sort((a: any, b: any) => b.y - a.y);;
-        
-            // eslint-disable-next-line no-console
-            console.log(schedule);
 
-    const navigate = useNavigate()
+    const data2 = drivers
+        .map(([driverId, revenue]: any) => {
+            return { x: driverId, y: revenue }
+        })
+        .sort((a: any, b: any) => b.y - a.y)
 
+    const assistants2 = assistants
+        .map(([assistantId, revenue]: any) => {
+            return { x: assistantId, y: revenue }
+        })
+        .sort((a: any, b: any) => b.y - a.y)
+
+    // eslint-disable-next-line no-console
+    console.log(schedule)
+
+    // const navigate = useNavigate()
 
     return (
         <div className="page-layout">
@@ -408,9 +399,8 @@ const DashboardLayout = () => {
                         fieldProps={{
                             onSelect: onSelect,
                             value: currentFilter,
-                            allowClear: false
+                            allowClear: false,
                         }}
-                        
                         label={'Time Range'}
                         name="gender"
                         options={[
@@ -430,8 +420,8 @@ const DashboardLayout = () => {
                     />
                 </Col>
             </Row>
-            <Typography.Title style={{textAlign: 'center'}}>
-                Unit-Driver-Conductor Scheduling
+            {/* <Typography.Title style={{textAlign: 'center'}}>
+                Vehicle-Driver-Conductor Scheduling
             </Typography.Title>
             <Row gutter={[24, 46]}>
                 {schedule.map((sched: any) => {
@@ -503,10 +493,6 @@ const DashboardLayout = () => {
                                                 </Typography.Link>}
                                             description={<Typography.Text>{driverPhone}
                                             
-                                            {/* <PhoneInput
-                                                defaultCountry="ua"
-                                                value={sched.driver.phone}
-                                            /> */}
                                             </Typography.Text>}
                                         />
                                     </Col>
@@ -547,14 +533,13 @@ const DashboardLayout = () => {
                         </Col>
                     )
                 })}
-            </Row>
-            
-            
+            </Row> */}
+
             <Row>
                 <Col span={24}>
                     <Row justify={'center'}>
                         <Col>
-                            <Typography.Title style={{marginBottom: -38}}>
+                            <Typography.Title style={{ marginBottom: -38 }}>
                                 Driver's KPI
                             </Typography.Title>
                         </Col>
@@ -568,32 +553,38 @@ const DashboardLayout = () => {
                             },
                         }}
                     >
-                    <VictoryGroup
-                        color="#1890ff"
-                        labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
-                        labelComponent={
-                            <VictoryTooltip
-                                style={{ fontSize: 14 }}
+                        <VictoryGroup
+                            color="#1890ff"
+                            labels={({ datum }) =>
+                                `₱${(datum.y || 0).toFixed(2)}`
+                            }
+                            labelComponent={
+                                <VictoryTooltip style={{ fontSize: 14 }} />
+                            }
+                            data={data2}
+                        >
+                            <VictoryBar x="x" y="y" barWidth={20} />
+
+                            <VictoryScatter
+                                size={({ active }) => (active ? 5 : 3)}
                             />
-                        }
-                        data={data2}
-                    >
-                        <VictoryBar
-                            x="x"
-                            y="y"
-                            barWidth={20}
+                        </VictoryGroup>
+                        <VictoryAxis
+                            tickLabelComponent={
+                                <VictoryLabel
+                                    dx={0}
+                                    angle={-20}
+                                    textAnchor={'end'}
+                                />
+                            }
                         />
-                        
-                        <VictoryScatter
-                            size={({ active }) => active ? 5 : 3}
-                        />
-                    </VictoryGroup>
+                        <VictoryAxis dependentAxis label="Total Revenue" />
                     </VictoryChart>
                 </Col>
                 <Col span={24}>
                     <Row justify={'center'}>
                         <Col>
-                            <Typography.Title style={{marginBottom: -38}}>
+                            <Typography.Title style={{ marginBottom: -38 }}>
                                 Assistant's KPI
                             </Typography.Title>
                         </Col>
@@ -609,114 +600,125 @@ const DashboardLayout = () => {
                     >
                         <VictoryGroup
                             color="#CAC601"
-                            labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
+                            labels={({ datum }) =>
+                                `₱${(datum.y || 0).toFixed(2)}`
+                            }
                             labelComponent={
-                                <VictoryTooltip
-                                    style={{ fontSize: 14 }}
-                                />
+                                <VictoryTooltip style={{ fontSize: 14 }} />
                             }
                             data={assistants2}
                         >
-                            <VictoryBar
-                                x="x"
-                                y="y"
-                                barWidth={20}
-                            />
-                            
+                            <VictoryBar x="x" y="y" barWidth={20} />
+
                             <VictoryScatter
-                                size={({ active }) => active ? 5 : 3}
+                                size={({ active }) => (active ? 5 : 3)}
                             />
                         </VictoryGroup>
                         <VictoryAxis
-                        // tickValues={drivers.map(([driverId]: any) => driverId)}
-                        // label="Driver ID"
+                            tickLabelComponent={
+                                <VictoryLabel
+                                    dx={0}
+                                    angle={-20}
+                                    textAnchor={'end'}
+                                />
+                            }
                         />
-                        <VictoryAxis
-                        dependentAxis
-                        label="Total Revenue"
-                        />
+                        <VictoryAxis dependentAxis label="Total Revenue" />
                     </VictoryChart>
                 </Col>
             </Row>
-            
+
             <Row justify={'center'}>
                 <Col>
-                    <Typography.Title style={{marginBottom: -38}}>
+                    <Typography.Title style={{ marginBottom: -38 }}>
                         Financial Report
                     </Typography.Title>
                 </Col>
             </Row>
             {revenueHistData.length ? (
                 <VictoryChart
-                    title='Unit Performance'
-                    theme={currentFilter === 'today' ? undefined : VictoryTheme.material}
+                    title="Vehicle Performance"
+                    theme={
+                        currentFilter === 'today'
+                            ? undefined
+                            : VictoryTheme.material
+                    }
                     width={700}
                     style={{
                         parent: {
                             height: 400,
                         },
                     }}
-                    
-                    containerComponent={<VictoryVoronoiContainer/>}
+                    containerComponent={<VictoryVoronoiContainer />}
                 >
-                    
                     <VictoryGroup
                         color="blue"
                         labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
                         labelComponent={
-                            <VictoryTooltip
-                                style={{ fontSize: 14 }}
-                            />
+                            <VictoryTooltip style={{ fontSize: 14 }} />
                         }
                         data={revenueHistData}
                     >
-                        
                         <VictoryLine
-                        // data={revenueHistData}
+                            // data={revenueHistData}
                             // labels={({ datum }) => '₱' + datum.y}
                             style={{
                                 data: { stroke: 'blue' },
                                 parent: { border: '1px solid #ccc' },
                             }}
-                            
+
                             // y={(d) => Math.sin(5 * Math.PI * d.y)}
                         />
                         <VictoryScatter
-                            size={({ active }) => active ? 5 : 3}
+                            size={({ active }) => (active ? 5 : 3)}
                         />
                     </VictoryGroup>
                     <VictoryGroup
                         color="red"
                         labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
                         labelComponent={
-                        <VictoryTooltip
-                            style={{ fontSize: 14 }}
-                        />
+                            <VictoryTooltip style={{ fontSize: 14 }} />
                         }
                         data={expenseHistData}
                     >
-                        
-                        
-                    <VictoryLine
-                        // labels={({ datum }) => '₱' + datum.y}
-                        style={{
-                            data: { stroke: 'red' },
-                            parent: { border: '1px solid #ccc' },
-                        }}
-                        
-                        // y={(d) => Math.sin(5 * Math.PI * d.y)}
-                    />
+                        <VictoryLine
+                            // labels={({ datum }) => '₱' + datum.y}
+                            style={{
+                                data: { stroke: 'red' },
+                                parent: { border: '1px solid #ccc' },
+                            }}
+
+                            // y={(d) => Math.sin(5 * Math.PI * d.y)}
+                        />
                         <VictoryScatter
-                        size={({ active }) => active ? 5 : 3}
+                            size={({ active }) => (active ? 5 : 3)}
                         />
                     </VictoryGroup>
-                    
+
                     <VictoryBar
-                        style={{ data: { fill: "blue", width: 40, display: currentFilter === 'today' ? 'block' : 'none' } }}
+                        style={{
+                            data: {
+                                fill: 'blue',
+                                width: 40,
+                                display:
+                                    currentFilter === 'today'
+                                        ? 'block'
+                                        : 'none',
+                            },
+                        }}
                         data={revenueHistData}
                     />
                     <VictoryBar
-                        style={{ data: { fill: "red", width: 40, display: currentFilter === 'today' ? 'block' : 'none' } }}
+                        style={{
+                            data: {
+                                fill: 'red',
+                                width: 40,
+                                display:
+                                    currentFilter === 'today'
+                                        ? 'block'
+                                        : 'none',
+                            },
+                        }}
                         data={expenseHistData}
                     />
                     <VictoryLegend
@@ -733,6 +735,13 @@ const DashboardLayout = () => {
                     <VictoryAxis
                         tickValues={revenueHistData.length}
                         tickFormat={(t) => `${t}`}
+                        tickLabelComponent={
+                            <VictoryLabel
+                                dx={0}
+                                angle={-20}
+                                textAnchor={'end'}
+                            />
+                        }
                     />
                     <VictoryAxis
                         tickLabelComponent={<VictoryLabel dx={0} />}
@@ -748,59 +757,64 @@ const DashboardLayout = () => {
             ) : null}
             <Divider />
             <Row>
-                <Col xs={24} lg={8}>
-                    
-                </Col>
-                <Col xs={24} lg={8}>
-                </Col>
-                <Col xs={24} lg={8}>
-                </Col>
+                <Col xs={24} lg={8}></Col>
+                <Col xs={24} lg={8}></Col>
+                <Col xs={24} lg={8}></Col>
             </Row>
             <Row>
                 <Col xs={24} lg={8}>
                     <Typography.Title level={3} style={{ textAlign: 'center' }}>
                         Overall Revenue
                     </Typography.Title>
-                    <VictoryContainer title='Overall Revenue' height={400} width={400}>
+                    <VictoryContainer
+                        title="Overall Revenue"
+                        height={400}
+                        width={400}
+                    >
                         <VictoryPie
-                            colorScale={["tomato", "orange", "gold", "navy" ]}
+                            colorScale={['tomato', 'orange', 'gold', 'navy']}
                             data={data.revenue}
                             standalone={false}
                             style={{
-                                labels: { fill: 'white', fontWeight: 'bold', fontSize: 'larger' },
+                                labels: {
+                                    fill: 'white',
+                                    fontWeight: 'bold',
+                                    fontSize: 'larger',
+                                },
                             }}
                             innerRadius={68}
                             labelRadius={80}
                         />
-                        
+
                         <VictoryLegend
                             standalone={false} // Important to work in the same container
-                                y={0}
-                                x={50}
+                            y={0}
+                            x={50}
                             orientation="horizontal"
                             gutter={12}
-                            colorScale={['tomato', 'orange', 'gold', "navy"]}
-                            style={{ labels: {fontSize: 16} }}
-                            data={data.revenue.map(data=> ({name: data.x}))}
+                            colorScale={['tomato', 'orange', 'gold', 'navy']}
+                            style={{ labels: { fontSize: 16 } }}
+                            data={data.revenue.map((data) => ({
+                                name: data.x,
+                            }))}
                         />
                         <VictoryLabel
                             textAnchor="middle"
                             style={{ fontSize: 20 }}
-                            x={200} y={200}
+                            x={200}
+                            y={200}
                             text={`₱${(data.totalRevenue || 0).toFixed(2)}`}
                         />
                     </VictoryContainer>
                 </Col>
                 <Col xs={24} lg={8}>
-                    
                     <Typography.Title level={3} style={{ textAlign: 'center' }}>
                         Overall Expense
                     </Typography.Title>
                     <VictoryContainer height={400} width={400}>
                         <VictoryPie
-                            colorScale={["tomato", "orange", "gold", "navy" ]}
+                            colorScale={['tomato', 'orange', 'gold', 'navy']}
                             data={data.expense}
-                            
                             standalone={false}
                             style={{
                                 labels: { fill: 'white', fontWeight: 'bold' },
@@ -808,29 +822,34 @@ const DashboardLayout = () => {
                             innerRadius={68}
                             labelRadius={80}
                         />
-                        
+
                         <VictoryLegend
                             standalone={false} // Important to work in the same container
-                                y={0}
-                                x={0}
+                            y={0}
+                            x={0}
                             orientation="horizontal"
                             gutter={12}
-                            style={{ labels: {fontSize: 16} }}
-                            colorScale={['tomato', 'orange', 'gold', "navy" ]}
-                            data={data.expense.map(expense=> ({name: expense.x,}))}
+                            style={{ labels: { fontSize: 16 } }}
+                            colorScale={['tomato', 'orange', 'gold', 'navy']}
+                            data={data.expense.map((expense) => ({
+                                name: expense.x,
+                            }))}
                         />
                         <VictoryLabel
                             textAnchor="middle"
                             style={{ fontSize: 20 }}
-                            x={200} y={200}
+                            x={200}
+                            y={200}
                             text={`₱${data.totalExpense || 0}`}
                         />
                     </VictoryContainer>
                 </Col>
                 <Col xs={24} lg={8}>
-                    
-                    <div style={{height: "100%"}}>
-                        <Typography.Title level={3} style={{ textAlign: 'center', marginBottom: -20 }}>
+                    <div style={{ height: '100%' }}>
+                        <Typography.Title
+                            level={3}
+                            style={{ textAlign: 'center', marginBottom: -20 }}
+                        >
                             Overall Profit Margins
                         </Typography.Title>
                         <VictoryContainer width={400} height={400}>
@@ -842,17 +861,26 @@ const DashboardLayout = () => {
                                 cornerRadius={25}
                                 labels={() => null}
                                 style={{
-                                    data: { fill: ({ datum }) => {
-                                        const color = datum.y > 60 ? 'green' : datum.y > 30 ? "yellow" : "red";
-                                        return datum.x === 1 ? color : "transparent";
-                                    }}
+                                    data: {
+                                        fill: ({ datum }) => {
+                                            const color =
+                                                datum.y > 60
+                                                    ? 'green'
+                                                    : datum.y > 30
+                                                    ? 'yellow'
+                                                    : 'red'
+                                            return datum.x === 1
+                                                ? color
+                                                : 'transparent'
+                                        },
+                                    },
                                 }}
                             />
-                            
+
                             <VictoryLabel
-                                textAnchor="middle" 
+                                textAnchor="middle"
                                 verticalAnchor="middle"
-                                x={200} 
+                                x={200}
                                 y={200}
                                 text={`${Math.round(datum.percent)}%`}
                                 style={{ fontSize: 45 }}

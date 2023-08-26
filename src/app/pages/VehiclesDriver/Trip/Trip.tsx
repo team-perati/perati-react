@@ -465,7 +465,7 @@ function TripContainer() {
                                     message: 'This field is required',
                                 },
                             ]}
-                            label={'Unit Departure'}
+                            label={'Vehicle Departure'}
                             fieldProps={{
                                 format: 'h:mmA',
                                 style: {

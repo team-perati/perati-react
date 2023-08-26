@@ -1,5 +1,9 @@
 /* eslint-disable no-console */
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import {
+    ArrowLeftOutlined,
+    DeleteOutlined,
+    PlusOutlined,
+} from '@ant-design/icons'
 import {
     ProForm,
     ProFormDatePicker,
@@ -7,9 +11,20 @@ import {
     ProFormSelect,
     ProFormText,
 } from '@ant-design/pro-components'
-import { Button, Card, Col, message, Row } from 'antd'
+import {
+    Button,
+    Card,
+    Col,
+    Divider,
+    Input,
+    message,
+    Row,
+    Space,
+    Typography,
+} from 'antd'
 import {
     addDoc,
+    arrayUnion,
     collection,
     doc,
     getDocs,
@@ -23,6 +38,7 @@ import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
     PERSONNEL_REPOSITORY,
+    TEAM_REPOSITORY,
     VEHICLE_REPOSITORY,
     transportOptions,
 } from '../../../data/repositories/constants'
@@ -30,6 +46,7 @@ import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import { db } from '../../boot'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
+import { updateSystemConfig } from '../../../app/redux/system.slice'
 
 // interface VehicleContainerProps {
 //     data?: Vehicle
@@ -38,20 +55,22 @@ import { updateTeamState } from '../../../app/redux/team/team.slice'
 const VehicleContainer = () => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
-    const { styles, activeTeam, email, data, selectedVehicleId } = useAppSelector(
-        (state) => ({
-            styles: state.styles,
-            email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
-            data: state.vehicle.selectedVehicleId
-                ? state.vehicle.vehicles.entities[
-                      state.vehicle.selectedVehicleId
-                  ]
-                : undefined,
-                selectedVehicleId: state.vehicle.selectedVehicleId
-        }),
-        shallowEqual
-    )
+    const { styles, activeTeam, email, data, selectedVehicleId, routeNames } =
+        useAppSelector(
+            (state) => ({
+                routeNames: state.team.selectedTeamData?.routeNames || [],
+                styles: state.styles,
+                email: state.auth.user.email,
+                activeTeam: state.auth.user.activeTeam,
+                data: state.vehicle.selectedVehicleId
+                    ? state.vehicle.vehicles.entities[
+                          state.vehicle.selectedVehicleId
+                      ]
+                    : undefined,
+                selectedVehicleId: state.vehicle.selectedVehicleId,
+            }),
+            shallowEqual
+        )
     const navigate = useNavigate()
     const location = useLocation()
     const handleFinish = async (data: Vehicle) => {
@@ -90,8 +109,8 @@ const VehicleContainer = () => {
     }
 
     const handleUpdate = async (datum: any) => {
-        console.log(datum);
-        
+        console.log(datum)
+
         setLoading(true)
         if (!data) return
         try {
@@ -132,6 +151,7 @@ const VehicleContainer = () => {
                 ? moment.unix(data.dateOfLoan)
                 : undefined,
         })
+        setSelectedCategory(data.routeName)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, selectedVehicleId])
 
@@ -185,6 +205,68 @@ const VehicleContainer = () => {
         assistantData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+    const [expensesLabelKey, setExpensesLabelKey] = useState<any>([])
+    const [selectedCategory, setSelectedCategory] = useState('')
+    const [name, setName] = useState('')
+
+    const handleAddExpenseCategory = (data: any) => {
+        setName(data.target.value)
+    }
+
+    const [routeNamesCategories, setRouteNamesCategories] = useState(routeNames)
+    const handleAddItem = async (e: {
+        preventDefault: () => void
+        stopPropagation: () => void
+    }) => {
+        e.preventDefault()
+        e.stopPropagation()
+        if (!name) return
+        if (routeNamesCategories.includes(name)) {
+            message.error(`${name} already exists in expense categories.`)
+            return
+        }
+
+        await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
+            routeNames: arrayUnion(name.toLowerCase()),
+        })
+        const expenseCategoriesCopy = [...routeNames, name.toLowerCase()]
+        dispatch(
+            updateSystemConfig({
+                expenseCategories: expenseCategoriesCopy,
+            })
+        )
+
+        setRouteNamesCategories(expenseCategoriesCopy)
+        setName('')
+    }
+
+    const handleDeleteCategory = (e: any, key: string) => {
+        e.preventDefault()
+        e.stopPropagation()
+        const newExpenseCategories = [...routeNamesCategories]
+        const keyIdx = newExpenseCategories.indexOf(key)
+        if (keyIdx >= 0) {
+            newExpenseCategories.splice(keyIdx, 1)
+            dispatch(
+                updateSystemConfig({
+                    expenseCategories: newExpenseCategories,
+                })
+            )
+            message.success('Successfully delete category.')
+            setRouteNamesCategories(newExpenseCategories)
+        }
+    }
+
+    useEffect(() => {
+        const mapped = routeNamesCategories.map((expenseCategory: string) => ({
+            label: expenseCategory,
+            key: expenseCategory,
+        }))
+        setExpensesLabelKey(mapped)
+    }, [routeNamesCategories])
+    useEffect(() => {
+        setRouteNamesCategories(routeNames)
+    }, [routeNames])
     return (
         <div style={{ paddingTop: 24, width: 400 }}>
             <Card
@@ -201,7 +283,7 @@ const VehicleContainer = () => {
                                     />
                                 </Button>
                             </Col>
-                            <Col span={8}>New Unit</Col>
+                            <Col span={8}>New Vehicle</Col>
                             <Col span={8}></Col>
                         </Row>
                     )
@@ -251,6 +333,88 @@ const VehicleContainer = () => {
                         name="plate"
                         width={'md'}
                     />
+                    <ProFormSelect
+                        style={{
+                            width: 200,
+                        }}
+                        placeholder={'Select category'}
+                        label={'Category'}
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name={'category'}
+                        options={expensesLabelKey}
+                        fieldProps={{
+                            value: selectedCategory,
+                            dropdownRender: (menu: any) => (
+                                <>
+                                    {menu}
+                                    <Divider
+                                        style={{
+                                            margin: '8px 0',
+                                        }}
+                                    />
+                                    <Space
+                                        align="center"
+                                        style={{
+                                            padding: '0 8px 4px',
+                                        }}
+                                    >
+                                        <Input
+                                            placeholder="Please enter item"
+                                            value={name}
+                                            onChange={handleAddExpenseCategory}
+                                        />
+                                        <Typography.Link
+                                            onClick={handleAddItem}
+                                            style={{
+                                                whiteSpace: 'nowrap',
+                                            }}
+                                        >
+                                            <PlusOutlined /> Add item
+                                        </Typography.Link>
+                                    </Space>
+                                </>
+                            ),
+                            optionItemRender: (item: any) => {
+                                return (
+                                    <>
+                                        <Row
+                                            wrap={false}
+                                            justify={'space-between'}
+                                        >
+                                            <Col
+                                                span={22}
+                                                onClick={() =>
+                                                    setSelectedCategory(
+                                                        item.key
+                                                    )
+                                                }
+                                            >
+                                                {item.label}
+                                            </Col>
+                                            <Col span={2}>
+                                                <DeleteOutlined
+                                                    onClick={(e) =>
+                                                        handleDeleteCategory(
+                                                            e,
+                                                            item.key
+                                                        )
+                                                    }
+                                                    style={{
+                                                        color: 'red',
+                                                    }}
+                                                />
+                                            </Col>
+                                        </Row>
+                                    </>
+                                )
+                            },
+                        }}
+                    />
                     <ProFormText
                         rules={[
                             {
@@ -278,10 +442,7 @@ const VehicleContainer = () => {
                         width={'md'}
                     /> */}
 
-                    <ProFormDigit
-                        label={'Principal Cost'}
-                        name="totalCost"
-                    />
+                    <ProFormDigit label={'Principal Cost'} name="totalCost" />
 
                     <ProFormDigit
                         label={'Estimated Useful Life'}

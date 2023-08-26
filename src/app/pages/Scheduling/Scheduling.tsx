@@ -1,15 +1,15 @@
-import { Card,  } from 'antd';
-import React from 'react';
-import ShiftScheduler from '../VehiclesDriver/ShiftScheduler';
+import { Card } from 'antd'
+import React from 'react'
+import ShiftScheduler from '../VehiclesDriver/ShiftScheduler'
 
 function Scheduling(props: any) {
     return (
-        <div className="App" >
+        <div className="App">
             <Card>
-                <ShiftScheduler />  
+                <ShiftScheduler />
             </Card>
         </div>
-    );
+    )
 }
 
-export default Scheduling;
+export default Scheduling

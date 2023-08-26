@@ -523,7 +523,8 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Driver Salary
+                                                                            Driver
+                                                                            Salary
                                                                         </Typography.Text>
                                                                     </td>
                                                                     <td
@@ -553,7 +554,8 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Assistant Salary
+                                                                            Assistant
+                                                                            Salary
                                                                         </Typography.Text>
                                                                     </td>
                                                                     <td

@@ -118,6 +118,7 @@ export const initialSystemState: SystemSettings = {
         totalQuotaIncentives: 0,
         totalRevenue: 0,
     },
+    routeNames: [],
 }
 
 const localImpl = new SystemLocalImplementation()

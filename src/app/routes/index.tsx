@@ -28,7 +28,7 @@ export const hrRoutes: Array<MenuDataItem> = [
         path: '/personnel',
     },
     {
-        name: 'Units',
+        name: 'Vehicles',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
@@ -42,7 +42,7 @@ export const acRoutes: Array<MenuDataItem> = [
     //     path: '/payroll',
     // },
     {
-        name: 'Units',
+        name: 'Vehicles',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
@@ -68,14 +68,6 @@ export const acRoutes: Array<MenuDataItem> = [
     },
 ]
 export const protectedRoutes: Array<MenuDataItem> = [
-
-    // {
-    //     name: 'Scheduling',
-    //     icon: <MdCardMembership style={iconStyle} />,
-    //     key: 'scheduling',
-    //     path: '/scheduling',
-    // },
-
     {
         name: 'Dashboard',
         key: 'my-dashboard',
@@ -101,12 +93,18 @@ export const protectedRoutes: Array<MenuDataItem> = [
     //     path: '/payroll',
     // },
     {
-        name: 'Units',
+        name: 'Vehicles',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
     },
 
+    {
+        name: 'Scheduling',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'scheduling',
+        path: '/scheduling',
+    },
     {
         name: 'Loans',
         icon: <MdCardMembership style={iconStyle} />,
@@ -191,18 +189,18 @@ export const itRoutes: Array<MenuDataItem> = [
     //     path: '/payroll',
     // },
     {
-        name: 'Units',
+        name: 'Vehicles',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
     },
 
-    // {
-    //     name: 'Scheduling',
-    //     icon: <MdCardMembership style={iconStyle} />,
-    //     key: 'scheduling',
-    //     path: '/scheduling',
-    // },
+    {
+        name: 'Scheduling',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'scheduling',
+        path: '/scheduling',
+    },
 
     {
         name: 'Loans',
@@ -293,13 +291,13 @@ export const viewerRoutes: Array<MenuDataItem> = [
 
 export const dispatcherRoutes: Array<MenuDataItem> = [
     {
-        name: 'Units',
+        name: 'Vehicles',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/vehicles-drivers',
     },
     {
-        name: 'Unit Scheduling',
+        name: 'Vehicle Scheduling',
         icon: <CarOutlined style={iconStyle} />,
         key: 'vehicles-drivers',
         path: '/unit-scheduling',

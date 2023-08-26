@@ -118,9 +118,9 @@ function VehiclesDriversContainer() {
 
     const [vehicleCounts, setVehicleCounts] = useState({
         available: 0,
-        occupied: 0
+        occupied: 0,
     })
-    
+
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
@@ -137,7 +137,7 @@ function VehiclesDriversContainer() {
             const obj: any = {}
             const data = docSnap.docs.map(async (docSnaps) => {
                 const vehicleData = docSnaps.data()
-                if(!obj[vehicleData.status]){
+                if (!obj[vehicleData.status]) {
                     obj[vehicleData.status] = 0
                 }
                 obj[vehicleData.status] += 1
@@ -296,7 +296,7 @@ function VehiclesDriversContainer() {
                                 type={'text'}
                                 onClick={handleNewVehicle}
                             >
-                                New Unit
+                                New Vehicle
                             </Button>
                         </Col>
                     </Row>
@@ -345,12 +345,42 @@ function VehiclesDriversContainer() {
             </ProCard.Group>
             <Divider />
             <Layout>
-                <Layout.Sider style={siderStyle} title="Units">
+                <Layout.Sider style={siderStyle} title="Vehicles">
                     <Segmented
                         value={vehicleTypes}
                         onChange={handleSelectVehicleType}
-                        
-                        options={[{className: vehicleTypes === 'Occupied' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', value: 'Occupied', label: <Badge count={vehicleCounts['occupied']} offset={[0, -8]} >Occupied</Badge>}, { className: vehicleTypes === 'Available' ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold' : 'ant-segmented-item badge-show', label: <Badge  count={vehicleCounts['available']} offset={[0, -8]} >Available</Badge>, value: 'Available'}]}
+                        options={[
+                            {
+                                className:
+                                    vehicleTypes === 'Occupied'
+                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
+                                        : 'ant-segmented-item badge-show',
+                                value: 'Occupied',
+                                label: (
+                                    <Badge
+                                        count={vehicleCounts['occupied']}
+                                        offset={[0, -8]}
+                                    >
+                                        Occupied
+                                    </Badge>
+                                ),
+                            },
+                            {
+                                className:
+                                    vehicleTypes === 'Available'
+                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
+                                        : 'ant-segmented-item badge-show',
+                                label: (
+                                    <Badge
+                                        count={vehicleCounts['available']}
+                                        offset={[0, -8]}
+                                    >
+                                        Available
+                                    </Badge>
+                                ),
+                                value: 'Available',
+                            },
+                        ]}
                     />
                     <Menu selectedKeys={[selectedVehicleId]}>
                         {filterVehicles.map((vehicle) => (
@@ -386,10 +416,10 @@ function VehiclesDriversContainer() {
                             onChange={handleTabChange}
                             items={[
                                 'Active shift',
-                                'Unit Scheduling',
+                                'Vehicle Scheduling',
                                 'Recent shifts',
                                 // 'Maintenance log',
-                                'Unit settings',
+                                'Vehicle settings',
                             ].map((tabName) => {
                                 // const id = String(i + 1);
 
@@ -400,13 +430,15 @@ function VehiclesDriversContainer() {
                             })}
                         />
                         {currentTab === 'Active shift' && <ActiveTrip />}
-                        {currentTab === 'Unit Scheduling' && (
+                        {currentTab === 'Vehicle Scheduling' && (
                             <TripSchedules status="waiting" />
                         )}
                         {currentTab === 'Recent shifts' && (
                             <TripSchedules status="done" />
                         )}
-                        {currentTab === 'Unit settings' && <VehicleContainer />}
+                        {currentTab === 'Vehicle settings' && (
+                            <VehicleContainer />
+                        )}
                     </Layout.Content>
                 </Layout>
             </Layout>

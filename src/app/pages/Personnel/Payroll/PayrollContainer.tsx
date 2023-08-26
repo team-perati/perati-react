@@ -128,9 +128,7 @@ function PayrollContainer({
                                                                     .salary
                                                             }
                                                             prefixCls="₱"
-                                                            suffix={
-                                                                ' / daily'
-                                                            }
+                                                            suffix={' / daily'}
                                                         />{' '}
                                                     </Typography.Text>
                                                 </Col>

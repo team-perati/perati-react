@@ -51,6 +51,10 @@
     overflow: visible;
 }
 
+.transport .ant-card-meta-title {
+    margin-bottom: 0 !important;
+}
+
 .badge-show-bold .ant-segmented-item-label {
     overflow: visible;
     font-weight: bold;

@@ -36,7 +36,7 @@ import PersonnelContainer from './pages/Personnel/PersonnelContainer'
 import PersonnelDashboard from './pages/Personnel/PersonnelDashboard'
 import Payroll from './pages/Accounting/Payroll'
 import ChangePassword from './pages/My/ChangePassword'
-import Scheduling from './pages/Scheduling/Scheduling'
+import AutoSuggest from './pages/Scheduling/AutoSuggest'
 // import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
@@ -156,7 +156,7 @@ const RouteManager = () => {
                 },
                 {
                     path: 'teams/:teamId/scheduling',
-                    element: <Scheduling />,
+                    element: <AutoSuggest />,
                 },
                 {
                     path: 'teams/:teamId/settings',

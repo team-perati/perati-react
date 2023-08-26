@@ -512,77 +512,79 @@ const MyPersonnel = () => {
     const [form] = ProForm.useForm()
     return (
         <>
-        <div className="page-layout">
-            <ModalForm
-                form={form}
-                open={openTimeInOut}
-                onFinish={handleFinish}
-                modalProps={{
-                    onCancel: handleCancel,
-                    centered: true,
-                }}
-                initialValues={{
-                    date: moment(),
-                }}
-                width={300}
-                onValuesChange={onChangeValue}
-            >
-                <ProFormDatePicker
-                    disabled
-                    name="date"
-                    label={'Date'}
-                    fieldProps={{
-                        format: 'MMMM DD, YYYY',
+            <div className="page-layout">
+                <ModalForm
+                    form={form}
+                    open={openTimeInOut}
+                    onFinish={handleFinish}
+                    modalProps={{
+                        onCancel: handleCancel,
+                        centered: true,
                     }}
-                />
-                <ProFormTimePicker
-                    name="timeIn"
-                    label={'Time In'}
-                    fieldProps={{
-                        format: 'h:mmA',
-                        use12Hours: true,
+                    initialValues={{
+                        date: moment(),
                     }}
-                />
-                <ProFormTimePicker
-                    label={'Time Out'}
-                    name="timeOut"
-                    fieldProps={{
-                        format: 'h:mmA',
-                        use12Hours: true,
-                    }}
-                />
-            </ModalForm>
-            <Table
-                scroll={{ x: 800 }}
-                dataSource={filteredMembers}
-                pagination={{
-                    showTotal(total, range) {
-                        return (
-                            <Typography.Text>
-                                <Typography.Text type="secondary">
-                                    {range[0]} - {range[1]}
+                    width={300}
+                    onValuesChange={onChangeValue}
+                >
+                    <ProFormDatePicker
+                        disabled
+                        name="date"
+                        label={'Date'}
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY',
+                        }}
+                    />
+                    <ProFormTimePicker
+                        name="timeIn"
+                        label={'Time In'}
+                        fieldProps={{
+                            format: 'h:mmA',
+                            use12Hours: true,
+                        }}
+                    />
+                    <ProFormTimePicker
+                        label={'Time Out'}
+                        name="timeOut"
+                        fieldProps={{
+                            format: 'h:mmA',
+                            use12Hours: true,
+                        }}
+                    />
+                </ModalForm>
+                <Table
+                    scroll={{ x: 800 }}
+                    dataSource={filteredMembers}
+                    pagination={{
+                        showTotal(total, range) {
+                            return (
+                                <Typography.Text>
+                                    <Typography.Text type="secondary">
+                                        {range[0]} - {range[1]}
+                                    </Typography.Text>
+                                    {' of '}
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        {total}
+                                    </Typography.Text>
                                 </Typography.Text>
-                                {' of '}
-                                <Typography.Text style={{ fontWeight: 'bold' }}>
-                                    {total}
-                                </Typography.Text>
-                            </Typography.Text>
-                        )
-                    },
-                }}
-                style={{
-                    // padding: '0 12px 0',
-                    borderRadius: 10,
-                }}
-                columns={columns}
-                bordered={false}
-            />
-        </div>
-        
-        <br />
-        <br />
-        <br />
-        <br />
+                            )
+                        },
+                    }}
+                    style={{
+                        // padding: '0 12px 0',
+                        borderRadius: 10,
+                    }}
+                    columns={columns}
+                    bordered={false}
+                />
+            </div>
+
+            <br />
+            <br />
+            <br />
+            <br />
         </>
     )
 }
