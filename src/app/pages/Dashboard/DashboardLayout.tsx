@@ -18,7 +18,7 @@ import {
 } from 'victory'
 import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber';
 
-import { Avatar, Card, Col, Divider, Row,  Statistic,  Tooltip,  Typography } from 'antd'
+import { Avatar, Button, Card, Col, Divider, Dropdown, Menu, Row,  Statistic,  Tooltip,  Typography } from 'antd'
 import { ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
@@ -26,6 +26,7 @@ import { db } from '../../../app/boot'
 import { PERSONNEL_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
 import { FaMedal } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
+import { EllipsisOutlined,  } from '@ant-design/icons';
 // import { PhoneInput } from 'react-international-phone'
 
 
@@ -439,7 +440,19 @@ const DashboardLayout = () => {
                     return (
                         <Col span={12} key={sched.id}>
                             <Card
-                            
+                            extra={
+                                <Dropdown trigger={['click']} overlay={(
+                                    <Menu>
+                                        <Menu.Item>
+                                            Change Driver/Conductor
+                                        </Menu.Item>
+                                    </Menu>
+                                )}>
+                                    <Button  style={{padding: 0, marginLeft: 6, border: "1px solid #d3d3d3"}} type="link" size='large'>
+                                        <EllipsisOutlined style={{fontSize: 32}} rotate={90} />
+                                    </Button>
+                                </Dropdown>
+                            }
                             bodyStyle={{
                                 padding: "24px 12px",
                             }}
