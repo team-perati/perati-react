@@ -430,7 +430,10 @@ const DashboardLayout = () => {
                     />
                 </Col>
             </Row>
-            <Row gutter={[24, 24]}>
+            <Typography.Title style={{textAlign: 'center'}}>
+                Unit-Driver-Conductor Scheduling
+            </Typography.Title>
+            <Row gutter={[24, 46]}>
                 {schedule.map((sched: any) => {
                     const driverPhoneNumber = phoneUtil.parse(sched.driver.phone, 'PH');
                     const driverPhone = phoneUtil.format(driverPhoneNumber, PhoneNumberFormat.INTERNATIONAL);
