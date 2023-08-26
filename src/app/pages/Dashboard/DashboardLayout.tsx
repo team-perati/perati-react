@@ -16,6 +16,8 @@ import {
     VictoryTooltip,
     VictoryVoronoiContainer,
 } from 'victory'
+import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber';
+
 import { Avatar, Card, Col, Divider, Row,  Statistic,  Tooltip,  Typography } from 'antd'
 import { ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
@@ -24,6 +26,12 @@ import { db } from '../../../app/boot'
 import { PERSONNEL_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
 import { FaMedal } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
+// import { PhoneInput } from 'react-international-phone'
+
+
+// Get an instance of PhoneNumberUtil
+const phoneUtil = PhoneNumberUtil.getInstance();
+
 const DashboardLayout = () => {
     const { selectedTeamData, activeTeam } = useAppSelector(
         (state) => ({
@@ -389,6 +397,8 @@ const DashboardLayout = () => {
             console.log(schedule);
 
     const navigate = useNavigate()
+
+
     return (
         <div className="page-layout">
             <Row>
@@ -420,89 +430,107 @@ const DashboardLayout = () => {
                 </Col>
             </Row>
             <Row gutter={[24, 24]}>
-                {schedule.map((sched: any) => (
-                    <Col span={12} key={sched.id}>
-                        <Card title={(
-                            <Row justify='space-between' >
-                                <Col >
-                                    {sched.title} 
-                                </Col>
-                                <Col >
-                                    <Tooltip title={dates.length ? `${moment.unix(dates[0]).format("MMM DD")}-${moment.unix(dates[1]).format("MMM DD, YYYY")}` : null}>
-                                        <Statistic value={sched.totalEarnings}  prefix={'₱'} valueStyle={{color: 'green', fontSize: 18}} precision={2}/>
-                                    </Tooltip>
-                                </Col>
-                            </Row>
-                        )} headStyle={{
-                            textAlign: 'center',
-                            fontSize: 24,
-                            fontWeight: 'bold'
-                        }}>
-                            <Row>
-                                <Col span={12}>
-                                    <Card.Meta
-                                        avatar={
-                                            <div style={{position: 'relative'}}>
-                                                {sched.driver.idUrl ? <Avatar src={sched.driver.idUrl} style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} /> : (
-                                                    <Avatar  style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} />
+                {schedule.map((sched: any) => {
+                    const driverPhoneNumber = phoneUtil.parse(sched.driver.phone, 'PH');
+                    const driverPhone = phoneUtil.format(driverPhoneNumber, PhoneNumberFormat.INTERNATIONAL);
+                    const assistantPhoneNumber = phoneUtil.parse(sched.assistant.phone, 'PH');
+                    const assistantPhone = phoneUtil.format(assistantPhoneNumber, PhoneNumberFormat.INTERNATIONAL);
+
+                    return (
+                        <Col span={12} key={sched.id}>
+                            <Card
+                            
+                            bodyStyle={{
+                                padding: "24px 12px",
+                            }}
+                            title={(
+                                <Row justify='space-between' >
+                                    <Col >
+                                        {sched.title} 
+                                    </Col>
+                                    <Col >
+                                        <Tooltip title={dates.length ? `${moment.unix(dates[0]).format("MMM DD")}-${moment.unix(dates[1]).format("MMM DD, YYYY")}` : null}>
+                                            <Statistic value={sched.totalEarnings}  prefix={'₱'} valueStyle={{color: 'green', fontSize: 18}} precision={2}/>
+                                        </Tooltip>
+                                    </Col>
+                                </Row>
+                            )} headStyle={{
+                                textAlign: 'center',
+                                fontSize: 24,
+                                fontWeight: 'bold'
+                            }}>
+                                <Row>
+                                    <Col span={12}>
+                                        <Card.Meta
+                                            avatar={
+                                                <div style={{position: 'relative'}}>
+                                                    {sched.driver.idUrl ? <Avatar src={sched.driver.idUrl} style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} /> : (
+                                                        <Avatar  style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} />
+                                                    )}
+                                                    {sched.driver.rank <= 3 ? (
+                                                        <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
+                                                            <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.driver.rank === 1 ? '#FFD700' : sched.driver.rank === 2 ? 'silver' : sched.driver.rank === 3 ? '#cd7f32' :''}} />
+                                                        </div>
+                                                    ): null}
+                                                </div>
+                                            }
+                                            title={
+                                                <Typography.Link
+                                                    style={{ fontSize: 18 }}
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/teams/${activeTeam}/personnel/${sched.driver.id}`
+                                                        )
+                                                    }
+                                                >
+                                                    {sched.driver.firstName[0]}. {sched.driver.lastName}
+                                                </Typography.Link>}
+                                            description={<Typography.Text>{driverPhone}
+                                            
+                                            {/* <PhoneInput
+                                                defaultCountry="ua"
+                                                value={sched.driver.phone}
+                                            /> */}
+                                            </Typography.Text>}
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <Card.Meta
+                                            avatar={(
+                                            
+                                                <div style={{position: 'relative'}}>
+                                                    {sched.assistant.idUrl ? <Avatar src={sched.assistant.idUrl} style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} /> : (
+                                                        <Avatar  style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} />
+                                                    )}
+                                                    {sched.assistant.rank <= 3 ? (
+                                                        <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
+                                                            <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.assistant.rank === 1 ? '#FFD700' : sched.assistant.rank === 2 ? 'silver' : sched.assistant.rank === 3 ? '#cd7f32' :''}} />
+                                                        </div>
+                                                    ) : null}
+                                                </div>
                                                 )}
-                                                {sched.driver.rank <= 3 ? (
-                                                    <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
-                                                        <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.driver.rank === 1 ? '#FFD700' : sched.driver.rank === 2 ? 'silver' : sched.driver.rank === 3 ? '#cd7f32' :''}} />
-                                                    </div>
-                                                ): null}
-                                            </div>
-                                        }
-                                        title={
-                                            <Typography.Link
-                                                style={{ fontSize: 18 }}
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/teams/${activeTeam}/personnel/${sched.driver.id}`
-                                                    )
-                                                }
-                                            >
-                                                {sched.driver.firstName[0]}. {sched.driver.lastName}
-                                            </Typography.Link>}
-                                        description={<Typography.Text>{sched.driver.phone}</Typography.Text>}
-                                    />
-                                </Col>
-                                <Col span={12}>
-                                    <Card.Meta
-                                        avatar={(
+                                            title={
+                                                <Typography.Link
+                                                    style={{ fontSize: 18 }}
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/teams/${activeTeam}/personnel/${sched.assistant.id}`
+                                                        )
+                                                    }
+                                                >
+                                                    {sched.assistant.firstName[0]}. {sched.assistant.lastName}
+                                                </Typography.Link>}
+                                           
+                                            description={<Typography.Text>{assistantPhone}</Typography.Text>}
+                                            
+                                        />
                                         
-                                            <div style={{position: 'relative'}}>
-                                                {sched.assistant.idUrl ? <Avatar src={sched.assistant.idUrl} style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} /> : (
-                                                    <Avatar  style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} />
-                                                )}
-                                                {sched.assistant.rank <= 3 ? (
-                                                    <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
-                                                        <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.assistant.rank === 1 ? '#FFD700' : sched.assistant.rank === 2 ? 'silver' : sched.assistant.rank === 3 ? '#cd7f32' :''}} />
-                                                    </div>
-                                                ) : null}
-                                            </div>
-                                            )}
-                                        title={
-                                            <Typography.Link
-                                                style={{ fontSize: 18 }}
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/teams/${activeTeam}/personnel/${sched.assistant.id}`
-                                                    )
-                                                }
-                                            >
-                                                {sched.assistant.firstName[0]}. {sched.assistant.lastName}
-                                            </Typography.Link>}
-                                       
-                                        description={<Typography.Text>{sched.assistant.phone}</Typography.Text>}
-                                        
-                                    />
-                                    
-                                </Col>
-                            </Row>
-                        </Card>
-                    </Col>
-                ))}
+                                    </Col>
+                                </Row>
+                            </Card>
+                        </Col>
+                    )
+                })}
             </Row>
             
             
