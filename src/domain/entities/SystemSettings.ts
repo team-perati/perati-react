@@ -29,6 +29,7 @@ export interface SystemSettings {
     expenseState: any
     loanCategories: string[]
     expenseCategories: string[]
+    collectionCategories: string[]
     routeNames: string[]
     currentYear: string
     expenses: Expense[]
@@ -100,6 +101,7 @@ export interface SystemSettings {
         totalExpense: number
         memberShares: number
         memberPreferredShares: number
+        totalCollection: number
     }
     bankingPerformance: {
         totalAccounts: number
@@ -124,7 +126,7 @@ export interface SystemSettings {
 
 export interface Expense extends Actions {
     amount: number
-    vendor: string
+    title: string
     purpose: string
     releaseDate: number
     requestDate: number
@@ -132,4 +134,22 @@ export interface Expense extends Actions {
     id?: string
     partnerCode: string
     status: 'draft' | 'approved'
+    approvedDate: number
+    referenceNumber: string
+    type: 'payable'
+}
+
+export interface Collection extends Actions {
+    amount: number
+    purpose: string
+    releaseDate: number
+    requestDate: number
+    category: string
+    id?: string
+    partnerCode: string
+    status: 'draft' | 'approved'
+    approvedDate: number
+    referenceNumber: string
+    type: 'receivable'
+    title: string
 }

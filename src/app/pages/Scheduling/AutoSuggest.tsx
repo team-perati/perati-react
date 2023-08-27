@@ -406,7 +406,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     return (
-        <div>
+        <div className="page-layout">
             <Modal
                 footer={false}
                 title={`${selectedTrip?.title} | ${selectedTrip?.routeName}`}

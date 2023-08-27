@@ -232,7 +232,7 @@ const VehicleContainer = () => {
         const expenseCategoriesCopy = [...routeNames, name.toLowerCase()]
         dispatch(
             updateSystemConfig({
-                expenseCategories: expenseCategoriesCopy,
+                routeNames: expenseCategoriesCopy,
             })
         )
 
@@ -249,7 +249,7 @@ const VehicleContainer = () => {
             newExpenseCategories.splice(keyIdx, 1)
             dispatch(
                 updateSystemConfig({
-                    expenseCategories: newExpenseCategories,
+                    routeNames: newExpenseCategories,
                 })
             )
             message.success('Successfully delete category.')

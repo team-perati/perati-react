@@ -156,17 +156,35 @@ function UpdateExpense({
             width={500}
             // onValuesChange={handleFieldChange}
         >
-            <ProFormText
-                rules={[
-                    {
-                        required: true,
-                        message: 'This field is required',
-                    },
-                ]}
-                name="title"
-                label="Title"
-                placeholder="Please Enter"
-            />
+            
+            <Row gutter={[12, 12]}>
+                <Col span={12}>
+                    <ProFormText
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name="title"
+                        label="Vendor"
+                        placeholder="Please Enter"
+                    />
+                </Col>
+                <Col span={12}>
+                    <ProFormText
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name="referenceNumber"
+                        label="Reference No."
+                        placeholder="Please Enter"
+                    />
+                </Col>
+            </Row>
 
             <Row wrap={false} gutter={[24, 24]}>
                 <Col span={'416px'}>
@@ -269,31 +287,52 @@ function UpdateExpense({
                             }}
                         />
                     </ProForm.Group>
-                    <ProFormTextArea
-                        name={'purpose'}
-                        label={'Purpose'}
-                        style={{
-                            width: '100%',
+                </Col>
+            </Row>
+            <Row>
+                <Col span={12}>
+                    <ProFormDatePicker
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name={'requestDate'}
+                        label={'Date'}
+                        fieldProps={{
+                            format: 'MMMM DD, YYYY',
+                            style: {
+                                width: '100%',
+                            },
                         }}
                     />
                 </Col>
-            </Row>
-            <ProForm.Group>
-                <ProFormDatePicker
-                    name={'requestDate'}
-                    label={'Request Date'}
+                
+                {/* <ProFormDatePicker
                     fieldProps={{
                         format: 'MMMM DD, YYYY',
                     }}
+                    name={'approvedDate'}
+                    label={'Approval Date'}
+                    initialValue={moment()}
                 />
                 <ProFormDatePicker
+                    fieldProps={{
+                        format: 'MMMM DD, YYYY',
+                    }}
                     name={'releaseDate'}
                     label={'Release Date'}
-                    fieldProps={{
-                        format: 'MMMM DD, YYYY',
-                    }}
-                />
-            </ProForm.Group>
+                    initialValue={moment()}
+                /> */}
+            </Row>
+            <ProFormTextArea
+                name={'purpose'}
+                label={'Purpose'}
+                style={{
+                    width: '100%',
+                }}
+            />
         </ModalForm>
     )
 }

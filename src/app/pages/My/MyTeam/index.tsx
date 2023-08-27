@@ -217,12 +217,12 @@ const MyPersonnel = () => {
                 text: pos.label,
                 value: pos.value,
             })),
+            onFilter: (value: string, record: any) =>
+                record.role.indexOf(value) === 0,
             sorter: (a: Personnel, b: Personnel) =>
                 a.role.localeCompare(b.role),
             // specify the condition of filtering result
             // here is that finding the name started with `value`
-            onFilter: (value: string, record: any) =>
-                record.role.indexOf(value) === 0,
             width: '50%',
             render: (text: string, data: TeamMember) => {
                 const val = positions.find((pos) => pos.value === text)

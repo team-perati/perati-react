@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
     ModalForm,
-    ProForm,
     ProFormDatePicker,
     ProFormDigit,
     ProFormSelect,
@@ -78,14 +77,15 @@ function NewExpense() {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, vendor, purpose, requestDate, releaseDate, category } =
+        const { amount, title, purpose,  category,requestDate, referenceNumber } =
             data
         const payload: Expense = {
             amount,
-            vendor,
+            title,
             purpose,
+            approvedDate: 0,
+            releaseDate: 0,
             requestDate: moment(requestDate).unix(),
-            releaseDate: moment(releaseDate).unix(),
             category,
             creation: moment().unix(),
             modified: moment().unix(),
@@ -93,11 +93,14 @@ function NewExpense() {
             isRemoved: false,
             partnerCode: activeTeam,
             status: 'draft',
+            referenceNumber,
+            type: 'payable'
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
         setLoading(false)
         form.resetFields()
+        setSelectedCategory('')
         message.success('Expense successfully added')
         handleCancel()
     }
@@ -127,6 +130,7 @@ function NewExpense() {
                 expenseCategories: expenseCategoriesCopy,
             })
         )
+        message.success(`Successfully added ${name}.`)
 
         setExpenseCategories(expenseCategoriesCopy)
         setName('')
@@ -161,7 +165,7 @@ function NewExpense() {
         setExpenseCategories(categories)
     }, [categories])
 
-    const [categoryOpen, setCategoryOpen] = useState(false)
+    // const [categoryOpen, setCategoryOpen] = useState(false)
     return (
         <div>
             <ModalForm<Expense>
@@ -169,6 +173,7 @@ function NewExpense() {
                 title={<Typography.Title level={3}>Pay to</Typography.Title>}
                 open={showNewExpense}
                 autoFocusFirstInput
+                
                 modalProps={{
                     onCancel: handleCancel,
                     okText: 'Submit',
@@ -180,7 +185,6 @@ function NewExpense() {
                 onFinish={handleSubmit}
                 initialValues={{
                     creation: moment(),
-                    purpose: '',
                 }}
                 width={500}
                 submitter={{
@@ -197,140 +201,172 @@ function NewExpense() {
                 }}
                 // onValuesChange={handleFieldChange}
             >
-                <ProFormText
-                    rules={[
-                        {
-                            required: true,
-                            message: 'This field is required',
-                        },
-                    ]}
-                    name="vendor"
-                    label="Vendor"
-                    placeholder="Please Enter"
-                />
+                <Row gutter={[12, 12]}>
+                    <Col span={12}>
+                        <ProFormText
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name="title"
+                            label="Vendor"
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+                    <Col span={12}>
+                        <ProFormText
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name="referenceNumber"
+                            label="Reference No."
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+                </Row>
 
-                <Row wrap={false} gutter={[24, 24]}>
-                    <Col span={'416px'}>
-                        <ProForm.Group>
-                            <ProFormDigit
-                                rules={[
-                                    {
-                                        required: true,
-                                        type: 'number',
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                                width="sm"
-                                name="amount"
-                                label="Amount"
-                                placeholder="Please Enter"
-                            />
-                            <ProFormSelect
-                                style={{
-                                    width: 200,
-                                }}
-                                placeholder={'Select category'}
-                                label={'Category'}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                                name={'category'}
-                                options={expensesLabelKey}
-                                fieldProps={{
-                                    value: selectedCategory,
-                                    open: categoryOpen,
-                                    onDropdownVisibleChange: (val) =>
-                                        setCategoryOpen(val),
-                                    dropdownRender: (menu: any) => (
-                                        <div style={{ width: 200 }}>
-                                            {menu}
-                                            <Divider
-                                                style={{
-                                                    margin: '8px 0',
-                                                }}
+                <Row wrap={false} gutter={[12, 12]}>
+                    <Col span={12}>
+                        <ProFormDigit
+                            rules={[
+                                {
+                                    required: true,
+                                    type: 'number',
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            width="sm"
+                            name="amount"
+                            label="Amount"
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+                    <Col span={12}>
+                        <ProFormSelect
+                            style={{
+                                width: 200,
+                            }}
+                            placeholder={'Select account'}
+                            label={'Expense Account'}
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name={'category'}
+                            options={expensesLabelKey}
+                            
+                            fieldProps={{
+                                showSearch: true,
+                                value: selectedCategory,
+                                // open: categoryOpen,
+                                // onDropdownVisibleChange: (val) =>
+                                //     setCategoryOpen(val),
+                                dropdownRender: (menu: any) => (
+                                    <div style={{ width: 200 }}>
+                                        {menu}
+                                        <Divider
+                                            style={{
+                                                margin: '8px 0',
+                                            }}
+                                        />
+                                        <Space
+                                            align="center"
+                                            style={{
+                                                padding: '0 8px 4px',
+                                            }}
+                                        >
+                                            <Input
+                                                placeholder="Enter here"
+                                                value={name}
+                                                onChange={
+                                                    handleAddExpenseCategory
+                                                }
+                                                autoFocus
                                             />
-                                            <Space
-                                                align="center"
+                                            <Typography.Link
+                                                onClick={handleAddItem}
                                                 style={{
-                                                    padding: '0 8px 4px',
+                                                    whiteSpace: 'nowrap',
                                                 }}
+                                                disabled={name === ''}
                                             >
-                                                <Input
-                                                    placeholder="Enter here"
-                                                    value={name}
-                                                    onChange={
-                                                        handleAddExpenseCategory
+                                                <PlusOutlined /> Add account
+                                            </Typography.Link>
+                                        </Space>
+                                    </div>
+                                ),
+                                optionItemRender: (item: any) => {
+                                    return (
+                                        <>
+                                            <Row
+                                                wrap={false}
+                                                justify={'space-between'}
+                                            >
+                                                <Col
+                                                    span={22}
+                                                    onClick={() =>
+                                                        setSelectedCategory(
+                                                            item.key
+                                                        )
                                                     }
-                                                />
-                                                <Typography.Link
-                                                    onClick={handleAddItem}
-                                                    style={{
-                                                        whiteSpace: 'nowrap',
-                                                    }}
-                                                    disabled={name === ''}
                                                 >
-                                                    <PlusOutlined /> Add item
-                                                </Typography.Link>
-                                            </Space>
-                                        </div>
-                                    ),
-                                    optionItemRender: (item: any) => {
-                                        return (
-                                            <>
-                                                <Row
-                                                    wrap={false}
-                                                    justify={'space-between'}
-                                                >
-                                                    <Col
-                                                        span={22}
-                                                        onClick={() =>
-                                                            setSelectedCategory(
+                                                    {item.label}
+                                                </Col>
+                                                <Col span={2}>
+                                                    <DeleteOutlined
+                                                        onClick={(e) =>
+                                                            handleDeleteCategory(
+                                                                e,
                                                                 item.key
                                                             )
                                                         }
-                                                    >
-                                                        {item.label}
-                                                    </Col>
-                                                    <Col span={2}>
-                                                        <DeleteOutlined
-                                                            onClick={(e) =>
-                                                                handleDeleteCategory(
-                                                                    e,
-                                                                    item.key
-                                                                )
-                                                            }
-                                                            style={{
-                                                                color: 'red',
-                                                            }}
-                                                        />
-                                                    </Col>
-                                                </Row>
-                                            </>
-                                        )
-                                    },
-                                }}
-                            />
-                        </ProForm.Group>
-                        <ProFormTextArea
-                            name={'purpose'}
-                            label={'Purpose'}
-                            style={{
-                                width: '100%',
+                                                        style={{
+                                                            color: 'red',
+                                                        }}
+                                                    />
+                                                </Col>
+                                            </Row>
+                                        </>
+                                    )
+                                },
                             }}
                         />
                     </Col>
                 </Row>
-                <ProForm.Group>
-                    <ProFormDatePicker
-                        name={'requestDate'}
-                        label={'Request Date'}
-                        initialValue={moment()}
+                <Row>
+                    <Col span={12}>
+                        <ProFormDatePicker
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name={'requestDate'}
+                            label={'Date'}
+                            fieldProps={{
+                                format: 'MMMM DD, YYYY',
+                                style: {
+                                    width: '100%',
+                                },
+                            }}
+                        />
+                    </Col>
+                    
+                    {/* <ProFormDatePicker
                         fieldProps={{
                             format: 'MMMM DD, YYYY',
                         }}
+                        name={'approvedDate'}
+                        label={'Approval Date'}
+                        initialValue={moment()}
                     />
                     <ProFormDatePicker
                         fieldProps={{
@@ -339,8 +375,17 @@ function NewExpense() {
                         name={'releaseDate'}
                         label={'Release Date'}
                         initialValue={moment()}
-                    />
-                </ProForm.Group>
+                    /> */}
+                </Row>
+                <ProFormTextArea
+                    name={'purpose'}
+                    label={'Purpose'}
+                    style={{
+                        width: '100%',
+                    }}
+                />
+                
+                
             </ModalForm>
         </div>
     )

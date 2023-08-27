@@ -85,13 +85,14 @@ const calculateExpense = onDocumentCreated(
         const data = event.data.data()
         // const monthOfExpense = moment.unix(data.creation).format('MMMM')
         // const yearOfExpense = moment.unix(data.creation).format('YYYY')
-        const expense = data.amount
+        const amount = data.amount
+        const name =
+            data.type === 'payable' ? 'totalExpense' : 'totalCollection'
         return db
             .collection('team')
             .doc(data.partnerCode)
             .update({
-                [`financialPerformance.totalExpense`]:
-                    FieldValue.increment(expense),
+                [`financialPerformance.${name}`]: FieldValue.increment(amount),
             })
     }
 )
@@ -104,21 +105,43 @@ const calculateExpenseMetricOnUpdate = onDocumentUpdated(
         // const monthOfLoan = moment.unix(data.creation).format('MMMM')
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
         const newAmount = event.data.after.data().amount
-        // const prevAmount = event.data.before.data().amount
-
-        if (event.data.after.data().status === 'approved') {
-            return db
-                .collection('team')
-                .doc(event.data.after.data().partnerCode)
-                .update({
-                    [`financialPerformance.totalExpense`]:
-                        FieldValue.increment(newAmount),
-                    accountsPayable: FieldValue.increment(newAmount),
-                })
-        }
+        const beforeData = event.data.before.data()
+        const prevAmount = beforeData.amount
+        const name =
+            beforeData.type === 'payable' ? 'totalExpense' : 'totalCollection'
+        return db
+            .collection('team')
+            .doc(event.data.after.data().partnerCode)
+            .update({
+                [`financialPerformance.${name}`]: FieldValue.increment(
+                    newAmount - prevAmount
+                ),
+            })
     }
 )
 export { calculateExpenseMetricOnUpdate as calculateexpensemetriconupdate }
+
+const calculateExpenseMetricOnDelete = onDocumentDeleted(
+    '/expense/{documentId}',
+    async (event: any) => {
+        // Grab the current value of what was written to Firestore.
+        // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+        // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+        const data = event.data.data()
+
+        const name =
+            data.type === 'payable' ? 'totalExpense' : 'totalCollection'
+        return db
+            .collection('team')
+            .doc(data.partnerCode)
+            .update({
+                [`financialPerformance.${name}`]: FieldValue.increment(
+                    -data.amount
+                ),
+            })
+    }
+)
+export { calculateExpenseMetricOnDelete as calculateexpensemetricondelete }
 
 exports.calculatetripmetrics = onDocumentUpdated(
     '/trips/{documentId}',
@@ -295,26 +318,6 @@ exports.calculatetripmetrics = onDocumentUpdated(
         }
     }
 )
-
-const calculateExpenseMetricOnDelete = onDocumentDeleted(
-    '/expense/{documentId}',
-    async (event: any) => {
-        // Grab the current value of what was written to Firestore.
-        // const monthOfLoan = moment.unix(data.creation).format('MMMM')
-        // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-        const data = event.data.data()
-
-        return db
-            .collection('team')
-            .doc(data.partnerCode)
-            .update({
-                [`financialPerformance.totalExpense`]: FieldValue.increment(
-                    -data.amount
-                ),
-            })
-    }
-)
-export { calculateExpenseMetricOnDelete as calculateexpensemetricondelete }
 
 const calculateLoanMetric = onDocumentCreated(
     '/loans/{documentId}',
