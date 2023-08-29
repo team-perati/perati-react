@@ -188,7 +188,6 @@ function LoansReport() {
             <ViewLoanPayments />
 
             <Row
-                className="divider-section"
                 justify={xs ? 'start' : 'space-evenly'}
             >
                 <Col xs={12} md={6}>
@@ -207,7 +206,7 @@ function LoansReport() {
                         <Statistic
                             title={
                                 <Typography.Title level={5}>
-                                    Total Revenue
+                                    Total Loan Revenue
                                 </Typography.Title>
                             }
                             value={currentData.totalPaymentsReceived}
@@ -218,40 +217,7 @@ function LoansReport() {
                             }}
                         />
                     </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
-                    <ProCard
-                        hoverable
-                        bordered
-                        style={{
-                            cursor: 'default',
-                            borderRadius: 0,
-                            height: '100%',
-                        }}
-                        bodyStyle={{
-                            padding: xs ? 12 : undefined,
-                        }}
-                    >
-                        <Statistic
-                            title={
-                                <Typography.Title level={5}>
-                                    Net Income
-                                </Typography.Title>
-                            }
-                            value={
-                                currentData.totalIncome -
-                                currentData.totalExpenses
-                            }
-                            prefix="+₱"
-                            precision={2}
-                            valueStyle={{
-                                fontSize: xs ? 16 : undefined,
-                                color: '#3f8600',
-                            }}
-                        />
-                    </ProCard>
-                </Col>
-                <Col xs={12} md={6}>
+                </Col><Col xs={12} md={6}>
                     <ProCard
                         hoverable
                         bordered
@@ -307,6 +273,39 @@ function LoansReport() {
                         />
                     </ProCard>
                 </Col>
+                <Col xs={12} md={6}>
+                    {/* <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            cursor: 'default',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={
+                                <Typography.Title level={5}>
+                                    Net Income
+                                </Typography.Title>
+                            }
+                            value={
+                                currentData.totalIncome -
+                                currentData.totalExpenses
+                            }
+                            prefix="+₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                                color: '#3f8600',
+                            }}
+                        />
+                    </ProCard> */}
+                </Col>
+                
             </Row>
 
             {/* </ProCard.Group> */}
