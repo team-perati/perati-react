@@ -113,12 +113,12 @@ export const positions = [
         label: 'Administrative Staff',
     },
     {
-        value: 'chairman',
-        label: 'Chairman',
-    },
-    {
         value: 'assistant',
         label: 'Assistant',
+    },
+    {
+        value: 'chairman',
+        label: 'Chairman',
     },
     {
         value: 'data_analyst',

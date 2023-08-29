@@ -27,7 +27,6 @@ import { useNavigate } from 'react-router-dom'
 import {
     VEHICLE_REPOSITORY,
     PERSONNEL_REPOSITORY,
-    TRIPS_REPOSITORY,
 } from '../../../data/repositories/constants'
 import {
     getDoc,
@@ -36,7 +35,6 @@ import {
     getDocs,
     query,
     where,
-    updateDoc,
 } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 import { useAppSelector } from '../../../app/store'
@@ -150,67 +148,110 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         message.success('Successfully started trip.')
         setStartDrawerOpen(false)
     }
+    
     const onSubmitEndTrip = async (values: any) => {
-        if (!selectedTrip) {
-            message.error('No trip selected.')
-            return
-        }
         // eslint-disable-next-line no-unreachable
-        await updateDoc(
-            doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
-            {
-                activeTripId: '',
-                status: 'available',
-                modified: moment().unix(),
-                modifiedBy: email,
-            }
-        )
+        // await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
+        //     activeTripId: '',
+        //     status: 'available',
+        //     modified: moment().unix(),
+        //     modifiedBy: email,
+        // })
 
-        const fieldName = {
-            timeOut: values.timeOut,
-        }
-
-        const driverAllowance = 100
-        const assistantAllowance = 100
+        // const fieldName =
+        //     data?.activeTrip?.status === 'overtime'
+        //         ? {
+        //               endOvertime: values.endOvertime,
+        //           }
+        //         : {
+        //               timeOut: values.timeOut,
+        //           }
+        //                   driverSalary
+        // assistantSalary
         const cash = parseFloat(values?.cashCollected || '0')
         const card = parseFloat(values?.cardRevenue || '0')
         const gasCost = parseFloat(values?.totalGasCost || '0')
-        const driverSalary =
-            (selectedTrip?.driver?.salary || 0) + driverAllowance
-        const assistantSalary =
-            (selectedTrip?.assistant?.salary || 0) + assistantAllowance
+        const driverSalary = parseFloat(values?.driverSalary || '0')
+        const assistantSalary = parseFloat(values?.assistantSalary || '0')
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
-        const dt = moment(selectedTrip.date)
-        const end = moment(values?.shiftEndTime, 'h:mmA')
-            .month(dt.month())
-            .date(dt.date())
 
+        const totalRevenue = cash + card
+        // const dt = moment(data?.activeTrip?.date)
+        const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
+        const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
+        
         const totalExpenses =
             gasCost +
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
             dispatchingCost
-        await updateDoc(doc(db, TRIPS_REPOSITORY, selectedTrip.id as string), {
-            // timeI
-            ...values,
-            status: 'done',
-            cashCollected: cash,
-            driver: selectedTrip.driver,
-            dailyQuotaIncentives,
-            assistant: selectedTrip.assistant,
+
+        const payload: Trip = {
+            creation: moment().unix(),
             modified: moment().unix(),
+            timeOut: '',
+            startOvertime: '',
+            endOvertime: '',
+            totalRoundTrips: 0,
+            paymentStatus: 'pending',
+            status: 'done',
+            amountCollected: 0,
+            isRemoved: false,
             modifiedBy: email,
+            partnerCode: activeTeam,
+            timeIn: '',
+            date: strt.format('ddd, MMMM DD, YYYY'),
+            driverId: values.driverId,
+            assistantId: values.assistantId,
+            vehicleId: selectedTrip?.vehicleId as string,
+            notes: values.notes,
+            driverPayoutStatus: 'pending',
+            assistantPayoutStatus: 'pending',
+            hours: 0,
+            shiftStartTime: strt.unix(),
+            totalGasConsumed: 0,
+            totalGasCost: gasCost,
+            distanceTraveled: 0,
+            totalPassengers: 0,
             shiftEndTime: end.unix(),
-            totalRevenue: cash + card,
             totalExpenses,
-            ...fieldName,
-        })
-        closeEndDrawer()
-        endForm.resetFields()
-        message.success('Successfully end trip')
+            cashCollected: cash,
+            miscellaneousExpenses: 0,
+            maintenanceFee: 0,
+            totalRevenue,
+            cardRevenue: card,
+            driverSalary,
+            assistantSalary,
+            dailyQuotaIncentives,
+            dispatchingCost
+        }
+        // eslint-disable-next-line no-console
+        console.log(payload);
+        
+        // await updateDoc(
+        //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
+        //     {
+        //         // timeI
+        //         ...values,
+        //         status: 'done',
+        //         cashCollected: cash,
+        //         driver: driverData,
+        //         dailyQuotaIncentives,
+        //         assistant: assistantData,
+        //         modified: moment().unix(),
+        //         modifiedBy: email,
+        //         shiftEndTime: end.unix(),
+        //         totalRevenue: cash + card,
+        //         totalExpenses,
+        //         ...fieldName,
+        //     }
+        // )
+        // closeEndDrawer()
+        // endForm.resetFields()
+        // message.success('Successfully end trip')
     }
 
     const [tomorrowSched, setTomorrowSched] = useState(0)
@@ -525,9 +566,10 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                             <ProFormDateTimePicker
                                 fieldProps={{
                                     format: 'MMMM DD, YYYY h:mmA',
+                                    use12Hours: true,
                                 }}
                                 width={216}
-                                name={'date'}
+                                name={'shiftStartTime'}
                                 label={'Departed'}
                                 rules={[
                                     {
@@ -540,7 +582,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                         <Col span={12}>
                             <ProFormDateTimePicker
                                 fieldProps={{
-                                    format: 'h:mm A',
+                                    format: 'MMMM DD, YYYY h:mmA',
                                     use12Hours: true,
                                     style: {
                                         width: '100%',

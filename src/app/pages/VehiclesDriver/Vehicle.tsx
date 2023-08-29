@@ -24,6 +24,7 @@ import {
 } from 'antd'
 import {
     addDoc,
+    arrayRemove,
     arrayUnion,
     collection,
     doc,
@@ -221,15 +222,21 @@ const VehicleContainer = () => {
         e.preventDefault()
         e.stopPropagation()
         if (!name) return
-        if (routeNamesCategories.includes(name)) {
+        let included = false
+        routeNamesCategories.forEach(route => {
+            if(route.toLowerCase() === name.toLowerCase()) {
+                included = true
+            }
+        })
+        if (included) {
             message.error(`${name} already exists in expense categories.`)
             return
         }
 
         await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-            routeNames: arrayUnion(name.toLowerCase()),
+            routeNames: arrayUnion(name),
         })
-        const expenseCategoriesCopy = [...routeNames, name.toLowerCase()]
+        const expenseCategoriesCopy = [...routeNames, name]
         dispatch(
             updateSystemConfig({
                 routeNames: expenseCategoriesCopy,
@@ -240,13 +247,17 @@ const VehicleContainer = () => {
         setName('')
     }
 
-    const handleDeleteCategory = (e: any, key: string) => {
+    const handleDeleteCategory = async (e: any, key: string) => {
         e.preventDefault()
         e.stopPropagation()
         const newExpenseCategories = [...routeNamesCategories]
         const keyIdx = newExpenseCategories.indexOf(key)
         if (keyIdx >= 0) {
             newExpenseCategories.splice(keyIdx, 1)
+            
+            await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
+                routeNames: arrayRemove(name),
+            })
             dispatch(
                 updateSystemConfig({
                     routeNames: newExpenseCategories,
@@ -337,15 +348,15 @@ const VehicleContainer = () => {
                         style={{
                             width: 200,
                         }}
-                        placeholder={'Select category'}
-                        label={'Category'}
+                        placeholder={'Select route'}
+                        label={'Route'}
                         rules={[
                             {
                                 required: true,
                                 message: 'This field is required',
                             },
                         ]}
-                        name={'category'}
+                        name={'routeName'}
                         options={expensesLabelKey}
                         fieldProps={{
                             value: selectedCategory,
@@ -374,7 +385,7 @@ const VehicleContainer = () => {
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            <PlusOutlined /> Add item
+                                            <PlusOutlined /> Add route
                                         </Typography.Link>
                                     </Space>
                                 </>
@@ -415,7 +426,7 @@ const VehicleContainer = () => {
                             },
                         }}
                     />
-                    <ProFormText
+                    {/* <ProFormText
                         rules={[
                             {
                                 required: true,
@@ -425,7 +436,7 @@ const VehicleContainer = () => {
                         label="Route"
                         name="routeName"
                         width={'md'}
-                    />
+                    /> */}
 
                     <ProFormDigit
                         label={'Daily Quota'}

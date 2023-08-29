@@ -208,9 +208,12 @@ const DashboardLayout = () => {
             if (!vehiclePerformance[trip.vehicleId]) {
                 vehiclePerformance[trip.vehicleId] = 0
             }
+            // eslint-disable-next-line no-console
+            console.log(trip);
+            
             vehiclePerformance[trip.vehicleId] += trip.totalRevenue
-            const driverName = `${trip.driver.firstName[0]}. ${trip.driver.lastName}`
-            const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant.lastName}`
+            // const driverName = `${trip.driver.firstName ? trip.driver.firstName[0] : ''}. ${trip?.driver?.lastName || ''}`
+            // const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant?.lastName || ''}`
             if (!driverEarnings[trip.driverId]) {
                 driverEarnings[trip.driverId] = 0
             }
@@ -222,9 +225,9 @@ const DashboardLayout = () => {
 
             const yExpense = trip.totalExpenses || 0
             // const tripId = doc.id
-            objArrs.push([driverName, trip.totalRevenue])
+            objArrs.push([trip.driverId, trip.totalRevenue])
             if (trip.assistant) {
-                objArrs2.push([assistantName, trip.totalRevenue])
+                objArrs2.push([trip.assistantId, trip.totalRevenue])
             }
             if (!objs[x]) {
                 objs[x] = y

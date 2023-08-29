@@ -767,7 +767,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                     Driver
                                                                 </Typography.Text>
                                                             </Row>
-                                                            <Row
+                                                            {/* <Row
                                                                 wrap={false}
                                                                 gutter={[4, 0]}
                                                             >
@@ -812,7 +812,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                             : '--'}
                                                                     </Typography.Text>
                                                                 </Col>
-                                                            </Row>
+                                                            </Row> */}
                                                         </div>
                                                     }
                                                 />
@@ -870,7 +870,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                     </Typography.Text>
                                                                 </Row>
 
-                                                                <Row
+                                                                {/* <Row
                                                                     wrap={false}
                                                                     gutter={[
                                                                         4, 0,
@@ -923,7 +923,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 : '--'}
                                                                         </Typography.Text>
                                                                     </Col>
-                                                                </Row>
+                                                                </Row> */}
                                                             </div>
                                                         }
                                                     />

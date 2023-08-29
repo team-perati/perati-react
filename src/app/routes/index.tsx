@@ -99,12 +99,12 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: '/vehicles-drivers',
     },
 
-    // {
-    //     name: 'Scheduling',
-    //     icon: <MdCardMembership style={iconStyle} />,
-    //     key: 'scheduling',
-    //     path: '/scheduling',
-    // },
+    {
+        name: 'Scheduling',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'scheduling',
+        path: '/scheduling',
+    },
     {
         name: 'Loans',
         icon: <MdCardMembership style={iconStyle} />,
@@ -195,12 +195,12 @@ export const itRoutes: Array<MenuDataItem> = [
         path: '/vehicles-drivers',
     },
 
-    // {
-    //     name: 'Scheduling',
-    //     icon: <MdCardMembership style={iconStyle} />,
-    //     key: 'scheduling',
-    //     path: '/scheduling',
-    // },
+    {
+        name: 'Scheduling',
+        icon: <MdCardMembership style={iconStyle} />,
+        key: 'scheduling',
+        path: '/scheduling',
+    },
 
     {
         name: 'Loans',

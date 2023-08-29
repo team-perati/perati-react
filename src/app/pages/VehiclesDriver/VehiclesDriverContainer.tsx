@@ -46,6 +46,7 @@ import {
     setAllVehicles,
     updateVehicleState,
 } from '../../../app/redux/vehicle/vehicle.slice'
+// import Scheduling from '../Scheduling/Scheduling'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 // const headerStyle: React.CSSProperties = {
 //     paddingInline: 24,
@@ -260,6 +261,7 @@ function VehiclesDriversContainer() {
     }, [activeTeam])
     return (
         <div className="page-layout">
+            {/* <Scheduling /> */}
             {xs && <br />}
             <ProCard.Group direction={'row'}>
                 <ProCard

@@ -681,12 +681,16 @@ const DriverContainer = () => {
                                                 }}
                                                 options={[
                                                     {
+                                                        value: 'interview',
+                                                        label: 'For Interview',
+                                                    },
+                                                    {
                                                         value: 'orientation',
                                                         label: 'For Orientation',
                                                     },
                                                     {
                                                         value: 'training',
-                                                        label: 'On Training',
+                                                        label: 'Trainee',
                                                     },
                                                     {
                                                         value: 'screening',

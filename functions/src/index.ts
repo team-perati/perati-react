@@ -159,9 +159,9 @@ exports.calculatetripmetrics = onDocumentUpdated(
                 const driverData = afterTripData.driver
                 if (driverData) {
                     const driverTimeLog = {
-                        timeIn: driverData.timeInOfTheDay,
-                        timeOut: driverData.timeOutOfTheDay,
-                        date: driverData.currentAttendanceId,
+                        timeIn: afterTripData.shiftStartTime,
+                        timeOut: afterTripData.shiftEndTime,
+                        date: '',
                         rfid: driverData.rfid || '',
                         employeeId: driverData.id,
                         vehicleId: prevVehicleId,

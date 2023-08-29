@@ -1,4 +1,4 @@
-import { UserOutlined } from '@ant-design/icons'
+import { ArrowDownOutlined, ArrowUpOutlined, UserOutlined } from '@ant-design/icons'
 import {
     ModalForm,
     ProForm,
@@ -19,6 +19,7 @@ import {
     Avatar,
     Modal,
     message,
+    Statistic,
     // Statistic,
 } from 'antd'
 import { doc, onSnapshot, updateDoc } from 'firebase/firestore'
@@ -30,7 +31,7 @@ import {
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../../data/repositories/constants'
-import { Personnel } from '../../../../domain/entities/Transport'
+import { Personnel, Trip } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import TripContainer from './Trip'
 import { shallowEqual } from 'react-redux'
@@ -228,21 +229,21 @@ const ActiveTrip = () => {
 
     const onSubmitEndTrip = async (values: any) => {
         // eslint-disable-next-line no-unreachable
-        await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
-            activeTripId: '',
-            status: 'available',
-            modified: moment().unix(),
-            modifiedBy: email,
-        })
+        // await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
+        //     activeTripId: '',
+        //     status: 'available',
+        //     modified: moment().unix(),
+        //     modifiedBy: email,
+        // })
 
-        const fieldName =
-            data?.activeTrip?.status === 'overtime'
-                ? {
-                      endOvertime: values.endOvertime,
-                  }
-                : {
-                      timeOut: values.timeOut,
-                  }
+        // const fieldName =
+        //     data?.activeTrip?.status === 'overtime'
+        //         ? {
+        //               endOvertime: values.endOvertime,
+        //           }
+        //         : {
+        //               timeOut: values.timeOut,
+        //           }
         //                   driverSalary
         // assistantSalary
         const cash = parseFloat(values?.cashCollected || '0')
@@ -253,38 +254,82 @@ const ActiveTrip = () => {
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
-        const dt = moment(data?.activeTrip?.date)
-        const end = moment(values?.shiftEndTime, 'h:mmA')
-            .month(dt.month())
-            .date(dt.date())
 
+        const totalRevenue = cash + card
+        // const dt = moment(data?.activeTrip?.date)
+        const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
+        const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
+        
         const totalExpenses =
             gasCost +
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
             dispatchingCost
-        await updateDoc(
-            doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
-            {
-                // timeI
-                ...values,
-                status: 'done',
-                cashCollected: cash,
-                driver: driverData,
-                dailyQuotaIncentives,
-                assistant: assistantData,
-                modified: moment().unix(),
-                modifiedBy: email,
-                shiftEndTime: end.unix(),
-                totalRevenue: cash + card,
-                totalExpenses,
-                ...fieldName,
-            }
-        )
-        closeEndDrawer()
-        endForm.resetFields()
-        message.success('Successfully end trip')
+
+        const payload: Trip = {
+            creation: moment().unix(),
+            modified: moment().unix(),
+            timeOut: '',
+            startOvertime: '',
+            endOvertime: '',
+            totalRoundTrips: 0,
+            paymentStatus: 'pending',
+            status: 'done',
+            amountCollected: 0,
+            isRemoved: false,
+            modifiedBy: email,
+            partnerCode: activeTeam,
+            timeIn: '',
+            date: strt.format('ddd, MMMM DD, YYYY'),
+            driverId: values.driverId,
+            assistantId: values.assistantId,
+            vehicleId: data?.id as string,
+            notes: values.notes,
+            driverPayoutStatus: 'pending',
+            assistantPayoutStatus: 'pending',
+            hours: 0,
+            shiftStartTime: strt.unix(),
+            totalGasConsumed: 0,
+            totalGasCost: gasCost,
+            distanceTraveled: 0,
+            totalPassengers: 0,
+            shiftEndTime: end.unix(),
+            totalExpenses,
+            cashCollected: cash,
+            miscellaneousExpenses: 0,
+            maintenanceFee: 0,
+            totalRevenue,
+            cardRevenue: card,
+            driverSalary,
+            assistantSalary,
+            dailyQuotaIncentives,
+            dispatchingCost
+        }
+        // eslint-disable-next-line no-console
+        console.log(payload);
+        
+        // await updateDoc(
+        //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
+        //     {
+        //         // timeI
+        //         ...values,
+        //         status: 'done',
+        //         cashCollected: cash,
+        //         driver: driverData,
+        //         dailyQuotaIncentives,
+        //         assistant: assistantData,
+        //         modified: moment().unix(),
+        //         modifiedBy: email,
+        //         shiftEndTime: end.unix(),
+        //         totalRevenue: cash + card,
+        //         totalExpenses,
+        //         ...fieldName,
+        //     }
+        // )
+        // closeEndDrawer()
+        // endForm.resetFields()
+        // message.success('Successfully end trip')
     }
 
     const handleStartActiveTrip = async () => {
@@ -352,7 +397,6 @@ const ActiveTrip = () => {
     const [form] = ProForm.useForm()
     const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)
 
-    if (!data) return null
     // eslint-disable-next-line no-unused-vars
     const handleShow = async (values: any, type: 'in' | 'out') => {
         if (!values) {
@@ -462,6 +506,10 @@ const ActiveTrip = () => {
             handleCancel()
         }
     }
+    
+    const [short, setShort] = useState(0)
+    const [totalRevenue, setTotalRevenue] = useState(0)
+    if (!data) return null
     return isAvailable ? (
         <div style={containerStyle}>
             <VehicleFinancialCalculator data={data} />
@@ -526,7 +574,28 @@ const ActiveTrip = () => {
                             style: {
                                 display: 'none',
                             },
+                            onClick: () => {
+
+                                setShort(0)
+                                setTotalRevenue(0)
+                            }
                         },
+                    }}
+                    onValuesChange={(changed, vals) => {
+                        if (
+                            vals['cashCollected'] &&
+                            vals['totalCashReceived']
+                        ) {
+                            setShort(
+                                vals['totalCashReceived'] -
+                                    vals['cashCollected']
+                            )
+                        }
+                        if (vals['cashCollected'] && vals['cardRevenue']) {
+                            setTotalRevenue(
+                                vals['cashCollected'] + vals['cardRevenue']
+                            )
+                        }
                     }}
                 >
                     <Row>
@@ -668,7 +737,7 @@ const ActiveTrip = () => {
                         <Col span={24}>
                             <ProFormTimePicker
                                 fieldProps={{
-                                    format: 'h:mm A',
+                                    format: 'MMMM DD, YYYY h:mmA',
                                     use12Hours: true,
                                     style: {
                                         width: '100%',
@@ -690,14 +759,14 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="cashCollected"
-                                label="Total cash collected"
+                                label="Total Cash Collected"
                             />
                         </Col>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="cardRevenue"
-                                label="Total card revenue"
+                                label="Total Card Revenue"
                             />
                         </Col>
                     </Row>
@@ -706,7 +775,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalGasCost"
-                                label="Total gas cost"
+                                label="Total Gas Cost"
                             />
                         </Col>
                         <Col span={12}>
@@ -761,7 +830,64 @@ const ActiveTrip = () => {
                         </Col>
                         <Col span={12}></Col>
                     </Row>
-
+                    <ProForm.Item>
+                        <Row>
+                            <Col>
+                                <Card
+                                    bordered={false}
+                                    bodyStyle={{
+                                        padding: 12,
+                                    }}
+                                >
+                                    <Statistic
+                                        title={
+                                            <Typography.Text>
+                                                Total Revenue
+                                            </Typography.Text>
+                                        }
+                                        value={totalRevenue}
+                                        precision={2}
+                                        valueStyle={{
+                                        }}
+                                        prefix={'₱'
+                                        }
+                                    />
+                                </Card>
+                            </Col>
+                            <Col>
+                                <Card
+                                    bordered={false}
+                                    bodyStyle={{
+                                        padding: 12,
+                                    }}
+                                >
+                                    <Statistic
+                                        title={
+                                            <Typography.Text>
+                                                Short
+                                            </Typography.Text>
+                                        }
+                                        value={short}
+                                        precision={2}
+                                        valueStyle={{
+                                            color:
+                                                short >= 0 ? '#3f8600' : 'red',
+                                        }}
+                                        prefix={
+                                            <span>
+                                                {short > 0 ? (
+                                                    <ArrowUpOutlined />
+                                                ) : short === 0 ? null : (
+                                                    <ArrowDownOutlined />
+                                                )}
+                                                ₱
+                                            </span>
+                                        }
+                                    />
+                                </Card>
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
                     <ProFormTextArea name="notes" label="Notes" />
 
                     {/* <Row gutter={[12, 12]}>

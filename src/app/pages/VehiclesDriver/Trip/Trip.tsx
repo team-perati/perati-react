@@ -130,6 +130,7 @@ function TripContainer() {
             driverSalary: 0,
             assistantSalary: 0,
             dailyQuotaIncentives: 0,
+            dispatchingCost: 0
         }
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {
