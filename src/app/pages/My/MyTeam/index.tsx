@@ -35,10 +35,10 @@ import {
     ModalForm,
     ProForm,
     ProFormDatePicker,
+    ProFormDigit,
     ProFormTimePicker,
 } from '@ant-design/pro-components'
 import {
-    PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
     // TRIPS_REPOSITORY,
     // VEHICLE_REPOSITORY,
@@ -51,7 +51,6 @@ import {
     getDocs,
     addDoc,
     updateDoc,
-    doc,
     // getDoc,
     onSnapshot,
 } from 'firebase/firestore'
@@ -375,89 +374,120 @@ const MyPersonnel = () => {
         setOpenTimeInOut(false)
         form.resetFields()
     }
+    const handleFinishV2 = async (data: any) => {
+        const currentDate = moment(data.date, 'MMMM DD, YYYY')
+        const timeIn = moment(data.timeIn, 'h:mmA')
+            .set('M', currentDate.month())
+            .set('D', currentDate.date())
 
-    const handleFinish = async (data: any) => {
-        if (!currentEmployee.currentAttendanceId) {
-            const currentDate = moment(data.date, 'MMMM DD, YYYY')
-            const timeIn = moment(data.timeIn, 'h:mmA')
-                .set('M', currentDate.month())
-                .set('D', currentDate.date())
-
-            if (currentEmployee && !currentEmployee.salary) {
-                message.destroy()
-                message.error('Employee has no salary', 5)
-            }
-            // if(currentEmployee && !currentEmployee.salary){
-            //     message.error("Assistant has no salary")
-            // }
-
-            const timeLogs = {
-                timeIn: timeIn.unix(),
-                partnerCode: currentEmployee.partnerCode,
-                rfid: currentEmployee.rfid || '',
-                employeeId: currentEmployee.id,
-                vehicleId: '',
-                tripId: '',
-                timeOut: 0,
-                status: 'pending',
-                date: currentDate.format('MM-DD-YYYY'),
-                creation: moment().unix(),
-                modified: moment().unix(),
-                email,
-                employeeRole: currentEmployee.role,
-                salary: currentEmployee.salary,
-                incentives: 0,
-            }
-            const resp = await addDoc(collection(db, 'attendance'), timeLogs)
-            const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
-            await updateDoc(ref, {
-                timeInOfTheDay: timeIn.unix(),
-                currentAttendanceId: resp.id,
-            })
-
+        if (currentEmployee && !currentEmployee.salary) {
             message.destroy()
-            message.success('Successfully clocked employee in', 5)
-            handleCancel()
-        } else {
-            const currentDate = moment(data.date, 'MMMM DD, YYYY')
-            const timeIn = moment(data.timeIn, 'h:mmA')
-                .set('M', currentDate.month())
-                .set('D', currentDate.date())
-
-            const timeOut = moment(data.timeOut, 'h:mmA')
-                .set('M', currentDate.month())
-                .set('D', currentDate.date())
-
-            const attendanceRef = doc(
-                db,
-                PERSONNEL_ATTENDANCE_REPOSITORY,
-                currentEmployee.currentAttendanceId
-            )
-            // const timeOut = moment(
-            //     data.date + ` ${data.timeOut}`,
-            //     'MMMM DD, YYYY h:mmA'
-            // )
-
-            // eslint-disable-next-line no-unreachable
-            await updateDoc(attendanceRef, {
-                timeIn: timeIn.unix(),
-                timeOut: timeOut.unix(),
-                modifiedBy: email,
-                modified: moment().unix(),
-            })
-            const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
-            await updateDoc(ref, {
-                timeOutOfTheDay: timeOut.unix(),
-                modifiedBy: email,
-                modified: moment().unix(),
-                timeInOfTheDay: 0,
-                currentAttendanceId: '',
-            })
-            message.destroy()
-            message.success('Successfully clocked employee out', 5)
-            handleCancel()
+            message.error('Employee has no salary', 5)
         }
+        const timeLogs = {
+            timeIn: timeIn.unix(),
+            partnerCode: currentEmployee.partnerCode,
+            rfid: currentEmployee.rfid || '',
+            employeeId: currentEmployee.id,
+            vehicleId: '',
+            tripId: '',
+            timeOut: 0,
+            status: 'pending',
+            date: currentDate.format('MM-DD-YYYY'),
+            creation: moment().unix(),
+            modified: moment().unix(),
+            email,
+            employeeRole: currentEmployee.role,
+            salary: currentEmployee.salary,
+            incentives: data.incentives,
+        }
+        await addDoc(collection(db, 'attendance'), timeLogs)
+        
+        message.destroy()
+        message.success('Successfully clocked employee in', 5)
     }
+    // const handleFinish = async (data: any) => {
+    //     if (!currentEmployee.currentAttendanceId) {
+    //         const currentDate = moment(data.date, 'MMMM DD, YYYY')
+    //         const timeIn = moment(data.timeIn, 'h:mmA')
+    //             .set('M', currentDate.month())
+    //             .set('D', currentDate.date())
+
+    //         if (currentEmployee && !currentEmployee.salary) {
+    //             message.destroy()
+    //             message.error('Employee has no salary', 5)
+    //         }
+    //         // if(currentEmployee && !currentEmployee.salary){
+    //         //     message.error("Assistant has no salary")
+    //         // }
+
+    //         const timeLogs = {
+    //             timeIn: timeIn.unix(),
+    //             partnerCode: currentEmployee.partnerCode,
+    //             rfid: currentEmployee.rfid || '',
+    //             employeeId: currentEmployee.id,
+    //             vehicleId: '',
+    //             tripId: '',
+    //             timeOut: 0,
+    //             status: 'pending',
+    //             date: currentDate.format('MM-DD-YYYY'),
+    //             creation: moment().unix(),
+    //             modified: moment().unix(),
+    //             email,
+    //             employeeRole: currentEmployee.role,
+    //             salary: currentEmployee.salary,
+    //             incentives: 0,
+    //         }
+    //         const resp = await addDoc(collection(db, 'attendance'), timeLogs)
+    //         const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
+    //         await updateDoc(ref, {
+    //             timeInOfTheDay: timeIn.unix(),
+    //             currentAttendanceId: resp.id,
+    //         })
+
+    //         message.destroy()
+    //         message.success('Successfully clocked employee in', 5)
+    //         handleCancel()
+    //     } else {
+    //         const currentDate = moment(data.date, 'MMMM DD, YYYY')
+    //         const timeIn = moment(data.timeIn, 'h:mmA')
+    //             .set('M', currentDate.month())
+    //             .set('D', currentDate.date())
+
+    //         const timeOut = moment(data.timeOut, 'h:mmA')
+    //             .set('M', currentDate.month())
+    //             .set('D', currentDate.date())
+
+    //         const attendanceRef = doc(
+    //             db,
+    //             PERSONNEL_ATTENDANCE_REPOSITORY,
+    //             currentEmployee.currentAttendanceId
+    //         )
+    //         // const timeOut = moment(
+    //         //     data.date + ` ${data.timeOut}`,
+    //         //     'MMMM DD, YYYY h:mmA'
+    //         // )
+
+    //         // eslint-disable-next-line no-unreachable
+    //         await updateDoc(attendanceRef, {
+    //             timeIn: timeIn.unix(),
+    //             timeOut: timeOut.unix(),
+    //             modifiedBy: email,
+    //             modified: moment().unix(),
+    //         })
+    //         const ref = doc(db, PERSONNEL_REPOSITORY, currentEmployee.id)
+    //         await updateDoc(ref, {
+    //             timeOutOfTheDay: timeOut.unix(),
+    //             modifiedBy: email,
+    //             modified: moment().unix(),
+    //             timeInOfTheDay: 0,
+    //             currentAttendanceId: '',
+    //         })
+    //         message.destroy()
+    //         message.success('Successfully clocked employee out', 5)
+    //         handleCancel()
+    //     }
+    // }
     // eslint-disable-next-line no-unused-vars
     const employeeTimeIn = async () => {
         // empRfid2 = 123223232, empRfid3 = 32323223, 4 = 35225856
@@ -516,7 +546,7 @@ const MyPersonnel = () => {
                 <ModalForm
                     form={form}
                     open={openTimeInOut}
-                    onFinish={handleFinish}
+                    onFinish={handleFinishV2}
                     modalProps={{
                         onCancel: handleCancel,
                         centered: true,
@@ -528,7 +558,12 @@ const MyPersonnel = () => {
                     onValuesChange={onChangeValue}
                 >
                     <ProFormDatePicker
-                        disabled
+                        // disabled
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
                         name="date"
                         label={'Date'}
                         fieldProps={{
@@ -536,6 +571,11 @@ const MyPersonnel = () => {
                         }}
                     />
                     <ProFormTimePicker
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
                         name="timeIn"
                         label={'Time In'}
                         fieldProps={{
@@ -544,12 +584,21 @@ const MyPersonnel = () => {
                         }}
                     />
                     <ProFormTimePicker
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
                         label={'Time Out'}
                         name="timeOut"
                         fieldProps={{
                             format: 'h:mmA',
                             use12Hours: true,
                         }}
+                    />
+                    <ProFormDigit 
+                        label={'Incentives'}
+                        name="incentives"
                     />
                 </ModalForm>
                 <Table
