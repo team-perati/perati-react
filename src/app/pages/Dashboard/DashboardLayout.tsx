@@ -17,7 +17,7 @@ import {
     VictoryVoronoiContainer,
 } from 'victory'
 
-import { Col, Divider, Row, Typography } from 'antd'
+import { Col, Divider, Grid, Row, Typography } from 'antd'
 import { ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
 import {
@@ -390,7 +390,7 @@ const DashboardLayout = () => {
     console.log(schedule)
 
     // const navigate = useNavigate()
-
+        const {xs} = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <Row>
@@ -539,7 +539,7 @@ const DashboardLayout = () => {
                 <Col span={24}>
                     <Row justify={'center'}>
                         <Col>
-                            <Typography.Title style={{ marginBottom: -38 }}>
+                            <Typography.Title style={{ marginBottom: 0 }}>
                                 Driver's KPI
                             </Typography.Title>
                         </Col>
@@ -549,7 +549,7 @@ const DashboardLayout = () => {
                         width={700}
                         style={{
                             parent: {
-                                height: 400,
+                                height: xs ? 200 : 400,
                             },
                         }}
                     >
@@ -584,7 +584,7 @@ const DashboardLayout = () => {
                 <Col span={24}>
                     <Row justify={'center'}>
                         <Col>
-                            <Typography.Title style={{ marginBottom: -38 }}>
+                            <Typography.Title style={{ marginBottom: 0 }}>
                                 Assistant's KPI
                             </Typography.Title>
                         </Col>
@@ -594,7 +594,7 @@ const DashboardLayout = () => {
                         width={700}
                         style={{
                             parent: {
-                                height: 400,
+                                height: xs ? 200 : 400,
                             },
                         }}
                     >
@@ -646,7 +646,7 @@ const DashboardLayout = () => {
                     width={700}
                     style={{
                         parent: {
-                            height: 400,
+                            height: xs ? 200 : 400,
                         },
                     }}
                     containerComponent={<VictoryVoronoiContainer />}

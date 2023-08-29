@@ -672,8 +672,8 @@ const DriverContainer = () => {
                                                         required: true,
                                                     },
                                                 ]}
-                                                name={'contractTerm'}
-                                                label="Type"
+                                                name={'employeeStage'}
+                                                label="Employment Stage"
                                                 fieldProps={{
                                                     style: {
                                                         width: '100%',
@@ -681,33 +681,33 @@ const DriverContainer = () => {
                                                 }}
                                                 options={[
                                                     {
-                                                        value: 'indefinite',
-                                                        label: 'Indefinite or Permanent',
+                                                        value: 'orientation',
+                                                        label: 'For Orientation',
                                                     },
                                                     {
-                                                        value: 'fixed-term',
-                                                        label: 'Fixed-Term',
+                                                        value: 'training',
+                                                        label: 'On Training',
                                                     },
                                                     {
-                                                        value: 'probationary',
-                                                        label: 'Probationary',
+                                                        value: 'screening',
+                                                        label: 'For Screening',
                                                     },
                                                     {
-                                                        value: 'casual',
-                                                        label: 'Casual or Temporary',
+                                                        value: 'test_drive',
+                                                        label: 'Schedule for Test Drive',
                                                     },
                                                     {
-                                                        value: 'part-time',
-                                                        label: 'Part-Time',
+                                                        value: 'approval',
+                                                        label: 'For Approval',
                                                     },
                                                     {
-                                                        value: 'job-order',
-                                                        label: 'Job Order',
+                                                        value: 'blowbagets',
+                                                        label: 'BLOWBAGETS',
                                                     },
-                                                    {
-                                                        value: 'agency',
-                                                        label: 'Agency',
-                                                    },
+                                                    // {
+                                                    //     value: 'agency',
+                                                    //     label: 'Agency',
+                                                    // },
                                                 ]}
                                             />
                                         </Col>
