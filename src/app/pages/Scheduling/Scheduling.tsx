@@ -942,7 +942,8 @@ function Scheduling(props: any) {
                         }}
                     />
                     <ProForm.Item>
-                        <Row><Col>
+                        <Row>
+                            <Col span={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -974,7 +975,7 @@ function Scheduling(props: any) {
                                     />
                                 </Card>
                             </Col>
-                            <Col>
+                            <Col span={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -990,23 +991,15 @@ function Scheduling(props: any) {
                                         value={totalRevenue}
                                         precision={2}
                                         valueStyle={{
-                                            color:
-                                                short >= 0 ? '#3f8600' : 'red',
+                                            color: '#3f8600',
                                         }}
                                         prefix={
-                                            <span>
-                                                {short > 0 ? (
-                                                    <ArrowUpOutlined />
-                                                ) : short === 0 ? null : (
-                                                    <ArrowDownOutlined />
-                                                )}
-                                                ₱
-                                            </span>
+                                            "₱"
                                         }
                                     />
                                 </Card>
                             </Col>
-                            <Col>
+                            <Col span={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -1138,20 +1131,12 @@ function Scheduling(props: any) {
                                         }
                                         value={totalExpense}
                                         precision={2}
-                                        // valueStyle={{
-                                        //     color:
-                                        //         short >= 0 ? '#3f8600' : 'red',
-                                        // }}
-                                        // prefix={
-                                        //     <span>
-                                        //         {short > 0 ? (
-                                        //             <ArrowUpOutlined />
-                                        //         ) : short === 0 ? null : (
-                                        //             <ArrowDownOutlined />
-                                        //         )}
-                                        //         ₱
-                                        //     </span>
-                                        // }
+                                        valueStyle={{
+                                            color: 'red' ,
+                                        }}
+                                        prefix={
+                                            "₱"
+                                        }
                                     />
                                     </Tooltip>
                                 </Card>
