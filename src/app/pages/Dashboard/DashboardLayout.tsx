@@ -202,6 +202,7 @@ const DashboardLayout = () => {
         const vehiclePerformance: any = {}
         snapshot.docs.forEach((doc) => {
             const trip = doc.data()
+            if(!trip.driver.firstName) return
             const x = moment.unix(trip.shiftStartTime).format('MMM DD')
             const y = trip.totalRevenue || 0
             // const tripId = doc.id
@@ -224,10 +225,15 @@ const DashboardLayout = () => {
             assistantEarnings[trip.assistantId] += trip.totalRevenue
 
             const yExpense = trip.totalExpenses || 0
+            // eslint-disable-next-line no-console
+            console.log(trip.assistant, trip.driver);
+            
             // const tripId = doc.id
-            objArrs.push([trip.driverId, trip.totalRevenue])
+            const driverName = `${trip.driver.firstName[0]}. ${trip.driver.lastName}`
+            const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant.lastName}`
+            objArrs.push([driverName, trip.totalRevenue])
             if (trip.assistant) {
-                objArrs2.push([trip.assistantId, trip.totalRevenue])
+                objArrs2.push([assistantName, trip.totalRevenue])
             }
             if (!objs[x]) {
                 objs[x] = y
