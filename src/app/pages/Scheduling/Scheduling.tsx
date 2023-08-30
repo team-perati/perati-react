@@ -307,7 +307,15 @@ function Scheduling(props: any) {
                     }
                 })
                 const promises = await Promise.all(data)
-                setSuggestions(promises)
+                                
+                setSuggestions(promises.sort((a: any, b: any) => {
+                    const titleA = parseInt(a.title)
+                    const titleB = parseInt(b.title)
+                    if (isNaN(titleA) || isNaN(titleB)) {
+                        return b.creation - a.creation
+                    }
+                    return titleA - titleB
+                }))
             })
             return resp
         }
