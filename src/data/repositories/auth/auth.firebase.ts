@@ -101,7 +101,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             partnerCode: docData.partnerCode || '',
                             id: docSnap.id,
                         }
-                        res(payload)
+                        // res(payload)
                         callback && callback(payload)
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.

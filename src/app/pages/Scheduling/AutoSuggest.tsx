@@ -1010,7 +1010,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                     style={{ fontSize: 18 }}
                                                     onClick={() =>
                                                         navigate(
-                                                            `/teams/${activeTeam}/personnel/${sched.driver.id}`
+                                                            `personnel/${sched.driver.id}`
                                                         )
                                                     }
                                                 >
@@ -1125,7 +1125,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                     style={{ fontSize: 18 }}
                                                     onClick={() =>
                                                         navigate(
-                                                            `/teams/${activeTeam}/personnel/${sched.assistant.id}`
+                                                            `personnel/${sched.assistant.id}`
                                                         )
                                                     }
                                                 >

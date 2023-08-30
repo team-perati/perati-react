@@ -3,7 +3,7 @@ import {
     CheckCircleFilled,
     ClockCircleOutlined,
     CloseCircleFilled,
-    EditOutlined,
+    // EditOutlined,
     UserOutlined,
 } from '@ant-design/icons'
 import { db } from '../../../app/boot'
@@ -47,11 +47,11 @@ const PersonnelDashboard = () => {
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles, activeTeam, email } = useAppSelector(
+    const { styles,  } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
+            // email: state.auth.user.email,
+            // activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
@@ -107,27 +107,24 @@ const PersonnelDashboard = () => {
             </Row>
             <br />
             <Card
-                extra={
-                    personnel && personnel.id ? (
-                        <Button
-                            type="link"
-                            onClick={() =>
-                                navigate(
-                                    email === personnel.email
-                                        ? `/my/${personnel?.id}`
-                                        : `/teams/${activeTeam}/personnel/${personnel?.id}/update`,
-                                    {
-                                        state: {
-                                            ...personnel,
-                                            id: personnel?.id,
-                                        },
-                                    }
-                                )
-                            }
-                            icon={<EditOutlined style={{ fontSize: 24 }} />}
-                        />
-                    ) : null
-                }
+                // extra={
+                //     personnel && personnel.id ? (
+                //         <Button
+                //             type="link"
+                //             onClick={() =>
+                //                 navigate(`update`,
+                //                     {
+                //                         state: {
+                //                             ...personnel,
+                //                             id: personnel?.id,
+                //                         },
+                //                     }
+                //                 )
+                //             }
+                //             icon={<EditOutlined style={{ fontSize: 24 }} />}
+                //         />
+                //     ) : null
+                // }
                 bordered={false}
                 headStyle={{
                     borderBottom: 'none',

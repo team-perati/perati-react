@@ -104,7 +104,7 @@ const VehicleContainer = () => {
         await addDoc(collection(db, VEHICLE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
         form.resetFields()
-        message.success('Expense successfully added')
+        message.success('Vehicle successfully added')
         setLoading(false)
         navigate(-1)
     }

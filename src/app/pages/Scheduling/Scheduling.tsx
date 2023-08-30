@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { Trip, Vehicle } from '../../../domain/entities/Transport'
 import { db } from '../../../app/boot'
 import { TRIPS_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+// import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
 const phoneUtil = PhoneNumberUtil.getInstance()
 
@@ -1207,7 +1208,7 @@ function Scheduling(props: any) {
                                                     style={{ fontSize: 18 }}
                                                     onClick={() =>
                                                         navigate(
-                                                            `/teams/${activeTeam}/personnel/${sched.driver.id}`
+                                                            `personnel/${sched.driver.id}`
                                                         )
                                                     }
                                                 >
@@ -1322,7 +1323,7 @@ function Scheduling(props: any) {
                                                     style={{ fontSize: 18 }}
                                                     onClick={() =>
                                                         navigate(
-                                                            `/teams/${activeTeam}/personnel/${sched.assistant.id}`
+                                                            `personnel/${sched.assistant.id}`
                                                         )
                                                     }
                                                 >

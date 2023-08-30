@@ -118,6 +118,10 @@ export const positions = [
         label: 'Assistant',
     },
     {
+        value: 'cashier',
+        label: 'Cashier',
+    },
+    {
         value: 'chairman',
         label: 'Chairman',
     },

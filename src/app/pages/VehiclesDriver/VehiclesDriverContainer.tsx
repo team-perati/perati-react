@@ -46,6 +46,7 @@ import {
     setAllVehicles,
     updateVehicleState,
 } from '../../../app/redux/vehicle/vehicle.slice'
+import { MdEventAvailable } from 'react-icons/md'
 // import Scheduling from '../Scheduling/Scheduling'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 // const headerStyle: React.CSSProperties = {
@@ -81,7 +82,6 @@ function VehiclesDriversContainer() {
 
     const navigate = useNavigate()
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
-    const [, setLoading] = useState(false)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
     const [currentTab, setCurrentTab] = useState('Active shift')
@@ -90,6 +90,15 @@ function VehiclesDriversContainer() {
         e.preventDefault()
         e.stopPropagation()
         navigate(`new-vehicle`, {
+            state: {
+                new: true,
+            },
+        })
+    }
+    const handleViewScheduling = (e: any) => {
+        e.preventDefault()
+        e.stopPropagation()
+        navigate(`scheduling`, {
             state: {
                 new: true,
             },
@@ -133,7 +142,7 @@ function VehiclesDriversContainer() {
         )
 
         const unsub = onSnapshot(q, async (docSnap) => {
-            setLoading(true)
+            // setLoading(true)
             // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
             const obj: any = {}
             const data = docSnap.docs.map(async (docSnaps) => {
@@ -176,7 +185,7 @@ function VehiclesDriversContainer() {
                 return 0 // names are equal, maintain their relative order
             })
             const first = datum[0]
-            if (first && vehicles.length === 0) {
+            if (first && vehicles.length === 0 && !selectedVehicleId) {
                 // setSelectedVehicle(first.id)
                 dispatch(
                     updateVehicleState({
@@ -187,7 +196,7 @@ function VehiclesDriversContainer() {
             setVehicleCounts(obj)
             dispatch(setAllVehicles(datum))
             setVehicles(datum)
-            setLoading(false)
+            // setLoading(false)
         })
 
         return () => {
@@ -263,46 +272,90 @@ function VehiclesDriversContainer() {
         <div className="page-layout">
             {/* <Scheduling /> */}
             {xs && <br />}
-            <ProCard.Group direction={'row'}>
-                <ProCard
-                    hoverable
-                    style={{
-                        maxHeight: 100,
-                        cursor: 'pointer',
-                    }}
-                    bodyStyle={{
-                        maxHeight: 100,
-                        padding: 16,
-                    }}
-                    onClick={handleNewVehicle}
-                    colSpan={xs ? 100 : '200px'}
-                >
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <CarFilled
-                                style={{
-                                    fontSize: xs ? 16 : 28,
-                                    color: styles.primary,
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <Button
-                                style={{
-                                    color: styles.primary,
-                                    fontSize: xs ? 16 : 20,
-                                    padding: 0,
-                                }}
-                                type={'text'}
-                                onClick={handleNewVehicle}
-                            >
-                                New Vehicle
-                            </Button>
-                        </Col>
-                    </Row>
-                </ProCard>
+            <Row>
+                <Col xs={12} md={6} lg={4}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            maxHeight: 100,
+                            padding: 16,
+                        }}
+                        onClick={handleNewVehicle}
+                        colSpan={xs ? 100 : '200px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <CarFilled
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 20,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleNewVehicle}
+                                >
+                                    New Vehicle
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6} lg={4}>
+                    <ProCard
+                        hoverable
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            maxHeight: 100,
+                            padding: 16,
+                        }}
+                        onClick={handleViewScheduling}
+                        colSpan={xs ? 100 : '200px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <MdEventAvailable
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 20,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleViewScheduling}
+                                >
+                                    Scheduling
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
+                
                 {/* <ProCard.Divider type={'vertical'} /> */}
 
                 {/* <ProCard
@@ -344,7 +397,7 @@ function VehiclesDriversContainer() {
                         </Col>
                     </Row>
                 </ProCard> */}
-            </ProCard.Group>
+            </Row>
             <Divider />
             <Layout>
                 <Layout.Sider style={siderStyle} title="Vehicles">

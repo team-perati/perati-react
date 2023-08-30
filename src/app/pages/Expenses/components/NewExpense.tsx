@@ -170,7 +170,7 @@ function NewExpense() {
         <div>
             <ModalForm<Expense>
                 form={form}
-                title={<Typography.Title level={3}>Pay to</Typography.Title>}
+                title={<Typography.Title level={3}>Accounts Payable</Typography.Title>}
                 open={showNewExpense}
                 autoFocusFirstInput
                 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Grid, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
@@ -11,8 +11,9 @@ import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
 import Footer2 from '../pages/Home/ClientLandingPage/Footer2'
 import { getTeam } from '../redux/team/team.action'
 import { updateTeamState } from '../redux/team/team.slice'
+import { getUserRoute } from './helpers'
 
-const PublicRoute = () => {
+const PublicRoute = (prop: any) => {
     const split = window.location.hostname.split('.')
     const hostName = split[0]
     const isCompany = hostName !== 'perati'
@@ -45,18 +46,19 @@ const PublicRoute = () => {
                 )
 
                 if (!callback.activeTeam) return
-                navigate(
-                    `/teams/${callback.activeTeam || callback.partnerCode}`,
-                    {
-                        replace: true,
-                    }
-                )
+                // navigate(
+                //     `/teams/${callback.activeTeam || callback.partnerCode}`,
+                //     {
+                //         replace: true,
+                //     }
+                // )
             })
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     useEffect(() => {
-        if (loggedIn && activeTeam) {
+        // @ts-ignore
+        if (user.role && loggedIn) {
             // const search = location.search || ''
             // const queryParamsString = location.search.substring(1), // remove the "?" at the start
             //     searchParams = new URLSearchParams(queryParamsString),
@@ -68,13 +70,20 @@ const PublicRoute = () => {
             //     })
             //     return
             // }
-            if (activeTeam) {
-                navigate(`/teams/${activeTeam}`, {
-                    replace: true,
-                })
+            // @ts-ignore
+            // if (user.role === 'chairman') {
+            //     navigate(`/teams/${activeTeam}/dashboard`, {
+            //         replace: true,
+            //     })
+            //     return
+            // }
+            // @ts-ignore
+            const route = getUserRoute(user.role)
+            if(route === 'err') {
+                navigate('/report-issues')
                 return
             }
-            navigate(`/team/${user.id}/onboard`)
+            navigate(`/app/${route}/home`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user, activeTeam])
@@ -176,7 +185,7 @@ const PublicRoute = () => {
                     backgroundColor: 'white',
                 }}
             >
-                <Outlet />
+                {prop.children}
             </div>
 
             {location.pathname !== '/' && (

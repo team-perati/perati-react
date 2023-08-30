@@ -187,7 +187,7 @@ const MyPersonnel = () => {
                                     style={{ fontSize: 18 }}
                                     onClick={() =>
                                         navigate(
-                                            `/teams/${activeTeam}/personnel/${row.id}`
+                                            `${row.id}`
                                         )
                                     }
                                 >
@@ -250,7 +250,7 @@ const MyPersonnel = () => {
                                     type={'link'}
                                     onClick={() =>
                                         navigate(
-                                            `/teams/${activeTeam}/personnel/${data.id}/update`,
+                                            `${data.id}/update`,
                                             { state: data }
                                         )
                                     }

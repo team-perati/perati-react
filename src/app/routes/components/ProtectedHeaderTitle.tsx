@@ -18,7 +18,6 @@ import {
     Grid,
 } from 'antd'
 import { shallowEqual } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
 import logo from '../../../assets/mainicon1280x654.png'
 import { updateUser } from '../../../app/redux/auth/auth.slice'
 import { Team } from '../../../domain/entities/Team'
@@ -77,8 +76,8 @@ export const TeamHeader = ({
         styles,
         userId,
         myTeams,
-        loggedIn,
-        id,
+        // loggedIn,
+        // id,
         userMyTeams,
         partnerCode,
     } = useAppSelector(
@@ -97,12 +96,12 @@ export const TeamHeader = ({
         shallowEqual
     )
 
-    const navigate = useNavigate()
-    const handleClickTeamHome = () => {
-        if (!loggedIn) return
-        if (!xs) return
-        navigate(`/teams/${id}`)
-    }
+    // const navigate = useNavigate()
+    // const handleClickTeamHome = () => {
+    //     if (!loggedIn) return
+    //     if (!xs) return
+    //     // navigate(`/teams/${id}`)
+    // }
     const { xs } = Grid.useBreakpoint()
 
     const toggleCreateTeamModal = () => {
@@ -123,9 +122,9 @@ export const TeamHeader = ({
             })
         )
         if (routeName === 'My Team') routeName = ''
-        navigate(`/teams/${partnerCode}/${routeName}`, {
-            replace: true,
-        })
+        // navigate(`/teams/${partnerCode}/${routeName}`, {
+        //     replace: true,
+        // })
     }
 
     useEffect(() => {
@@ -183,8 +182,8 @@ export const TeamHeader = ({
                     className="onboard-step-1"
                     align="middle"
                     gutter={[6, 0]}
-                    style={{ cursor: 'pointer', userSelect: 'none' }}
-                    onClick={handleClickTeamHome}
+                    style={{  userSelect: 'none' }}
+                    
                 >
                     {withAvatar && (
                         <Col>
@@ -235,6 +234,7 @@ export const TeamHeader = ({
                                             backgroundColor: 'white',
                                             border: '1px solid #eaeaea',
                                             borderRadius: 5,
+                                            width: xs ? "100vw": undefined,
                                         }}
                                     >
                                         <Typography.Paragraph
@@ -245,7 +245,7 @@ export const TeamHeader = ({
                                         </Typography.Paragraph>
                                         <Menu
                                             style={{
-                                                width: 280,
+                                                // width: 280,
                                                 boxShadow: 'none',
                                             }}
                                             activeKey={currentTeam.partnerCode}
@@ -370,19 +370,19 @@ export const TeamHeader = ({
 }
 
 const ProtectedHeaderTitle = () => {
-    const navigate = useNavigate()
-    const { user } = useAppSelector(
-        (state) => ({
-            user: state.auth.user,
-        }),
-        shallowEqual
-    )
-
+    // const navigate = useNavigate()
+    // const { user } = useAppSelector(
+    //     (state) => ({
+    //         user: state.auth.user,
+    //     }),
+    //     shallowEqual
+    // )
+    const {xs} = Grid.useBreakpoint()
     return (
-        <Row justify={'center'} align="middle" gutter={[6, 0]}>
+        <Row justify={xs ? 'start' : 'center'} align="middle" gutter={[6, 0]}>
             <Col>
                 <img
-                    onClick={() => navigate(`settings/${user.id}`)}
+                    // onClick={() => navigate(`settings/${user.id}`)}
                     src={logo}
                     style={{
                         height: 30,

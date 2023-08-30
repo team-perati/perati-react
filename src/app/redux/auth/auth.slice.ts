@@ -40,7 +40,7 @@ export const login = createAsyncThunk(
 
 export const logout = createAsyncThunk(
     'auth/logout',
-    async (callback?: () => void) => {
+    async (callback?: undefined | (() => void)) => {
         const authService = new AuthService(localImpl)
         return await authService.Logout(callback)
     }
@@ -117,22 +117,22 @@ export const authSlice = createSlice({
             state.loading = true
         })
 
-        builder.addCase(isLoggedIn.pending, (state) => {
-            state.loading = true
-            state.isLoggedIn = false
-        })
+        // builder.addCase(isLoggedIn.pending, (state) => {
+        //     state.loading = true
+        //     state.isLoggedIn = false
+        // })
 
-        builder.addCase(isLoggedIn.fulfilled, (state, action) => {
-            state.user = action.payload ? action.payload : initialState.user
-            state.isLoggedIn = action.payload ? true : false
-            state.loading = false
-        })
+        // builder.addCase(isLoggedIn.fulfilled, (state, action) => {
+        //     state.user = action.payload ? action.payload : initialState.user
+        //     state.isLoggedIn = action.payload ? true : false
+        //     state.loading = false
+        // })
 
-        builder.addCase(isLoggedIn.rejected, (state) => {
-            state.user = initialState.user
-            state.isLoggedIn = false
-            state.loading = false
-        })
+        // builder.addCase(isLoggedIn.rejected, (state) => {
+        //     state.user = initialState.user
+        //     state.isLoggedIn = false
+        //     state.loading = false
+        // })
 
         builder.addCase(logout.pending, (state) => {
             state.user = initialState.user

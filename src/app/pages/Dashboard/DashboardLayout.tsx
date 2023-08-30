@@ -232,7 +232,7 @@ const DashboardLayout = () => {
             const driverName = `${trip.driver.firstName[0]}. ${trip.driver.lastName}`
             const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant.lastName}`
             objArrs.push([driverName, trip.totalRevenue])
-            if (trip.assistant) {
+            if (trip.assistant.firstName) {
                 objArrs2.push([assistantName, trip.totalRevenue])
             }
             if (!objs[x]) {

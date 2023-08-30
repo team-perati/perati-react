@@ -304,7 +304,9 @@ function ExpensesContainer() {
                                     type={'text'}
                                     onClick={handleNewExpense}
                                 >
-                                    Pay To
+                                    Accounts 
+                                    {xs ? <br /> : null}
+                                    Payable
                                 </Button>
                             </Col>
                         </Row>
@@ -346,7 +348,9 @@ function ExpensesContainer() {
                                     type={'text'}
                                     onClick={handleShowNewCollection}
                                 >
-                                    Receive Pay
+                                    Accounts 
+                                    {xs ? <br /> : null}
+                                    Receivable
                                 </Button>
                             </Col>
                         </Row>

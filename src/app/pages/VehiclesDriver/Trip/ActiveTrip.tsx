@@ -1003,7 +1003,7 @@ const ActiveTrip = () => {
                                                 }}
                                                 onClick={() =>
                                                     navigate(
-                                                        `/teams/${activeTeam}/personnel/${driverData.id}`
+                                                        `personnel/${driverData.id}`
                                                     )
                                                 }
                                             >
@@ -1119,7 +1119,7 @@ const ActiveTrip = () => {
                                                 }}
                                                 onClick={() =>
                                                     navigate(
-                                                        `/teams/${activeTeam}/personnel/${assistantData.id}`
+                                                        `personnel/${assistantData.id}`
                                                     )
                                                 }
                                             >

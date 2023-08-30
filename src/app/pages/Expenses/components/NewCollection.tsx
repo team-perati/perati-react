@@ -22,7 +22,6 @@ import moment from 'moment'
 import { useAppDispatch, useAppSelector } from '../../../store'
 import {
     updateSystemConfig,
-    updateSystemState,
 } from '../../../redux/system.slice'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Collection, Expense } from '../../../../domain/entities/SystemSettings'
@@ -72,11 +71,7 @@ function NewCollection({onClose}: NewCollectionProps) {
     //     }
     // }
     const handleCancel = () => {
-        dispatch(
-            updateSystemState({
-                showNewExpense: false,
-            })
-        )
+        onClose()
     }
 
     const handleSubmit = async (data: any) => {
@@ -104,7 +99,7 @@ function NewCollection({onClose}: NewCollectionProps) {
         // await dispatch(addExpense(payload))
         setLoading(false)
         form.resetFields()
-        message.success('Expense successfully added')
+        message.success('Accounts receivable successfully added')
         handleCancel()
         setSelectedCategory('')
     }
@@ -174,7 +169,7 @@ function NewCollection({onClose}: NewCollectionProps) {
         <div>
             <ModalForm<Expense>
                 form={form}
-                title={<Typography.Title level={3}>Receive Payment From</Typography.Title>}
+                title={<Typography.Title level={3}>Accounts Receivable</Typography.Title>}
                 open
                 autoFocusFirstInput
                 modalProps={{

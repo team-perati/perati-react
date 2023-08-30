@@ -6,19 +6,23 @@ import { shallowEqual } from 'react-redux'
 import { ProLayout } from '@ant-design/pro-components'
 import logo from '../../assets/mainicon1280x654.png'
 
-import {
-    acRoutes,
-    dispatcherRoutes,
-    hrRoutes,
-    itRoutes,
-    protectedRoutes,
-    viewerRoutes,
-} from './index'
+// import {
+//     acRoutes,
+//     cashierRoutes,
+//     dispatcherRoutes,
+//     hrRoutes,
+//     itRoutes,
+//     protectedRoutes,
+//     treasurerRoutes,
+//     viewerRoutes,
+// } from './index'
 import {
     CloseOutlined,
     LeftOutlined,
+    // LeftOutlined,
     LogoutOutlined,
     RightOutlined,
+    // RightOutlined,
     UserOutlined,
 } from '@ant-design/icons'
 import {
@@ -58,6 +62,7 @@ import { randomId } from '../pages/utils'
 import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
 import { MdSettings } from 'react-icons/md'
+import { getUserRoute } from './helpers'
 // import { Personnel } from '@/domain/entities/Transport'
 
 const steps = [
@@ -84,8 +89,8 @@ const steps = [
         // tooltipClass: 'next-primary',
     },
 ]
-function ProtectedRoute() {
-    const { isLoggedInUser, user, activeTeam, styles } = useAppSelector(
+function ProtectedRoute(props: any) {
+    const { user, activeTeam, styles } = useAppSelector(
         (state) => ({
             user: state.auth.user,
             isLoggedInUser: state?.auth?.isLoggedIn,
@@ -111,33 +116,33 @@ function ProtectedRoute() {
     //     'Settings',
     //     'My Account',
     // ]
-    useEffect(() => {
-        if (!user.id) return
-        // const search = location.search || ''
+    // useEffect(() => {
+    //     if (!user.id) return
+    //     // const search = location.search || ''
 
-        // @ts-ignore
-        // const myAccess = getPageAccess(user.role, pages)
-        // if (!myAccess.includes(currentPage)) {
-        //     if (myAccess.length >= 2) {
-        //         const firstPage = myAccess[0]
-        //         const found = protectedRoutes.find(
-        //             (route) => route.name === firstPage
-        //         )
-        //         if (found) {
-        //             navigate(`/teams/${activeTeam}${found.path}`)
-        //             return
-        //         }
-        //     }
-        //     navigate(`/settings/${user.id}`)
-        // }
-        if (isLoggedInUser && user.id && !activeTeam) {
-            // navigate(`/team/${user.id}/onboard${search}`)
-            return
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, activeTeam, user, location.hash])
-    const [currentPage, setCurrentPage] = useState('My Team')
-    const [currentKey, setCurrentKey] = useState('my-team')
+    //     // @ts-ignore
+    //     // const myAccess = getPageAccess(user.role, pages)
+    //     // if (!myAccess.includes(currentPage)) {
+    //     //     if (myAccess.length >= 2) {
+    //     //         const firstPage = myAccess[0]
+    //     //         const found = protectedRoutes.find(
+    //     //             (route) => route.name === firstPage
+    //     //         )
+    //     //         if (found) {
+    //     //             navigate(`/teams/${activeTeam}${found.path}`)
+    //     //             return
+    //     //         }
+    //     //     }
+    //     //     navigate(`/settings/${user.id}`)
+    //     // }
+    //     if (isLoggedInUser && user.id && !activeTeam) {
+    //         // navigate(`/team/${user.id}/onboard${search}`)
+    //         return
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [isLoggedInUser, activeTeam, user, location.hash])
+    const [currentPage, setCurrentPage] = useState('Home')
+    const [currentKey, setCurrentKey] = useState('home')
     const { xs } = Grid.useBreakpoint()
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
@@ -279,11 +284,17 @@ function ProtectedRoute() {
         setCurrentPage(item.name)
         setCurrentKey(item.key)
         if (location.pathname.includes(path) && path !== '/') return
-        navigate(`/teams/${activeTeam}${path}`)
+        // eslint-disable-next-line no-console
+        console.log(path);
+        // @ts-ignore
+        const mainPath = getUserRoute(user.role)
+        navigate(`/app/${mainPath}${path}`)
         if (xs) {
             handleCloseKeys(true)
         }
     }
+    // eslint-disable-next-line no-console
+    console.log(props);
     const handleExitOnboarding = (exitNumber: number) => {}
     const handleChangeStep = (step: number) => {
         if (step === 2) {
@@ -335,22 +346,34 @@ function ProtectedRoute() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    useEffect(() => {
-        if (!isLoggedInUser) return
-        if (!user.dontShowWelcomeMessage) {
-            setCollapsed(false)
-            // setWelcomeOnboarding(true)
-            setStartOnboarding(false)
-        }
-    }, [isLoggedInUser, user])
+    // useEffect(() => {
+    //     if (!isLoggedInUser) return
+    //     if (!user.dontShowWelcomeMessage) {
+    //         setCollapsed(false)
+    //         // setWelcomeOnboarding(true)
+    //         setStartOnboarding(false)
+    //     }
+    // }, [isLoggedInUser, user])
 
     useEffect(() => {
         // if (xs && !collapsed) {
-        if (collapsed) return
-        if (!xs) return
+        // if (collapsed) return
+        if (xs) {
+            setCollapsed(true)
+        }
 
+        
+        // }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [xs])
+
+    useEffect(() => {
+        if(collapsed) return
         setTimeout(() => {
             const el = document.getElementsByClassName('ant-drawer-mask')
+    // eslint-disable-next-line no-console
+            console.log(el);
+            
             if (el[0]) {
                 const mask = el[0]
                 mask.addEventListener(
@@ -362,18 +385,16 @@ function ProtectedRoute() {
                 )
             }
         }, 500)
-        // }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [collapsed, xs])
+    }, [collapsed])
 
     useEffect(() => {
         let path = getRouteName()
-        const routePath = protectedRoutes.find((route) => route.key === path)
-        let name = path
-        if (routePath) name = routePath.name || 'My Team'
-        if (!path) path = 'my-team'
+        // const routePath = protectedRoutes.find((route) => route.key === path)
+        // let name = path
+        // if (routePath) name = routePath.name || 'My Team'
+        // if (!path) path = 'my-team'
         setCurrentKey(path)
-        setCurrentPage(name)
+        setCurrentPage(path)
     }, [])
     return (
         <div
@@ -472,69 +493,70 @@ function ProtectedRoute() {
                     return (
                         <div
                             style={{
-                                bottom: 0,
-                                height: 45,
-                                width: '100%',
-                                zIndex: 9999,
-
-                                backgroundColor: '#fff',
-                                borderRight: '1px solid #efefef',
-                                border: xs ? '1px solid #efefef' : undefined,
+                                top: "50%",
+                                right: 0,
+                                height: 50,
+                                // zIndex: 999999,
+                                position: 'absolute',
+                                // backgroundColor: '#d4d4d4',
+                                width: '100%'
                             }}
                         >
-                            <Row
-                                justify="center"
-                                align="middle"
-                                style={{
-                                    borderRight: '1px solid #efefef',
-                                    height: '100%',
-                                }}
-                            >
-                                <Col onClick={() => setCollapsed(!collapsed)}>
-                                    {collapsed ? (
-                                        <RightOutlined
-                                            style={{
-                                                color: styles.primary,
-                                                fontSize: 24,
-                                            }}
-                                        />
-                                    ) : (
-                                        <LeftOutlined
-                                            style={{
-                                                color: styles.primary,
-                                                fontSize: 24,
-                                            }}
-                                        />
-                                    )}
+                            
+                            <Row justify={'end'}>
+                                <Col>
+                                    <Button onClick={() => setCollapsed(!collapsed)} type='text' style={{zIndex: 999999, marginRight: -20, padding: 0, width: collapsed ? 40 : 50, height: collapsed ? 40 : 50, backgroundColor: '#f1f1f1', borderRadius: "50%"}}>
+                                        {collapsed ? (
+                                            <RightOutlined
+                                                style={{
+                                                    color: styles.primary,
+                                                    fontSize: 24,
+                                                }}
+                                            />
+                                        ) : (
+                                            <LeftOutlined
+                                                style={{
+                                                    color: styles.primary,
+                                                    fontSize: 24,
+                                                }}
+                                            />
+                                        )}
+                                    </Button>
                                 </Col>
                             </Row>
                         </div>
                     )
                 }}
+                onCollapse={(val) => setCollapsed(val) }
                 collapsed={collapsed}
                 // @ts-ignore
                 menuDataRender={() => {
                     // if (isViewer) {
                     //     return viewerRoutes
-                    // }
-                    const routes = [...protectedRoutes]
-                    // @ts-ignore
-                    // const myAccess = getPageAccess(user.role, pages)
-                    // @ts-ignore
-                    if (user.role === 'general_manager') return routes
-                    // @ts-ignore
-                    if (user.role === 'chairman') return routes
-                    // @ts-ignore
-                    if (user.role === 'hr_manager') return hrRoutes
-                    // @ts-ignore
-                    if (user.role === 'accounting_manager') return acRoutes
-                    // @ts-ignore
-                    if (user.role === 'it_support') return itRoutes
-                    // @ts-ignore
-                    if (user.role === 'dispatcher') return dispatcherRoutes
+                    // // }
+                    // const routes = [...protectedRoutes]
+                    // // @ts-ignore
+                    // // const myAccess = getPageAccess(user.role, pages)
+                    // // @ts-ignore
+                    // if (user.role === 'general_manager') return routes
+                    // // @ts-ignore
+                    // if (user.role === 'chairman') return routes
+                    // // @ts-ignore
+                    // if (user.role === 'hr_manager') return hrRoutes
+                    // // @ts-ignore
+                    // if (user.role === 'accounting_manager') return acRoutes
+                    // // @ts-ignore
+                    // if (user.role === 'it_support') return itRoutes
+                    // // @ts-ignore
+                    // if (user.role === 'dispatcher') return dispatcherRoutes
+                    // // @ts-ignore
+                    // if (user.role === 'cashier') return cashierRoutes
+                    // // @ts-ignore
+                    // if (user.role === 'treasurer') return treasurerRoutes
 
-                    return viewerRoutes
+                    return props.paths
                 }}
+                
                 menuItemRender={(item: any, dom: ReactNode) => {
                     if (item.key === 'managedata') {
                         return (
@@ -586,7 +608,7 @@ function ProtectedRoute() {
                         </Typography.Text>
                     )
                 }}
-                onCollapse={handleCloseKeys}
+                // onCollapse={handleCloseKeys}
                 contentStyle={{
                     margin: 0,
                     padding: 0,
@@ -604,7 +626,7 @@ function ProtectedRoute() {
                 // }}
                 menuExtraRender={() => {
                     return xs ? (
-                        <Row justify="center">
+                        <Row justify="start">
                             <div style={{ padding: '10px 0' }}>
                                 {xs && <TeamHeader sizeLevel={5} />}
                             </div>
@@ -623,9 +645,7 @@ function ProtectedRoute() {
                                     key="my-account-settings"
                                     icon={<MdSettings />}
                                     onClick={() => {
-                                        navigate(`/settings/${user.id}`, {
-                                            replace: true,
-                                        })
+                                        navigate(`settings/${user.id}`, )
                                     }}
                                 >
                                     My Account

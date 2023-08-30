@@ -39,10 +39,9 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     const [expandedRowKeys, setExpandedRowKeys] = useState<readonly any[]>([])
     const [loading, setLoading] = useState(false)
 
-    const { currentVehicleId, activeTeam, data } = useAppSelector(
+    const { currentVehicleId, data } = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
             data: state.vehicle.selectedVehicleId
                 ? state.vehicle.vehicles.entities[
                       state.vehicle.selectedVehicleId
@@ -737,7 +736,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                             }}
                                                             onClick={() =>
                                                                 navigate(
-                                                                    `/teams/${activeTeam}/personnel/${schedule?.driver?.id}`
+                                                                    `personnel/${schedule?.driver?.id}`
                                                                 )
                                                             }
                                                         >
@@ -838,7 +837,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 }}
                                                                 onClick={() =>
                                                                     navigate(
-                                                                        `/teams/${activeTeam}/personnel/${schedule?.assistant?.id}`
+                                                                        `personnel/${schedule?.assistant?.id}`
                                                                     )
                                                                 }
                                                             >
