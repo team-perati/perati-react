@@ -251,9 +251,6 @@ function NewCollection({onClose}: NewCollectionProps) {
                     </Col>
                     <Col span={12}>
                         <ProFormSelect
-                            style={{
-                                width: 200,
-                            }}
                             placeholder={'Select account'}
                             label={'Collection Account'}
                             rules={[

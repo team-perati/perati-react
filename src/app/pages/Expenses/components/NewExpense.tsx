@@ -248,9 +248,6 @@ function NewExpense() {
                     </Col>
                     <Col span={12}>
                         <ProFormSelect
-                            style={{
-                                width: 200,
-                            }}
                             placeholder={'Select account'}
                             label={'Expense Account'}
                             rules={[

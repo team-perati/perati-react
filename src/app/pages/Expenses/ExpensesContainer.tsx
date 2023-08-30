@@ -266,87 +266,90 @@ function ExpensesContainer() {
             )}
             <YearSelection />
             {xs && <br />}
-            <ProCard.Group direction={'row'}>
-                <ProCard
-                    hoverable
-                    bordered
-                    style={{
-                        maxHeight: 100,
-                        maxWidth: 150,
-                        cursor: 'pointer',
-                    }}
-                    bodyStyle={{
-                        padding: 16,
-                    }}
-                    onClick={handleNewExpense}
-                    colSpan={xs ? 100 : '150px'}
-                >
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <GiExpense
-                                style={{
-                                    fontSize: xs ? 16 : 28,
-                                    color: styles.primary,
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <Button
-                                style={{
-                                    color: styles.primary,
-                                    fontSize: xs ? 16 : 20,
-                                    padding: 0,
-                                }}
-                                type={'text'}
-                                onClick={handleNewExpense}
-                            >
-                                Pay To
-                            </Button>
-                        </Col>
-                    </Row>
-                </ProCard>
+            <Row>
+                <Col lg={6} xs={12}>
+                    <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            padding: 16,
+                        }}
+                        onClick={handleNewExpense}
+                        colSpan={xs ? 100 : '150px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <GiExpense
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 20,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleNewExpense}
+                                >
+                                    Pay To
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
                 
-                <ProCard
-                    hoverable
-                    bordered
-                    style={{
-                        maxHeight: 100,
-                        cursor: 'pointer',
-                    }}
-                    bodyStyle={{
-                        padding: 16,
-                    }}
-                    onClick={handleShowNewCollection}
-                    colSpan={xs ? 100 : '150px'}
-                >
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <GiPayMoney
-                                style={{
-                                    fontSize: xs ? 16 : 28,
-                                    color: styles.primary,
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <Button
-                                style={{
-                                    color: styles.primary,
-                                    fontSize: xs ? 16 : 20,
-                                    padding: 0,
-                                }}
-                                type={'text'}
-                                onClick={handleShowNewCollection}
-                            >
-                                Receive Pay
-                            </Button>
-                        </Col>
-                    </Row>
-                </ProCard>
+                <Col lg={6} xs={12}>
+                    <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            padding: 16,
+                        }}
+                        onClick={handleShowNewCollection}
+                        colSpan={xs ? 100 : '150px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <GiPayMoney
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 20,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleShowNewCollection}
+                                >
+                                    Receive Pay
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
                 
                 {/* <ProCard
                     hoverable
@@ -387,7 +390,7 @@ function ExpensesContainer() {
                         </Col>
                     </Row>
                 </ProCard> */}
-                <ProCard.Divider type={'vertical'} />
+                <Col lg={6} xs={12}>
                 <ProCard
                     colSpan={xs ? 100 : '200px'}
                     bordered
@@ -411,6 +414,8 @@ function ExpensesContainer() {
                         }}
                     />
                 </ProCard>
+                </Col>
+                <Col lg={6} xs={12}>
                 <ProCard
                     colSpan={xs ? 100 : '200px'}
                     bordered
@@ -434,7 +439,8 @@ function ExpensesContainer() {
                         }}
                     />
                 </ProCard>
-            </ProCard.Group>
+                </Col>
+            </Row>
             <div style={{ height: '20px' }} />
 
             {/* <div style={{ overflow: 'auto' }}> */}
