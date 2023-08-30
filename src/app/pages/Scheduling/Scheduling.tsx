@@ -4,7 +4,7 @@ import { useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
 import { ArrowUpOutlined, ArrowDownOutlined, EllipsisOutlined, UserOutlined } from '@ant-design/icons'
 import { ProForm, ProFormSelect, ProFormTextArea, ProFormDateTimePicker, ProFormDigit } from '@ant-design/pro-components'
-import { collection, query, where, getDocs, getDoc, doc, updateDoc, addDoc } from 'firebase/firestore'
+import { collection, query, where, getDoc, doc, updateDoc, addDoc, onSnapshot } from 'firebase/firestore'
 import { PhoneNumberFormat } from 'google-libphonenumber'
 import moment from 'moment'
 import { BiStopCircle } from 'react-icons/bi'
@@ -250,7 +250,7 @@ function Scheduling(props: any) {
 
     const [tomorrowSched, setTomorrowSched] = useState(0)
     useEffect(() => {
-        const main = async () => {
+        const main =  () => {
             const ref = collection(db, 'vehicles')
 
             // const endOfDay = moment().endOf('day').unix() // Today
@@ -272,43 +272,48 @@ function Scheduling(props: any) {
             //   .where("created_at", ">=", startOfDay)
             //   .where("created_at", "<=", endOfDay);
 
-            const snapshot = await getDocs(q)
-            const data = snapshot.docs.map(async (docSnap) => {
-                const data = docSnap.data()
-
-                let trip: any = {
-                    // ...data,
-                }
-                if(data.currentDriverId) {
-                    const driverRef = doc(db, 'personnel', data.currentDriverId)
-                    const snap = await getDoc(driverRef)
-                    const driverData = snap.data()
-
-                    trip.driver = {
-                        ...driverData,
-                        id: snap.id
+            // const snapshot = await getDocs(q)
+            const resp = onSnapshot(q, async (snapshot)=> {
+                const data = snapshot.docs.map(async (docSnap) => {
+                    const data = docSnap.data()
+    
+                    let trip: any = {
+                        // ...data,
                     }
-                }
-                if(data.currentAssistantId) {
-                    const assistantRef = doc(db, 'personnel', data.currentAssistantId)
-                    const snap = await getDoc(assistantRef)
-                    const assistantData = snap.data()
-
-                    trip.assistant = {
-                        ...assistantData,
-                        id: snap.id
+                    if(data.currentDriverId) {
+                        const driverRef = doc(db, 'personnel', data.currentDriverId)
+                        const snap = await getDoc(driverRef)
+                        const driverData = snap.data()
+    
+                        trip.driver = {
+                            ...driverData,
+                            id: snap.id
+                        }
                     }
-                }
-                return {
-                    ...data,
-                    ...trip,
-                    id: docSnap.id
-                }
+                    if(data.currentAssistantId) {
+                        const assistantRef = doc(db, 'personnel', data.currentAssistantId)
+                        const snap = await getDoc(assistantRef)
+                        const assistantData = snap.data()
+    
+                        trip.assistant = {
+                            ...assistantData,
+                            id: snap.id
+                        }
+                    }
+                    return {
+                        ...data,
+                        ...trip,
+                        id: docSnap.id
+                    }
+                })
+                const promises = await Promise.all(data)
+                setSuggestions(promises)
             })
-            const promises = await Promise.all(data)
-            setSuggestions(promises)
+            return resp
         }
-        main()
+        const listener = main()
+
+        return () => listener()
     }, [activeTeam])
     // useEffect(() => {
     //     const suggest = async () => {
