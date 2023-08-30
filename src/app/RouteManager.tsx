@@ -40,6 +40,7 @@ import ChangePassword from './pages/My/ChangePassword'
 import Scheduling from './pages/Scheduling/Scheduling'
 import RecentShifts from './pages/Scheduling/RecentShift'
 import PrivacyPolicy from './components/PrivacyPolicy'
+import DeleteAccountRequest from './components/DeleteAccountRequest'
 // import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
@@ -91,6 +92,10 @@ const RouteManager = () => {
                     path: 'invite/:teamId',
                     element: <Invite />,
                 },
+                {
+                    path: '/delete-request-public',
+                    element: <DeleteAccountRequest />,
+                },
             ],
         },
         {
@@ -100,6 +105,10 @@ const RouteManager = () => {
                 {
                     path: 'my/:userId',
                     element: <ChangePassword />,
+                },
+                {
+                    path: '/delete-request',
+                    element: <DeleteAccountRequest />,
                 },
                 {
                     path: 'settings/:userId',
