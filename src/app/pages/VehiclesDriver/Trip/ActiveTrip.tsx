@@ -252,6 +252,8 @@ const ActiveTrip = () => {
         const driverSalary = parseFloat(values?.driverSalary || '0')
         const assistantSalary = parseFloat(values?.assistantSalary || '0')
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
+        const driverAllowance = driverData?.dailyAllowance || 0
+        const assistantAllowance = assistantData?.dailyAllowance || 0
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
 
@@ -265,7 +267,7 @@ const ActiveTrip = () => {
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
-            dispatchingCost
+            dispatchingCost + driverAllowance + assistantAllowance
 
         const payload: Trip = {
             creation: moment().unix(),
@@ -304,7 +306,9 @@ const ActiveTrip = () => {
             driverSalary,
             assistantSalary,
             dailyQuotaIncentives,
-            dispatchingCost
+            dispatchingCost,
+            driverAllowance,
+            assistantAllowance
         }
         // eslint-disable-next-line no-console
         console.log(payload);

@@ -1,10 +1,10 @@
 import { Avatar, Button, Card, Col, Dropdown, Menu, Modal, Row, Statistic, Typography, message } from 'antd'
 import React, { useEffect, useState } from 'react'
-import { useAppSelector } from '../../../app/store'
+import { useAppDispatch, useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
 import { ArrowUpOutlined, ArrowDownOutlined, EllipsisOutlined, UserOutlined } from '@ant-design/icons'
 import { ProForm, ProFormSelect, ProFormTextArea, ProFormDateTimePicker, ProFormDigit } from '@ant-design/pro-components'
-import { collection, query, where, getDoc, doc, updateDoc, addDoc, onSnapshot } from 'firebase/firestore'
+import { collection, query, where, getDoc, doc, updateDoc, addDoc, onSnapshot, getDocs } from 'firebase/firestore'
 import { PhoneNumberFormat } from 'google-libphonenumber'
 import moment from 'moment'
 import { BiStopCircle } from 'react-icons/bi'
@@ -14,9 +14,10 @@ import { MdOutlineChangeCircle,  } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 // import { createPeerMentorPairs, checkForDuplicates } from './suggestUtil'
-import { Trip, Vehicle } from '../../../domain/entities/Transport'
+import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
 import { db } from '../../../app/boot'
-import { TRIPS_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+import { PERSONNEL_REPOSITORY, TRIPS_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+import { updateTeamState } from '../../../app/redux/team/team.slice'
 // import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
 const phoneUtil = PhoneNumberUtil.getInstance()
@@ -150,8 +151,10 @@ function Scheduling(props: any) {
         const card = parseFloat(values?.cardRevenue || '0')
         const gasCost = parseFloat(values?.totalGasCost || '0')
         const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
-        const driverSalary = parseFloat(values?.driverSalary || '0')
-        const assistantSalary = parseFloat(values?.assistantSalary || '0')
+        const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
+        const assistantSalary = parseFloat(selectedTrip?.assistant?.salary || '0')
+        const driverAllowance = parseFloat(selectedTrip?.driver?.dailyAllowance || '0')
+        const assistantAllowance = parseFloat(selectedTrip?.assistant?.dailyAllowance || '0')
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
@@ -166,7 +169,8 @@ function Scheduling(props: any) {
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
-            dispatchingCost
+            dispatchingCost + driverAllowance + assistantAllowance
+            
 
         const payload: Trip = {
             creation: moment().unix(),
@@ -206,10 +210,10 @@ function Scheduling(props: any) {
             assistantSalary,
             dailyQuotaIncentives,
             dispatchingCost,
-            // @ts-ignore
             assistant: selectedTrip.assistant,
-            // @ts-ignore
             driver: selectedTrip.driver,
+            driverAllowance,
+            assistantAllowance,
         }
         // eslint-disable-next-line no-console
         console.log(payload,);
@@ -381,7 +385,56 @@ function Scheduling(props: any) {
     console.log(schedule, suggestions)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
-    // const dispatch = useAppDispatch()
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+        const main = async () => {
+            const ref = collection(db, PERSONNEL_REPOSITORY)
+            const q = await getDocs(
+                query(
+                    ref,
+                    where('partnerCode', '==', activeTeam),
+                    where('role', '==', 'driver')
+                )
+            )
+            const data = q.docs.map((docSnap) => {
+                const driverData = docSnap.data()
+                return {
+                    ...driverData,
+                    id: docSnap.id,
+                } as Personnel
+            })
+            dispatch(
+                updateTeamState({
+                    drivers: data,
+                })
+            )
+        }
+        main()
+        const assistantData = async () => {
+            const ref = collection(db, PERSONNEL_REPOSITORY)
+            const q = await getDocs(
+                query(
+                    ref,
+                    where('partnerCode', '==', activeTeam),
+                    where('role', '==', 'assistant')
+                )
+            )
+            const data = q.docs.map((docSnap) => {
+                const driverData = docSnap.data()
+                return {
+                    ...driverData,
+                    id: docSnap.id,
+                } as Personnel
+            })
+            dispatch(
+                updateTeamState({
+                    assistants: data,
+                })
+            )
+        }
+        assistantData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTeam])
     return (
         <div className="page-layout">
             <Modal

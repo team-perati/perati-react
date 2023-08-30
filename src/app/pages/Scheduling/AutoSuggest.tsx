@@ -174,6 +174,8 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         const driverSalary = parseFloat(values?.driverSalary || '0')
         const assistantSalary = parseFloat(values?.assistantSalary || '0')
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
+        const driverAllowance = selectedTrip?.driver?.dailyAllowance || 0
+        const assistantAllowance = selectedTrip?.assistant?.dailyAllowance || 0
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
 
@@ -187,7 +189,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
-            dispatchingCost
+            dispatchingCost + driverAllowance + assistantAllowance
 
         const payload: Trip = {
             creation: moment().unix(),
@@ -226,7 +228,9 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             driverSalary,
             assistantSalary,
             dailyQuotaIncentives,
-            dispatchingCost
+            dispatchingCost,
+            driverAllowance,
+            assistantAllowance,
         }
         // eslint-disable-next-line no-console
         console.log(payload);

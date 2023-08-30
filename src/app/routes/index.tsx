@@ -12,6 +12,7 @@ import {
     HomeFilled,
     UsergroupAddOutlined,
     GlobalOutlined,
+    ScheduleOutlined,
     // ScheduleOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
@@ -473,6 +474,13 @@ export const cashierRoutes: Array<MenuDataItem> = [
         key: 'home',
         path: 'home',
         element: <CashierDashboard />
+    },
+    {
+        name: 'Scheduling',
+        icon: <ScheduleOutlined style={iconStyle} />,
+        key: 'scheduling',
+        path: 'scheduling',
+        element: <Scheduling />,
     },
 ]
 
