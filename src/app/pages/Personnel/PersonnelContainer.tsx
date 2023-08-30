@@ -121,7 +121,7 @@ const PersonnelContainer = () => {
             )}
 
             <div className="page-layout">
-                <ProCard.Group direction={xs ? 'column' : 'row'}>
+                <ProCard.Group direction={'row'}>
                     <ProCard
                         style={{
                             maxHeight: 100,
