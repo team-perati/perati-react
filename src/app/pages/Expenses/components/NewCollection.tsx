@@ -106,6 +106,7 @@ function NewCollection({onClose}: NewCollectionProps) {
         form.resetFields()
         message.success('Expense successfully added')
         handleCancel()
+        setSelectedCategory('')
     }
 
     const handleAddExpenseCategory = (data: any) => {
