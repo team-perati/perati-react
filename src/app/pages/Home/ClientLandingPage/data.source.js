@@ -122,20 +122,20 @@ export const Footer20DataSource = {
   copyright: {
     className: 'copyright',
     children: [
-      {
-        name: 'termsandcondition',
-        children: <a href="https://www.iubenda.com/terms-and-conditions/27797173" className="iubenda-black iubenda-noiframe iubenda-embed iubenda-noiframe " title="Terms and Conditions ">Terms and Conditions</a>,
-        className: 'copyright-group',
-      },
-      {
-        name: 'image2',
-        children:
-          'https://gw.alipayobjects.com/zos/rmsportal/fgGmQUfiUfSBfvsQpfOj.svg',
-        className: 'copyright-line',
-      },
+      // {
+      //   name: 'termsandcondition',
+      //   children: <a href="/terms-and-conditions" className="iubenda-black iubenda-noiframe iubenda-embed iubenda-noiframe " title="Terms and Conditions ">Terms and Conditions</a>,
+      //   className: 'copyright-group',
+      // },
+      // {
+      //   name: 'image2',
+      //   children:
+      //     'https://gw.alipayobjects.com/zos/rmsportal/fgGmQUfiUfSBfvsQpfOj.svg',
+      //   className: 'copyright-line',
+      // },
       {
         name: 'privacy policy',
-        children: <a href="https://www.iubenda.com/privacy-policy/27797173" className="iubenda-black iubenda-noiframe iubenda-embed iubenda-noiframe " title="Privacy Policy ">Privacy Policy</a>,
+        children: <a href="/privacy-policy" className="iubenda-black iubenda-noiframe iubenda-embed iubenda-noiframe " title="Privacy Policy ">Privacy Policy</a>,
         className: 'copyright-text',
       },
     ],

@@ -39,6 +39,7 @@ import ChangePassword from './pages/My/ChangePassword'
 // import AutoSuggest from './pages/Scheduling/AutoSuggest'
 import Scheduling from './pages/Scheduling/Scheduling'
 import RecentShifts from './pages/Scheduling/RecentShift'
+import PrivacyPolicy from './components/PrivacyPolicy'
 // import UserRegister from './pages/Register/Registeration'
 
 const RouteManager = () => {
@@ -62,10 +63,14 @@ const RouteManager = () => {
                     path: 'dashboard',
                     element: <DashboardLayout />,
                 },
-                // {
-                //     path: 'register',
-                //     element: <UserRegister />,
-                // },
+                {
+                    path: 'terms-and-conditions',
+                    element: <PrivacyPolicy />,
+                },
+                {
+                    path: 'privacy-policy',
+                    element: <PrivacyPolicy />,
+                },
                 // {
                 //     path: 'auth',
                 //     element: <UserRegister />,

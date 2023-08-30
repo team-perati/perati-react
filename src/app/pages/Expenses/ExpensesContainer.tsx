@@ -39,6 +39,8 @@ import {
     onSnapshot,
     doc,
     deleteDoc,
+    limit,
+    orderBy,
 } from 'firebase/firestore'
 import { db } from '../../boot'
 import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
