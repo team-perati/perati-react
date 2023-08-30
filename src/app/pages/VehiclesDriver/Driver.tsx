@@ -666,6 +666,70 @@ const DriverContainer = () => {
                                     ) : null}
                                     <Row gutter={[12, 12]}>
                                         <Col span={12}>
+                                        <ProFormSelect
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                name={'contractTerm'}
+                                                label="Type"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                                options={[
+                                                    {
+                                                        value: 'indefinite',
+                                                        label: 'Indefinite or Permanent',
+                                                    },
+                                                    {
+                                                        value: 'fixed-term',
+                                                        label: 'Fixed-Term',
+                                                    },
+                                                    {
+                                                        value: 'probationary',
+                                                        label: 'Probationary',
+                                                    },
+                                                    {
+                                                        value: 'casual',
+                                                        label: 'Casual or Temporary',
+                                                    },
+                                                    {
+                                                        value: 'part-time',
+                                                        label: 'Part-Time',
+                                                    },
+                                                    {
+                                                        value: 'job-order',
+                                                        label: 'Job Order',
+                                                    },
+                                                    {
+                                                        value: 'agency',
+                                                        label: 'Agency',
+                                                    },
+                                                ]}
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                name={'dailyAllowance'}
+                                                label="Daily Allowance"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={[24, 24]}>
+                                        <Col span={12}>
                                             <ProFormSelect
                                                 rules={[
                                                     {
@@ -717,24 +781,6 @@ const DriverContainer = () => {
                                         </Col>
                                         <Col span={12}>
                                             <ProFormDigit
-                                                rules={[
-                                                    {
-                                                        required: true,
-                                                    },
-                                                ]}
-                                                name={'dailyAllowance'}
-                                                label="Daily Allowance"
-                                                fieldProps={{
-                                                    style: {
-                                                        width: '100%',
-                                                    },
-                                                }}
-                                            />
-                                        </Col>
-                                    </Row>
-                                    <Row gutter={[24, 24]}>
-                                        <Col span={12}>
-                                            <ProFormDigit
                                                 name={
                                                     'monthlyShareCapitalDeductions'
                                                 }
@@ -746,7 +792,6 @@ const DriverContainer = () => {
                                                 }}
                                             />
                                         </Col>
-                                        <Col span={12}></Col>
                                     </Row>
                                 </ProForm.Item>
                             )}
