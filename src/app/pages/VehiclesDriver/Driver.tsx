@@ -772,10 +772,10 @@ const DriverContainer = () => {
                                                         value: 'blowbagets',
                                                         label: 'BLOWBAGETS',
                                                     },
-                                                    // {
-                                                    //     value: 'agency',
-                                                    //     label: 'Agency',
-                                                    // },
+                                                    {
+                                                        value: 'employed',
+                                                        label: 'Employed',
+                                                    },
                                                 ]}
                                             />
                                         </Col>
