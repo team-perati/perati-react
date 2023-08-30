@@ -88,6 +88,7 @@ export const transportOptions = [
     { value: 'taxi', label: 'Taxi' },
     { value: 'tricycle', label: 'Tricycle' },
     { value: 'bus', label: 'Bus' },
+    { value: 'bus_aircon', label: 'Bus | Air-Conditioned ' },
     { value: 'van', label: 'Van and Shuttle Service' },
     { value: 'motorela', label: 'Motorela' },
     { value: 'private_vehicles', label: 'Private Vehicles' },
