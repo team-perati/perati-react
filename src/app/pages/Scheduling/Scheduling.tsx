@@ -1,4 +1,4 @@
-import { Avatar, Button, Card, Col, Dropdown, Menu, Modal, Row, Statistic, Typography, message } from 'antd'
+import { Avatar, Button, Card, Col, Dropdown, Menu, Modal, Row, Statistic, Tooltip, Typography, message } from 'antd'
 import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
@@ -125,6 +125,15 @@ function Scheduling(props: any) {
         setLoading(false)
         message.success('Successfully changed driver/assistant.')
         setStartDrawerOpen(false)
+    }
+
+    const getDriverAssistantTripExpense = () => {
+        const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
+        const assistantSalary = parseFloat(selectedTrip?.assistant?.salary || '0')
+        const driverAllowance = parseFloat(selectedTrip?.driver?.dailyAllowance || '0')
+        const assistantAllowance = parseFloat(selectedTrip?.assistant?.dailyAllowance || '0')
+        
+        return driverSalary + assistantSalary + driverAllowance + assistantAllowance
     }
     
     const onSubmitEndTrip = async (values: any) => {
@@ -385,6 +394,7 @@ function Scheduling(props: any) {
     console.log(schedule, suggestions)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
+    const [totalExpense, setTotalExpense] = useState(0)
     const dispatch = useAppDispatch()
     useEffect(() => {
         const main = async () => {
@@ -559,6 +569,11 @@ function Scheduling(props: any) {
                         if (vals['cashCollected'] && vals['cardRevenue']) {
                             setTotalRevenue(
                                 vals['cashCollected'] + vals['cardRevenue']
+                            )
+                        }
+                        if (vals['totalGasCost'] !== undefined && vals['dispatchingCost'] !== undefined && vals['dailyQuotaIncentives'] !== undefined) {
+                            setTotalExpense(
+                                vals['totalGasCost'] + vals['dispatchingCost'] + vals['dailyQuotaIncentives'] + getDriverAssistantTripExpense()
                             )
                         }
                     }}
@@ -927,7 +942,38 @@ function Scheduling(props: any) {
                         }}
                     />
                     <ProForm.Item>
-                        <Row>
+                        <Row><Col>
+                                <Card
+                                    bordered={false}
+                                    bodyStyle={{
+                                        padding: 12,
+                                    }}
+                                >
+                                    <Statistic
+                                        title={
+                                            <Typography.Text>
+                                                Short
+                                            </Typography.Text>
+                                        }
+                                        value={short}
+                                        precision={2}
+                                        valueStyle={{
+                                            color:
+                                                short >= 0 ? '#3f8600' : 'red',
+                                        }}
+                                        prefix={
+                                            <span>
+                                                {short > 0 ? (
+                                                    <ArrowUpOutlined />
+                                                ) : short === 0 ? null : (
+                                                    <ArrowDownOutlined />
+                                                )}
+                                                ₱
+                                            </span>
+                                        }
+                                    />
+                                </Card>
+                            </Col>
                             <Col>
                                 <Card
                                     bordered={false}
@@ -967,31 +1013,150 @@ function Scheduling(props: any) {
                                         padding: 12,
                                     }}
                                 >
+                                    
+                                    <Tooltip
+                                                    title={
+                                                        <table>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Driver
+                                                                            Salary + Allowance
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {(selectedTrip.driver.salary + selectedTrip.driver.dailyAllowance) ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Assistant
+                                                                            Salary + Allowance
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {(selectedTrip.assistant.salary + selectedTrip.assistant.dailyAllowance) ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    {/* <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.totalGasCost ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td> */}
+                                                                    <td>
+                                                                    <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            +
+                                                                            Gas
+                                                                            cost
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            + Quota
+                                                                            Incentives
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    }
+                                                >
                                     <Statistic
                                         title={
                                             <Typography.Text>
-                                                Short
+                                                Total Expense
                                             </Typography.Text>
                                         }
-                                        value={short}
+                                        value={totalExpense}
                                         precision={2}
-                                        valueStyle={{
-                                            color:
-                                                short >= 0 ? '#3f8600' : 'red',
-                                        }}
-                                        prefix={
-                                            <span>
-                                                {short > 0 ? (
-                                                    <ArrowUpOutlined />
-                                                ) : short === 0 ? null : (
-                                                    <ArrowDownOutlined />
-                                                )}
-                                                ₱
-                                            </span>
-                                        }
+                                        // valueStyle={{
+                                        //     color:
+                                        //         short >= 0 ? '#3f8600' : 'red',
+                                        // }}
+                                        // prefix={
+                                        //     <span>
+                                        //         {short > 0 ? (
+                                        //             <ArrowUpOutlined />
+                                        //         ) : short === 0 ? null : (
+                                        //             <ArrowDownOutlined />
+                                        //         )}
+                                        //         ₱
+                                        //     </span>
+                                        // }
                                     />
+                                    </Tooltip>
                                 </Card>
                             </Col>
+                            
                         </Row>
                     </ProForm.Item>
                     {/* <Row gutter={[12, 12]}>
