@@ -157,7 +157,7 @@ function NewCollection({onClose}: NewCollectionProps) {
             label: expenseCategory,
             key: expenseCategory,
         }))
-        setExpensesLabelKey(mapped)
+        setExpensesLabelKey(mapped.sort((a, b) => a.label.localeCompare(b.label)))
     }, [expenseCategories])
 
     useEffect(() => {
