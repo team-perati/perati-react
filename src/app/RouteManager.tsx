@@ -151,6 +151,10 @@ const RouteManager = () => {
                 paths = treasurerRoutes
             }
             // @ts-ignore
+            if(userRole === 'accounting_manager'){
+                paths = treasurerRoutes
+            }
+            // @ts-ignore
             if(userRole === 'general_manager'){
                 paths = gmRoutes
             }
