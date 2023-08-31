@@ -323,8 +323,10 @@ function FinancialReport() {
                         {reports.revenue.map((revenue: any) => {
                             return (
                                 <tr>
-                                    <td className='ant-typography-link' onClick={() => handleShowBreakdown(revenue.label, 'revenue')}  style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize', cursor: 'pointer'}}>
-                                        {revenue.label}
+                                    <td className='' onClick={() => handleShowBreakdown(revenue.label, 'revenue')}  style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize', cursor: 'pointer'}}>
+                                        <Typography.Link>
+                                            {revenue.label}
+                                        </Typography.Link>
                                     </td>
                                     <td style={{textAlign: 'right'}}>
                                     <Typography.Text style={{fontWeight: 'normal', }}> {formatNumberWithCommas(revenue.value.toFixed(2))}</Typography.Text>
@@ -352,7 +354,9 @@ function FinancialReport() {
                             return (
                                 <tr>
                                     <td onClick={() => handleShowBreakdown(expense.label, 'expense')} style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize', cursor: 'pointer'}}>
-                                        {expense.label}
+                                        <Typography.Link>
+                                            {expense.label}
+                                        </Typography.Link>
                                     </td>
                                     <td style={{textAlign: 'right'}}>
                                         <Typography.Text style={{fontWeight: 'normal'}}> {formatNumberWithCommas(expense.value.toFixed(2))}</Typography.Text>
