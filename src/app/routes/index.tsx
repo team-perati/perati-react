@@ -563,6 +563,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         element: <PersonnelContainer />
     },
     {
+        name: 'Loans',
+        icon: <FaCashRegister style={iconStyle} />,
+        key: 'loans',
+        path: 'loans',
+        element: <LoansContainer />
+    },
+    {
         key: 'new-personnel',
         path: 'hr/new-personnel',
         element: <Driver />
