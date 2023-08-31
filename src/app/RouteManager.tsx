@@ -50,7 +50,7 @@ import { useAppDispatch, useAppSelector } from './store'
 // import { cashierRoutes } from './routes'
 // import CashierDashboard from './pages/Cashier/CashierDashboard'
 import ProtectedRoute from './routes/ProtectedRoute'
-import { cashierRoutes, gmRoutes, protectedRoutes, treasurerRoutes } from './routes'
+import { cashierRoutes, gmRoutes, hrRoutes, protectedRoutes, treasurerRoutes } from './routes'
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 // import UserRegister from './pages/Register/Registeration'
@@ -154,6 +154,10 @@ const RouteManager = () => {
             // @ts-ignore
             if(userRole === 'general_manager'){
                 paths = gmRoutes
+            }
+            // @ts-ignore
+            if(userRole === 'hr_manager'){
+                paths = hrRoutes
             }
             
 

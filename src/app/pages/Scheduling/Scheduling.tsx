@@ -1,4 +1,4 @@
-import { Avatar, Button, Card, Col, Dropdown, Menu, Modal, Row, Statistic, Tooltip, Typography, message } from 'antd'
+import { Avatar, Button, Card, Col, Dropdown, Grid, Menu, Modal, Row, Statistic, Tooltip, Typography, message } from 'antd'
 import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
@@ -445,6 +445,8 @@ function Scheduling(props: any) {
         assistantData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
+
+    const {xs} = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <Modal
@@ -1166,7 +1168,7 @@ function Scheduling(props: any) {
                     </ProFormCheckbox> */}
                 </ProForm>
             </Modal>
-            <Typography.Title  style={{ textAlign: 'center', fontWeight: '400' }}>
+            <Typography.Title level={xs ? 2 : 1} style={{ textAlign: 'center', fontWeight: '400' }}>
                 {moment.unix(tomorrowSched).format('MMMM DD, YYYY')}
             </Typography.Title>
             <Row gutter={[24, 46]}>
@@ -1562,7 +1564,7 @@ function Scheduling(props: any) {
                                 ) : (
                                     <Row>
                                         <Col span={24}>
-                                            <Typography.Title level={4} style={{textAlign: 'center'}}>
+                                            <Typography.Title level={5} style={{textAlign: 'center', fontWeight: 400}}>
                                                 Assign a personnel to this vehicle!
                                             </Typography.Title>
                                             

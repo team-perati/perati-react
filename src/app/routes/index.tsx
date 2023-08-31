@@ -43,80 +43,80 @@ const iconStyle = {
 }
 export const hrRoutes: Array<MenuDataItem> = [
     {
-        name: 'Human Resource',
+        name: 'Home',
         icon: <UsergroupAddOutlined style={iconStyle} />,
         key: 'personnel',
-        path: 'hr',
+        path: 'home',
         element: <PersonnelContainer />
     },
     {
         key: 'new-personnel',
-        path: 'hr/new-personnel',
+        path: 'home/new-personnel',
         element: <Driver />
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-view',
-        path: 'hr/:userId',
+        path: 'home/:userId',
         element: <PersonnelDashboard />
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-update',
-        path: 'hr/:personnelId/update',
+        path: 'home/:personnelId/update',
         element: <Driver />
     },
     {
-        name: 'Vehicle Dispatch',
+        name: 'Vehicle Scheduling',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
-        element: <VehiclesDriversContainer />,
+        element: <Scheduling />,
         // children: [
         // ]
     },
-    {
-        path: 'transport/new-vehicle',
-        key: 'transport-new-vehicle',
-        element: <VehicleContainer />
-    },
-    {
-        // name: 'Scheduling',
-        // icon: <ScheduleOutlined style={iconStyle} />,
-        key: 'transport-scheduling',
-        path: 'transport/scheduling',
-        element: <Scheduling />,
-    },
-    {
-        // name: 'My Account',
-        // icon: <DollarOutlined style={iconStyle} />,
-        key: 'transport/scheduling/personnel',
-        path: 'transport/scheduling/personnel/:userId',
-        element: <PersonnelDashboard />
-    },
-    {
-        // name: 'My Account',
-        // icon: <DollarOutlined style={iconStyle} />,
-        key: 'transport/scheduling/personnel',
-        path: 'transport/scheduling/personnel/:personnelId/update',
-        element: <Driver />
-    },
-    {
-        // name: 'My Account',
-        // icon: <DollarOutlined style={iconStyle} />,
-        key: 'transport/personnel',
-        path: 'transport/personnel/:userId',
-        element: <PersonnelDashboard />
-    },
-    {
-        // name: 'My Account',
-        // icon: <DollarOutlined style={iconStyle} />,
-        key: 'transport/personnel',
-        path: 'transport/personnel/:personnelId/update',
-        element: <Driver />
-    },
+    // {
+    //     path: 'transport/new-vehicle',
+    //     key: 'transport-new-vehicle',
+    //     element: <VehicleContainer />
+    // },
+    // {
+    //     // name: 'Scheduling',
+    //     // icon: <ScheduleOutlined style={iconStyle} />,
+    //     key: 'transport-scheduling',
+    //     path: 'transport/scheduling',
+    //     element: <Scheduling />,
+    // },
+    // {
+    //     // name: 'My Account',
+    //     // icon: <DollarOutlined style={iconStyle} />,
+    //     key: 'transport/scheduling/personnel',
+    //     path: 'transport/scheduling/personnel/:userId',
+    //     element: <PersonnelDashboard />
+    // },
+    // {
+    //     // name: 'My Account',
+    //     // icon: <DollarOutlined style={iconStyle} />,
+    //     key: 'transport/scheduling/personnel',
+    //     path: 'transport/scheduling/personnel/:personnelId/update',
+    //     element: <Driver />
+    // },
+    // {
+    //     // name: 'My Account',
+    //     // icon: <DollarOutlined style={iconStyle} />,
+    //     key: 'transport/personnel',
+    //     path: 'transport/personnel/:userId',
+    //     element: <PersonnelDashboard />
+    // },
+    // {
+    //     // name: 'My Account',
+    //     // icon: <DollarOutlined style={iconStyle} />,
+    //     key: 'transport/personnel',
+    //     path: 'transport/personnel/:personnelId/update',
+    //     element: <Driver />
+    // },
 ]
 export const acRoutes: Array<MenuDataItem> = [
     // {
