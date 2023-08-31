@@ -1010,7 +1010,8 @@ function Scheduling(props: any) {
                                     
                                     <Tooltip
                                                     title={
-                                                        <table>
+                                                        selectedTrip && (
+                                                            <table>
                                                             <tbody>
                                                                 <tr>
                                                                     <td>
@@ -1122,6 +1123,7 @@ function Scheduling(props: any) {
                                                                 </tr>
                                                             </tbody>
                                                         </table>
+                                                        )
                                                     }
                                                 >
                                     <Statistic
