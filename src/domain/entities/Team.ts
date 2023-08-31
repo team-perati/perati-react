@@ -4,7 +4,7 @@ import { User } from './default/AdminUser'
 import { Member } from './Member'
 import { SystemSettings } from './SystemSettings'
 
-type TeamRole = 'owner' | 'editor' | 'viewer'
+type TeamRole = 'owner' | 'editor' | 'viewer' | 'chairman'
 
 type TeamSettings = Omit<SystemSettings, 'notice'>
 export interface Team extends TeamSettings {

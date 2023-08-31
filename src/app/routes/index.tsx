@@ -43,6 +43,13 @@ const iconStyle = {
 }
 export const hrRoutes: Array<MenuDataItem> = [
     {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <PersonnelDashboard />
+    },
+    {
         name: 'Human Resource',
         icon: <UsergroupAddOutlined style={iconStyle} />,
         key: 'personnel',
@@ -331,6 +338,13 @@ export const itRoutes: Array<MenuDataItem> = [
     //     key: 'my-team',
     //     path: '/',
     // },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <PersonnelDashboard />
+    },
     {
         name: 'Human Resource',
         icon: <MdOutlineVerifiedUser style={iconStyle} />,

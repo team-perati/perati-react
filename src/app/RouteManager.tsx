@@ -102,11 +102,12 @@ const initialRoutes = init.map(path => {
 })
 const RouteManager = () => {
     const [routes, setRoutes] = useState(initialRoutes)
-    const { userRole, isLoggedInUser } = useAppSelector(
+    const { userRole, isLoggedInUser, partnerCode } = useAppSelector(
         (state) => ({
             // @ts-ignore
             userRole: state.auth.user?.role || '',
             isLoggedInUser: state?.auth?.isLoggedIn,
+            partnerCode: state?.auth?.user.partnerCode,
             // activeTeam: state.auth.user.activeTeam,
             // selectedTeamData: state.team.selectedTeamData,
             // data: state.vehicle.selectedVehicleId
@@ -157,7 +158,13 @@ const RouteManager = () => {
             if(userRole === 'hr_manager'){
                 paths = hrRoutes
             }
-            
+            // @ts-ignore
+            if(userRole === 'it_support'){
+                paths = gmRoutes
+            }
+            if(partnerCode === 'perati'){
+                paths = protectedRoutes
+            }
 
             const fullPath = `/app/${route}`
             let wrapperElement = <ProtectedRoute paths={paths} />

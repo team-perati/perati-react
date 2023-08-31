@@ -58,11 +58,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         const sluggifiedName = name.toLowerCase().split(' ').join('-')
         const randomIdx = Math.floor(Math.random() * rainbowColors.length)
         const teamPayload: Team = {
-            name,
-            partnerCode: sluggifiedName,
             backgroundUrl: '',
-            owner: user.email,
-            avatar: rainbowColors[randomIdx],
             address: '',
             contactInfo: '',
             dividendFrequency: 'annual',
@@ -83,6 +79,10 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             loanInterestType: 'straight-line',
             totalPersonnel: 0,
             ...teamInitialState,
+            name,
+            partnerCode: sluggifiedName,
+            owner: user.email,
+            avatar: rainbowColors[randomIdx],
         }
         const resp = await createTeam(teamPayload)
         if (!resp) {
@@ -96,7 +96,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             {
                 ...teamMemberInitialState,
                 status: 'accepted',
-                role: 'owner',
+                role: 'chairman',
                 dateAccepted: moment().unix(),
                 memberId: params?.userId || (user.id as string),
                 isRemoved: false,
