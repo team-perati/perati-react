@@ -179,7 +179,7 @@ const RouteManager = () => {
                 children: paths
             }
             // eslint-disable-next-line no-console
-            console.log(finalRoute, paths);
+            // console.log(finalRoute, paths);
             setRoutes([...routes, finalRoute])
             // // @ts-ignore
             // if (userRole === 'accounting_manager') return acRoutes
@@ -200,7 +200,7 @@ const RouteManager = () => {
     }, [isLoggedInUser, userRole])
         // @ts-ignore
     // eslint-disable-next-line no-console
-    console.log(routes, isLoggedInUser, userRole);
+    // console.log(routes, isLoggedInUser, userRole);
     
     // eslint-disable-next-line no-unused-vars
     const router = createBrowserRouter(routes)

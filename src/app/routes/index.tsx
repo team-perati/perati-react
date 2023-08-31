@@ -37,6 +37,7 @@ import VehicleContainer from '../pages/VehiclesDriver/Vehicle'
 import Driver from '../pages/VehiclesDriver/Driver'
 import PersonnelDashboard from '../pages/Personnel/PersonnelDashboard'
 import FinancialReport from '../pages/Dashboard/FinancialReport'
+import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 const iconStyle = {
     fontSize: 16,
@@ -568,6 +569,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         key: 'loans',
         path: 'loans',
         element: <LoansContainer />
+    },
+    {
+        name: 'Products',
+        icon: <FaCashRegister style={iconStyle} />,
+        key: 'products',
+        path: 'products',
+        element: <ProductsContainer />
     },
     {
         key: 'new-personnel',

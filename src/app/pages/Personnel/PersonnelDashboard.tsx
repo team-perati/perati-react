@@ -177,7 +177,6 @@ const PersonnelDashboard = () => {
                             {[personnel?.displayName]}
                         </Typography.Title>
                         <Row
-                            wrap={false}
                             gutter={[24, 24]}
                             justify={'start'}
                             style={{
@@ -185,7 +184,7 @@ const PersonnelDashboard = () => {
                                 letterSpacing: 1,
                             }}
                         >
-                            <Col>
+                            <Col xs={12} lg={6}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -205,7 +204,7 @@ const PersonnelDashboard = () => {
                                     ₱{personnel?.salaryBalance || 0}
                                 </div>
                             </Col>
-                            <Col>
+                            <Col xs={12} lg={6}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -225,7 +224,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.role}
                                 </div>
                             </Col>
-                            <Col>
+                            <Col xs={12} lg={6}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -240,7 +239,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.phone}
                                 </div>
                             </Col>
-                            <Col>
+                            <Col xs={12} lg={6}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -260,7 +259,7 @@ const PersonnelDashboard = () => {
                                         : '--'}
                                 </div>
                             </Col>
-                            <Col>
+                            <Col xs={24} >
                                 <Typography.Text
                                     style={{
                                         color: 'white',

@@ -306,7 +306,7 @@ const DriverContainer = () => {
             }}
         >
             <Row gutter={[12, 12]}>
-                <Col span={isEdit ? 16 : undefined}>
+                <Col xs={24} lg={16}>
                     <Card
                         bodyStyle={{}}
                         title={
@@ -350,7 +350,7 @@ const DriverContainer = () => {
                                 }
                             >
                                 <Row gutter={[12, 12]}>
-                                    <Col span={8}>
+                                    <Col xs={24} lg={8}>
                                         <ProFormText
                                             rules={[
                                                 {
@@ -361,7 +361,7 @@ const DriverContainer = () => {
                                             name="firstName"
                                         />
                                     </Col>
-                                    <Col span={8}>
+                                    <Col xs={24} lg={8}>
                                         <ProFormText
                                             rules={[
                                                 {
@@ -372,7 +372,7 @@ const DriverContainer = () => {
                                             name="lastName"
                                         />
                                     </Col>
-                                    <Col span={8}>
+                                    <Col xs={24} lg={8}>
                                         <ProFormText
                                             label="Middle Name"
                                             name="middleName"
@@ -423,7 +423,7 @@ const DriverContainer = () => {
                                     </Col>
                                 </Row>
                                 <Row gutter={[12, 12]}>
-                                    <Col span={12}>
+                                    <Col xs={24} md={12}>
                                         <ProFormText
                                             rules={[
                                                 {
@@ -453,7 +453,7 @@ const DriverContainer = () => {
                                             />
                                         </ProFormText>
                                     </Col>
-                                    <Col span={12}>
+                                    <Col xs={24} md={12}>
                                         <ProFormText
                                             rules={[
                                                 {
@@ -1049,7 +1049,7 @@ const DriverContainer = () => {
                     </Card>
                 </Col>
                 {isEdit && (
-                    <Col span={8}>
+                    <Col xs={24} lg={8}>
                         <Card headStyle={{ height: 64 }}>
                             <Row>
                                 <Col span={14}>
