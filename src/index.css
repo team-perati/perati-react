@@ -52,3 +52,8 @@ html {
 ::-webkit-scrollbar-thumb:hover {
     background: #1379aa;
 }
+
+.ant-drawer-content-wrapper {
+    width: unset !important;
+    overflow: hidden !important;
+}

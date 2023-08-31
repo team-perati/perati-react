@@ -18,10 +18,10 @@ import logo from '../../assets/mainicon1280x654.png'
 // } from './index'
 import {
     CloseOutlined,
-    LeftOutlined,
+    // LeftOutlined,
     // LeftOutlined,
     LogoutOutlined,
-    RightOutlined,
+    // RightOutlined,
     // RightOutlined,
     UserOutlined,
 } from '@ant-design/icons'
@@ -489,44 +489,45 @@ function ProtectedRoute(props: any) {
                     activeKey: currentKey,
                     rootClassName: 'protected-menu',
                 }}
-                collapsedButtonRender={() => {
-                    return (
-                        <div
-                            style={{
-                                top: "50%",
-                                right: 0,
-                                height: 50,
-                                // zIndex: 999999,
-                                position: 'absolute',
-                                // backgroundColor: '#d4d4d4',
-                                width: '100%'
-                            }}
-                        >
+                collapsedButtonRender={false}
+                // collapsedButtonRender={() => {
+                //     return (
+                //         <div
+                //             style={{
+                //                 top: "50%",
+                //                 right: 1,
+                //                 height: 50,
+                //                 // zIndex: 999999,
+                //                 position: 'absolute',
+                //                 // backgroundColor: '#d4d4d4',
+                //                 // width: '100%'
+                //             }}
+                //         >
                             
-                            <Row justify={'end'}>
-                                <Col>
-                                    <Button onClick={() => setCollapsed(!collapsed)} type='text' style={{zIndex: 999999, marginRight: -20, padding: 0, width: collapsed ? 40 : 50, height: collapsed ? 40 : 50, backgroundColor: '#f1f1f1', borderRadius: "50%"}}>
-                                        {collapsed ? (
-                                            <RightOutlined
-                                                style={{
-                                                    color: styles.primary,
-                                                    fontSize: 24,
-                                                }}
-                                            />
-                                        ) : (
-                                            <LeftOutlined
-                                                style={{
-                                                    color: styles.primary,
-                                                    fontSize: 24,
-                                                }}
-                                            />
-                                        )}
-                                    </Button>
-                                </Col>
-                            </Row>
-                        </div>
-                    )
-                }}
+                //             <Row justify={'end'}>
+                //                 <Col>
+                //                     <Button onClick={() => setCollapsed(!collapsed)} type='text' style={{zIndex: 999999, padding: 0, width: collapsed ? 40 : 50, height: collapsed ? 40 : 50, backgroundColor: '#f1f1f1', borderRadius: "50%"}}>
+                //                         {collapsed ? (
+                //                             <RightOutlined
+                //                                 style={{
+                //                                     color: styles.primary,
+                //                                     fontSize: 24,
+                //                                 }}
+                //                             />
+                //                         ) : (
+                //                             <LeftOutlined
+                //                                 style={{
+                //                                     color: styles.primary,
+                //                                     fontSize: 24,
+                //                                 }}
+                //                             />
+                //                         )}
+                //                     </Button>
+                //                 </Col>
+                //             </Row>
+                //         </div>
+                //     )
+                // }}
                 onCollapse={(val) => setCollapsed(val) }
                 collapsed={collapsed}
                 // @ts-ignore

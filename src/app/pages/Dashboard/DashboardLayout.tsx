@@ -381,6 +381,12 @@ const DashboardLayout = () => {
             percent,
             data: getData(percent),
         })
+        return () => {
+            setDatum({
+                percent: 0,
+                data: []
+            })
+        }
     }, [data.profitMargin])
 
     const data2 = drivers

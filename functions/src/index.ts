@@ -143,14 +143,14 @@ const calculateExpenseMetricOnDelete = onDocumentDeleted(
 )
 export { calculateExpenseMetricOnDelete as calculateexpensemetricondelete }
 
-exports.calculatetripmetrics = onDocumentUpdated(
+exports.calculatetripmetrics = onDocumentCreated(
     '/trips/{documentId}',
     async (event: any) => {
         // Grab the current value of what was written to Firestore.
         // const monthOfLoan = moment.unix(data.creation).format('MMMM')
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-        const afterTripData = event.data.after.data()
-        const prevVehicleId = event.data.before.data().vehicleId
+        const afterTripData = event.data.data()
+        const prevVehicleId = afterTripData.vehicleId
         const tripId = event.params.documentId
         if (afterTripData.status === 'done' && !afterTripData.tallied) {
             const driverId = afterTripData.driverId
@@ -175,6 +175,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         trip: afterTripData,
                         employeeRole: 'driver',
                         dispatchingCost: afterTripData.dispatchingCost,
+                        allowance: afterTripData.driverAllowance,
                     }
                     await db.collection('attendance').add(driverTimeLog)
                     await db
@@ -214,6 +215,7 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         employeeRole: 'assistant',
                         trip: afterTripData,
                         dispatchingCost: afterTripData.dispatchingCost,
+                        allowance: afterTripData.assistantAllowance,
                     }
 
                     await db.collection('attendance').add(assistantTimeLog)
@@ -269,9 +271,12 @@ exports.calculatetripmetrics = onDocumentUpdated(
                         [`transportPerformance.totalExpense`]:
                             FieldValue.increment(afterTripData.totalExpenses),
                         [`transportPerformance.totalShiftSchedule`]:
+                            
                             FieldValue.increment(1),
                         [`transportPerformance.totalDispatchingCost`]:
                             FieldValue.increment(afterTripData.dispatchingCost),
+                        [`transportPerformance.totalDriverAssistantAllowance`]:
+                            FieldValue.increment(afterTripData.driverAllowance + afterTripData.assistantAllowance),
                     })
                 await db
                     .collection('vehicles')
@@ -308,6 +313,8 @@ exports.calculatetripmetrics = onDocumentUpdated(
                             afterTripData.dispatchingCost || 0
                         ),
                         totalShift: FieldValue.increment(1),
+                        totalDriverAssistantAllowance: FieldValue.increment(afterTripData.driverAllowance + afterTripData.assistantAllowance),
+                            
                     })
             } catch (err) {
                 logger.log(err)

@@ -910,7 +910,7 @@ function Scheduling(props: any) {
                                 addonBefore={<div>₱</div>}
                                 name="dailyQuotaIncentives"
                                 label="Daily Quota Incentives"
-                                addonAfter={'each'}
+                                addonAfter={<b>each</b>}
                             />
                         </Col>
                         <Col xs={24} md={12}>
@@ -1010,7 +1010,7 @@ function Scheduling(props: any) {
                                     
                                     <Tooltip
                                                     title={
-                                                        selectedTrip && (
+                                                        selectedTrip && selectedTrip.driver && selectedTrip.assistant && (
                                                             <table>
                                                             <tbody>
                                                                 <tr>

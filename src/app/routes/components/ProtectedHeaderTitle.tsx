@@ -176,8 +176,8 @@ export const TeamHeader = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam, userId, userMyTeams])
     return (
-        <Row align="middle" wrap={false}>
-            <Col>
+        <Row align="middle" wrap={false} style={{padding: "0 8px"}}>
+            <Col >
                 <Row
                     className="onboard-step-1"
                     align="middle"
