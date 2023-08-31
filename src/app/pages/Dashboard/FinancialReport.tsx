@@ -173,7 +173,7 @@ function FinancialReport() {
             })
         }
         main()
-    }, [currentFilter])
+    }, [currentFilter, activeTeam])
     // eslint-disable-next-line no-console
     console.log(currentFilter);
 
