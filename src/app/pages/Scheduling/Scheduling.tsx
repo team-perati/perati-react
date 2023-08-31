@@ -545,6 +545,7 @@ function Scheduling(props: any) {
                 cancelButtonProps={{
                     loading,
                 }}
+                centered
             >
                 <ProForm
                     initialValues={
@@ -814,8 +815,8 @@ function Scheduling(props: any) {
                         </Col>
                     </Row>}
                     <br />
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
                             <ProFormDateTimePicker
                                 fieldProps={{
                                     format: 'MMMM DD, YYYY h:mmA',
@@ -835,7 +836,7 @@ function Scheduling(props: any) {
                                 ]}
                             />
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} md={12}>
                             <ProFormDateTimePicker
                                 fieldProps={{
                                     format: 'MMMM DD, YYYY h:mmA',
@@ -855,15 +856,15 @@ function Scheduling(props: any) {
                             />
                         </Col>
                     </Row>
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonBefore={'₱'}
                                 name="cashCollected"
                                 label="Total cash collected"
                             />
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="cardRevenue"
@@ -871,15 +872,15 @@ function Scheduling(props: any) {
                             />
                         </Col>
                     </Row>
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalGasCost"
                                 label="Total gas cost"
                             />
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonAfter={'Liter'}
                                 name="totalGasConsumed"
@@ -903,8 +904,8 @@ function Scheduling(props: any) {
                             />
                         </Col>
                     </Row> */}
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="dailyQuotaIncentives"
@@ -912,7 +913,7 @@ function Scheduling(props: any) {
                                 addonAfter={'each'}
                             />
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="dispatchingCost"
@@ -920,8 +921,8 @@ function Scheduling(props: any) {
                             />
                         </Col>
                     </Row>
-                    <Row gutter={[12, 12]}>
-                        <Col span={12}>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalCashReceived"
@@ -929,7 +930,7 @@ function Scheduling(props: any) {
                                 // addonAfter={'each'}
                             />
                         </Col>
-                        <Col span={12}></Col>
+                        <Col xs={24} md={12}></Col>
                     </Row>
 
                     <ProFormTextArea
@@ -943,7 +944,7 @@ function Scheduling(props: any) {
                     />
                     <ProForm.Item>
                         <Row>
-                            <Col span={8}>
+                            <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -975,7 +976,7 @@ function Scheduling(props: any) {
                                     />
                                 </Card>
                             </Col>
-                            <Col span={8}>
+                            <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -999,7 +1000,7 @@ function Scheduling(props: any) {
                                     />
                                 </Card>
                             </Col>
-                            <Col span={8}>
+                            <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
