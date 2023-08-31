@@ -26,8 +26,7 @@ const PublicRoute = (prop: any) => {
             user: state.auth.user,
             errMessage: state.auth.errMessage,
             activeTeam:
-                state.auth.user.activeTeam ||
-                state.auth.user.myTeams[state.auth.user.myTeams.length - 1],
+                state.auth.user?.activeTeam || '',
         }),
         shallowEqual
     )

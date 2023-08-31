@@ -22,9 +22,9 @@ const PageNotFound = () => {
         navigate('/login')
     }
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         // @ts-ignore
-        dispatch(logout())
+        await dispatch(logout())
     }
     return (
         <div

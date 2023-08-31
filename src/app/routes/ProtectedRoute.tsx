@@ -234,8 +234,9 @@ function ProtectedRoute(props: any) {
         await dispatch(logout())
         // navigate(`/login${search}`)
 
-        navigate(`/login`, {
+        navigate(`/`, {
             replace: true,
+            
         })
     }
     const handleChange = async (info: UploadChangeParam<UploadFile<any>>) => {

@@ -233,7 +233,7 @@ function AppRoute() {
         await dispatch(logout())
         // navigate(`/login${search}`)
 
-        navigate(`/login`, {
+        navigate(`/`, {
             replace: true,
         })
     }

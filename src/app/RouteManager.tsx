@@ -41,7 +41,7 @@ import LandingHome from './pages/Home/LandingHome'
 import PrivacyPolicy from './components/PrivacyPolicy'
 import DeleteAccountRequest from './components/DeleteAccountRequest'
 // import AppRoutes from './routes/AppRoute'
-import { Image } from 'antd'
+// import { Image } from 'antd'
 // import { positions } from '@/data/repositories/constants'
 import { getUserRoute } from './routes/helpers'
 import { useEffect, useState } from 'react'
@@ -54,6 +54,7 @@ import { cashierRoutes, gmRoutes, hrRoutes, protectedRoutes, treasurerRoutes } f
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 // import UserRegister from './pages/Register/Registeration'
+
 const init = [
     {
         path: '/',
@@ -85,12 +86,9 @@ const init = [
     },
     {
         path: '*',
-        element: (
-            <div>
-                <Image src={"/404.jpg"} />
-            </div>
-        ),
-    }]
+        element: <LandingHome />,
+    }
+]
 
 const initialRoutes = init.map(path => {
     return {
@@ -182,8 +180,9 @@ const RouteManager = () => {
             // if (userRole === 'cashier') return cashierRoutes
         }
             // @ts-ignore
-        if(!isLoggedInUser && userRole === undefined) {
+        if(!isLoggedInUser && (userRole === 'driver' || !userRole)) {
             setRoutes(initialRoutes)
+            // setRoutes([])
         }
         // @ts-ignore
         // eslint-disable-next-line react-hooks/exhaustive-deps
