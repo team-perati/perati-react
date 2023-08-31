@@ -1,4 +1,4 @@
-import { Row, Col, Typography, Segmented } from 'antd'
+import { Row, Col, Typography, Segmented, Modal } from 'antd'
 import { db } from '../../../app/boot'
 import { updateExpenseState } from '../../../app/redux/expense/expense.slice'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
@@ -7,6 +7,7 @@ import { collection, query, where, orderBy, limit, onSnapshot, getDocs } from 'f
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
+import { Expense } from '@/domain/entities/SystemSettings'
 
 function FinancialReport() {
     const {activeTeam } = useAppSelector(
@@ -28,7 +29,11 @@ function FinancialReport() {
         start: 0,
         end: 0,
         totalExpense: 0,
-        totalCollection: 0
+        totalCollection: 0,
+        expenseBreakdown: [],
+        revenueBreakdown: [],
+        expenseReport: {},
+        collectionReport: {}
     })
     const dispatch = useAppDispatch()
     useEffect(() => {
@@ -103,6 +108,8 @@ function FinancialReport() {
             }
             const expenseReport: any = {}
             const collectionReport: any = {}
+            const expenseBreakdown: any = {}
+            const revenueBreakdown: any = {}
             snapshot.docs.forEach((doc) => {
                 const data = doc.data()
                 // if(!categories.includes(data.category)) categories.push(data.category)
@@ -113,30 +120,31 @@ function FinancialReport() {
                 const name = data.type === 'payable' ? 'totalExpense' : 'totalCollection'
                 const amount = data.amount
                 if(data.type === 'payable'){
-
+                    
                     if(!expenseReport[data.category]){
                         expenseReport[data.category] = 0
                     }
+                    if(!expenseBreakdown[data.category]){
+                        expenseBreakdown[data.category] = []
+                    }
+                    expenseBreakdown[data.category].push(data)
                     expenseReport[data.category] += amount
+
                     financialReport[name] += amount
                     
                 }else {
-                    // if(!collectionReport){
-                    //     collectionReport = {
-                    //         totalCollection: 0,
-                    //     }
-                    // }
                     if(!collectionReport[data.category]){
                         collectionReport[data.category] = 0
                     }
-                // eslint-disable-next-line no-console
-                    // console.log(typeof data.amount, monthly);
-                    
                     collectionReport[data.category] +=amount
                     financialReport[name] += amount
+                    
+                    if(!revenueBreakdown[data.category]){
+                        revenueBreakdown[data.category] = []
+                    }
+                    revenueBreakdown[data.category].push(data)
                 }
     
-                // financialReport[data.type] += data.amount
             })
             // eslint-disable-next-line no-console
             console.log(collectionReport, expenseReport);
@@ -167,6 +175,10 @@ function FinancialReport() {
                         value: mainData
                     }
                 }),
+                expenseBreakdown,
+                revenueBreakdown,
+                expenseReport,
+                collectionReport,
                 start: startOfDay,
                 end: endOfDay,
                 ...financialReport
@@ -175,11 +187,40 @@ function FinancialReport() {
         main()
     }, [currentFilter, activeTeam])
     // eslint-disable-next-line no-console
-    console.log(currentFilter);
+    console.log(currentFilter, reports);
 
     const cellStyle = {
         width: 300
     }
+
+    const [openBreakdown, setOpenbreakdown] = useState<any>({
+        open: false,
+        data: [],
+        label: ''
+    })
+
+    const handleShowBreakdown = (label: string, type: 'expense' | 'revenue') => {
+        const obj = type === 'expense' ? reports.expenseBreakdown : reports.revenueBreakdown
+        const expObj = type === 'expense' ? reports.expenseReport : reports.collectionReport
+        setOpenbreakdown({
+            open: true,
+            data: obj[label] ? obj[label] : [],
+            label,
+            total: expObj[label]
+        })
+    }
+
+    const handleCancelBreakdown = () => {
+
+        setOpenbreakdown({
+            open: false,
+            data: [],
+            label: ''
+        })
+    }
+    // eslint-disable-next-line no-console
+    console.log(openBreakdown.data);
+    
   return (
     <div className='page-layout'>
             <Row>
@@ -233,6 +274,37 @@ function FinancialReport() {
                         ]} />
                 </Col>
             </Row>
+            <Modal title={openBreakdown.label}  open={openBreakdown.open} onCancel={handleCancelBreakdown}>
+                <table style={{width: '100%'}}>
+                    <tr>
+                        <th style={{textAlign: 'left', textTransform: 'capitalize'}}>{openBreakdown.label}</th>
+                        <th style={{textAlign: 'right',}}></th>
+                    </tr>
+                    {openBreakdown.data.map((expense: Expense) => {
+                        return (
+                            <tr>
+                                <td  style={{textAlign: 'left', textTransform: 'capitalize'}}>
+                                    {moment.unix(expense.requestDate).format("MMM DD")}
+                                </td>
+                                <td  style={{textAlign: 'left', textTransform: 'capitalize'}}>
+                                    {expense.title}
+                                </td>
+                                <td style={{textAlign: 'right'}}>
+                                <Typography.Text style={{fontWeight: 'normal', }}> {formatNumberWithCommas(expense.amount.toFixed(2))}</Typography.Text>
+                                </td>
+                            </tr>
+                        )
+                    })}
+                    {/* <tr>
+                        <th style={{textAlign: 'left', ...cellStyle,}}></th>
+                        <th style={{textAlign: 'right',}}><hr /></th>
+                    </tr>
+                    <tr>
+                        <th style={{textAlign: 'left', ...cellStyle,}}>Total Revenue</th>
+                        <th style={{textAlign: 'right',}}>₱{formatNumberWithCommas(reports.totalCollection.toFixed(2))} </th>
+                    </tr> */}
+                </table>
+            </Modal>
             <br />
             <Row justify={'center'}>
                 <Col>
@@ -251,7 +323,7 @@ function FinancialReport() {
                         {reports.revenue.map((revenue: any) => {
                             return (
                                 <tr>
-                                    <td style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize'}}>
+                                    <td className='ant-typography-link' onClick={() => handleShowBreakdown(revenue.label, 'revenue')}  style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize', cursor: 'pointer'}}>
                                         {revenue.label}
                                     </td>
                                     <td style={{textAlign: 'right'}}>
@@ -279,7 +351,7 @@ function FinancialReport() {
                         {reports.expense.sort((a: any,b: any) => a.label.localeCompare(b.label)).map((expense: any) => {
                             return (
                                 <tr>
-                                    <td style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize'}}>
+                                    <td onClick={() => handleShowBreakdown(expense.label, 'expense')} style={{textAlign: 'left', ...cellStyle, textTransform: 'capitalize', cursor: 'pointer'}}>
                                         {expense.label}
                                     </td>
                                     <td style={{textAlign: 'right'}}>

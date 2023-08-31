@@ -134,7 +134,7 @@ function ExpensesContainer() {
             where('partnerCode', '==', activeTeam),
             where('isRemoved', '==', false),
             orderBy('creation', 'desc'),
-            limit(10)
+            // limit(10)
         )
         const unsub = onSnapshot(q, (doc) => {
             const data = doc.docs.map((docSnap) => ({
