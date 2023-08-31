@@ -132,7 +132,9 @@ function ExpensesContainer() {
         const q = query(
             ref,
             where('partnerCode', '==', activeTeam),
-            where('isRemoved', '==', false)
+            where('isRemoved', '==', false),
+            orderBy('creation', 'desc'),
+            limit(10)
         )
         const unsub = onSnapshot(q, (doc) => {
             const data = doc.docs.map((docSnap) => ({
@@ -305,7 +307,7 @@ function ExpensesContainer() {
                                     onClick={handleNewExpense}
                                 >
                                     Accounts 
-                                    {xs ? <br /> : null}
+                                    {xs ? <br /> : " "}
                                     Payable
                                 </Button>
                             </Col>
@@ -349,7 +351,7 @@ function ExpensesContainer() {
                                     onClick={handleShowNewCollection}
                                 >
                                     Accounts 
-                                    {xs ? <br /> : null}
+                                    {xs ? <br /> : " "}
                                     Receivable
                                 </Button>
                             </Col>

@@ -16,11 +16,11 @@ function CashierDashboard() {
     const { styles, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            totalExpenses:
-                state.team.selectedTeamData?.financialPerformance?.totalExpense,
-                totalCollection:
-                    state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
-            expenses: state.expense.expenses,
+            // totalExpenses:
+            //     state.team.selectedTeamData?.financialPerformance?.totalExpense,
+            //     totalCollection:
+            //         state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
+            // expenses: state.expense.expenses,
             activeTeam: state.team.selectedTeamData.partnerCode,
         }),
         shallowEqual

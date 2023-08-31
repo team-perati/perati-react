@@ -24,7 +24,6 @@ import {
     MdSavings,
 } from 'react-icons/md'
 import CashierDashboard from '../pages/Cashier/CashierDashboard'
-import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import PersonnelContainer from '../pages/Personnel/PersonnelContainer'
 import Branch from '../pages/Settings/components/Branch'
 // import SettingsContainer from '../pages/Settings/SettingsContainer'
@@ -37,6 +36,7 @@ import ExpensesContainer from '../pages/Expenses/ExpensesContainer'
 import VehicleContainer from '../pages/VehiclesDriver/Vehicle'
 import Driver from '../pages/VehiclesDriver/Driver'
 import PersonnelDashboard from '../pages/Personnel/PersonnelDashboard'
+import FinancialReport from '../pages/Dashboard/FinancialReport'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 const iconStyle = {
     fontSize: 16,
@@ -172,7 +172,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         key: 'home',
         path: 'home',
         icon: <HomeFilled style={iconStyle} />,
-        element: <DashboardLayout />
+        element: <FinancialReport />
     },
 
     {
@@ -525,7 +525,7 @@ export const gmRoutes: Array<MenuDataItem> = [
         icon: <HomeFilled style={iconStyle} />,
         key: 'home',
         path: 'home',
-        element: <DashboardLayout />
+        element: <FinancialReport />
     },
     {
         // name: 'My Account',
