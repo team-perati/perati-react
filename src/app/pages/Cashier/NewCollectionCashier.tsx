@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
     ModalForm,
-    ProForm,
     ProFormDatePicker,
     ProFormDigit,
     ProFormSelect,
@@ -76,7 +75,7 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, title, purpose, requestDate, category, referenceNumber } =
+        const { amount, title, purpose, chequeNumber, requestDate, category, referenceNumber } =
             data
         const payload: Collection = {
             amount,
@@ -93,7 +92,8 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
             partnerCode: activeTeam,
             status: 'draft',
             referenceNumber: referenceNumber || '',
-            type: 'receivable'
+            type: 'receivable',
+            chequeNumber: chequeNumber || ''
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -357,19 +357,30 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
                     }}
                 />
                 
-                <ProForm.Group>
-                    
-                    <ProFormText
-                        // rules={[
-                        //     {
-                        //         required: true,
-                        //         message: 'This field is required',
-                        //     },
-                        // ]}
-                        name="referenceNumber"
-                        label="Reference No."
-                        placeholder="Please Enter"
-                    />
+                <Row>
+                    <Col span={12}>
+                        
+                        <ProFormText
+                            // rules={[
+                            //     {
+                            //         required: true,
+                            //         message: 'This field is required',
+                            //     },
+                            // ]}
+                            name="referenceNumber"
+                            label="Reference No."
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+                    <Col span={12}>
+                        <ProFormText
+                            rules={[
+                            ]}
+                            name="chequeNumber"
+                            label="Cheque No."
+                            placeholder="Please Enter"
+                        />
+                    </Col>
                     {/* <ProFormDatePicker
                         fieldProps={{
                             format: 'MMMM DD, YYYY',
@@ -386,7 +397,7 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
                         label={'Release Date'}
                         initialValue={moment()}
                     /> */}
-                </ProForm.Group>
+                </Row>
             </ModalForm>
         </div>
     )
