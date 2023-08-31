@@ -137,6 +137,7 @@ export interface Expense extends Actions {
     approvedDate: number
     referenceNumber: string
     type: 'payable'
+    chequeNumber: string
 }
 
 export interface Collection extends Actions {
@@ -152,4 +153,5 @@ export interface Collection extends Actions {
     referenceNumber: string
     type: 'receivable'
     title: string
+    chequeNumber: string
 }

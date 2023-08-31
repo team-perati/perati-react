@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
     ModalForm,
-    ProForm,
     ProFormDatePicker,
     ProFormDigit,
     ProFormSelect,
@@ -76,7 +75,7 @@ function NewCollection({onClose}: NewCollectionProps) {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, title, purpose, requestDate, category, referenceNumber } =
+        const { amount, title, purpose, requestDate, chequeNumber, category, referenceNumber } =
             data
         const payload: Collection = {
             amount,
@@ -93,7 +92,8 @@ function NewCollection({onClose}: NewCollectionProps) {
             partnerCode: activeTeam,
             status: 'draft',
             referenceNumber,
-            type: 'receivable'
+            type: 'receivable',
+            chequeNumber: chequeNumber || ''
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -350,21 +350,34 @@ function NewCollection({onClose}: NewCollectionProps) {
                     }}
                 />
                 
-                <ProForm.Group>
-                    <ProFormDatePicker
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required',
-                            },
-                        ]}
-                        name={'requestDate'}
-                        label={'Date'}
-                        initialValue={moment()}
-                        fieldProps={{
-                            format: 'MMMM DD, YYYY',
-                        }}
-                    />
+                <Row gutter={[12, 12]}>
+                    <Col span={12}>
+                    
+                        <ProFormDatePicker
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name={'requestDate'}
+                            label={'Date'}
+                            initialValue={moment()}
+                            fieldProps={{
+                                format: 'MMMM DD, YYYY',
+                            }}
+                        />
+                    </Col>
+                    <Col span={12}>
+                        <ProFormText
+                            rules={[
+                            ]}
+                            name="chequeNumber"
+                            label="Cheque No."
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+
                     {/* <ProFormDatePicker
                         fieldProps={{
                             format: 'MMMM DD, YYYY',
@@ -381,7 +394,7 @@ function NewCollection({onClose}: NewCollectionProps) {
                         label={'Release Date'}
                         initialValue={moment()}
                     /> */}
-                </ProForm.Group>
+                </Row>
             </ModalForm>
         </div>
     )

@@ -77,7 +77,7 @@ function NewExpense() {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, title, purpose,  category,requestDate, referenceNumber } =
+        const { amount, title, purpose, chequeNumber,  category,requestDate, referenceNumber } =
             data
         const payload: Expense = {
             amount,
@@ -94,7 +94,8 @@ function NewExpense() {
             partnerCode: activeTeam,
             status: 'draft',
             referenceNumber,
-            type: 'payable'
+            type: 'payable',
+            chequeNumber: chequeNumber || ''
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -337,7 +338,7 @@ function NewExpense() {
                         />
                     </Col>
                 </Row>
-                <Row>
+                <Row gutter={[12, 12]}>
                     <Col span={12}>
                         <ProFormDatePicker
                             rules={[
@@ -357,6 +358,14 @@ function NewExpense() {
                         />
                     </Col>
                     
+                    <Col span={12}>
+                    
+                        <ProFormText
+                            name="chequeNumber"
+                            label="Cheque No."
+                            placeholder="Please Enter"
+                        />
+                    </Col>
                     {/* <ProFormDatePicker
                         fieldProps={{
                             format: 'MMMM DD, YYYY',
