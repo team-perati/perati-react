@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons'
 import { ProFormDatePicker } from '@ant-design/pro-components'
-import { Row, Col, Button, Input, message, Typography } from 'antd'
+import { Row, Col, Button, Input, message, Typography, Grid } from 'antd'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { FaTrash } from 'react-icons/fa'
@@ -167,7 +167,7 @@ const Branch = () => {
     //     setFileUrl(team.logoUrl)
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [team.logoUrl])
-
+    const {xs} = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <SettingsTitle level={1}>Content Manager</SettingsTitle>
@@ -769,7 +769,7 @@ const Branch = () => {
                 <Row
                     justify={'space-between'}
                     align={'middle'}
-                    wrap={false}
+                    wrap={xs}
                     style={{
                         position: 'sticky',
                         bottom: 10,
@@ -777,8 +777,9 @@ const Branch = () => {
                         padding: '12px 24px',
                         borderRadius: 8,
                     }}
+                    gutter={[12, 12]}
                 >
-                    <Col>
+                    <Col xs={24} md={12}>
                         <Typography.Title
                             level={4}
                             style={{ color: 'white', marginBottom: 0 }}
@@ -788,21 +789,20 @@ const Branch = () => {
                     </Col>
                     <Col>
                         <Row gutter={[12, 12]}>
-                            <Col>
+                            <Col span={12}>
                                 <Button
                                     size="large"
                                     loading={loading}
                                     onClick={handleReset}
                                     style={{
-                                        width: 100,
-                                        color: 'white',
+                                        color: 'white', border: "1px solid white"
                                     }}
                                     type="link"
                                 >
                                     Reset
                                 </Button>
                             </Col>
-                            <Col>
+                            <Col span={12}>
                                 {/* {currentTeamPermission.role === 'viewer' ||
                                 currentTeamPermission.status !== 'accepted' ? (
                                     <Button disabled>Save</Button>
@@ -814,7 +814,7 @@ const Branch = () => {
                                     style={{
                                         backgroundColor: styles.primary,
                                         color: 'white',
-                                        width: 150,
+                                        width: xs ? 125 : 150,
                                         border: 'none',
                                     }}
                                 >
