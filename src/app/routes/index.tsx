@@ -43,7 +43,7 @@ const iconStyle = {
 }
 export const hrRoutes: Array<MenuDataItem> = [
     {
-        name: 'Home',
+        name: 'Human Resource',
         icon: <UsergroupAddOutlined style={iconStyle} />,
         key: 'personnel',
         path: 'home',
