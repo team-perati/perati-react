@@ -196,7 +196,9 @@ function FinancialReport() {
     const [openBreakdown, setOpenbreakdown] = useState<any>({
         open: false,
         data: [],
-        label: ''
+        label: '',
+        type: '',
+        total: 0
     })
 
     const handleShowBreakdown = (label: string, type: 'expense' | 'revenue') => {
@@ -206,6 +208,7 @@ function FinancialReport() {
             open: true,
             data: obj[label] ? obj[label] : [],
             label,
+            type,
             total: expObj[label]
         })
     }
@@ -215,11 +218,13 @@ function FinancialReport() {
         setOpenbreakdown({
             open: false,
             data: [],
-            label: ''
+            label: '',
+            type: '',
+            total: 0
         })
     }
     // eslint-disable-next-line no-console
-    console.log(openBreakdown.data);
+    console.log(openBreakdown);
     
   return (
     <div className='page-layout'>
@@ -274,10 +279,11 @@ function FinancialReport() {
                         ]} />
                 </Col>
             </Row>
-            <Modal title={openBreakdown.label}  open={openBreakdown.open} onCancel={handleCancelBreakdown}>
+            <Modal footer={false} title={<Typography.Title level={3} style={{ textTransform: 'capitalize'}}>{openBreakdown.label}</Typography.Title>}  open={openBreakdown.open} onCancel={handleCancelBreakdown}>
                 <table style={{width: '100%'}}>
                     <tr>
-                        <th style={{textAlign: 'left', textTransform: 'capitalize'}}>{openBreakdown.label}</th>
+                        <th style={{textAlign: 'left', textTransform: 'capitalize'}}>Date</th>
+                        <th style={{textAlign: 'left',}}>{openBreakdown.type === 'expense' ? "Vendor" : "Name" }</th>
                         <th style={{textAlign: 'right',}}></th>
                     </tr>
                     {openBreakdown.data.map((expense: Expense) => {
@@ -290,19 +296,24 @@ function FinancialReport() {
                                     {expense.title}
                                 </td>
                                 <td style={{textAlign: 'right'}}>
-                                <Typography.Text style={{fontWeight: 'normal', }}> {formatNumberWithCommas(expense.amount.toFixed(2))}</Typography.Text>
+                                    <Typography.Text style={{fontWeight: 'normal', }}> {formatNumberWithCommas(expense.amount.toFixed(2))}</Typography.Text>
                                 </td>
                             </tr>
                         )
                     })}
-                    {/* <tr>
-                        <th style={{textAlign: 'left', ...cellStyle,}}></th>
-                        <th style={{textAlign: 'right',}}><hr /></th>
+                    <tr>
+                        <th style={{textAlign: 'left', }}></th>
+                        <th></th>
+
+                        <th style={{textAlign: 'right',}}>
+                            <hr />
+                        </th>
                     </tr>
                     <tr>
-                        <th style={{textAlign: 'left', ...cellStyle,}}>Total Revenue</th>
-                        <th style={{textAlign: 'right',}}>₱{formatNumberWithCommas(reports.totalCollection.toFixed(2))} </th>
-                    </tr> */}
+                        <th style={{textAlign: 'left',}}>Total</th>
+                        <th></th>
+                        <th style={{textAlign: 'right',}}>₱{formatNumberWithCommas(openBreakdown.total.toFixed(2))} </th>
+                    </tr>
                 </table>
             </Modal>
             <br />
