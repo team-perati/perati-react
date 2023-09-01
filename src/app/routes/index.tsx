@@ -19,6 +19,7 @@ import { MenuDataItem } from '@ant-design/pro-components'
 import { FaBook, FaBus, FaCashRegister, FaCreativeCommonsShare, FaPercentage } from 'react-icons/fa'
 import {
     MdCardMembership,
+    MdOutlineAnalytics,
     MdOutlineSavings,
     MdOutlineVerifiedUser,
     MdSavings,
@@ -37,7 +38,8 @@ import VehicleContainer from '../pages/VehiclesDriver/Vehicle'
 import Driver from '../pages/VehiclesDriver/Driver'
 import PersonnelDashboard from '../pages/Personnel/PersonnelDashboard'
 import FinancialReport from '../pages/Dashboard/FinancialReport'
-import ProductsContainer from '../pages/Products/ProductsContainer'
+import DashboardLayout from '../pages/Dashboard/DashboardLayout'
+// import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 const iconStyle = {
     fontSize: 16,
@@ -243,6 +245,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
     //     path: '/payroll',
     // },
     {
+        name: 'Reports and Analytics',
+        icon: <MdOutlineAnalytics style={iconStyle} />,
+        key: 'reports-and-analytics',
+        path: 'reports',
+        element: <DashboardLayout />
+    },
+    {
         name: 'Savings Accounts',
         icon: <MdSavings style={iconStyle} />,
         key: 'savings',
@@ -305,12 +314,6 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'transport/personnel/:personnelId/update',
         element: <Driver />
     },
-    // {
-    //     name: 'Reports and Analytics',
-    //     icon: <TeamOutlined style={iconStyle} />,
-    //     key: 'members',
-    //     path: '/members',
-    // },
 
     // {
     //     name: 'Announcements',
@@ -570,13 +573,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'loans',
         element: <LoansContainer />
     },
-    {
-        name: 'Products',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'products',
-        path: 'products',
-        element: <ProductsContainer />
-    },
+    // {
+    //     name: 'Products',
+    //     icon: <FaCashRegister style={iconStyle} />,
+    //     key: 'products',
+    //     path: 'products',
+    //     element: <ProductsContainer />
+    // },
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
