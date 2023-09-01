@@ -287,6 +287,27 @@ function Scheduling(props: any) {
             const pendingExpenses =
                 vehicle?.temporaryShiftDetails?.totalExpenses || 0
 
+            const pendingGasCost =
+                vehicle?.temporaryShiftDetails?.totalGasCost || 0
+
+            const pendingIncentives =
+                vehicle?.temporaryShiftDetails?.totalIncentives || 0
+
+            const pendingDispatchingCost =
+                vehicle?.temporaryShiftDetails?.dispatchingCost || 0
+
+                const pendingCardRevenue =
+                vehicle?.temporaryShiftDetails?.cardRevenue || 0
+
+                const pendingCashCollected =
+                vehicle?.temporaryShiftDetails?.cashCollected || 0
+
+            const pendingTotalCashReceived =
+                vehicle?.temporaryShiftDetails?.totalCashReceived || 0
+
+                const totalCashReceived = parseFloat(
+                    values?.totalCashReceived || '0'
+                )
             const totalExpenses =
                 gasCost +
                 dailyQuotaIncentives +
@@ -326,26 +347,28 @@ function Scheduling(props: any) {
                 hours: 0,
                 shiftStartTime: strt.unix(),
                 totalGasConsumed,
-                totalGasCost: gasCost,
+                totalGasCost: gasCost + pendingGasCost,
                 distanceTraveled: 0,
                 totalPassengers: 0,
                 shiftEndTime: end.unix(),
                 totalExpenses,
-                cashCollected: cash,
+                cashCollected: cash + pendingCashCollected,
                 miscellaneousExpenses: 0,
                 maintenanceFee: 0,
                 totalRevenue,
-                cardRevenue: card,
+                cardRevenue: card + pendingCardRevenue,
                 driverSalary,
                 assistantSalary,
-                dailyQuotaIncentives,
-                dispatchingCost,
+                dailyQuotaIncentives: dailyQuotaIncentives + pendingIncentives,
+                dispatchingCost: dispatchingCost + pendingDispatchingCost,
                 assistant: selectedTrip.assistant,
                 driver: selectedTrip.driver,
                 driverAllowance,
                 assistantAllowance,
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
                 signatureUrl: dataUrl,
+                totalCashReceived: totalCashReceived + pendingTotalCashReceived
+                
             }
             // @ts-ignore
             // eslint-disable-next-line no-console

@@ -12,6 +12,7 @@ export interface Vehicle extends Actions {
         totalRevenue: number
         notes: number
         totalShort: number
+        totalIncentives: number
         history: Vehicle['temporaryShiftDetails'][]
     }
     id?: string
@@ -171,6 +172,7 @@ export interface Trip extends Actions {
     driverAllowance: number
     assistantAllowance: number
     shiftHistory: Vehicle['temporaryShiftDetails'][]
+    totalCashReceived: number
     signatureUrl?: string
 }
 
