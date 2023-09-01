@@ -50,7 +50,13 @@ import { useAppDispatch, useAppSelector } from './store'
 // import { cashierRoutes } from './routes'
 // import CashierDashboard from './pages/Cashier/CashierDashboard'
 import ProtectedRoute from './routes/ProtectedRoute'
-import { cashierRoutes, gmRoutes, hrRoutes, protectedRoutes, treasurerRoutes } from './routes'
+import {
+    cashierRoutes,
+    gmRoutes,
+    hrRoutes,
+    protectedRoutes,
+    treasurerRoutes,
+} from './routes'
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 // import UserRegister from './pages/Register/Registeration'
@@ -87,17 +93,13 @@ const init = [
     {
         path: '*',
         element: <LandingHome />,
-    }
+    },
 ]
 
-const initialRoutes = init.map(path => {
+const initialRoutes = init.map((path) => {
     return {
         ...path,
-        element: (
-            <PublicRoute>
-                {path.element}
-            </PublicRoute>
-        )
+        element: <PublicRoute>{path.element}</PublicRoute>,
     }
 })
 const RouteManager = () => {
@@ -121,18 +123,19 @@ const RouteManager = () => {
     )
     const dispatch = useAppDispatch()
     useEffect(() => {
-        if(isLoggedInUser){
-            dispatch(isLoggedIn((callback) => {
-                
-                dispatch(
-                    setAuthState({
-                        user: callback,
-                    })
-                )
-            }))
+        if (isLoggedInUser) {
+            dispatch(
+                isLoggedIn((callback) => {
+                    dispatch(
+                        setAuthState({
+                            user: callback,
+                        })
+                    )
+                })
+            )
         }
         // @ts-ignore
-        if(isLoggedInUser && userRole){
+        if (isLoggedInUser && userRole) {
             // @ts-ignore
             const route = getUserRoute(userRole)
             let paths: any = []
@@ -143,30 +146,30 @@ const RouteManager = () => {
                 paths = protectedRoutes
             }
             // @ts-ignore
-            if (userRole === 'cashier')  {
+            if (userRole === 'cashier') {
                 paths = cashierRoutes
             }
             // @ts-ignore
-            if(userRole === 'treasurer'){
+            if (userRole === 'treasurer') {
                 paths = treasurerRoutes
             }
             // @ts-ignore
-            if(userRole === 'accounting_manager'){
+            if (userRole === 'accounting_manager') {
                 paths = treasurerRoutes
             }
             // @ts-ignore
-            if(userRole === 'general_manager'){
+            if (userRole === 'general_manager') {
                 paths = gmRoutes
             }
             // @ts-ignore
-            if(userRole === 'hr_manager'){
+            if (userRole === 'hr_manager') {
                 paths = hrRoutes
             }
             // @ts-ignore
-            if(userRole === 'it_support'){
+            if (userRole === 'it_support') {
                 paths = gmRoutes
             }
-            if(partnerCode === 'perati'){
+            if (partnerCode === 'perati') {
                 paths = protectedRoutes
             }
 
@@ -176,7 +179,7 @@ const RouteManager = () => {
             const finalRoute = {
                 path: fullPath,
                 element: wrapperElement,
-                children: paths
+                children: paths,
             }
             // eslint-disable-next-line no-console
             // console.log(finalRoute, paths);
@@ -190,182 +193,182 @@ const RouteManager = () => {
             // // @ts-ignore
             // if (userRole === 'cashier') return cashierRoutes
         }
-            // @ts-ignore
-        if(!isLoggedInUser && (userRole === 'driver' || !userRole)) {
+        // @ts-ignore
+        if (!isLoggedInUser && (userRole === 'driver' || !userRole)) {
             setRoutes(initialRoutes)
             // setRoutes([])
         }
         // @ts-ignore
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, userRole])
-        // @ts-ignore
+    // @ts-ignore
     // eslint-disable-next-line no-console
     // console.log(routes, isLoggedInUser, userRole);
-    
+
     // eslint-disable-next-line no-unused-vars
     const router = createBrowserRouter(routes)
-        // const router = createBrowserRouter([
-        // {
-        //     path: 'team/:userId/onboard',
-        //     element: <OnboardTeam />,
-        // },
-        // {
-        //     path: '/app',
-        //     element: <AppRoutes />,
-        //     children: [
-        //         {
-        //             path: 'my/:userId',
-        //             element: <ChangePassword />,
-        //         },
-        //         {
-        //             path: '/settings/:userId',
-        //             element: <PersonnelDashboard />,
-        //         },
-        //     ]
-        // },
-        // {
-        //     path: '/delete-request',
-        //     element: <DeleteAccountRequest />,
-        // },
-        // {
-        //     path: 'settings/:personnelId/update',
-        //     element: <Driver />,
-        // },
-        // {
-        //     path: '/',
-        //     element: <ProtectedRoute />,
-        //     children: [
-        //         {
-        //             path: 'my/:userId',
-        //             element: <ChangePassword />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/dashboard',
-        //             element: <DashboardLayout />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/payroll',
-        //             element: <Payroll />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/hr',
-        //             element: <PersonnelContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/my-dashboard',
-        //             element: <PersonnelDashboard />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/receivable',
-        //             element: <MembersReceivableContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/expenses',
-        //             element: <ExpensesContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/personnel',
-        //             element: <PersonnelContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/personnel/all',
-        //             element: <MyTeam />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/personnel/new-personnel',
-        //             element: <Driver />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/personnel/:personnelId',
-        //             element: <PersonnelDashboard />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/personnel/:personnelId/update',
-        //             element: <Driver />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/vehicles-drivers',
-        //             element: <VehiclesDriversContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/vehicles-drivers/new-vehicle',
-        //             element: <Vehicle />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/scheduling',
-        //             element: <Scheduling />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/scheduling/:vehicleId/recents',
-        //             element: <RecentShifts />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/settings',
-        //             element: <SettingsContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/shares',
-        //             element: <SharesContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/savings',
-        //             element: <SavingsContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/loans',
-        //             element: <LoansContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/loans/pay',
-        //             element: <PayLoan />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/borrowers',
-        //             element: <BorrowersContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/borrowers/:borrowerId/payments',
-        //             element: <PaymentContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/members',
-        //             element: <MemberContainer />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/members/add',
-        //             element: <AddMember />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/members/:memberId',
-        //             element: <UpdateMember />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/members/:memberId/loans',
-        //             element: <ViewMemberLoans />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId',
-        //             element: <MyTeam />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/web-settings',
-        //             element: <Branch />,
-        //         },
-        //         {
-        //             path: 'teams/:teamId/textblast',
-        //             element: <TextBlast />,
-        //         },
+    // const router = createBrowserRouter([
+    // {
+    //     path: 'team/:userId/onboard',
+    //     element: <OnboardTeam />,
+    // },
+    // {
+    //     path: '/app',
+    //     element: <AppRoutes />,
+    //     children: [
+    //         {
+    //             path: 'my/:userId',
+    //             element: <ChangePassword />,
+    //         },
+    //         {
+    //             path: '/settings/:userId',
+    //             element: <PersonnelDashboard />,
+    //         },
+    //     ]
+    // },
+    // {
+    //     path: '/delete-request',
+    //     element: <DeleteAccountRequest />,
+    // },
+    // {
+    //     path: 'settings/:personnelId/update',
+    //     element: <Driver />,
+    // },
+    // {
+    //     path: '/',
+    //     element: <ProtectedRoute />,
+    //     children: [
+    //         {
+    //             path: 'my/:userId',
+    //             element: <ChangePassword />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/dashboard',
+    //             element: <DashboardLayout />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/payroll',
+    //             element: <Payroll />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/hr',
+    //             element: <PersonnelContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/my-dashboard',
+    //             element: <PersonnelDashboard />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/receivable',
+    //             element: <MembersReceivableContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/expenses',
+    //             element: <ExpensesContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/personnel',
+    //             element: <PersonnelContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/personnel/all',
+    //             element: <MyTeam />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/personnel/new-personnel',
+    //             element: <Driver />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/personnel/:personnelId',
+    //             element: <PersonnelDashboard />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/personnel/:personnelId/update',
+    //             element: <Driver />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/vehicles-drivers',
+    //             element: <VehiclesDriversContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/vehicles-drivers/new-vehicle',
+    //             element: <Vehicle />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/scheduling',
+    //             element: <Scheduling />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/scheduling/:vehicleId/recents',
+    //             element: <RecentShifts />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/settings',
+    //             element: <SettingsContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/shares',
+    //             element: <SharesContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/savings',
+    //             element: <SavingsContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/loans',
+    //             element: <LoansContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/loans/pay',
+    //             element: <PayLoan />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/borrowers',
+    //             element: <BorrowersContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/borrowers/:borrowerId/payments',
+    //             element: <PaymentContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/members',
+    //             element: <MemberContainer />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/members/add',
+    //             element: <AddMember />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/members/:memberId',
+    //             element: <UpdateMember />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/members/:memberId/loans',
+    //             element: <ViewMemberLoans />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId',
+    //             element: <MyTeam />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/web-settings',
+    //             element: <Branch />,
+    //         },
+    //         {
+    //             path: 'teams/:teamId/textblast',
+    //             element: <TextBlast />,
+    //         },
 
-        //         {
-        //             path: '*',
-        //             element: (
-        //                 <div>
-        //                     <Image src={"/404.jpg"} />
-        //                 </div>
-        //             ),
-        //         },
-        //     ],
-        // },
+    //         {
+    //             path: '*',
+    //             element: (
+    //                 <div>
+    //                     <Image src={"/404.jpg"} />
+    //                 </div>
+    //             ),
+    //         },
+    //     ],
+    // },
     // ])
     return (
         <RouterProvider router={router} />

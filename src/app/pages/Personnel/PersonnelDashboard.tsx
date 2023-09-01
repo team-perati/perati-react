@@ -47,7 +47,7 @@ const PersonnelDashboard = () => {
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles,  } = useAppSelector(
+    const { styles } = useAppSelector(
         (state) => ({
             styles: state.styles,
             // email: state.auth.user.email,
@@ -259,7 +259,7 @@ const PersonnelDashboard = () => {
                                         : '--'}
                                 </div>
                             </Col>
-                            <Col xs={24} >
+                            <Col xs={24}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',

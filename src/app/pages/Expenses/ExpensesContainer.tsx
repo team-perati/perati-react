@@ -34,7 +34,7 @@ import UpdateExpense from './components/UpdateExpense'
 import Table from '../../components/Table'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
 import { updateExpenseState } from '../../redux/expense/expense.slice'
-import {GiExpense, GiPayMoney} from "react-icons/gi"
+import { GiExpense, GiPayMoney } from 'react-icons/gi'
 import {
     collection,
     query,
@@ -48,18 +48,31 @@ import {
 import { db } from '../../boot'
 import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
 import NewCollection from './components/NewCollection'
-import { VictoryContainer, VictoryPie, VictoryLabel, VictoryLegend } from 'victory'
+import {
+    VictoryContainer,
+    VictoryPie,
+    VictoryLabel,
+    VictoryLegend,
+} from 'victory'
 import moment from 'moment'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 
 function ExpensesContainer() {
-    const { styles, expenses, categories, totalExpenses, totalCollection, activeTeam } = useAppSelector(
+    const {
+        styles,
+        expenses,
+        categories,
+        totalExpenses,
+        totalCollection,
+        activeTeam,
+    } = useAppSelector(
         (state) => ({
             styles: state.styles,
             totalExpenses:
                 state.team.selectedTeamData?.financialPerformance?.totalExpense,
-                totalCollection:
-                    state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
+            totalCollection:
+                state.team.selectedTeamData?.financialPerformance
+                    ?.totalCollection || 0,
             expenses: state.expense.expenses,
             activeTeam: state.team.selectedTeamData.partnerCode,
             categories: state.team.selectedTeamData.expenseCategories,
@@ -138,7 +151,7 @@ function ExpensesContainer() {
             ref,
             where('partnerCode', '==', activeTeam),
             where('isRemoved', '==', false),
-            orderBy('creation', 'desc'),
+            orderBy('creation', 'desc')
             // limit(10)
         )
         const unsub = onSnapshot(q, (doc) => {
@@ -161,19 +174,19 @@ function ExpensesContainer() {
     const { xs } = Grid.useBreakpoint()
     const [showCollection, setShowCollection] = useState({
         show: false,
-        data: undefined
+        data: undefined,
     })
 
-    const handleShowNewCollection = ()=> {
+    const handleShowNewCollection = () => {
         setShowCollection({
             ...showCollection,
-            show: true
+            show: true,
         })
     }
-    const handleCloseNewCollection = ()=> {
+    const handleCloseNewCollection = () => {
         setShowCollection({
             ...showCollection,
-            show: false
+            show: false,
         })
     }
 
@@ -181,64 +194,67 @@ function ExpensesContainer() {
 
     useEffect(() => {
         const expensObj: any = {}
-        const objsArrs: any  = []
-        
-        expenses.forEach(expense=> {
-            if(!expensObj[expense.category]){
+        const objsArrs: any = []
+
+        expenses.forEach((expense) => {
+            if (!expensObj[expense.category]) {
                 expensObj[expense.category] = 0
             }
             // objsArrs.push([expense.title, expense.amount])
             expensObj[expense.category] += expense.amount
         })
         const keys = Object.keys(expensObj)
-        const mapped = keys.map(key=> {
-            if(expensObj[key] < 30000) return false
-            
+        const mapped = keys.map((key) => {
+            if (expensObj[key] < 30000) return false
+
             const label = expensObj[key] / totalExpenses
             const beutified = (label * 100).toFixed(2)
             return {
-                x: key, y: expensObj[key], label: `${beutified}%`
+                x: key,
+                y: expensObj[key],
+                label: `${beutified}%`,
             }
         })
-        console.log(objsArrs, mapped);
-        setData(mapped.filter(Boolean).sort((a: any,b: any) => b.y-a.y))
+        console.log(objsArrs, mapped)
+        setData(mapped.filter(Boolean).sort((a: any, b: any) => b.y - a.y))
         // setData(objsArrs.map(([driverId, revenue]: any) => {
         //     return { x: driverId, y: revenue }
         // })
         // .sort((a: any, b: any) => b.y - a.y))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [expenses])
-    const middleIndex = Math.floor(data.length / 2);
-    
-    const firstHalf = data.slice(0, middleIndex);
-    const secondHalf = data.slice(middleIndex);
+    const middleIndex = Math.floor(data.length / 2)
+
+    const firstHalf = data.slice(0, middleIndex)
+    const secondHalf = data.slice(middleIndex)
     const [filteredExpenses, setFilteredExpenses] = useState<any>(expenses)
     const [toSearch, setToSearch] = useState('')
 
     const handleSearch = (e: string) => {
         setToSearch(e)
     }
-    
+
     useEffect(() => {
         let timeout: any
         if (toSearch) {
             timeout = setTimeout(() => {
-                const filtered = [...expenses].filter(
-                    (teamMember: Expense) => {
-                        const splittedTitle = (teamMember.title as string)
-                            .toLowerCase()
-                            .replace(/ /g, '')
-                            const splittedEmail = (teamMember.purpose as string)
-                                .toLowerCase()
-                                .replace(/ /g, '')
-                            const clearedAmount = typeof teamMember.amount === 'number' ? teamMember.amount.toFixed(2) : ''
-                        return (
-                            splittedTitle.includes(toSearch.toLowerCase()) ||
-                            splittedEmail.includes(toSearch.toLowerCase()) ||
-                            clearedAmount.includes(toSearch.toLowerCase())
-                        )
-                    }
-                )
+                const filtered = [...expenses].filter((teamMember: Expense) => {
+                    const splittedTitle = (teamMember.title as string)
+                        .toLowerCase()
+                        .replace(/ /g, '')
+                    const splittedEmail = (teamMember.purpose as string)
+                        .toLowerCase()
+                        .replace(/ /g, '')
+                    const clearedAmount =
+                        typeof teamMember.amount === 'number'
+                            ? teamMember.amount.toFixed(2)
+                            : ''
+                    return (
+                        splittedTitle.includes(toSearch.toLowerCase()) ||
+                        splittedEmail.includes(toSearch.toLowerCase()) ||
+                        clearedAmount.includes(toSearch.toLowerCase())
+                    )
+                })
                 setFilteredExpenses(filtered)
             }, 100)
         } else {
@@ -346,15 +362,15 @@ function ExpensesContainer() {
                                     type={'text'}
                                     onClick={handleNewExpense}
                                 >
-                                    Accounts 
-                                    {xs ? <br /> : " "}
+                                    Accounts
+                                    {xs ? <br /> : ' '}
                                     Payable
                                 </Button>
                             </Col>
                         </Row>
                     </ProCard>
                 </Col>
-                
+
                 <Col lg={6} xs={12}>
                     <ProCard
                         hoverable
@@ -390,15 +406,15 @@ function ExpensesContainer() {
                                     type={'text'}
                                     onClick={handleShowNewCollection}
                                 >
-                                    Accounts 
-                                    {xs ? <br /> : " "}
+                                    Accounts
+                                    {xs ? <br /> : ' '}
                                     Receivable
                                 </Button>
                             </Col>
                         </Row>
                     </ProCard>
                 </Col>
-                
+
                 {/* <ProCard
                     hoverable
                     bordered
@@ -439,54 +455,54 @@ function ExpensesContainer() {
                     </Row>
                 </ProCard> */}
                 <Col lg={6} xs={12}>
-                <ProCard
-                    colSpan={xs ? 100 : '200px'}
-                    bordered
-                    style={{
-                        maxHeight: 100,
-                        cursor: 'unset',
-                        textAlign: 'center',
-                    }}
-                    bodyStyle={{
-                        padding: 16,
-                        maxHeight: 100,
-                    }}
-                >
-                    <Statistic
-                        title="Total Expenses"
-                        value={totalExpenses}
-                        prefix="₱"
-                        precision={2}
-                        valueStyle={{
-                            fontSize: xs ? 16 : undefined,
+                    <ProCard
+                        colSpan={xs ? 100 : '200px'}
+                        bordered
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'unset',
+                            textAlign: 'center',
                         }}
-                    />
-                </ProCard>
+                        bodyStyle={{
+                            padding: 16,
+                            maxHeight: 100,
+                        }}
+                    >
+                        <Statistic
+                            title="Total Expenses"
+                            value={totalExpenses}
+                            prefix="₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                        />
+                    </ProCard>
                 </Col>
                 <Col lg={6} xs={12}>
-                <ProCard
-                    colSpan={xs ? 100 : '200px'}
-                    bordered
-                    style={{
-                        maxHeight: 100,
-                        cursor: 'unset',
-                        textAlign: 'center',
-                    }}
-                    bodyStyle={{
-                        padding: 16,
-                        maxHeight: 100,
-                    }}
-                >
-                    <Statistic
-                        title="Total Collection"
-                        value={totalCollection}
-                        prefix="₱"
-                        precision={2}
-                        valueStyle={{
-                            fontSize: xs ? 16 : undefined,
+                    <ProCard
+                        colSpan={xs ? 100 : '200px'}
+                        bordered
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'unset',
+                            textAlign: 'center',
                         }}
-                    />
-                </ProCard>
+                        bodyStyle={{
+                            padding: 16,
+                            maxHeight: 100,
+                        }}
+                    >
+                        <Statistic
+                            title="Total Collection"
+                            value={totalCollection}
+                            prefix="₱"
+                            precision={2}
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                        />
+                    </ProCard>
                 </Col>
             </Row>
             <div style={{ height: '20px' }} />
@@ -522,11 +538,11 @@ function ExpensesContainer() {
                         ) => {
                             return `${moment.unix(text).format('MMM DD, YYYY')}`
                         },
-                    }, 
+                    },
                     {
                         title: 'Category',
                         dataIndex: 'category',
-                        order:2,
+                        order: 2,
                         // sorter: (a, b) => a.category.localeCompare(b.category),
                         filters: categories.map((pos) => ({
                             text: pos,
@@ -550,7 +566,6 @@ function ExpensesContainer() {
                         // defaultSortOrder: "descend"
                     },
                     {
-                        
                         title: 'Title',
                         dataIndex: 'title',
                         width: 200,
@@ -568,7 +583,9 @@ function ExpensesContainer() {
                             return (
                                 <Statistic
                                     value={text}
-                                    prefix={<Typography.Text>₱</Typography.Text>}
+                                    prefix={
+                                        <Typography.Text>₱</Typography.Text>
+                                    }
                                     prefixCls={'₱'}
                                     precision={2}
                                 />
@@ -580,8 +597,7 @@ function ExpensesContainer() {
                         dataIndex: 'purpose',
                         width: 200,
                     },
-                    
-                   
+
                     {
                         title: 'Actions',
                         key: 'option',

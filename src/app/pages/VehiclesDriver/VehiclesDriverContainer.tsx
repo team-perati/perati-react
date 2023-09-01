@@ -84,7 +84,7 @@ function VehiclesDriversContainer() {
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
-    const [currentTab, setCurrentTab] = useState('Active shift')
+    const [currentTab, setCurrentTab] = useState('Vehicle Scheduling')
     // const dispatch = useAppDispatch()
     const handleNewVehicle = (e: any) => {
         e.preventDefault()
@@ -355,7 +355,7 @@ function VehiclesDriversContainer() {
                         </Row>
                     </ProCard>
                 </Col>
-                
+
                 {/* <ProCard.Divider type={'vertical'} /> */}
 
                 {/* <ProCard
@@ -470,7 +470,7 @@ function VehiclesDriversContainer() {
                             size="large"
                             onChange={handleTabChange}
                             items={[
-                                'Active shift',
+                                // 'Active shift',
                                 'Vehicle Scheduling',
                                 'Recent shifts',
                                 // 'Maintenance log',

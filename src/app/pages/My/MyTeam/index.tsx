@@ -185,11 +185,7 @@ const MyPersonnel = () => {
                             <Row>
                                 <Typography.Link
                                     style={{ fontSize: 18 }}
-                                    onClick={() =>
-                                        navigate(
-                                            `${row.id}`
-                                        )
-                                    }
+                                    onClick={() => navigate(`${row.id}`)}
                                 >
                                     {text}
                                 </Typography.Link>
@@ -249,10 +245,9 @@ const MyPersonnel = () => {
                                 <Button
                                     type={'link'}
                                     onClick={() =>
-                                        navigate(
-                                            `${data.id}/update`,
-                                            { state: data }
-                                        )
+                                        navigate(`${data.id}/update`, {
+                                            state: data,
+                                        })
                                     }
                                     style={{ padding: 0 }}
                                 >
@@ -402,7 +397,7 @@ const MyPersonnel = () => {
             incentives: data.incentives,
         }
         await addDoc(collection(db, 'attendance'), timeLogs)
-        
+
         message.destroy()
         message.success('Successfully clocked employee in', 5)
     }
@@ -596,10 +591,7 @@ const MyPersonnel = () => {
                             use12Hours: true,
                         }}
                     />
-                    <ProFormDigit 
-                        label={'Incentives'}
-                        name="incentives"
-                    />
+                    <ProFormDigit label={'Incentives'} name="incentives" />
                 </ModalForm>
                 <Table
                     scroll={{ x: 800 }}

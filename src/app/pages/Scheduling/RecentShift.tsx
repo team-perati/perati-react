@@ -1,11 +1,11 @@
-import TripSchedules from "../VehiclesDriver/Trip/TripSchedules";
+import TripSchedules from '../VehiclesDriver/Trip/TripSchedules'
 
 const RecentShifts = () => {
-    return ( 
+    return (
         <div>
             <TripSchedules status="done" />
         </div>
-     );
+    )
 }
- 
-export default RecentShifts;
+
+export default RecentShifts

@@ -68,7 +68,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
             ref,
             where('isRemoved', '==', false),
             where('partnerCode', '==', partnerCode),
-            where('role', '==', "regular_member"),
+            where('role', '==', 'regular_member')
         )
         // const year = moment()
         //     .set('year', parseInt(payload.currentYear))

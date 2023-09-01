@@ -1,4 +1,8 @@
-import { ArrowDownOutlined, ArrowUpOutlined, UserOutlined } from '@ant-design/icons'
+import {
+    ArrowDownOutlined,
+    ArrowUpOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
 import {
     ModalForm,
     ProForm,
@@ -194,7 +198,7 @@ const ActiveTrip = () => {
             message.error('Driver has no salary')
         }
         if (assistantData && !assistantData.salary) {
-            message.error('Assistant has no salary')
+            message.error('Conductor has no salary')
         }
         endForm.setFieldsValue({
             notes: data?.activeTrip?.notes,
@@ -261,13 +265,15 @@ const ActiveTrip = () => {
         // const dt = moment(data?.activeTrip?.date)
         const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
         const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
-        
+
         const totalExpenses =
             gasCost +
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
-            dispatchingCost + driverAllowance + assistantAllowance
+            dispatchingCost +
+            driverAllowance +
+            assistantAllowance
 
         const payload: Trip = {
             creation: moment().unix(),
@@ -308,11 +314,11 @@ const ActiveTrip = () => {
             dailyQuotaIncentives,
             dispatchingCost,
             driverAllowance,
-            assistantAllowance
+            assistantAllowance,
         }
         // eslint-disable-next-line no-console
-        console.log(payload);
-        
+        console.log(payload)
+
         // await updateDoc(
         //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
         //     {
@@ -510,7 +516,7 @@ const ActiveTrip = () => {
             handleCancel()
         }
     }
-    
+
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     if (!data) return null
@@ -579,10 +585,9 @@ const ActiveTrip = () => {
                                 display: 'none',
                             },
                             onClick: () => {
-
                                 setShort(0)
                                 setTotalRevenue(0)
-                            }
+                            },
                         },
                     }}
                     onValuesChange={(changed, vals) => {
@@ -802,7 +807,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="assistantSalary"
-                                label="Assistant Salary"
+                                label="Conductor Salary"
                             />
                         </Col>
                     </Row>
@@ -851,10 +856,8 @@ const ActiveTrip = () => {
                                         }
                                         value={totalRevenue}
                                         precision={2}
-                                        valueStyle={{
-                                        }}
-                                        prefix={'₱'
-                                        }
+                                        valueStyle={{}}
+                                        prefix={'₱'}
                                     />
                                 </Card>
                             </Col>
@@ -1139,7 +1142,7 @@ const ActiveTrip = () => {
                                                 </Row>
                                                 <Row>
                                                     <Typography.Text style={{}}>
-                                                        Assistant
+                                                        Conductor
                                                     </Typography.Text>
                                                 </Row>
 

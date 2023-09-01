@@ -223,8 +223,8 @@ const VehicleContainer = () => {
         e.stopPropagation()
         if (!name) return
         let included = false
-        routeNamesCategories.forEach(route => {
-            if(route.toLowerCase() === name.toLowerCase()) {
+        routeNamesCategories.forEach((route) => {
+            if (route.toLowerCase() === name.toLowerCase()) {
                 included = true
             }
         })
@@ -254,7 +254,7 @@ const VehicleContainer = () => {
         const keyIdx = newExpenseCategories.indexOf(key)
         if (keyIdx >= 0) {
             newExpenseCategories.splice(keyIdx, 1)
-            
+
             await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
                 routeNames: arrayRemove(name),
             })

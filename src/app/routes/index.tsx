@@ -16,7 +16,13 @@ import {
     // ScheduleOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
-import { FaBook, FaBus, FaCashRegister, FaCreativeCommonsShare, FaPercentage } from 'react-icons/fa'
+import {
+    FaBook,
+    FaBus,
+    FaCashRegister,
+    FaCreativeCommonsShare,
+    FaPercentage,
+} from 'react-icons/fa'
 import {
     MdCardMembership,
     MdOutlineAnalytics,
@@ -50,33 +56,33 @@ export const hrRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         name: 'Human Resource',
         icon: <UsergroupAddOutlined style={iconStyle} />,
         key: 'personnel',
         path: 'home',
-        element: <PersonnelContainer />
+        element: <PersonnelContainer />,
     },
     {
         key: 'new-personnel',
         path: 'home/new-personnel',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-view',
         path: 'home/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-update',
         path: 'home/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         name: 'Vehicle Scheduling',
@@ -162,20 +168,19 @@ export const acRoutes: Array<MenuDataItem> = [
     },
 ]
 export const protectedRoutes: Array<MenuDataItem> = [
-    
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         name: 'Home',
         key: 'home',
         path: 'home',
         icon: <HomeFilled style={iconStyle} />,
-        element: <FinancialReport />
+        element: <FinancialReport />,
     },
 
     {
@@ -183,14 +188,14 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <GlobalOutlined style={iconStyle} />,
         key: 'web-settings',
         path: 'web-settings',
-        element:  <Branch />
+        element: <Branch />,
     },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
         key: 'finance',
         path: 'finance',
-        element: <ExpensesContainer />
+        element: <ExpensesContainer />,
     },
     // {
     //     name: 'Members',
@@ -203,33 +208,33 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <UsergroupAddOutlined style={iconStyle} />,
         key: 'personnel',
         path: 'hr',
-        element: <PersonnelContainer />
+        element: <PersonnelContainer />,
     },
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-view',
         path: 'hr/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-update',
         path: 'hr/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         name: 'Loans',
         icon: <FaCashRegister style={iconStyle} />,
         key: 'loans',
         path: 'loans',
-        element: <LoansContainer />
+        element: <LoansContainer />,
     },
     // {
     //     name: 'Member Ledger',
@@ -249,21 +254,21 @@ export const protectedRoutes: Array<MenuDataItem> = [
         icon: <MdOutlineAnalytics style={iconStyle} />,
         key: 'reports-and-analytics',
         path: 'reports',
-        element: <DashboardLayout />
+        element: <DashboardLayout />,
     },
     {
         name: 'Savings Accounts',
         icon: <MdSavings style={iconStyle} />,
         key: 'savings',
         path: 'savings',
-        element: <SavingsContainer />
+        element: <SavingsContainer />,
     },
     {
         name: 'Share Capital',
         icon: <FaPercentage style={iconStyle} />,
         key: 'shares',
         path: 'shares',
-        element: <SharesContainer />
+        element: <SharesContainer />,
     },
     {
         name: 'Vehicle Dispatch',
@@ -277,7 +282,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
     {
         path: 'transport/new-vehicle',
         key: 'transport-new-vehicle',
-        element: <VehicleContainer />
+        element: <VehicleContainer />,
     },
     {
         // name: 'Scheduling',
@@ -291,28 +296,28 @@ export const protectedRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/scheduling/personnel',
         path: 'transport/scheduling/personnel/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/scheduling/personnel',
         path: 'transport/scheduling/personnel/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/personnel',
         path: 'transport/personnel/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/personnel',
         path: 'transport/personnel/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
 
     // {
@@ -347,7 +352,7 @@ export const itRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         name: 'Human Resource',
@@ -478,20 +483,19 @@ export const dispatcherRoutes: Array<MenuDataItem> = [
 ]
 
 export const cashierRoutes: Array<MenuDataItem> = [
-   
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         name: 'Home',
         icon: <HomeFilled style={iconStyle} />,
         key: 'home',
         path: 'home',
-        element: <CashierDashboard />
+        element: <CashierDashboard />,
     },
     {
         name: 'Scheduling',
@@ -502,26 +506,22 @@ export const cashierRoutes: Array<MenuDataItem> = [
     },
 ]
 
-
 export const treasurerRoutes: Array<MenuDataItem> = [
-   
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         name: 'Home',
         icon: <HomeFilled style={iconStyle} />,
         key: 'home',
         path: 'home',
-        element: <ExpensesContainer />
+        element: <ExpensesContainer />,
     },
 ]
-
-
 
 export const gmRoutes: Array<MenuDataItem> = [
     {
@@ -529,49 +529,49 @@ export const gmRoutes: Array<MenuDataItem> = [
         icon: <HomeFilled style={iconStyle} />,
         key: 'home',
         path: 'home',
-        element: <FinancialReport />
+        element: <FinancialReport />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         name: 'Content Manager',
         icon: <GlobalOutlined style={iconStyle} />,
         key: 'web-settings',
         path: 'web-settings',
-        element:  <Branch />
+        element: <Branch />,
     },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
         key: 'finance',
         path: 'finance',
-        element: <ExpensesContainer />
+        element: <ExpensesContainer />,
     },
     {
         name: 'Human Resource',
         icon: <UsergroupAddOutlined style={iconStyle} />,
         key: 'hr',
         path: 'hr',
-        element: <PersonnelContainer />
+        element: <PersonnelContainer />,
     },
     {
         name: 'Loans',
         icon: <FaCashRegister style={iconStyle} />,
         key: 'loans',
         path: 'loans',
-        element: <LoansContainer />
+        element: <LoansContainer />,
     },
     // {
     //     name: 'Products',
@@ -583,35 +583,35 @@ export const gmRoutes: Array<MenuDataItem> = [
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-view',
         path: 'hr/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-update',
         path: 'hr/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         name: 'Savings Accounts',
         icon: <MdSavings style={iconStyle} />,
         key: 'savings',
         path: 'savings',
-        element: <SavingsContainer />
+        element: <SavingsContainer />,
     },
     {
         name: 'Share Capital',
         icon: <FaPercentage style={iconStyle} />,
         key: 'shares',
         path: 'shares',
-        element: <SharesContainer />
+        element: <SharesContainer />,
     },
     {
         name: 'Vehicle Dispatch',
@@ -625,7 +625,7 @@ export const gmRoutes: Array<MenuDataItem> = [
     {
         path: 'transport/new-vehicle',
         key: 'transport-new-vehicle',
-        element: <VehicleContainer />
+        element: <VehicleContainer />,
     },
     {
         // name: 'Scheduling',
@@ -639,27 +639,27 @@ export const gmRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/scheduling/personnel',
         path: 'transport/scheduling/personnel/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/scheduling/personnel',
         path: 'transport/scheduling/personnel/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/personnel',
         path: 'transport/personnel/:userId',
-        element: <PersonnelDashboard />
+        element: <PersonnelDashboard />,
     },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'transport/personnel',
         path: 'transport/personnel/:personnelId/update',
-        element: <Driver />
+        element: <Driver />,
     },
 ]

@@ -355,18 +355,17 @@ function AppRoute() {
             setCollapsed(true)
         }
 
-        
         // }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [xs])
 
     useEffect(() => {
-        if(collapsed) return
+        if (collapsed) return
         setTimeout(() => {
             const el = document.getElementsByClassName('ant-drawer-mask')
-    // eslint-disable-next-line no-console
-            console.log(el);
-            
+            // eslint-disable-next-line no-console
+            console.log(el)
+
             if (el[0]) {
                 const mask = el[0]
                 mask.addEventListener(
@@ -390,8 +389,8 @@ function AppRoute() {
         setCurrentPage(path)
     }, [])
     // eslint-disable-next-line no-console
-    console.log(getRouteName());
-    
+    console.log(getRouteName())
+
     return (
         <div
             style={{
@@ -489,19 +488,29 @@ function AppRoute() {
                     return (
                         <div
                             style={{
-                                top: "50%",
+                                top: '50%',
                                 right: 0,
                                 height: 50,
                                 zIndex: 999999,
                                 position: 'absolute',
                                 // backgroundColor: '#d4d4d4',
-                                width: '100%'
+                                width: '100%',
                             }}
                         >
-                            
                             <Row justify={'end'}>
                                 <Col>
-                                    <Button onClick={() => setCollapsed(!collapsed)} type='text' style={{marginRight: -15, padding: 0, width: 50, height: 50, backgroundColor: '#f1f1f1', borderRadius: "50%"}}>
+                                    <Button
+                                        onClick={() => setCollapsed(!collapsed)}
+                                        type="text"
+                                        style={{
+                                            marginRight: -15,
+                                            padding: 0,
+                                            width: 50,
+                                            height: 50,
+                                            backgroundColor: '#f1f1f1',
+                                            borderRadius: '50%',
+                                        }}
+                                    >
                                         {collapsed ? (
                                             <RightOutlined
                                                 style={{
@@ -523,7 +532,7 @@ function AppRoute() {
                         </div>
                     )
                 }}
-                onCollapse={(val) => setCollapsed(val) }
+                onCollapse={(val) => setCollapsed(val)}
                 collapsed={collapsed}
                 // @ts-ignore
                 menuDataRender={() => {
@@ -550,7 +559,6 @@ function AppRoute() {
 
                     return viewerRoutes
                 }}
-                
                 menuItemRender={(item: any, dom: ReactNode) => {
                     if (item.key === 'managedata') {
                         return (

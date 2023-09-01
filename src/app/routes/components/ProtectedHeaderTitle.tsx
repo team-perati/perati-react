@@ -176,14 +176,13 @@ export const TeamHeader = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam, userId, userMyTeams])
     return (
-        <Row align="middle" wrap={false} style={{padding: "0 8px"}}>
-            <Col >
+        <Row align="middle" wrap={false} style={{ padding: '0 8px' }}>
+            <Col>
                 <Row
                     className="onboard-step-1"
                     align="middle"
                     gutter={[6, 0]}
-                    style={{  userSelect: 'none' }}
-                    
+                    style={{ userSelect: 'none' }}
                 >
                     {withAvatar && (
                         <Col>
@@ -234,7 +233,7 @@ export const TeamHeader = ({
                                             backgroundColor: 'white',
                                             border: '1px solid #eaeaea',
                                             borderRadius: 5,
-                                            width: xs ? "100vw": undefined,
+                                            width: xs ? '100vw' : undefined,
                                         }}
                                     >
                                         <Typography.Paragraph
@@ -377,7 +376,7 @@ const ProtectedHeaderTitle = () => {
     //     }),
     //     shallowEqual
     // )
-    const {xs} = Grid.useBreakpoint()
+    const { xs } = Grid.useBreakpoint()
     return (
         <Row justify={xs ? 'start' : 'center'} align="middle" gutter={[6, 0]}>
             <Col>

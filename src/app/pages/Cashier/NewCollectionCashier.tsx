@@ -19,9 +19,7 @@ import {
 } from 'antd'
 import moment from 'moment'
 import { useAppDispatch, useAppSelector } from '../../store'
-import {
-    updateSystemConfig,
-} from '../../redux/system.slice'
+import { updateSystemConfig } from '../../redux/system.slice'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { Collection, Expense } from '../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
@@ -41,19 +39,18 @@ import { db } from '../../boot'
 interface NewCollectionProps {
     onClose: () => void
 }
-function NewCollectionCashier({onClose}: NewCollectionProps) {
-    const { categories, email, styles, activeTeam } =
-        useAppSelector(
-            (state) => ({
-                showNewExpense: state.systemConfig.showNewExpense,
-                // categories: state.systemConfig.expenseCategories,
-                email: state.auth.user.email,
-                styles: state.styles,
-                activeTeam: state.team.selectedTeamData.partnerCode,
-                categories: state.team.selectedTeamData?.collectionCategories || [],
-            }),
-            shallowEqual
-        )
+function NewCollectionCashier({ onClose }: NewCollectionProps) {
+    const { categories, email, styles, activeTeam } = useAppSelector(
+        (state) => ({
+            showNewExpense: state.systemConfig.showNewExpense,
+            // categories: state.systemConfig.expenseCategories,
+            email: state.auth.user.email,
+            styles: state.styles,
+            activeTeam: state.team.selectedTeamData.partnerCode,
+            categories: state.team.selectedTeamData?.collectionCategories || [],
+        }),
+        shallowEqual
+    )
     const [expenseCategories, setExpenseCategories] = useState(categories)
 
     const [expensesLabelKey, setExpensesLabelKey] = useState<any>([])
@@ -75,8 +72,15 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, title, purpose, chequeNumber, requestDate, category, referenceNumber } =
-            data
+        const {
+            amount,
+            title,
+            purpose,
+            chequeNumber,
+            requestDate,
+            category,
+            referenceNumber,
+        } = data
         const payload: Collection = {
             amount,
             title,
@@ -93,7 +97,7 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
             status: 'draft',
             referenceNumber: referenceNumber || '',
             type: 'receivable',
-            chequeNumber: chequeNumber || ''
+            chequeNumber: chequeNumber || '',
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -169,7 +173,11 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
         <div>
             <ModalForm<Expense>
                 form={form}
-                title={<Typography.Title level={3}>Accounts Receivable</Typography.Title>}
+                title={
+                    <Typography.Title level={3}>
+                        Accounts Receivable
+                    </Typography.Title>
+                }
                 open
                 autoFocusFirstInput
                 modalProps={{
@@ -202,7 +210,6 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
             >
                 <Row gutter={[12, 12]}>
                     <Col span={12}>
-                        
                         <ProFormDatePicker
                             rules={[
                                 {
@@ -216,8 +223,8 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
                             fieldProps={{
                                 format: 'MMMM DD, YYYY',
                                 style: {
-                                    width: '100%'
-                                }
+                                    width: '100%',
+                                },
                             }}
                         />
                     </Col>
@@ -264,7 +271,6 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
                             ]}
                             name={'category'}
                             options={expensesLabelKey}
-                            
                             fieldProps={{
                                 showSearch: true,
                                 value: selectedCategory,
@@ -356,10 +362,9 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
                         width: '100%',
                     }}
                 />
-                
+
                 <Row>
                     <Col span={12}>
-                        
                         <ProFormText
                             // rules={[
                             //     {
@@ -374,8 +379,7 @@ function NewCollectionCashier({onClose}: NewCollectionProps) {
                     </Col>
                     <Col span={12}>
                         <ProFormText
-                            rules={[
-                            ]}
+                            rules={[]}
                             name="chequeNumber"
                             label="Cheque No."
                             placeholder="Please Enter"

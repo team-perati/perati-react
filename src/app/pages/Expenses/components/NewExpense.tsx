@@ -77,8 +77,15 @@ function NewExpense() {
 
     const handleSubmit = async (data: any) => {
         setLoading(true)
-        const { amount, title, purpose, chequeNumber,  category,requestDate, referenceNumber } =
-            data
+        const {
+            amount,
+            title,
+            purpose,
+            chequeNumber,
+            category,
+            requestDate,
+            referenceNumber,
+        } = data
         const payload: Expense = {
             amount,
             title,
@@ -95,7 +102,7 @@ function NewExpense() {
             status: 'draft',
             referenceNumber,
             type: 'payable',
-            chequeNumber: chequeNumber || ''
+            chequeNumber: chequeNumber || '',
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -159,7 +166,9 @@ function NewExpense() {
             label: expenseCategory,
             key: expenseCategory,
         }))
-        setExpensesLabelKey(mapped.sort((a, b) => a.label.localeCompare(b.label)))
+        setExpensesLabelKey(
+            mapped.sort((a, b) => a.label.localeCompare(b.label))
+        )
     }, [expenseCategories])
 
     useEffect(() => {
@@ -171,10 +180,13 @@ function NewExpense() {
         <div>
             <ModalForm<Expense>
                 form={form}
-                title={<Typography.Title level={3}>Accounts Payable</Typography.Title>}
+                title={
+                    <Typography.Title level={3}>
+                        Accounts Payable
+                    </Typography.Title>
+                }
                 open={showNewExpense}
                 autoFocusFirstInput
-                
                 modalProps={{
                     onCancel: handleCancel,
                     okText: 'Submit',
@@ -259,7 +271,6 @@ function NewExpense() {
                             ]}
                             name={'category'}
                             options={expensesLabelKey}
-                            
                             fieldProps={{
                                 showSearch: true,
                                 value: selectedCategory,
@@ -357,9 +368,8 @@ function NewExpense() {
                             }}
                         />
                     </Col>
-                    
+
                     <Col span={12}>
-                    
                         <ProFormText
                             name="chequeNumber"
                             label="Cheque No."
@@ -390,8 +400,6 @@ function NewExpense() {
                         width: '100%',
                     }}
                 />
-                
-                
             </ModalForm>
         </div>
     )

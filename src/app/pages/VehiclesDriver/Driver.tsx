@@ -666,7 +666,7 @@ const DriverContainer = () => {
                                     ) : null}
                                     <Row gutter={[12, 12]}>
                                         <Col span={12}>
-                                        <ProFormSelect
+                                            <ProFormSelect
                                                 rules={[
                                                     {
                                                         required: true,

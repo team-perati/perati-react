@@ -5,9 +5,7 @@ import { Statistic, Typography } from 'antd'
 import React from 'react'
 import { Vehicle } from '../../../domain/entities/Transport'
 
-export const expensesColumns: ProColumns<Expense>[] = [
-    
-]
+export const expensesColumns: ProColumns<Expense>[] = []
 export const cashierColumns: ProColumns<Expense>[] = [
     {
         title: 'Date',

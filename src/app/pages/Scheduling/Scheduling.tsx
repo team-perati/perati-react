@@ -1,22 +1,61 @@
-import { Avatar, Button, Card, Col, Dropdown, Grid, Menu, Modal, Row, Statistic, Tooltip, Typography, message } from 'antd'
+import {
+    Avatar,
+    Button,
+    Card,
+    Col,
+    Dropdown,
+    Grid,
+    Menu,
+    Modal,
+    Row,
+    Statistic,
+    Tooltip,
+    Typography,
+    message,
+} from 'antd'
 import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
-import { ArrowUpOutlined, ArrowDownOutlined, EllipsisOutlined, UserOutlined } from '@ant-design/icons'
-import { ProForm, ProFormSelect, ProFormTextArea, ProFormDateTimePicker, ProFormDigit } from '@ant-design/pro-components'
-import { collection, query, where, getDoc, doc, updateDoc, addDoc, onSnapshot, getDocs } from 'firebase/firestore'
+import {
+    ArrowUpOutlined,
+    ArrowDownOutlined,
+    EllipsisOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
+import {
+    ProForm,
+    ProFormSelect,
+    ProFormTextArea,
+    ProFormDateTimePicker,
+    ProFormDigit,
+} from '@ant-design/pro-components'
+import {
+    collection,
+    query,
+    where,
+    getDoc,
+    doc,
+    updateDoc,
+    addDoc,
+    onSnapshot,
+    getDocs,
+} from 'firebase/firestore'
 import { PhoneNumberFormat } from 'google-libphonenumber'
 import moment from 'moment'
 import { BiStopCircle } from 'react-icons/bi'
 import { FaMedal } from 'react-icons/fa'
 import { PhoneNumberUtil } from 'google-libphonenumber'
-import { MdOutlineChangeCircle,  } from 'react-icons/md'
+import { MdOutlineChangeCircle, MdOutlinePayments } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 // import { createPeerMentorPairs, checkForDuplicates } from './suggestUtil'
 import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
 import { db } from '../../../app/boot'
-import { PERSONNEL_REPOSITORY, TRIPS_REPOSITORY, VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
+import {
+    PERSONNEL_REPOSITORY,
+    TRIPS_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../data/repositories/constants'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
 // import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
@@ -44,7 +83,7 @@ function Scheduling(props: any) {
     const [loading, setLoading] = useState(false)
     const [vehicle, setVehicle] = useState<Vehicle | undefined>(undefined)
     const [suggestions, setSuggestions] = useState<any>([])
-    const [schedule, ] = useState<any>([])
+    const [schedule] = useState<any>([])
     // const [dates, setDates] = useState<any>([])
     const [selectedTrip, setSelectedTrip] = useState<any | undefined>(undefined)
     const navigate = useNavigate()
@@ -90,7 +129,7 @@ function Scheduling(props: any) {
             message.error('Driver has no salary')
         }
         if (assistantData && !assistantData.salary) {
-            message.error('Assistant has no salary')
+            message.error('Conductor has no salary')
         }
         endForm.setFieldsValue({
             notes: '',
@@ -102,8 +141,8 @@ function Scheduling(props: any) {
 
     const onSubmitStartTrip = async (values: any) => {
         // eslint-disable-next-line no-console
-        console.log(values);
-        
+        console.log(values)
+
         setLoading(true)
 
         await updateDoc(doc(db, VEHICLE_REPOSITORY, vehicle?.id as string), {
@@ -129,13 +168,24 @@ function Scheduling(props: any) {
 
     const getDriverAssistantTripExpense = () => {
         const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-        const assistantSalary = parseFloat(selectedTrip?.assistant?.salary || '0')
-        const driverAllowance = parseFloat(selectedTrip?.driver?.dailyAllowance || '0')
-        const assistantAllowance = parseFloat(selectedTrip?.assistant?.dailyAllowance || '0')
-        
-        return driverSalary + assistantSalary + driverAllowance + assistantAllowance
+        const assistantSalary = parseFloat(
+            selectedTrip?.assistant?.salary || '0'
+        )
+        const driverAllowance = parseFloat(
+            selectedTrip?.driver?.dailyAllowance || '0'
+        )
+        const assistantAllowance = parseFloat(
+            selectedTrip?.assistant?.dailyAllowance || '0'
+        )
+
+        return (
+            driverSalary +
+            assistantSalary +
+            driverAllowance +
+            assistantAllowance
+        )
     }
-    
+
     const onSubmitEndTrip = async (values: any) => {
         setLoading(true)
         // eslint-disable-next-line no-unreachable
@@ -161,9 +211,15 @@ function Scheduling(props: any) {
         const gasCost = parseFloat(values?.totalGasCost || '0')
         const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
         const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-        const assistantSalary = parseFloat(selectedTrip?.assistant?.salary || '0')
-        const driverAllowance = parseFloat(selectedTrip?.driver?.dailyAllowance || '0')
-        const assistantAllowance = parseFloat(selectedTrip?.assistant?.dailyAllowance || '0')
+        const assistantSalary = parseFloat(
+            selectedTrip?.assistant?.salary || '0'
+        )
+        const driverAllowance = parseFloat(
+            selectedTrip?.driver?.dailyAllowance || '0'
+        )
+        const assistantAllowance = parseFloat(
+            selectedTrip?.assistant?.dailyAllowance || '0'
+        )
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
         const dailyQuotaIncentives =
             parseFloat(values?.dailyQuotaIncentives || '0') * 2
@@ -172,14 +228,15 @@ function Scheduling(props: any) {
         // const dt = moment(data?.activeTrip?.date)
         const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
         const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
-        
+
         const totalExpenses =
             gasCost +
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
-            dispatchingCost + driverAllowance + assistantAllowance
-            
+            dispatchingCost +
+            driverAllowance +
+            assistantAllowance
 
         const payload: Trip = {
             creation: moment().unix(),
@@ -225,17 +282,20 @@ function Scheduling(props: any) {
             assistantAllowance,
         }
         // eslint-disable-next-line no-console
-        console.log(payload,);
+        console.log(payload)
         await addDoc(collection(db, TRIPS_REPOSITORY), payload)
-        
-        await updateDoc(doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string), {
-            ...values,
-            status: 'available',
-            currentDriverId: '',
-            currentAssistantId: '',
-            modified: moment().unix(),
-            modifiedBy: email,
-        })
+
+        await updateDoc(
+            doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+            {
+                ...values,
+                status: 'available',
+                currentDriverId: '',
+                currentAssistantId: '',
+                modified: moment().unix(),
+                modifiedBy: email,
+            }
+        )
         setLoading(false)
         setEndDrawerOpen(false)
         endForm.resetFields()
@@ -264,7 +324,7 @@ function Scheduling(props: any) {
 
     const [tomorrowSched, setTomorrowSched] = useState(0)
     useEffect(() => {
-        const main =  () => {
+        const main = () => {
             const ref = collection(db, 'vehicles')
 
             // const endOfDay = moment().endOf('day').unix() // Today
@@ -287,49 +347,59 @@ function Scheduling(props: any) {
             //   .where("created_at", "<=", endOfDay);
 
             // const snapshot = await getDocs(q)
-            const resp = onSnapshot(q, async (snapshot)=> {
+            const resp = onSnapshot(q, async (snapshot) => {
                 const data = snapshot.docs.map(async (docSnap) => {
                     const data = docSnap.data()
-    
+
                     let trip: any = {
                         // ...data,
                     }
-                    if(data.currentDriverId) {
-                        const driverRef = doc(db, 'personnel', data.currentDriverId)
+                    if (data.currentDriverId) {
+                        const driverRef = doc(
+                            db,
+                            'personnel',
+                            data.currentDriverId
+                        )
                         const snap = await getDoc(driverRef)
                         const driverData = snap.data()
-    
+
                         trip.driver = {
                             ...driverData,
-                            id: snap.id
+                            id: snap.id,
                         }
                     }
-                    if(data.currentAssistantId) {
-                        const assistantRef = doc(db, 'personnel', data.currentAssistantId)
+                    if (data.currentAssistantId) {
+                        const assistantRef = doc(
+                            db,
+                            'personnel',
+                            data.currentAssistantId
+                        )
                         const snap = await getDoc(assistantRef)
                         const assistantData = snap.data()
-    
+
                         trip.assistant = {
                             ...assistantData,
-                            id: snap.id
+                            id: snap.id,
                         }
                     }
                     return {
                         ...data,
                         ...trip,
-                        id: docSnap.id
+                        id: docSnap.id,
                     }
                 })
                 const promises = await Promise.all(data)
-                                
-                setSuggestions(promises.sort((a: any, b: any) => {
-                    const titleA = parseInt(a.title)
-                    const titleB = parseInt(b.title)
-                    if (isNaN(titleA) || isNaN(titleB)) {
-                        return b.creation - a.creation
-                    }
-                    return titleA - titleB
-                }))
+
+                setSuggestions(
+                    promises.sort((a: any, b: any) => {
+                        const titleA = parseInt(a.title)
+                        const titleB = parseInt(b.title)
+                        if (isNaN(titleA) || isNaN(titleB)) {
+                            return b.creation - a.creation
+                        }
+                        return titleA - titleB
+                    })
+                )
             })
             return resp
         }
@@ -446,7 +516,7 @@ function Scheduling(props: any) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
 
-    const {xs} = Grid.useBreakpoint()
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <Modal
@@ -483,7 +553,7 @@ function Scheduling(props: any) {
                                 placeholder={'Select driver'}
                                 label={'Driver'}
                                 fieldProps={{
-                                    showSearch: true
+                                    showSearch: true,
                                 }}
                                 rules={[
                                     {
@@ -508,10 +578,10 @@ function Scheduling(props: any) {
                                     width: '100%',
                                 }}
                                 fieldProps={{
-                                    showSearch: true
+                                    showSearch: true,
                                 }}
-                                placeholder={'Select Assistant'}
-                                label={'Assistant'}
+                                placeholder={'Select Conductor'}
+                                label={'Conductor'}
                                 name={'currentAssistantId'}
                                 options={assistants.map((driver) => ({
                                     value: driver.id,
@@ -574,248 +644,272 @@ function Scheduling(props: any) {
                                 vals['cashCollected'] + vals['cardRevenue']
                             )
                         }
-                        if (vals['totalGasCost'] !== undefined && vals['dispatchingCost'] !== undefined && vals['dailyQuotaIncentives'] !== undefined) {
+                        if (
+                            vals['totalGasCost'] !== undefined &&
+                            vals['dispatchingCost'] !== undefined &&
+                            vals['dailyQuotaIncentives'] !== undefined
+                        ) {
                             setTotalExpense(
-                                vals['totalGasCost'] + vals['dispatchingCost'] + vals['dailyQuotaIncentives'] + getDriverAssistantTripExpense()
+                                vals['totalGasCost'] +
+                                    vals['dispatchingCost'] +
+                                    vals['dailyQuotaIncentives'] +
+                                    getDriverAssistantTripExpense()
                             )
                         }
                     }}
                 >
-                    
-                    {selectedTrip && selectedTrip.driver && <Row gutter={[0, 12]}>
-                        <Col xs={24} md={12}>
-                            <Card.Meta
-                                className="transport"
-                                avatar={
-                                    <div
-                                        style={{
-                                            position: 'relative',
-                                        }}
-                                    >
-                                        {selectedTrip.driver.idUrl ? (
-                                            <Avatar
-                                                src={
-                                                    selectedTrip.driver
-                                                        .idUrl
-                                                }
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    backgroundColor:
-                                                        '#1890ff',
-                                                }}
-                                            />
-                                        ) : (
-                                            <Avatar
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    // backgroundColor:
-                                                    //     '#1890ff',
-                                                }}
-                                                icon={
-                                                    <UserOutlined
-                                                        sizes="64px"
-                                                        style={{
-                                                            fontSize: 46,
-                                                            marginTop: 8,
-                                                        }}
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                        {selectedTrip.driver.rank <= 3 ? (
-                                            <div
-                                                style={{
-                                                    position:
-                                                        'absolute',
-                                                    bottom: -32,
-                                                    left: 6,
-                                                    padding: 8,
-                                                }}
-                                            >
-                                                <FaMedal
+                    {selectedTrip && selectedTrip.driver && (
+                        <Row gutter={[0, 12]}>
+                            <Col xs={24} md={12}>
+                                <Card.Meta
+                                    className="transport"
+                                    avatar={
+                                        <div
+                                            style={{
+                                                position: 'relative',
+                                            }}
+                                        >
+                                            {selectedTrip.driver.idUrl ? (
+                                                <Avatar
+                                                    src={
+                                                        selectedTrip.driver
+                                                            .idUrl
+                                                    }
                                                     style={{
-                                                        fontSize: 36,
-                                                        padding: 2,
-                                                        borderRadius: 24,
+                                                        width: 64,
+                                                        height: 64,
                                                         backgroundColor:
-                                                            'rgba(255, 255, 255, 1)',
-                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                        color:
-                                                        selectedTrip
-                                                                .driver
-                                                                .rank ===
-                                                            1
-                                                                ? '#FFD700'
-                                                                : selectedTrip
-                                                                        .driver
-                                                                        .rank ===
-                                                                    2
-                                                                ? 'silver'
-                                                                : selectedTrip
-                                                                        .driver
-                                                                        .rank ===
-                                                                    3
-                                                                ? '#cd7f32'
-                                                                : '',
+                                                            '#1890ff',
                                                     }}
                                                 />
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                }
-                                title={
-                                    <Typography.Text
-                                    style={{ fontSize: 18, fontWeight: 'bold' }}
-                                    >
-                                        {selectedTrip.driver.firstName[0]}.{' '}
-                                        {selectedTrip.driver.lastName}
-                                    </Typography.Text>
-                                }
-                                description={
-                                    <div>
-                                        <Row>
-                                            <Typography.Text
-                                                style={{}}
-                                            >
-                                                {selectedTrip.driver.phone}
-                                            </Typography.Text>
-                                        </Row>
-                                        <Row>
-                                            <Typography.Text type="secondary">
-                                                ₱{selectedTrip.driver.salary} / Daily
-                                            </Typography.Text>
-                                            <br />
-                                            <Typography.Text type="secondary">
-                                            
-                                                ₱{selectedTrip.driver.dailyAllowance} Allowance
-                                            </Typography.Text>
-                                        </Row>
-                                    </div>
-                                }
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <Card.Meta
-                                className="transport"
-                                avatar={
-                                    <div
-                                        style={{
-                                            position: 'relative',
-                                        }}
-                                    >
-                                        {selectedTrip.assistant.idUrl ? (
-                                            <Avatar
-                                                src={
-                                                    selectedTrip.assistant
-                                                        .idUrl
-                                                }
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    backgroundColor:
-                                                        '#CAC601',
-                                                }}
-                                            />
-                                        ) : (
-                                            <Avatar
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    // backgroundColor:
-                                                    //     '#CAC601',
-                                                }}
-                                                icon={
-                                                    <UserOutlined
-                                                        sizes="64px"
+                                            ) : (
+                                                <Avatar
+                                                    style={{
+                                                        width: 64,
+                                                        height: 64,
+                                                        // backgroundColor:
+                                                        //     '#1890ff',
+                                                    }}
+                                                    icon={
+                                                        <UserOutlined
+                                                            sizes="64px"
+                                                            style={{
+                                                                fontSize: 46,
+                                                                marginTop: 8,
+                                                            }}
+                                                        />
+                                                    }
+                                                />
+                                            )}
+                                            {selectedTrip.driver.rank <= 3 ? (
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        bottom: -32,
+                                                        left: 6,
+                                                        padding: 8,
+                                                    }}
+                                                >
+                                                    <FaMedal
                                                         style={{
-                                                            fontSize: 46,
-                                                            marginTop: 8,
+                                                            fontSize: 36,
+                                                            padding: 2,
+                                                            borderRadius: 24,
+                                                            backgroundColor:
+                                                                'rgba(255, 255, 255, 1)',
+                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
+                                                            color:
+                                                                selectedTrip
+                                                                    .driver
+                                                                    .rank === 1
+                                                                    ? '#FFD700'
+                                                                    : selectedTrip
+                                                                          .driver
+                                                                          .rank ===
+                                                                      2
+                                                                    ? 'silver'
+                                                                    : selectedTrip
+                                                                          .driver
+                                                                          .rank ===
+                                                                      3
+                                                                    ? '#cd7f32'
+                                                                    : '',
                                                         }}
                                                     />
-                                                }
-                                            />
-                                        )}
-                                        {selectedTrip.assistant.rank <=
-                                        3 ? (
-                                            <div
-                                                style={{
-                                                    position:
-                                                        'absolute',
-                                                    bottom: -32,
-                                                    left: 6,
-                                                    padding: 8,
-                                                }}
-                                            >
-                                                <FaMedal
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    }
+                                    title={
+                                        <Typography.Text
+                                            style={{
+                                                fontSize: 18,
+                                                fontWeight: 'bold',
+                                            }}
+                                        >
+                                            {selectedTrip.driver.firstName[0]}.{' '}
+                                            {selectedTrip.driver.lastName}
+                                        </Typography.Text>
+                                    }
+                                    description={
+                                        <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    {selectedTrip.driver.phone}
+                                                </Typography.Text>
+                                            </Row>
+                                            <Row>
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {selectedTrip.driver.salary}{' '}
+                                                    / Daily
+                                                </Typography.Text>
+                                                <br />
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {
+                                                        selectedTrip.driver
+                                                            .dailyAllowance
+                                                    }{' '}
+                                                    Allowance
+                                                </Typography.Text>
+                                            </Row>
+                                        </div>
+                                    }
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <Card.Meta
+                                    className="transport"
+                                    avatar={
+                                        <div
+                                            style={{
+                                                position: 'relative',
+                                            }}
+                                        >
+                                            {selectedTrip.assistant.idUrl ? (
+                                                <Avatar
+                                                    src={
+                                                        selectedTrip.assistant
+                                                            .idUrl
+                                                    }
                                                     style={{
-                                                        fontSize: 36,
-                                                        padding: 2,
-                                                        borderRadius: 24,
+                                                        width: 64,
+                                                        height: 64,
                                                         backgroundColor:
-                                                            'rgba(255, 255, 255, 1)',
-                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
+                                                            '#CAC601',
+                                                    }}
+                                                />
+                                            ) : (
+                                                <Avatar
+                                                    style={{
+                                                        width: 64,
+                                                        height: 64,
+                                                        // backgroundColor:
+                                                        //     '#CAC601',
+                                                    }}
+                                                    icon={
+                                                        <UserOutlined
+                                                            sizes="64px"
+                                                            style={{
+                                                                fontSize: 46,
+                                                                marginTop: 8,
+                                                            }}
+                                                        />
+                                                    }
+                                                />
+                                            )}
+                                            {selectedTrip.assistant.rank <=
+                                            3 ? (
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        bottom: -32,
+                                                        left: 6,
+                                                        padding: 8,
+                                                    }}
+                                                >
+                                                    <FaMedal
+                                                        style={{
+                                                            fontSize: 36,
+                                                            padding: 2,
+                                                            borderRadius: 24,
+                                                            backgroundColor:
+                                                                'rgba(255, 255, 255, 1)',
+                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
 
-                                                        color:
-                                                        selectedTrip
-                                                                .assistant
-                                                                .rank ===
-                                                            1
-                                                                ? '#FFD700'
-                                                                : selectedTrip
-                                                                        .assistant
-                                                                        .rank ===
-                                                                    2
-                                                                ? 'silver'
-                                                                : selectedTrip
-                                                                        .assistant
-                                                                        .rank ===
-                                                                    3
-                                                                ? '#cd7f32'
-                                                                : '',
-                                                    }}
-                                                />
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                }
-                                title={
-                                    <Typography.Text
-                                        style={{ fontSize: 18, fontWeight: 'bold' }}
-                                    >
-                                        {
-                                            selectedTrip.assistant
-                                                .firstName[0]
-                                        }
-                                        . {selectedTrip.assistant.lastName}
-                                    </Typography.Text>
-                                }
-                                description={
-                                    <div>
-                                        <Row>
-                                            <Typography.Text
-                                                style={{}}
-                                            >
-                                                {selectedTrip.assistant.phone}
-                                            </Typography.Text>
-                                        </Row>
-                                        
-                                        <Row>
-                                            <Typography.Text type="secondary">
-                                                ₱{selectedTrip.assistant.salary} / Daily
-                                            </Typography.Text>
-                                            <br />
-                                            <Typography.Text type="secondary">
-                                            
-                                                ₱{selectedTrip.driver.dailyAllowance} Allowance
-                                            </Typography.Text>
-                                        </Row>
-                                    </div>
-                                }
-                            />
-                        </Col>
-                    </Row>}
+                                                            color:
+                                                                selectedTrip
+                                                                    .assistant
+                                                                    .rank === 1
+                                                                    ? '#FFD700'
+                                                                    : selectedTrip
+                                                                          .assistant
+                                                                          .rank ===
+                                                                      2
+                                                                    ? 'silver'
+                                                                    : selectedTrip
+                                                                          .assistant
+                                                                          .rank ===
+                                                                      3
+                                                                    ? '#cd7f32'
+                                                                    : '',
+                                                        }}
+                                                    />
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    }
+                                    title={
+                                        <Typography.Text
+                                            style={{
+                                                fontSize: 18,
+                                                fontWeight: 'bold',
+                                            }}
+                                        >
+                                            {
+                                                selectedTrip.assistant
+                                                    .firstName[0]
+                                            }
+                                            . {selectedTrip.assistant.lastName}
+                                        </Typography.Text>
+                                    }
+                                    description={
+                                        <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    {
+                                                        selectedTrip.assistant
+                                                            .phone
+                                                    }
+                                                </Typography.Text>
+                                            </Row>
+
+                                            <Row>
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {
+                                                        selectedTrip.assistant
+                                                            .salary
+                                                    }{' '}
+                                                    / Daily
+                                                </Typography.Text>
+                                                <br />
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {
+                                                        selectedTrip.driver
+                                                            .dailyAllowance
+                                                    }{' '}
+                                                    Allowance
+                                                </Typography.Text>
+                                            </Row>
+                                        </div>
+                                    }
+                                />
+                            </Col>
+                        </Row>
+                    )}
                     <br />
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
@@ -996,9 +1090,7 @@ function Scheduling(props: any) {
                                         valueStyle={{
                                             color: '#3f8600',
                                         }}
-                                        prefix={
-                                            "₱"
-                                        }
+                                        prefix={'₱'}
                                     />
                                 </Card>
                             </Col>
@@ -1009,76 +1101,89 @@ function Scheduling(props: any) {
                                         padding: 12,
                                     }}
                                 >
-                                    
                                     <Tooltip
-                                                    title={
-                                                        selectedTrip && selectedTrip.driver && selectedTrip.assistant && (
-                                                            <table>
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Driver
-                                                                            Salary + Allowance
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {(selectedTrip.driver.salary + selectedTrip.driver.dailyAllowance) ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Assistant
-                                                                            Salary + Allowance
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {(selectedTrip.assistant.salary + selectedTrip.assistant.dailyAllowance) ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    {/* <td
+                                        title={
+                                            selectedTrip &&
+                                            selectedTrip.driver &&
+                                            selectedTrip.assistant && (
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Driver
+                                                                    Salary +
+                                                                    Allowance
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {selectedTrip
+                                                                        .driver
+                                                                        .salary +
+                                                                        selectedTrip
+                                                                            .driver
+                                                                            .dailyAllowance ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Conductor
+                                                                    Salary +
+                                                                    Allowance
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {selectedTrip
+                                                                        .assistant
+                                                                        .salary +
+                                                                        selectedTrip
+                                                                            .assistant
+                                                                            .dailyAllowance ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            {/* <td
                                                                         style={{
                                                                             textAlign:
                                                                                 'right',
@@ -1096,57 +1201,51 @@ function Scheduling(props: any) {
                                                                                 '---'}
                                                                         </Typography.Text>
                                                                     </td> */}
-                                                                    <td>
-                                                                    <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            +
-                                                                            Gas
-                                                                            cost
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            + Quota
-                                                                            Incentives
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                        )
-                                                    }
-                                                >
-                                    <Statistic
-                                        title={
-                                            <Typography.Text>
-                                                Total Expense
-                                            </Typography.Text>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    + Gas cost
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    + Quota
+                                                                    Incentives
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            )
                                         }
-                                        value={totalExpense}
-                                        precision={2}
-                                        valueStyle={{
-                                            color: 'red' ,
-                                        }}
-                                        prefix={
-                                            "₱"
-                                        }
-                                    />
+                                    >
+                                        <Statistic
+                                            title={
+                                                <Typography.Text>
+                                                    Total Expense
+                                                </Typography.Text>
+                                            }
+                                            value={totalExpense}
+                                            precision={2}
+                                            valueStyle={{
+                                                color: 'red',
+                                            }}
+                                            prefix={'₱'}
+                                        />
                                     </Tooltip>
                                 </Card>
                             </Col>
-                            
                         </Row>
                     </ProForm.Item>
                     {/* <Row gutter={[12, 12]}>
@@ -1168,27 +1267,32 @@ function Scheduling(props: any) {
                     </ProFormCheckbox> */}
                 </ProForm>
             </Modal>
-            <Typography.Title level={xs ? 2 : 1} style={{ textAlign: 'center', fontWeight: '400' }}>
+            <Typography.Title
+                level={xs ? 2 : 1}
+                style={{ textAlign: 'center', fontWeight: '400' }}
+            >
                 {moment.unix(tomorrowSched).format('MMMM DD, YYYY')}
             </Typography.Title>
             <Row gutter={[24, 46]}>
                 {suggestions.map((sched: any) => {
-                    const driverPhoneNumber = sched?.driver?.phone ? phoneUtil.parse(
-                        sched.driver.phone,
-                        'PH'
-                    ) : ''
-                    const driverPhone = driverPhoneNumber ? phoneUtil.format(
-                        driverPhoneNumber,
-                        PhoneNumberFormat.INTERNATIONAL
-                    ) : ''
-                    const assistantPhoneNumber = sched?.assistant?.phone ? phoneUtil.parse(
-                        sched.assistant.phone,
-                        'PH'
-                    ) : ''
-                    const assistantPhone = assistantPhoneNumber ? phoneUtil.format(
-                        assistantPhoneNumber,
-                        PhoneNumberFormat.INTERNATIONAL
-                    ) : ''
+                    const driverPhoneNumber = sched?.driver?.phone
+                        ? phoneUtil.parse(sched.driver.phone, 'PH')
+                        : ''
+                    const driverPhone = driverPhoneNumber
+                        ? phoneUtil.format(
+                              driverPhoneNumber,
+                              PhoneNumberFormat.INTERNATIONAL
+                          )
+                        : ''
+                    const assistantPhoneNumber = sched?.assistant?.phone
+                        ? phoneUtil.parse(sched.assistant.phone, 'PH')
+                        : ''
+                    const assistantPhone = assistantPhoneNumber
+                        ? phoneUtil.format(
+                              assistantPhoneNumber,
+                              PhoneNumberFormat.INTERNATIONAL
+                          )
+                        : ''
 
                     return (
                         <Col xs={24} md={12} key={sched.id}>
@@ -1220,28 +1324,28 @@ function Scheduling(props: any) {
                                                         )
                                                     }
                                                 >
-                                                    {sched.status === 'available' ? 'Assign' : 'Change'} Driver/Conductor
+                                                    {sched.status ===
+                                                    'available'
+                                                        ? 'Assign'
+                                                        : 'Change'}{' '}
+                                                    Driver/Conductor
                                                 </Menu.Item>
-                                                {/* <Menu.Item
-                                                    key="under-maintenance"
+                                                <Menu.Item
+                                                    key="add-remittance"
                                                     icon={
-                                                        <MdCarRepair
+                                                        <MdOutlinePayments
                                                             style={{
                                                                 fontSize: 24,
                                                                 color: '#1890ff',
                                                             }}
                                                         />
                                                     }
-                                                    onClick={() => {
-                                                        dispatch(
-                                                            updateVehicleState({
-                                                                selectedVehicleId: sched.id,
-                                                            })
-                                                        )
-                                                        navigate(`/teams/${activeTeam}/scheduling/${sched.id}/recents`)}}
+                                                    onClick={() => endVehicleTrip(
+                                                                sched
+                                                            )}
                                                 >
-                                                    Recent Shifts
-                                                </Menu.Item> */}
+                                                    Add Remittance
+                                                </Menu.Item>
                                                 {sched.status === 'occupied' ? (
                                                     <Menu.Item
                                                         key="end-shift"
@@ -1254,7 +1358,9 @@ function Scheduling(props: any) {
                                                             />
                                                         }
                                                         onClick={() =>
-                                                            endVehicleTrip(sched)
+                                                            endVehicleTrip(
+                                                                sched
+                                                            )
                                                         }
                                                     >
                                                         End Shift
@@ -1327,260 +1433,280 @@ function Scheduling(props: any) {
                                     </Row>
                                 }
                             >
-                                {sched && sched.driver ?  (
+                                {sched && sched.driver ? (
                                     <Row gutter={[0, 12]}>
-                                    <Col xs={24} md={12}>
-                                        <Card.Meta
-                                            className="transport"
-                                            avatar={
-                                                <div
-                                                    style={{
-                                                        position: 'relative',
-                                                    }}
-                                                >
-                                                    {sched.driver.idUrl ? (
-                                                        <Avatar
-                                                            src={
-                                                                sched.driver
-                                                                    .idUrl
-                                                            }
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                backgroundColor:
-                                                                    '#1890ff',
-                                                            }}
-                                                        />
-                                                    ) : (
-                                                        <Avatar
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                // backgroundColor:
-                                                                //     '#1890ff',
-                                                            }}
-                                                            icon={
-                                                                <UserOutlined
-                                                                    sizes="64px"
-                                                                    style={{
-                                                                        fontSize: 46,
-                                                                        marginTop: 8,
-                                                                    }}
-                                                                />
-                                                            }
-                                                        />
-                                                    )}
-                                                    {sched.driver.rank <= 3 ? (
-                                                        <div
-                                                            style={{
-                                                                position:
-                                                                    'absolute',
-                                                                bottom: -32,
-                                                                left: 6,
-                                                                padding: 8,
-                                                            }}
-                                                        >
-                                                            <FaMedal
+                                        <Col xs={24} md={12}>
+                                            <Card.Meta
+                                                className="transport"
+                                                avatar={
+                                                    <div
+                                                        style={{
+                                                            position:
+                                                                'relative',
+                                                        }}
+                                                    >
+                                                        {sched.driver.idUrl ? (
+                                                            <Avatar
+                                                                src={
+                                                                    sched.driver
+                                                                        .idUrl
+                                                                }
                                                                 style={{
-                                                                    fontSize: 36,
-                                                                    padding: 2,
-                                                                    borderRadius: 24,
+                                                                    width: 64,
+                                                                    height: 64,
                                                                     backgroundColor:
-                                                                        'rgba(255, 255, 255, 1)',
-                                                                    border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                                    color:
-                                                                        sched
-                                                                            .driver
-                                                                            .rank ===
-                                                                        1
-                                                                            ? '#FFD700'
-                                                                            : sched
-                                                                                  .driver
-                                                                                  .rank ===
-                                                                              2
-                                                                            ? 'silver'
-                                                                            : sched
-                                                                                  .driver
-                                                                                  .rank ===
-                                                                              3
-                                                                            ? '#cd7f32'
-                                                                            : '',
+                                                                        '#1890ff',
                                                                 }}
                                                             />
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                            }
-                                            title={
-                                                <Typography.Link
-                                                    style={{ fontSize: 18 }}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `personnel/${sched.driver.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {sched.driver.firstName[0]}.{' '}
-                                                    {sched.driver.lastName}
-                                                </Typography.Link>
-                                            }
-                                            description={
-                                                <div>
-                                                    <Row>
-                                                        <Typography.Text
-                                                            style={{}}
-                                                        >
-                                                            {driverPhone}
-                                                        </Typography.Text>
-                                                    </Row>
-                                                    <Row>
-                                                        <Typography.Text type="secondary">
-                                                            Driver
-                                                        </Typography.Text>
-                                                    </Row>
-                                                </div>
-                                            }
-                                        />
-                                    </Col>
-                                    <Col xs={24} md={12}>
-                                        <Card.Meta
-                                            className="transport"
-                                            avatar={
-                                                <div
-                                                    style={{
-                                                        position: 'relative',
-                                                    }}
-                                                >
-                                                    {sched.assistant.idUrl ? (
-                                                        <Avatar
-                                                            src={
-                                                                sched.assistant
-                                                                    .idUrl
-                                                            }
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                backgroundColor:
-                                                                    '#CAC601',
-                                                            }}
-                                                        />
-                                                    ) : (
-                                                        <Avatar
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                // backgroundColor:
-                                                                //     '#CAC601',
-                                                            }}
-                                                            icon={
-                                                                <UserOutlined
-                                                                    sizes="64px"
+                                                        ) : (
+                                                            <Avatar
+                                                                style={{
+                                                                    width: 64,
+                                                                    height: 64,
+                                                                    // backgroundColor:
+                                                                    //     '#1890ff',
+                                                                }}
+                                                                icon={
+                                                                    <UserOutlined
+                                                                        sizes="64px"
+                                                                        style={{
+                                                                            fontSize: 46,
+                                                                            marginTop: 8,
+                                                                        }}
+                                                                    />
+                                                                }
+                                                            />
+                                                        )}
+                                                        {sched.driver.rank <=
+                                                        3 ? (
+                                                            <div
+                                                                style={{
+                                                                    position:
+                                                                        'absolute',
+                                                                    bottom: -32,
+                                                                    left: 6,
+                                                                    padding: 8,
+                                                                }}
+                                                            >
+                                                                <FaMedal
                                                                     style={{
-                                                                        fontSize: 46,
-                                                                        marginTop: 8,
+                                                                        fontSize: 36,
+                                                                        padding: 2,
+                                                                        borderRadius: 24,
+                                                                        backgroundColor:
+                                                                            'rgba(255, 255, 255, 1)',
+                                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
+                                                                        color:
+                                                                            sched
+                                                                                .driver
+                                                                                .rank ===
+                                                                            1
+                                                                                ? '#FFD700'
+                                                                                : sched
+                                                                                      .driver
+                                                                                      .rank ===
+                                                                                  2
+                                                                                ? 'silver'
+                                                                                : sched
+                                                                                      .driver
+                                                                                      .rank ===
+                                                                                  3
+                                                                                ? '#cd7f32'
+                                                                                : '',
                                                                     }}
                                                                 />
-                                                            }
-                                                        />
-                                                    )}
-                                                    {sched.assistant.rank <=
-                                                    3 ? (
-                                                        <div
-                                                            style={{
-                                                                position:
-                                                                    'absolute',
-                                                                bottom: -32,
-                                                                left: 6,
-                                                                padding: 8,
-                                                            }}
-                                                        >
-                                                            <FaMedal
+                                                            </div>
+                                                        ) : null}
+                                                    </div>
+                                                }
+                                                title={
+                                                    <Typography.Link
+                                                        style={{ fontSize: 18 }}
+                                                        onClick={() =>
+                                                            navigate(
+                                                                `personnel/${sched.driver.id}`
+                                                            )
+                                                        }
+                                                    >
+                                                        {
+                                                            sched.driver
+                                                                .firstName[0]
+                                                        }
+                                                        .{' '}
+                                                        {sched.driver.lastName}
+                                                    </Typography.Link>
+                                                }
+                                                description={
+                                                    <div>
+                                                        <Row>
+                                                            <Typography.Text
+                                                                style={{}}
+                                                            >
+                                                                {driverPhone}
+                                                            </Typography.Text>
+                                                        </Row>
+                                                        <Row>
+                                                            <Typography.Text type="secondary">
+                                                                Driver
+                                                            </Typography.Text>
+                                                        </Row>
+                                                    </div>
+                                                }
+                                            />
+                                        </Col>
+                                        <Col xs={24} md={12}>
+                                            <Card.Meta
+                                                className="transport"
+                                                avatar={
+                                                    <div
+                                                        style={{
+                                                            position:
+                                                                'relative',
+                                                        }}
+                                                    >
+                                                        {sched.assistant
+                                                            .idUrl ? (
+                                                            <Avatar
+                                                                src={
+                                                                    sched
+                                                                        .assistant
+                                                                        .idUrl
+                                                                }
                                                                 style={{
-                                                                    fontSize: 36,
-                                                                    padding: 2,
-                                                                    borderRadius: 24,
+                                                                    width: 64,
+                                                                    height: 64,
                                                                     backgroundColor:
-                                                                        'rgba(255, 255, 255, 1)',
-                                                                    border: '1px solid rgba(0, 0, 0, 0.3)',
+                                                                        '#CAC601',
+                                                                }}
+                                                            />
+                                                        ) : (
+                                                            <Avatar
+                                                                style={{
+                                                                    width: 64,
+                                                                    height: 64,
+                                                                    // backgroundColor:
+                                                                    //     '#CAC601',
+                                                                }}
+                                                                icon={
+                                                                    <UserOutlined
+                                                                        sizes="64px"
+                                                                        style={{
+                                                                            fontSize: 46,
+                                                                            marginTop: 8,
+                                                                        }}
+                                                                    />
+                                                                }
+                                                            />
+                                                        )}
+                                                        {sched.assistant.rank <=
+                                                        3 ? (
+                                                            <div
+                                                                style={{
+                                                                    position:
+                                                                        'absolute',
+                                                                    bottom: -32,
+                                                                    left: 6,
+                                                                    padding: 8,
+                                                                }}
+                                                            >
+                                                                <FaMedal
+                                                                    style={{
+                                                                        fontSize: 36,
+                                                                        padding: 2,
+                                                                        borderRadius: 24,
+                                                                        backgroundColor:
+                                                                            'rgba(255, 255, 255, 1)',
+                                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
 
-                                                                    color:
-                                                                        sched
-                                                                            .assistant
-                                                                            .rank ===
-                                                                        1
-                                                                            ? '#FFD700'
-                                                                            : sched
-                                                                                  .assistant
-                                                                                  .rank ===
-                                                                              2
-                                                                            ? 'silver'
-                                                                            : sched
-                                                                                  .assistant
-                                                                                  .rank ===
-                                                                              3
-                                                                            ? '#cd7f32'
-                                                                            : '',
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                            }
-                                            title={
-                                                <Typography.Link
-                                                    style={{ fontSize: 18 }}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `personnel/${sched.assistant.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {
-                                                        sched.assistant
-                                                            .firstName[0]
-                                                    }
-                                                    . {sched.assistant.lastName}
-                                                </Typography.Link>
-                                            }
-                                            description={
-                                                <div>
-                                                    <Row>
-                                                        <Typography.Text
-                                                            style={{}}
-                                                        >
-                                                            {assistantPhone}
-                                                        </Typography.Text>
-                                                    </Row>
-                                                    <Row>
-                                                        <Typography.Text type="secondary">
-                                                            Assistant
-                                                        </Typography.Text>
-                                                    </Row>
-                                                </div>
-                                            }
-                                        />
-                                    </Col>
-                                </Row>
+                                                                        color:
+                                                                            sched
+                                                                                .assistant
+                                                                                .rank ===
+                                                                            1
+                                                                                ? '#FFD700'
+                                                                                : sched
+                                                                                      .assistant
+                                                                                      .rank ===
+                                                                                  2
+                                                                                ? 'silver'
+                                                                                : sched
+                                                                                      .assistant
+                                                                                      .rank ===
+                                                                                  3
+                                                                                ? '#cd7f32'
+                                                                                : '',
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        ) : null}
+                                                    </div>
+                                                }
+                                                title={
+                                                    <Typography.Link
+                                                        style={{ fontSize: 18 }}
+                                                        onClick={() =>
+                                                            navigate(
+                                                                `personnel/${sched.assistant.id}`
+                                                            )
+                                                        }
+                                                    >
+                                                        {
+                                                            sched.assistant
+                                                                .firstName[0]
+                                                        }
+                                                        .{' '}
+                                                        {
+                                                            sched.assistant
+                                                                .lastName
+                                                        }
+                                                    </Typography.Link>
+                                                }
+                                                description={
+                                                    <div>
+                                                        <Row>
+                                                            <Typography.Text
+                                                                style={{}}
+                                                            >
+                                                                {assistantPhone}
+                                                            </Typography.Text>
+                                                        </Row>
+                                                        <Row>
+                                                            <Typography.Text type="secondary">
+                                                                Conductor
+                                                            </Typography.Text>
+                                                        </Row>
+                                                    </div>
+                                                }
+                                            />
+                                        </Col>
+                                    </Row>
                                 ) : (
                                     <Row>
                                         <Col span={24}>
-                                            <Typography.Title level={5} style={{textAlign: 'center', fontWeight: 400}}>
-                                                Assign a personnel to this vehicle!
+                                            <Typography.Title
+                                                level={5}
+                                                style={{
+                                                    textAlign: 'center',
+                                                    fontWeight: 400,
+                                                }}
+                                            >
+                                                Assign a personnel to this
+                                                vehicle!
                                             </Typography.Title>
-                                            
+
                                             <Row justify={'center'}>
                                                 <Col>
                                                     <Button
                                                         size="large"
-                                                        onClick={()=> {
-                                                            
+                                                        onClick={() => {
                                                             handleStartActiveTrip(
                                                                 sched
                                                             )
                                                         }}
                                                         shape="round"
                                                         style={{
-                                                            backgroundColor: styles.primary,
+                                                            backgroundColor:
+                                                                styles.primary,
                                                             color: 'white',
                                                         }}
                                                     >

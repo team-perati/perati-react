@@ -4,7 +4,7 @@ export const getUserRoute = (role: any): string => {
     const employeePositions = positions
     let val = 'err'
     employeePositions.forEach((position, idx) => {
-        if(position.value === role){
+        if (position.value === role) {
             val = `${idx}`
         }
     })

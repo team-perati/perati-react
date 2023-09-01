@@ -116,7 +116,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             message.error('Driver has no salary')
         }
         if (assistantData && !assistantData.salary) {
-            message.error('Assistant has no salary')
+            message.error('Conductor has no salary')
         }
         endForm.setFieldsValue({
             notes: trip.notes,
@@ -148,7 +148,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         message.success('Successfully started trip.')
         setStartDrawerOpen(false)
     }
-    
+
     const onSubmitEndTrip = async (values: any) => {
         // eslint-disable-next-line no-unreachable
         // await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
@@ -183,13 +183,15 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         // const dt = moment(data?.activeTrip?.date)
         const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
         const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
-        
+
         const totalExpenses =
             gasCost +
             dailyQuotaIncentives +
             driverSalary +
             assistantSalary +
-            dispatchingCost + driverAllowance + assistantAllowance
+            dispatchingCost +
+            driverAllowance +
+            assistantAllowance
 
         const payload: Trip = {
             creation: moment().unix(),
@@ -233,8 +235,8 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             assistantAllowance,
         }
         // eslint-disable-next-line no-console
-        console.log(payload);
-        
+        console.log(payload)
+
         // await updateDoc(
         //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
         //     {
@@ -506,8 +508,8 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                 style={{
                                     width: '100%',
                                 }}
-                                placeholder={'Select Assistant'}
-                                label={'Assistant'}
+                                placeholder={'Select Conductor'}
+                                label={'Conductor'}
                                 name={'assistantId'}
                                 options={assistants.map((driver) => ({
                                     value: driver.id,
@@ -1151,7 +1153,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                     </Row>
                                                     <Row>
                                                         <Typography.Text type="secondary">
-                                                            Assistant
+                                                            Conductor
                                                         </Typography.Text>
                                                     </Row>
                                                 </div>

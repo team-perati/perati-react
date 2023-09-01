@@ -132,7 +132,7 @@ function TripContainer() {
             dailyQuotaIncentives: 0,
             dispatchingCost: 0,
             driverAllowance: 0,
-            assistantAllowance: 0
+            assistantAllowance: 0,
         }
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {
@@ -332,7 +332,7 @@ function TripContainer() {
                                                 textTransform: 'capitalize',
                                             }}
                                         >
-                                            Assistant
+                                            Conductor
                                         </span>
                                     </div>
                                 </div>
@@ -519,8 +519,8 @@ function TripContainer() {
                             style={{
                                 width: '100%',
                             }}
-                            placeholder={'Select Assistant'}
-                            label={'Assistant'}
+                            placeholder={'Select Conductor'}
+                            label={'Conductor'}
                             name={'assistantId'}
                             options={assistants.map((driver) => ({
                                 value: driver.id,

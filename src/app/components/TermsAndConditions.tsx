@@ -1,7 +1,5 @@
 const TermsAndConiditions = () => {
-    return ( 
-        <div />
-     );
+    return <div />
 }
- 
-export default TermsAndConiditions;
+
+export default TermsAndConiditions

@@ -25,8 +25,7 @@ const PublicRoute = (prop: any) => {
             loggedIn: state.auth.isLoggedIn,
             user: state.auth.user,
             errMessage: state.auth.errMessage,
-            activeTeam:
-                state.auth.user?.activeTeam || '',
+            activeTeam: state.auth.user?.activeTeam || '',
         }),
         shallowEqual
     )
@@ -78,7 +77,7 @@ const PublicRoute = (prop: any) => {
             // }
             // @ts-ignore
             const route = getUserRoute(user.role)
-            if(route === 'err') {
+            if (route === 'err') {
                 navigate('/report-issues')
                 return
             }

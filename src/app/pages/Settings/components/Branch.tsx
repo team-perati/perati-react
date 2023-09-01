@@ -167,7 +167,7 @@ const Branch = () => {
     //     setFileUrl(team.logoUrl)
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [team.logoUrl])
-    const {xs} = Grid.useBreakpoint()
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <SettingsTitle level={1}>Content Manager</SettingsTitle>
@@ -795,7 +795,8 @@ const Branch = () => {
                                     loading={loading}
                                     onClick={handleReset}
                                     style={{
-                                        color: 'white', border: "1px solid white"
+                                        color: 'white',
+                                        border: '1px solid white',
                                     }}
                                     type="link"
                                 >

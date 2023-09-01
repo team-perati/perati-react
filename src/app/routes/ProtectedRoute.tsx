@@ -236,7 +236,6 @@ function ProtectedRoute(props: any) {
 
         navigate(`/`, {
             replace: true,
-            
         })
     }
     const handleChange = async (info: UploadChangeParam<UploadFile<any>>) => {
@@ -286,7 +285,7 @@ function ProtectedRoute(props: any) {
         setCurrentKey(item.key)
         if (location.pathname.includes(path) && path !== '/') return
         // eslint-disable-next-line no-console
-        console.log(path);
+        console.log(path)
         // @ts-ignore
         const mainPath = getUserRoute(user.role)
         navigate(`/app/${mainPath}${path}`)
@@ -295,7 +294,7 @@ function ProtectedRoute(props: any) {
         }
     }
     // eslint-disable-next-line no-console
-    console.log(props);
+    console.log(props)
     const handleExitOnboarding = (exitNumber: number) => {}
     const handleChangeStep = (step: number) => {
         if (step === 2) {
@@ -363,18 +362,17 @@ function ProtectedRoute(props: any) {
             setCollapsed(true)
         }
 
-        
         // }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [xs])
 
     useEffect(() => {
-        if(collapsed) return
+        if (collapsed) return
         setTimeout(() => {
             const el = document.getElementsByClassName('ant-drawer-mask')
-    // eslint-disable-next-line no-console
-            console.log(el);
-            
+            // eslint-disable-next-line no-console
+            console.log(el)
+
             if (el[0]) {
                 const mask = el[0]
                 mask.addEventListener(
@@ -504,7 +502,7 @@ function ProtectedRoute(props: any) {
                 //                 // width: '100%'
                 //             }}
                 //         >
-                            
+
                 //             <Row justify={'end'}>
                 //                 <Col>
                 //                     <Button onClick={() => setCollapsed(!collapsed)} type='text' style={{zIndex: 999999, padding: 0, width: collapsed ? 40 : 50, height: collapsed ? 40 : 50, backgroundColor: '#f1f1f1', borderRadius: "50%"}}>
@@ -529,7 +527,7 @@ function ProtectedRoute(props: any) {
                 //         </div>
                 //     )
                 // }}
-                onCollapse={(val) => setCollapsed(val) }
+                onCollapse={(val) => setCollapsed(val)}
                 collapsed={collapsed}
                 // @ts-ignore
                 menuDataRender={() => {
@@ -558,7 +556,6 @@ function ProtectedRoute(props: any) {
 
                     return props.paths
                 }}
-                
                 menuItemRender={(item: any, dom: ReactNode) => {
                     if (item.key === 'managedata') {
                         return (
@@ -647,7 +644,7 @@ function ProtectedRoute(props: any) {
                                     key="my-account-settings"
                                     icon={<MdSettings />}
                                     onClick={() => {
-                                        navigate(`settings/${user.id}`, )
+                                        navigate(`settings/${user.id}`)
                                     }}
                                 >
                                     My Account

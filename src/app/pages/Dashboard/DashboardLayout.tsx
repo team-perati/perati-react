@@ -202,7 +202,7 @@ const DashboardLayout = () => {
         const vehiclePerformance: any = {}
         snapshot.docs.forEach((doc) => {
             const trip = doc.data()
-            if(!trip.driver.firstName) return
+            if (!trip.driver.firstName) return
             const x = moment.unix(trip.shiftStartTime).format('MMM DD')
             const y = trip.totalRevenue || 0
             // const tripId = doc.id
@@ -210,8 +210,8 @@ const DashboardLayout = () => {
                 vehiclePerformance[trip.vehicleId] = 0
             }
             // eslint-disable-next-line no-console
-            console.log(trip);
-            
+            console.log(trip)
+
             vehiclePerformance[trip.vehicleId] += trip.totalRevenue
             // const driverName = `${trip.driver.firstName ? trip.driver.firstName[0] : ''}. ${trip?.driver?.lastName || ''}`
             // const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant?.lastName || ''}`
@@ -226,8 +226,8 @@ const DashboardLayout = () => {
 
             const yExpense = trip.totalExpenses || 0
             // eslint-disable-next-line no-console
-            console.log(trip.assistant, trip.driver);
-            
+            console.log(trip.assistant, trip.driver)
+
             // const tripId = doc.id
             const driverName = `${trip.driver.firstName[0]}. ${trip.driver.lastName}`
             const assistantName = `${trip.assistant.firstName[0]}. ${trip.assistant.lastName}`
@@ -384,7 +384,7 @@ const DashboardLayout = () => {
         return () => {
             setDatum({
                 percent: 0,
-                data: []
+                data: [],
             })
         }
     }, [data.profitMargin])
@@ -405,7 +405,7 @@ const DashboardLayout = () => {
     console.log(schedule)
 
     // const navigate = useNavigate()
-        const {xs} = Grid.useBreakpoint()
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <Row>
@@ -600,7 +600,7 @@ const DashboardLayout = () => {
                     <Row justify={'center'}>
                         <Col>
                             <Typography.Title style={{ marginBottom: 0 }}>
-                                Assistant's KPI
+                                Conductor's KPI
                             </Typography.Title>
                         </Col>
                     </Row>

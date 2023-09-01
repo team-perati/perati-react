@@ -156,7 +156,6 @@ function UpdateExpense({
             width={500}
             // onValuesChange={handleFieldChange}
         >
-            
             <Row gutter={[12, 12]}>
                 <Col span={12}>
                     <ProFormText
@@ -308,7 +307,7 @@ function UpdateExpense({
                         }}
                     />
                 </Col>
-                
+
                 {/* <ProFormDatePicker
                     fieldProps={{
                         format: 'MMMM DD, YYYY',
