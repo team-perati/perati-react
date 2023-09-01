@@ -142,12 +142,20 @@ export const positions = [
         label: 'Finance Officer',
     },
     {
+        value: 'gasman',
+        label: 'Gasman',
+    },
+    {
         value: 'general_manager',
         label: 'General Manager',
     },
     {
         value: 'hr_manager',
         label: 'HR Manager',
+    },
+    {
+        value: 'inspector',
+        label: 'Inspector',
     },
     {
         value: 'it_support',
@@ -200,6 +208,10 @@ export const positions = [
     {
         value: 'washer',
         label: 'Washer',
+    },
+    {
+        value: 'watchman',
+        label: 'Watchman',
     },
     // {
     //     value: 'operations_manager',
