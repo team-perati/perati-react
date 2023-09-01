@@ -5,6 +5,7 @@ import {
     Col,
     Dropdown,
     Grid,
+    Image,
     Menu,
     Modal,
     Row,
@@ -13,7 +14,8 @@ import {
     Typography,
     message,
 } from 'antd'
-import React, { useEffect, useState } from 'react'
+
+import React, { useEffect, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
 import {
@@ -21,6 +23,7 @@ import {
     ArrowDownOutlined,
     EllipsisOutlined,
     UserOutlined,
+    ArrowLeftOutlined,
 } from '@ant-design/icons'
 import {
     ProForm,
@@ -39,6 +42,8 @@ import {
     addDoc,
     onSnapshot,
     getDocs,
+    increment,
+    arrayUnion,
 } from 'firebase/firestore'
 import { PhoneNumberFormat } from 'google-libphonenumber'
 import moment from 'moment'
@@ -50,13 +55,16 @@ import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 // import { createPeerMentorPairs, checkForDuplicates } from './suggestUtil'
 import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
-import { db } from '../../../app/boot'
+import { db, storage } from '../../../app/boot'
 import {
     PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
+import ReactSignatureCanvas from 'react-signature-canvas'
+import { ref, getDownloadURL, uploadString } from 'firebase/storage'
+import Table from '../../../app/components/Table'
 // import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
 const phoneUtil = PhoneNumberUtil.getInstance()
@@ -79,7 +87,7 @@ function Scheduling(props: any) {
         }),
         shallowEqual
     )
-
+    const signatureRef = useRef()
     const [loading, setLoading] = useState(false)
     const [vehicle, setVehicle] = useState<Vehicle | undefined>(undefined)
     const [suggestions, setSuggestions] = useState<any>([])
@@ -89,9 +97,11 @@ function Scheduling(props: any) {
     const navigate = useNavigate()
 
     const [startForm] = ProForm.useForm()
+    const [remittanceDrawerOpen, setRemittanceDrawerOpen] = useState(false)
     const [endDrawerOpen, setEndDrawerOpen] = useState(false)
     const [startDrawerOpen, setStartDrawerOpen] = useState(false)
     const [endForm] = ProForm.useForm()
+    const [remittanceForm] = ProForm.useForm()
 
     const closeEndDrawer = () => {
         setEndDrawerOpen(false)
@@ -99,6 +109,27 @@ function Scheduling(props: any) {
 
     const closeStartDrawer = () => {
         setStartDrawerOpen(false)
+    }
+    const openRemittanceDrawer = (vehicle: Vehicle) => {
+        setRemittanceDrawerOpen(true)
+        setSelectedTrip(vehicle)
+        setVehicle(vehicle)
+        if (
+            vehicle.temporaryShiftDetails &&
+            vehicle.temporaryShiftDetails.notes
+        ) {
+            remittanceForm.setFieldsValue({
+                notes: vehicle?.temporaryShiftDetails?.notes || '',
+            })
+        }
+    }
+
+    const closeRemittanceDrawer = () => {
+        setRemittanceDrawerOpen(false)
+        setSelectedTrip(undefined)
+        setVehicle(undefined)
+        remittanceForm.resetFields()
+        clearSignature()
     }
     const handleStartActiveTrip = async (vehicle: Vehicle) => {
         // eslint-disable-next-line no-console
@@ -115,28 +146,44 @@ function Scheduling(props: any) {
         // }
         setStartDrawerOpen(true)
     }
-    const endVehicleTrip = async (vehicle: Vehicle) => {
+    const showEndTripVehicle = async (vehicle: Vehicle) => {
         // eslint-disable-next-line no-console
-        console.log(vehicle)
-        setSelectedTrip(vehicle)
-        endForm.resetFields()
-        // @ts-ignore
-        const driverData = vehicle?.driver
-        // @ts-ignore
-        const assistantData = vehicle?.assistant
-        // endForm.setFieldValue('notes', data?.activeTrip?.notes)
-        if (driverData && !driverData.salary) {
-            message.error('Driver has no salary')
+        try {
+            setSelectedTrip(vehicle)
+            setVehicle(vehicle)
+            endForm.resetFields()
+            clearSignature()
+            // @ts-ignore
+            const driverData = vehicle?.driver
+            // @ts-ignore
+            const assistantData = vehicle?.assistant
+            if (driverData && !driverData.salary) {
+                message.error('Driver has no salary')
+            }
+            if (assistantData && !assistantData.salary) {
+                message.error('Conductor has no salary')
+            }
+            endForm.setFieldsValue({
+                notes: vehicle?.temporaryShiftDetails?.notes || '',
+                driverSalary: driverData?.salary,
+                assistantSalary: assistantData?.salary,
+            })
+            let additionals = getDriverAssistantTripExpense()
+            // if (assistantData.salary && driverData.salary) {
+            //     additionals = assistantData.salary + assistantData.dailyAllowance + driverData.salary + driverData.dailyAllowance
+            // }
+            setTotalRevenue(vehicle.temporaryShiftDetails?.totalRevenue || 0)
+            setTotalExpense(
+                vehicle.temporaryShiftDetails?.totalExpenses || 0 + additionals
+            )
+            setShort(vehicle.temporaryShiftDetails?.totalShort || 0)
+            // eslint-disable-next-line no-console
+            console.log(vehicle, additionals)
+            setEndDrawerOpen(true)
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
         }
-        if (assistantData && !assistantData.salary) {
-            message.error('Conductor has no salary')
-        }
-        endForm.setFieldsValue({
-            notes: '',
-            driverSalary: driverData?.salary,
-            assistantSalary: assistantData?.salary,
-        })
-        setEndDrawerOpen(true)
     }
 
     const onSubmitStartTrip = async (values: any) => {
@@ -186,6 +233,11 @@ function Scheduling(props: any) {
         )
     }
 
+    const cancelEndTrip = () => {
+        setEndDrawerOpen(false)
+        endForm.resetFields()
+        setTotalExpense(0)
+    }
     const onSubmitEndTrip = async (values: any) => {
         setLoading(true)
         // eslint-disable-next-line no-unreachable
@@ -206,99 +258,128 @@ function Scheduling(props: any) {
         //           }
         //                   driverSalary
         // assistantSalary
-        const cash = parseFloat(values?.cashCollected || '0')
-        const card = parseFloat(values?.cardRevenue || '0')
-        const gasCost = parseFloat(values?.totalGasCost || '0')
-        const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
-        const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-        const assistantSalary = parseFloat(
-            selectedTrip?.assistant?.salary || '0'
-        )
-        const driverAllowance = parseFloat(
-            selectedTrip?.driver?.dailyAllowance || '0'
-        )
-        const assistantAllowance = parseFloat(
-            selectedTrip?.assistant?.dailyAllowance || '0'
-        )
-        const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
-        const dailyQuotaIncentives =
-            parseFloat(values?.dailyQuotaIncentives || '0') * 2
+        try {
+            const cash = parseFloat(values?.cashCollected || '0')
+            const card = parseFloat(values?.cardRevenue || '0')
+            const gasCost = parseFloat(values?.totalGasCost || '0')
+            const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
+            const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
+            const assistantSalary = parseFloat(
+                selectedTrip?.assistant?.salary || '0'
+            )
+            const driverAllowance = parseFloat(
+                selectedTrip?.driver?.dailyAllowance || '0'
+            )
+            const assistantAllowance = parseFloat(
+                selectedTrip?.assistant?.dailyAllowance || '0'
+            )
+            const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
+            const dailyQuotaIncentives =
+                parseFloat(values?.dailyQuotaIncentives || '0') * 2
 
-        const totalRevenue = cash + card
-        // const dt = moment(data?.activeTrip?.date)
-        const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
-        const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
+            const pendingRevenue =
+                vehicle?.temporaryShiftDetails?.totalRevenue || 0
+            const totalRevenue = cash + card + pendingRevenue
+            // const dt = moment(data?.activeTrip?.date)
+            const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
+            const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
 
-        const totalExpenses =
-            gasCost +
-            dailyQuotaIncentives +
-            driverSalary +
-            assistantSalary +
-            dispatchingCost +
-            driverAllowance +
-            assistantAllowance
+            const pendingExpenses =
+                vehicle?.temporaryShiftDetails?.totalExpenses || 0
 
-        const payload: Trip = {
-            creation: moment().unix(),
-            modified: moment().unix(),
-            timeOut: '',
-            startOvertime: '',
-            endOvertime: '',
-            totalRoundTrips: 0,
-            paymentStatus: 'pending',
-            status: 'done',
-            amountCollected: 0,
-            isRemoved: false,
-            modifiedBy: email,
-            partnerCode: activeTeam,
-            timeIn: '',
-            date: strt.format('ddd, MMMM DD, YYYY'),
-            driverId: selectedTrip?.currentAssistantId as string,
-            assistantId: selectedTrip?.currentAssistantId as string,
-            vehicleId: selectedTrip?.id as string,
-            notes: values.notes,
-            driverPayoutStatus: 'pending',
-            assistantPayoutStatus: 'pending',
-            hours: 0,
-            shiftStartTime: strt.unix(),
-            totalGasConsumed,
-            totalGasCost: gasCost,
-            distanceTraveled: 0,
-            totalPassengers: 0,
-            shiftEndTime: end.unix(),
-            totalExpenses,
-            cashCollected: cash,
-            miscellaneousExpenses: 0,
-            maintenanceFee: 0,
-            totalRevenue,
-            cardRevenue: card,
-            driverSalary,
-            assistantSalary,
-            dailyQuotaIncentives,
-            dispatchingCost,
-            assistant: selectedTrip.assistant,
-            driver: selectedTrip.driver,
-            driverAllowance,
-            assistantAllowance,
-        }
-        // eslint-disable-next-line no-console
-        console.log(payload)
-        await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+            const totalExpenses =
+                gasCost +
+                dailyQuotaIncentives +
+                driverSalary +
+                assistantSalary +
+                dispatchingCost +
+                driverAllowance +
+                assistantAllowance +
+                pendingExpenses
 
-        await updateDoc(
-            doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
-            {
-                ...values,
-                status: 'available',
-                currentDriverId: '',
-                currentAssistantId: '',
+            const dataUrl = await handleUploadChange({
+                name: 'end-shift-confirmation',
+                // @ts-ignore
+                file: signatureRef?.current.toDataURL(),
+            })
+            const payload: Trip = {
+                creation: moment().unix(),
                 modified: moment().unix(),
+                timeOut: '',
+                startOvertime: '',
+                endOvertime: '',
+                totalRoundTrips: 0,
+                paymentStatus: 'pending',
+                status: 'done',
+                amountCollected: 0,
+                isRemoved: false,
                 modifiedBy: email,
+                partnerCode: activeTeam,
+                timeIn: '',
+                date: strt.format('ddd, MMMM DD, YYYY'),
+                driverId: selectedTrip?.currentAssistantId as string,
+                assistantId: selectedTrip?.currentAssistantId as string,
+                vehicleId: selectedTrip?.id as string,
+                notes: values.notes,
+                driverPayoutStatus: 'pending',
+                assistantPayoutStatus: 'pending',
+                hours: 0,
+                shiftStartTime: strt.unix(),
+                totalGasConsumed,
+                totalGasCost: gasCost,
+                distanceTraveled: 0,
+                totalPassengers: 0,
+                shiftEndTime: end.unix(),
+                totalExpenses,
+                cashCollected: cash,
+                miscellaneousExpenses: 0,
+                maintenanceFee: 0,
+                totalRevenue,
+                cardRevenue: card,
+                driverSalary,
+                assistantSalary,
+                dailyQuotaIncentives,
+                dispatchingCost,
+                assistant: selectedTrip.assistant,
+                driver: selectedTrip.driver,
+                driverAllowance,
+                assistantAllowance,
+                shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
+                signatureUrl: dataUrl,
             }
-        )
+            // @ts-ignore
+            // eslint-disable-next-line no-console
+            console.log(payload)
+            await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+
+            await updateDoc(
+                doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+                {
+                    ...values,
+                    status: 'available',
+                    currentDriverId: '',
+                    currentAssistantId: '',
+                    modified: moment().unix(),
+                    modifiedBy: email,
+                    [`temporaryShiftDetails.history`]: [],
+                    [`temporaryShiftDetails.totalExpenses`]: 0,
+                    [`temporaryShiftDetails.totalRevenue`]: 0,
+                    [`temporaryShiftDetails.totalShort`]: 0,
+                    [`temporaryShiftDetails.notes`]: '',
+                    [`temporaryShiftDetails.cashCollected`]: 0,
+                    [`temporaryShiftDetails.cardRevenue`]: 0,
+                    [`temporaryShiftDetails.totalCashReceived`]: 0,
+                    [`temporaryShiftDetails.totalGasCost`]: 0,
+                    [`temporaryShiftDetails.totalIncentives`]: 0,
+                }
+            )
+            message.success('Successfully end trip')
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+        }
         setLoading(false)
-        setEndDrawerOpen(false)
-        endForm.resetFields()
+        cancelEndTrip()
         // await updateDoc(
         //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
         //     {
@@ -319,10 +400,182 @@ function Scheduling(props: any) {
         // )
         // closeEndDrawer()
         // endForm.resetFields()
-        // message.success('Successfully end trip')
+    }
+    const handleUploadChange = async (
+        file: { name: string; file: any },
+        callback?: (progress: number) => void
+    ) => {
+        // eslint-disable-next-line no-console
+
+        const logoRef = ref(
+            storage,
+            `/${activeTeam}/schedulingremittance/${moment().unix()}/${
+                file.name + '.png'
+            }`
+        )
+        const uploadTask = await uploadString(logoRef, file.file, 'data_url', {
+            contentType: 'image/png',
+        })
+
+        const url = await getDownloadURL(uploadTask.ref)
+        return url
+    }
+    const onSubmitRemittance = async (values: any) => {
+        setLoading(true)
+        // eslint-disable-next-line no-unreachable
+        // await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
+        //     activeTripId: '',
+        //     status: 'available',
+        //     modified: moment().unix(),
+        //     modifiedBy: email,
+        // })
+
+        // const fieldName =
+        //     data?.activeTrip?.status === 'overtime'
+        //         ? {
+        //               endOvertime: values.endOvertime,
+        //           }
+        //         : {
+        //               timeOut: values.timeOut,
+        //           }
+        //                   driverSalary
+        // assistantSalary
+        try {
+            const cashCollected = parseFloat(values?.cashCollected || '0')
+            const card = parseFloat(values?.cardRevenue || '0')
+            const gasCost = parseFloat(values?.totalGasCost || '0')
+            const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
+            // const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
+            // const assistantSalary = parseFloat(
+            //     selectedTrip?.assistant?.salary || '0'
+            // )
+            // const driverAllowance = parseFloat(
+            //     selectedTrip?.driver?.dailyAllowance || '0'
+            // )
+            // const assistantAllowance = parseFloat(
+            //     selectedTrip?.assistant?.dailyAllowance || '0'
+            // )
+            const totalCashReceived = parseFloat(
+                values?.totalCashReceived || '0'
+            )
+            const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
+            const dailyQuotaIncentives =
+                parseFloat(values?.dailyQuotaIncentives || '0') * 2
+
+            const totalRevenue = cashCollected + card
+            // const dt = moment(data?.activeTrip?.date)
+            // const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
+            // const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
+
+            const totalExpenses =
+                gasCost + dailyQuotaIncentives + dispatchingCost
+            // await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+
+            const payload = {
+                ...values,
+                totalExpenses,
+                totalRevenue,
+            }
+
+            const short = totalCashReceived - cashCollected
+            // eslint-disable-next-line no-console
+            console.log(payload)
+            // @ts-ignore
+            // eslint-disable-next-line no-console
+            console.log(payload, signatureRef?.current.toData())
+            const dataUrl = await handleUploadChange({
+                name: 'add-remittance-confirmation',
+                // @ts-ignore
+                file: signatureRef?.current.toDataURL(),
+            })
+            // eslint-disable-next-line no-console
+            console.log(dataUrl)
+
+            await updateDoc(
+                doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+                {
+                    [`temporaryShiftDetails.history`]: arrayUnion({
+                        cashCollected: cashCollected,
+                        cardRevenue: card,
+                        totalGasCost: gasCost,
+                        totalGasConsumed: totalGasConsumed,
+                        dispatchingCost: dispatchingCost,
+                        totalCashReceived: totalCashReceived,
+                        totalExpenses: totalExpenses,
+                        totalRevenue: totalRevenue,
+                        notes: values.notes || '',
+                        signatureUrl: dataUrl,
+                        dailyQuotaIncentives,
+                    }),
+                    [`temporaryShiftDetails.totalExpenses`]:
+                        increment(totalExpenses),
+                    [`temporaryShiftDetails.totalIncentives`]:
+                        increment(dailyQuotaIncentives),
+                    [`temporaryShiftDetails.totalRevenue`]:
+                        increment(totalRevenue),
+                    [`temporaryShiftDetails.totalShort`]: increment(short),
+                    [`temporaryShiftDetails.notes`]: values.notes || '',
+                }
+            )
+            message.success('Remittance successfully added.')
+            closeRemittanceDrawer()
+        } catch (err) {
+            // @ts-ignore
+            // eslint-disable-next-line no-console
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
+        }
+        setLoading(false)
+        endForm.resetFields()
+        // @ts-ignore
+
+        // await updateDoc(
+        //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
+        //     {
+        //         // timeI
+        //         ...values,
+        //         status: 'done',
+        //         cashCollected: cash,
+        //         driver: driverData,
+        //         dailyQuotaIncentives,
+        //         assistant: assistantData,
+        //         modified: moment().unix(),
+        //         modifiedBy: email,
+        //         shiftEndTime: end.unix(),
+        //         totalRevenue: cash + card,
+        //         totalExpenses,
+        //         ...fieldName,
+        //     }
+        // )
+        // closeEndDrawer()
+        // endForm.resetFields()
+        //
     }
 
+    const showRevenueBreakdown = () => {
+        setRevenueBreakdown({
+            open: true,
+            data: vehicle?.temporaryShiftDetails,
+        })
+    }
+
+    const closeRevenueBreakdown = () => {
+        setRevenueBreakdown({
+            open: false,
+            data: undefined,
+        })
+    }
     const [tomorrowSched, setTomorrowSched] = useState(0)
+    const [revenueBreakdown, setRevenueBreakdown] = useState<{
+        open: boolean
+        data: any
+    }>({
+        open: false,
+        data: undefined,
+    })
     useEffect(() => {
         const main = () => {
             const ref = collection(db, 'vehicles')
@@ -461,7 +714,7 @@ function Scheduling(props: any) {
     // }, [suggestions])
 
     // eslint-disable-next-line no-console
-    console.log(schedule, suggestions)
+    console.log(schedule, suggestions, revenueBreakdown)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
@@ -517,8 +770,85 @@ function Scheduling(props: any) {
     }, [activeTeam])
 
     const { xs } = Grid.useBreakpoint()
+
+    const clearSignature = () => {
+        // @ts-ignore
+        signatureRef?.current?.clear()
+    }
+    // eslint-disable-next-line no-console
+    console.log(totalExpense)
     return (
         <div className="page-layout">
+            <Modal
+                open={revenueBreakdown.open}
+                onCancel={closeRevenueBreakdown}
+            >
+                <Typography.Title level={4}>Revenue</Typography.Title>
+
+                <Table
+                    toolBarRender={false}
+                    dataSource={
+                        revenueBreakdown.data && revenueBreakdown.data.history
+                            ? revenueBreakdown.data.history
+                            : []
+                    }
+                    columns={[
+                        {
+                            dataIndex: 'cashCollected',
+                            title: 'Cash Collected',
+                        },
+                        {
+                            dataIndex: 'cardRevenue',
+                            title: 'Card Collected',
+                        },
+                        {
+                            dataIndex: 'totalCashReceived',
+                            title: 'Cash Received',
+                        },
+                        {
+                            dataIndex: 'totalRevenue',
+                            title: 'Revenue',
+                        },
+                        {
+                            dataIndex: 'signatureUrl',
+                            title: 'Signature',
+                            render(text: any) {
+                                return <Image src={text} width={150} />
+                            },
+                        },
+                    ]}
+                    scroll={{
+                        x: 800,
+                    }}
+                />
+                <Typography.Title level={4}>Expense</Typography.Title>
+
+                <Table
+                    scroll={{
+                        x: 800,
+                    }}
+                    toolBarRender={false}
+                    dataSource={
+                        revenueBreakdown.data && revenueBreakdown.data.history
+                            ? revenueBreakdown.data.history
+                            : []
+                    }
+                    columns={[
+                        {
+                            dataIndex: 'totalIncentives',
+                            title: 'Total Incentives',
+                        },
+                        {
+                            dataIndex: 'totalGasCost',
+                            title: 'Gas Cost',
+                        },
+                        {
+                            dataIndex: 'totalExpenses',
+                            title: 'Expense',
+                        },
+                    ]}
+                />
+            </Modal>
             <Modal
                 destroyOnClose
                 footer={false}
@@ -620,12 +950,6 @@ function Scheduling(props: any) {
                 centered
             >
                 <ProForm
-                    initialValues={
-                        {
-                            // driverPayoutStatus: false,
-                            // assistantPayoutStatus: false,
-                        }
-                    }
                     form={endForm}
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
@@ -634,14 +958,28 @@ function Scheduling(props: any) {
                             vals['cashCollected'] &&
                             vals['totalCashReceived']
                         ) {
+                            const pendingCashReceived =
+                                vehicle?.temporaryShiftDetails
+                                    ?.totalCashReceived || 0
+                            const pendingCashCollected =
+                                vehicle?.temporaryShiftDetails?.cashCollected ||
+                                0
+                            const totalPendingShort =
+                                pendingCashReceived - pendingCashCollected
                             setShort(
                                 vals['totalCashReceived'] -
-                                    vals['cashCollected']
+                                    vals['cashCollected'] +
+                                    totalPendingShort
                             )
                         }
                         if (vals['cashCollected'] && vals['cardRevenue']) {
+                            const pendingRevenue =
+                                vehicle?.temporaryShiftDetails?.totalRevenue ||
+                                0
                             setTotalRevenue(
-                                vals['cashCollected'] + vals['cardRevenue']
+                                vals['cashCollected'] +
+                                    vals['cardRevenue'] +
+                                    pendingRevenue
                             )
                         }
                         if (
@@ -649,11 +987,15 @@ function Scheduling(props: any) {
                             vals['dispatchingCost'] !== undefined &&
                             vals['dailyQuotaIncentives'] !== undefined
                         ) {
+                            const pendingExpense =
+                                vehicle?.temporaryShiftDetails?.totalExpenses ||
+                                0
                             setTotalExpense(
                                 vals['totalGasCost'] +
                                     vals['dispatchingCost'] +
                                     vals['dailyQuotaIncentives'] +
-                                    getDriverAssistantTripExpense()
+                                    getDriverAssistantTripExpense() +
+                                    pendingExpense
                             )
                         }
                     }}
@@ -1081,10 +1423,18 @@ function Scheduling(props: any) {
                                 >
                                     <Statistic
                                         title={
-                                            <Typography.Text>
+                                            <Typography.Text
+                                            // style={{ color: '#1890ff' }}
+                                            // onClick={() =>
+                                            //     showRevenueBreakdown()
+                                            // }
+                                            >
                                                 Total Revenue
                                             </Typography.Text>
                                         }
+                                        style={{
+                                            color: '#1890ff',
+                                        }}
                                         value={totalRevenue}
                                         precision={2}
                                         valueStyle={{
@@ -1183,6 +1533,42 @@ function Scheduling(props: any) {
                                                             </td>
                                                         </tr>
                                                         <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Pending
+                                                                    Expense
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {selectedTrip
+                                                                        .assistant
+                                                                        .salary +
+                                                                        selectedTrip
+                                                                            .assistant
+                                                                            .dailyAllowance ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
                                                             {/* <td
                                                                         style={{
                                                                             textAlign:
@@ -1233,7 +1619,7 @@ function Scheduling(props: any) {
                                         <Statistic
                                             title={
                                                 <Typography.Text>
-                                                    Total Expense
+                                                    Total Expensess
                                                 </Typography.Text>
                                             }
                                             value={totalExpense}
@@ -1245,6 +1631,16 @@ function Scheduling(props: any) {
                                         />
                                     </Tooltip>
                                 </Card>
+                            </Col>
+                        </Row>
+                        <Row justify={'center'}>
+                            <Col>
+                                <Button
+                                    onClick={showRevenueBreakdown}
+                                    shape="round"
+                                >
+                                    Remittance History
+                                </Button>
                             </Col>
                         </Row>
                     </ProForm.Item>
@@ -1265,35 +1661,504 @@ function Scheduling(props: any) {
                         Check this box if the <b>Assistant</b> has already been
                         paid.
                     </ProFormCheckbox> */}
+                    <ProForm.Item label={'Signature'}>
+                        <div style={{ border: `1px solid rgba(0,0,0, 0.2)` }}>
+                            <div style={{ padding: 12 }}>
+                                {/* @ts-ignore */}
+                                <Button onClick={clearSignature} shape="round">
+                                    Clear
+                                </Button>
+                            </div>
+                            <div>
+                                <ReactSignatureCanvas
+                                    // @ts-ignore
+                                    ref={signatureRef}
+                                    penColor="green"
+                                    canvasProps={{
+                                        width: 500,
+                                        height: 200,
+                                        className: 'sigCanvas',
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </ProForm.Item>
                 </ProForm>
             </Modal>
-            <Typography.Title
-                level={xs ? 2 : 1}
-                style={{ textAlign: 'center', fontWeight: '400' }}
+            <Modal
+                footer={false}
+                title={`Add Remittance: ${selectedTrip?.title || ''}-${
+                    selectedTrip?.routeName || ''
+                }`}
+                onCancel={closeRemittanceDrawer}
+                open={remittanceDrawerOpen}
+                getContainer={false}
+                okButtonProps={{
+                    loading,
+                }}
+                cancelButtonProps={{
+                    loading,
+                }}
+                centered
             >
-                {moment.unix(tomorrowSched).format('MMMM DD, YYYY')}
-            </Typography.Title>
+                <ProForm
+                    initialValues={
+                        {
+                            // driverPayoutStatus: false,
+                            // assistantPayoutStatus: false,
+                        }
+                    }
+                    form={remittanceForm}
+                    onFinish={onSubmitRemittance}
+                    // onValuesChange={(changed, vals) => {
+                    //     // console.log(changed, vals)
+                    //     if (
+                    //         vals['cashCollected'] &&
+                    //         vals['totalCashReceived']
+                    //     ) {
+                    //         setShort(
+                    //             vals['totalCashReceived'] -
+                    //                 vals['cashCollected']
+                    //         )
+                    //     }
+                    //     if (vals['cashCollected'] && vals['cardRevenue']) {
+                    //         setTotalRevenue(
+                    //             vals['cashCollected'] + vals['cardRevenue']
+                    //         )
+                    //     }
+                    //     if (
+                    //         vals['totalGasCost'] !== undefined &&
+                    //         vals['dispatchingCost'] !== undefined &&
+                    //         vals['dailyQuotaIncentives'] !== undefined
+                    //     ) {
+                    //         setTotalExpense(
+                    //             vals['totalGasCost'] +
+                    //                 vals['dispatchingCost'] +
+                    //                 vals['dailyQuotaIncentives'] +
+                    //                 getDriverAssistantTripExpense()
+                    //         )
+                    //     }
+                    // }}
+                >
+                    {selectedTrip && selectedTrip.driver && (
+                        <Row gutter={[0, 12]}>
+                            <Col xs={24} md={12}>
+                                <Card.Meta
+                                    className="transport"
+                                    avatar={
+                                        <div
+                                            style={{
+                                                position: 'relative',
+                                            }}
+                                        >
+                                            {selectedTrip.driver.idUrl ? (
+                                                <Avatar
+                                                    src={
+                                                        selectedTrip.driver
+                                                            .idUrl
+                                                    }
+                                                    style={{
+                                                        width: 64,
+                                                        height: 64,
+                                                        backgroundColor:
+                                                            '#1890ff',
+                                                    }}
+                                                />
+                                            ) : (
+                                                <Avatar
+                                                    style={{
+                                                        width: 64,
+                                                        height: 64,
+                                                        // backgroundColor:
+                                                        //     '#1890ff',
+                                                    }}
+                                                    icon={
+                                                        <UserOutlined
+                                                            sizes="64px"
+                                                            style={{
+                                                                fontSize: 46,
+                                                                marginTop: 8,
+                                                            }}
+                                                        />
+                                                    }
+                                                />
+                                            )}
+                                            {selectedTrip.driver.rank <= 3 ? (
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        bottom: -32,
+                                                        left: 6,
+                                                        padding: 8,
+                                                    }}
+                                                >
+                                                    <FaMedal
+                                                        style={{
+                                                            fontSize: 36,
+                                                            padding: 2,
+                                                            borderRadius: 24,
+                                                            backgroundColor:
+                                                                'rgba(255, 255, 255, 1)',
+                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
+                                                            color:
+                                                                selectedTrip
+                                                                    .driver
+                                                                    .rank === 1
+                                                                    ? '#FFD700'
+                                                                    : selectedTrip
+                                                                          .driver
+                                                                          .rank ===
+                                                                      2
+                                                                    ? 'silver'
+                                                                    : selectedTrip
+                                                                          .driver
+                                                                          .rank ===
+                                                                      3
+                                                                    ? '#cd7f32'
+                                                                    : '',
+                                                        }}
+                                                    />
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    }
+                                    title={
+                                        <Typography.Text
+                                            style={{
+                                                fontSize: 18,
+                                                fontWeight: 'bold',
+                                            }}
+                                        >
+                                            {selectedTrip.driver.firstName[0]}.{' '}
+                                            {selectedTrip.driver.lastName}
+                                        </Typography.Text>
+                                    }
+                                    description={
+                                        <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    {selectedTrip.driver.phone}
+                                                </Typography.Text>
+                                            </Row>
+                                            <Row>
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {selectedTrip.driver.salary}{' '}
+                                                    / Daily
+                                                </Typography.Text>
+                                                <br />
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {
+                                                        selectedTrip.driver
+                                                            .dailyAllowance
+                                                    }{' '}
+                                                    Allowance
+                                                </Typography.Text>
+                                            </Row>
+                                        </div>
+                                    }
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <Card.Meta
+                                    className="transport"
+                                    avatar={
+                                        <div
+                                            style={{
+                                                position: 'relative',
+                                            }}
+                                        >
+                                            {selectedTrip.assistant.idUrl ? (
+                                                <Avatar
+                                                    src={
+                                                        selectedTrip.assistant
+                                                            .idUrl
+                                                    }
+                                                    style={{
+                                                        width: 64,
+                                                        height: 64,
+                                                        backgroundColor:
+                                                            '#CAC601',
+                                                    }}
+                                                />
+                                            ) : (
+                                                <Avatar
+                                                    style={{
+                                                        width: 64,
+                                                        height: 64,
+                                                        // backgroundColor:
+                                                        //     '#CAC601',
+                                                    }}
+                                                    icon={
+                                                        <UserOutlined
+                                                            sizes="64px"
+                                                            style={{
+                                                                fontSize: 46,
+                                                                marginTop: 8,
+                                                            }}
+                                                        />
+                                                    }
+                                                />
+                                            )}
+                                            {selectedTrip.assistant.rank <=
+                                            3 ? (
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        bottom: -32,
+                                                        left: 6,
+                                                        padding: 8,
+                                                    }}
+                                                >
+                                                    <FaMedal
+                                                        style={{
+                                                            fontSize: 36,
+                                                            padding: 2,
+                                                            borderRadius: 24,
+                                                            backgroundColor:
+                                                                'rgba(255, 255, 255, 1)',
+                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
+
+                                                            color:
+                                                                selectedTrip
+                                                                    .assistant
+                                                                    .rank === 1
+                                                                    ? '#FFD700'
+                                                                    : selectedTrip
+                                                                          .assistant
+                                                                          .rank ===
+                                                                      2
+                                                                    ? 'silver'
+                                                                    : selectedTrip
+                                                                          .assistant
+                                                                          .rank ===
+                                                                      3
+                                                                    ? '#cd7f32'
+                                                                    : '',
+                                                        }}
+                                                    />
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    }
+                                    title={
+                                        <Typography.Text
+                                            style={{
+                                                fontSize: 18,
+                                                fontWeight: 'bold',
+                                            }}
+                                        >
+                                            {
+                                                selectedTrip.assistant
+                                                    .firstName[0]
+                                            }
+                                            . {selectedTrip.assistant.lastName}
+                                        </Typography.Text>
+                                    }
+                                    description={
+                                        <div>
+                                            <Row>
+                                                <Typography.Text style={{}}>
+                                                    {
+                                                        selectedTrip.assistant
+                                                            .phone
+                                                    }
+                                                </Typography.Text>
+                                            </Row>
+
+                                            <Row>
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {
+                                                        selectedTrip.assistant
+                                                            .salary
+                                                    }{' '}
+                                                    / Daily
+                                                </Typography.Text>
+                                                <br />
+                                                <Typography.Text type="secondary">
+                                                    ₱
+                                                    {
+                                                        selectedTrip.driver
+                                                            .dailyAllowance
+                                                    }{' '}
+                                                    Allowance
+                                                </Typography.Text>
+                                            </Row>
+                                        </div>
+                                    }
+                                />
+                            </Col>
+                        </Row>
+                    )}
+                    {selectedTrip && selectedTrip.driver && <br />}
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                addonBefore={'₱'}
+                                name="cashCollected"
+                                label="Total cash collected"
+                            />
+                        </Col>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                // addonBefore={<div>₱</div>}
+                                name="cardRevenue"
+                                label="Total card revenue"
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="totalGasCost"
+                                label="Total gas cost"
+                            />
+                        </Col>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                addonAfter={'Liter'}
+                                name="totalGasConsumed"
+                                label="Gas Equivalent in Liters"
+                            />
+                        </Col>
+                    </Row>
+                    {/* <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="driverSalary"
+                                label="Driver Salary"
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="assistantSalary"
+                                label="Assistant Salary"
+                            />
+                        </Col>
+                    </Row> */}
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="dispatchingCost"
+                                label="Dispatching Cost"
+                            />
+                        </Col>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                addonBefore={<div>₱</div>}
+                                name="totalCashReceived"
+                                label="Total Cash Received"
+                                // addonAfter={'each'}
+                            />
+                        </Col>
+                    </Row>
+                    <ProFormTextArea
+                        name="notes"
+                        label="Notes"
+                        formItemProps={{
+                            style: {
+                                marginBottom: 0,
+                            },
+                        }}
+                    />
+                    <br />
+                    {/* <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                name="totalRoundTrips"
+                                label="Total round trips"
+                            />
+                        </Col>
+                        <Col span={12}></Col>
+                    </Row> */}
+                    {/* <ProFormCheckbox name="driverPayoutStatus">
+                        Check this box if the <b>Driver</b> has already been
+                        paid.
+                    </ProFormCheckbox>
+                    <ProFormCheckbox name="assistantPayoutStatus">
+                        Check this box if the <b>Assistant</b> has already been
+                        paid.
+                    </ProFormCheckbox> */}
+                    <ProForm.Item label={'Signature'}>
+                        <div style={{ border: `1px solid rgba(0,0,0, 0.2)` }}>
+                            <div style={{ padding: 12 }}>
+                                {/* @ts-ignore */}
+                                <Button onClick={clearSignature} shape="round">
+                                    Clear
+                                </Button>
+                            </div>
+                            <div>
+                                <ReactSignatureCanvas
+                                    // @ts-ignore
+                                    ref={signatureRef}
+                                    penColor="green"
+                                    canvasProps={{
+                                        width: 500,
+                                        height: 200,
+                                        className: 'sigCanvas',
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </ProForm.Item>
+                </ProForm>
+            </Modal>
+            <Row align={'middle'} justify={'space-between'}>
+                <Col>
+                    <Button type="link">
+                        <ArrowLeftOutlined
+                            style={{ fontSize: 32 }}
+                            onClick={() => navigate(-1)}
+                        />
+                    </Button>
+                </Col>
+                <Col>
+                    <Typography.Title
+                        level={xs ? 2 : 1}
+                        style={{ textAlign: 'center', fontWeight: '400' }}
+                    >
+                        {moment.unix(tomorrowSched).format('MMMM DD, YYYY')}
+                    </Typography.Title>
+                </Col>
+                <Col></Col>
+            </Row>
             <Row gutter={[24, 46]}>
                 {suggestions.map((sched: any) => {
-                    const driverPhoneNumber = sched?.driver?.phone
-                        ? phoneUtil.parse(sched.driver.phone, 'PH')
-                        : ''
-                    const driverPhone = driverPhoneNumber
-                        ? phoneUtil.format(
-                              driverPhoneNumber,
-                              PhoneNumberFormat.INTERNATIONAL
-                          )
-                        : ''
-                    const assistantPhoneNumber = sched?.assistant?.phone
-                        ? phoneUtil.parse(sched.assistant.phone, 'PH')
-                        : ''
-                    const assistantPhone = assistantPhoneNumber
-                        ? phoneUtil.format(
-                              assistantPhoneNumber,
-                              PhoneNumberFormat.INTERNATIONAL
-                          )
-                        : ''
-
+                    let driverPhone = sched?.driver?.phone || ''
+                    let assistantPhone = sched?.assistant?.phone
+                    try {
+                        if (sched.driver) {
+                            const driverPhoneNumber = phoneUtil.parse(
+                                sched.driver.phone,
+                                'PH'
+                            )
+                            driverPhone = phoneUtil.format(
+                                driverPhoneNumber,
+                                PhoneNumberFormat.INTERNATIONAL
+                            )
+                            const assistantPhoneNumber = phoneUtil.parse(
+                                sched.assistant.phone,
+                                'PH'
+                            )
+                            assistantPhone = phoneUtil.format(
+                                assistantPhoneNumber,
+                                PhoneNumberFormat.INTERNATIONAL
+                            )
+                        }
+                    } catch (err) {
+                        if (err instanceof Error) {
+                            message.destroy()
+                            message.error(err.message)
+                        } else {
+                            message.error('An unknown error occurred.')
+                        }
+                    }
                     return (
                         <Col xs={24} md={12} key={sched.id}>
                             <Card
@@ -1304,53 +2169,15 @@ function Scheduling(props: any) {
                                     fontWeight: 'bold',
                                 }}
                                 extra={
-                                    <Dropdown
-                                        trigger={['click']}
-                                        overlay={
-                                            <Menu>
-                                                <Menu.Item
-                                                    key="change-driver"
-                                                    icon={
-                                                        <MdOutlineChangeCircle
-                                                            style={{
-                                                                fontSize: 24,
-                                                                color: '#1890ff',
-                                                            }}
-                                                        />
-                                                    }
-                                                    onClick={() =>
-                                                        handleStartActiveTrip(
-                                                            sched
-                                                        )
-                                                    }
-                                                >
-                                                    {sched.status ===
-                                                    'available'
-                                                        ? 'Assign'
-                                                        : 'Change'}{' '}
-                                                    Driver/Conductor
-                                                </Menu.Item>
-                                                <Menu.Item
-                                                    key="add-remittance"
-                                                    icon={
-                                                        <MdOutlinePayments
-                                                            style={{
-                                                                fontSize: 24,
-                                                                color: '#1890ff',
-                                                            }}
-                                                        />
-                                                    }
-                                                    onClick={() => endVehicleTrip(
-                                                                sched
-                                                            )}
-                                                >
-                                                    Add Remittance
-                                                </Menu.Item>
-                                                {sched.status === 'occupied' ? (
+                                    sched.driver && (
+                                        <Dropdown
+                                            trigger={['click']}
+                                            overlay={
+                                                <Menu>
                                                     <Menu.Item
-                                                        key="end-shift"
+                                                        key="change-driver"
                                                         icon={
-                                                            <BiStopCircle
+                                                            <MdOutlineChangeCircle
                                                                 style={{
                                                                     fontSize: 24,
                                                                     color: '#1890ff',
@@ -1358,32 +2185,77 @@ function Scheduling(props: any) {
                                                             />
                                                         }
                                                         onClick={() =>
-                                                            endVehicleTrip(
+                                                            handleStartActiveTrip(
                                                                 sched
                                                             )
                                                         }
                                                     >
-                                                        End Shift
+                                                        {sched.status ===
+                                                        'available'
+                                                            ? 'Assign'
+                                                            : 'Change'}{' '}
+                                                        Driver/Conductor
                                                     </Menu.Item>
-                                                ) : null}
-                                            </Menu>
-                                        }
-                                    >
-                                        <Button
-                                            style={{
-                                                padding: '4px 0',
-                                                marginLeft: 6,
-                                                border: '1px solid #d3d3d3',
-                                            }}
-                                            type="link"
-                                            size="large"
+                                                    {sched.currentDriverId && (
+                                                        <Menu.Item
+                                                            key="add-remittance"
+                                                            icon={
+                                                                <MdOutlinePayments
+                                                                    style={{
+                                                                        fontSize: 24,
+                                                                        color: '#1890ff',
+                                                                    }}
+                                                                />
+                                                            }
+                                                            onClick={() =>
+                                                                openRemittanceDrawer(
+                                                                    sched
+                                                                )
+                                                            }
+                                                        >
+                                                            Add Remittance
+                                                        </Menu.Item>
+                                                    )}
+                                                    {sched.status ===
+                                                    'occupied' ? (
+                                                        <Menu.Item
+                                                            key="end-shift"
+                                                            icon={
+                                                                <BiStopCircle
+                                                                    style={{
+                                                                        fontSize: 24,
+                                                                        color: '#1890ff',
+                                                                    }}
+                                                                />
+                                                            }
+                                                            onClick={() =>
+                                                                showEndTripVehicle(
+                                                                    sched
+                                                                )
+                                                            }
+                                                        >
+                                                            End Shift
+                                                        </Menu.Item>
+                                                    ) : null}
+                                                </Menu>
+                                            }
                                         >
-                                            <EllipsisOutlined
-                                                style={{ fontSize: 32 }}
-                                                rotate={90}
-                                            />
-                                        </Button>
-                                    </Dropdown>
+                                            <Button
+                                                style={{
+                                                    padding: '4px 0',
+                                                    marginLeft: 6,
+                                                    border: '1px solid #d3d3d3',
+                                                }}
+                                                type="link"
+                                                size="large"
+                                            >
+                                                <EllipsisOutlined
+                                                    style={{ fontSize: 32 }}
+                                                    rotate={90}
+                                                />
+                                            </Button>
+                                        </Dropdown>
+                                    )
                                 }
                                 bodyStyle={{
                                     padding: '24px 12px',

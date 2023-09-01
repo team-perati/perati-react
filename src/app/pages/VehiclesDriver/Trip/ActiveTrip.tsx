@@ -315,6 +315,7 @@ const ActiveTrip = () => {
             dispatchingCost,
             driverAllowance,
             assistantAllowance,
+            shiftHistory: data?.temporaryShiftDetails?.history || [],
         }
         // eslint-disable-next-line no-console
         console.log(payload)

@@ -214,7 +214,7 @@ function ShiftScheduler() {
                         style={{
                             // backgroundColor: event.color,
                             // borderColor: event.color,
-                            width: 90,
+                            minWidth: 90,
                             cursor: 'grab',
                         }}
                     >

@@ -15,7 +15,8 @@ import {
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import { Expense } from '@/domain/entities/SystemSettings'
+import { Expense } from '../../../domain/entities/SystemSettings'
+import { formatNumberWithCommas } from '../../../app/components/utils'
 
 function FinancialReport() {
     const { activeTeam } = useAppSelector(
@@ -78,18 +79,6 @@ function FinancialReport() {
     function getStartOfMonthUnix(formattedDate: string) {
         const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
         return startDate.unix()
-    }
-    function formatNumberWithCommas(numberString: string) {
-        const parts = numberString.split('.')
-        const integerPart = parts[0]
-        const decimalPart = parts[1] || '00'
-
-        const formattedIntegerPart = integerPart.replace(
-            /\B(?=(\d{3})+(?!\d))/g,
-            ','
-        )
-
-        return `${formattedIntegerPart}.${decimalPart}`
     }
     useEffect(() => {
         const main = async () => {

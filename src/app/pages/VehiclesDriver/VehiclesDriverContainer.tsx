@@ -84,7 +84,7 @@ function VehiclesDriversContainer() {
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
-    const [currentTab, setCurrentTab] = useState('Vehicle Scheduling')
+    const [currentTab, setCurrentTab] = useState('Shift Assignment')
     // const dispatch = useAppDispatch()
     const handleNewVehicle = (e: any) => {
         e.preventDefault()
@@ -349,7 +349,7 @@ function VehiclesDriversContainer() {
                                     type={'text'}
                                     onClick={handleViewScheduling}
                                 >
-                                    Scheduling
+                                    Dispatching
                                 </Button>
                             </Col>
                         </Row>
@@ -471,7 +471,7 @@ function VehiclesDriversContainer() {
                             onChange={handleTabChange}
                             items={[
                                 // 'Active shift',
-                                'Vehicle Scheduling',
+                                'Shift Assignment',
                                 'Recent shifts',
                                 // 'Maintenance log',
                                 'Vehicle settings',
@@ -485,7 +485,7 @@ function VehiclesDriversContainer() {
                             })}
                         />
                         {currentTab === 'Active shift' && <ActiveTrip />}
-                        {currentTab === 'Vehicle Scheduling' && (
+                        {currentTab === 'Shift Assignment' && (
                             <TripSchedules status="waiting" />
                         )}
                         {currentTab === 'Recent shifts' && (

@@ -1,6 +1,19 @@
 import { Actions } from './default/actions'
 
 export interface Vehicle extends Actions {
+    temporaryShiftDetails?: {
+        cashCollected: number
+        cardRevenue: number
+        totalGasCost: number
+        totalGasConsumed: number
+        dispatchingCost: number
+        totalCashReceived: number
+        totalExpenses: number
+        totalRevenue: number
+        notes: number
+        totalShort: number
+        history: Vehicle['temporaryShiftDetails'][]
+    }
     id?: string
     title: string
     plate: string
@@ -157,6 +170,8 @@ export interface Trip extends Actions {
     dispatchingCost: number
     driverAllowance: number
     assistantAllowance: number
+    shiftHistory: Vehicle['temporaryShiftDetails'][]
+    signatureUrl?: string
 }
 
 export interface Reservation {

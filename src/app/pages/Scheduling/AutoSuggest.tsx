@@ -233,6 +233,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             dispatchingCost,
             driverAllowance,
             assistantAllowance,
+            shiftHistory: [],
         }
         // eslint-disable-next-line no-console
         console.log(payload)
@@ -783,22 +784,32 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             </Typography.Title>
             <Row gutter={[24, 46]}>
                 {schedule.map((sched: any) => {
-                    const driverPhoneNumber = phoneUtil.parse(
-                        sched.driver.phone,
-                        'PH'
-                    )
-                    const driverPhone = phoneUtil.format(
-                        driverPhoneNumber,
-                        PhoneNumberFormat.INTERNATIONAL
-                    )
-                    const assistantPhoneNumber = phoneUtil.parse(
-                        sched.assistant.phone,
-                        'PH'
-                    )
-                    const assistantPhone = phoneUtil.format(
-                        assistantPhoneNumber,
-                        PhoneNumberFormat.INTERNATIONAL
-                    )
+                    let driverPhone = sched?.driver?.phone || ''
+                    let assistantPhone = sched?.assistant?.phone
+                    try {
+                        const driverPhoneNumber = phoneUtil.parse(
+                            sched.driver.phone,
+                            'PH'
+                        )
+                        driverPhone = phoneUtil.format(
+                            driverPhoneNumber,
+                            PhoneNumberFormat.INTERNATIONAL
+                        )
+                        const assistantPhoneNumber = phoneUtil.parse(
+                            sched.assistant.phone,
+                            'PH'
+                        )
+                        assistantPhone = phoneUtil.format(
+                            assistantPhoneNumber,
+                            PhoneNumberFormat.INTERNATIONAL
+                        )
+                    } catch (err) {
+                        if (err instanceof Error) {
+                            message.error(err.message)
+                        } else {
+                            message.error('An unknown error occurred.')
+                        }
+                    }
 
                     return (
                         <Col xs={24} md={12} key={sched.id}>
