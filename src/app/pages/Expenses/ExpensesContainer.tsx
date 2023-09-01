@@ -8,15 +8,18 @@ import {
     Button,
     Col,
     Grid,
+    Input,
     message,
     Modal,
     Row,
     Statistic,
     Tooltip,
+    Typography,
 } from 'antd'
 import {
     DeleteOutlined,
     EditOutlined,
+    SearchOutlined,
     // PlusSquareOutlined,
 } from '@ant-design/icons'
 import NewExpense from './components/NewExpense'
@@ -46,10 +49,11 @@ import { db } from '../../boot'
 import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
 import NewCollection from './components/NewCollection'
 import { VictoryContainer, VictoryPie, VictoryLabel, VictoryLegend } from 'victory'
+import moment from 'moment'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 
 function ExpensesContainer() {
-    const { styles, expenses, totalExpenses, totalCollection, activeTeam } = useAppSelector(
+    const { styles, expenses, categories, totalExpenses, totalCollection, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
             totalExpenses:
@@ -58,6 +62,7 @@ function ExpensesContainer() {
                     state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
             expenses: state.expense.expenses,
             activeTeam: state.team.selectedTeamData.partnerCode,
+            categories: state.team.selectedTeamData.expenseCategories,
         }),
         shallowEqual
     )
@@ -207,7 +212,42 @@ function ExpensesContainer() {
     
     const firstHalf = data.slice(0, middleIndex);
     const secondHalf = data.slice(middleIndex);
+    const [filteredExpenses, setFilteredExpenses] = useState<any>(expenses)
+    const [toSearch, setToSearch] = useState('')
 
+    const handleSearch = (e: string) => {
+        setToSearch(e)
+    }
+    
+    useEffect(() => {
+        let timeout: any
+        if (toSearch) {
+            timeout = setTimeout(() => {
+                const filtered = [...expenses].filter(
+                    (teamMember: Expense) => {
+                        const splittedTitle = (teamMember.title as string)
+                            .toLowerCase()
+                            .replace(/ /g, '')
+                            const splittedEmail = (teamMember.purpose as string)
+                                .toLowerCase()
+                                .replace(/ /g, '')
+                            const clearedAmount = typeof teamMember.amount === 'number' ? teamMember.amount.toFixed(2) : ''
+                        return (
+                            splittedTitle.includes(toSearch.toLowerCase()) ||
+                            splittedEmail.includes(toSearch.toLowerCase()) ||
+                            clearedAmount.includes(toSearch.toLowerCase())
+                        )
+                    }
+                )
+                setFilteredExpenses(filtered)
+            }, 100)
+        } else {
+            setFilteredExpenses(expenses)
+        }
+        return () => {
+            timeout && clearTimeout(timeout)
+        }
+    }, [expenses, toSearch, activeTeam])
     return (
         <div className="page-layout">
             {/* <Row>
@@ -452,11 +492,96 @@ function ExpensesContainer() {
             <div style={{ height: '20px' }} />
 
             {/* <div style={{ overflow: 'auto' }}> */}
+            <Row>
+                <Col md={12} xs={24}>
+                    <Input
+                        value={toSearch}
+                        onChange={(e) => handleSearch(e.target.value)}
+                        allowClear
+                        placeholder={'Search name'}
+                        suffix={
+                            <Button icon={<SearchOutlined />} type="link" />
+                        }
+                        // addonBefore={xs ? null : <>Search name</>}
+                    />
+                </Col>
+            </Row>
             <Table
                 scroll={{ x: 800 }}
-                dataSource={expenses}
+                dataSource={filteredExpenses}
                 columns={[
-                    ...expensesColumns,
+                    {
+                        title: 'Date',
+                        dataIndex: 'requestDate',
+                        sorter: (a, b) => b.requestDate - a.requestDate,
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return `${moment.unix(text).format('MMM DD, YYYY')}`
+                        },
+                    }, 
+                    {
+                        title: 'Category',
+                        dataIndex: 'category',
+                        order:2,
+                        // sorter: (a, b) => a.category.localeCompare(b.category),
+                        filters: categories.map((pos) => ({
+                            text: pos,
+                            value: pos,
+                        })),
+                        width: 150,
+                        // onFilter: (value: string, record: any) =>
+                        //     record.role.indexOf(value) === 0,
+                        sorter: (a: Expense, b: Expense) =>
+                            a.category.localeCompare(b.category),
+                        // specify the condition of filtering result
+                        // here is that finding the name started with `value`
+                        // render: (text: string) => {
+                        //     return <div>{text}</div>
+                        // },
+                    },
+                    {
+                        title: 'Reference No.',
+                        dataIndex: 'referenceNumber',
+                        // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
+                        // defaultSortOrder: "descend"
+                    },
+                    {
+                        
+                        title: 'Title',
+                        dataIndex: 'title',
+                        width: 200,
+                    },
+                    {
+                        title: 'Amount',
+                        dataIndex: 'amount',
+                        sorter: true,
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Statistic
+                                    value={text}
+                                    prefix={<Typography.Text>₱</Typography.Text>}
+                                    prefixCls={'₱'}
+                                    precision={2}
+                                />
+                            )
+                        },
+                    },
+                    {
+                        title: 'Purpose',
+                        dataIndex: 'purpose',
+                        width: 200,
+                    },
+                    
+                   
                     {
                         title: 'Actions',
                         key: 'option',

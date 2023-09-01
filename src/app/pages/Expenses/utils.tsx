@@ -6,60 +6,7 @@ import React from 'react'
 import { Vehicle } from '../../../domain/entities/Transport'
 
 export const expensesColumns: ProColumns<Expense>[] = [
-    {
-        title: 'Date',
-        dataIndex: 'requestDate',
-        sorter: (a, b) => b.requestDate - a.requestDate,
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return `${moment.unix(text).format('MMM DD, YYYY')}`
-        },
-    },
-    {
-        title: 'Category',
-        dataIndex: 'category',
-        sorter: (a, b) => a.category.localeCompare(b.category),
-    },
-    {
-        title: 'Reference No.',
-        dataIndex: 'referenceNumber',
-        // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
-        // defaultSortOrder: "descend"
-    },
-    {
-        title: 'Title',
-        dataIndex: 'title',
-        width: 200,
-    },
-    {
-        title: 'Amount',
-        dataIndex: 'amount',
-        sorter: true,
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={text}
-                    prefix={<Typography.Text>₱</Typography.Text>}
-                    prefixCls={'₱'}
-                    precision={2}
-                />
-            )
-        },
-    },
-    {
-        title: 'Purpose',
-        dataIndex: 'purpose',
-        width: 200,
-    },
+    
 ]
 export const cashierColumns: ProColumns<Expense>[] = [
     {
