@@ -2142,9 +2142,14 @@ function Scheduling(props: any) {
                     </ProFormCheckbox> */}
                     <ProForm.Item label={'Signature'}>
                         <div style={{ border: `1px solid rgba(0,0,0, 0.2)` }}>
-                            <div style={{ padding: 12 }}>
+                            
+                        <div style={{ padding: 12, position: 'absolute' }}>
                                 {/* @ts-ignore */}
-                                <Button onClick={clearSignature} shape="round">
+                                <Button
+                                    onClick={clearSignature}
+                                    shape="round"
+                                    type="primary"
+                                >
                                     Clear
                                 </Button>
                             </div>
