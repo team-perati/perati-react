@@ -1641,7 +1641,7 @@ function Scheduling(props: any) {
                                         <Statistic
                                             title={
                                                 <Typography.Text>
-                                                    Total Expensess
+                                                    Total Expenses
                                                 </Typography.Text>
                                             }
                                             value={totalExpense}
