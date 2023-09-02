@@ -689,15 +689,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 ? 'green'
                                                                 : 'red',
                                                     }}
-                                                    prefix={
-                                                        (schedule?.totalRevenue ||
-                                                            0) -
-                                                            (schedule?.totalExpenses ||
-                                                                0) >=
-                                                        0
-                                                            ? '+₱'
-                                                            : '-₱'
-                                                    }
+                                                    prefix={'₱'}
                                                     precision={2}
                                                 />
                                             </Col>
@@ -763,7 +755,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                             </Row>
                                                             <Row>
                                                                 <Typography.Text
-                                                                    style={{}}
+                                                                    type='secondary'
                                                                 >
                                                                     Driver
                                                                 </Typography.Text>
@@ -820,7 +812,8 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 <Row>
                                                                     <Typography.Text
                                                                         style={{}}
-                                                                    >
+                                                                        type='secondary'
+                                                                        >
                                                                         Conductor
                                                                     </Typography.Text>
                                                                 </Row>
