@@ -91,7 +91,7 @@ function Scheduling(props: any) {
     const [loading, setLoading] = useState(false)
     const [vehicle, setVehicle] = useState<Vehicle | undefined>(undefined)
     const [suggestions, setSuggestions] = useState<any>([])
-    const [schedule] = useState<any>([])
+    // const [schedule] = useState<any>([])
     // const [dates, setDates] = useState<any>([])
     const [selectedTrip, setSelectedTrip] = useState<any | undefined>(undefined)
     const navigate = useNavigate()
@@ -497,11 +497,11 @@ function Scheduling(props: any) {
                 gasCost + dailyQuotaIncentives + dispatchingCost
             // await addDoc(collection(db, TRIPS_REPOSITORY), payload)
 
-            const payload = {
-                ...values,
-                totalExpenses,
-                totalRevenue,
-            }
+            // const payload = {
+            //     ...values,
+            //     totalExpenses,
+            //     totalRevenue,
+            // }
 
             const short = totalCashReceived - cashCollected
             // eslint-disable-next-line no-console
