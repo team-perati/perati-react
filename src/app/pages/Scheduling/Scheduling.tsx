@@ -259,7 +259,9 @@ function Scheduling(props: any) {
         //                   driverSalary
         // assistantSalary
         try {
-            const miscellaneousExpenses = parseFloat(values?.miscellaneousExpenses || '0')
+            const miscellaneousExpenses = parseFloat(
+                values?.miscellaneousExpenses || '0'
+            )
             const cash = parseFloat(values?.cashCollected || '0')
             const card = parseFloat(values?.cardRevenue || '0')
             const gasCost = parseFloat(values?.totalGasCost || '0')
@@ -317,7 +319,8 @@ function Scheduling(props: any) {
                 dispatchingCost +
                 driverAllowance +
                 assistantAllowance +
-                pendingExpenses + miscellaneousExpenses
+                pendingExpenses +
+                miscellaneousExpenses
 
             const dataUrl = await handleUploadChange({
                 name: 'end-shift-confirmation',
@@ -1017,7 +1020,8 @@ function Scheduling(props: any) {
                                     vals['dispatchingCost'] +
                                     vals['dailyQuotaIncentives'] +
                                     getDriverAssistantTripExpense() +
-                                    pendingExpense + vals['miscellaneousExpenses']
+                                    pendingExpense +
+                                    vals['miscellaneousExpenses']
                             )
                         }
                     }}
@@ -1391,7 +1395,6 @@ function Scheduling(props: any) {
                             />
                         </Col>
                         <Col xs={24} md={12}>
-
                             <ProFormDigit
                                 // addonBefore={<div>₱</div>}
                                 name="miscellaneousExpenses"
@@ -1705,10 +1708,19 @@ function Scheduling(props: any) {
                         paid.
                     </ProFormCheckbox> */}
                     <ProForm.Item label={'Signature'}>
-                        <div style={{ border: `1px solid rgba(0,0,0, 0.2)`, position: 'relative' }}>
-                            <div style={{ padding: 12, position : 'absolute' }}>
+                        <div
+                            style={{
+                                border: `1px solid rgba(0,0,0, 0.2)`,
+                                position: 'relative',
+                            }}
+                        >
+                            <div style={{ padding: 12, position: 'absolute' }}>
                                 {/* @ts-ignore */}
-                                <Button onClick={clearSignature} shape="round" type='primary'>
+                                <Button
+                                    onClick={clearSignature}
+                                    shape="round"
+                                    type="primary"
+                                >
                                     Clear
                                 </Button>
                             </div>
@@ -1721,7 +1733,6 @@ function Scheduling(props: any) {
                                         width: 500,
                                         height: 200,
                                         className: 'sigCanvas',
-                                        
                                     }}
                                 />
                             </div>

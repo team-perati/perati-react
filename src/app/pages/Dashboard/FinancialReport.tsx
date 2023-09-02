@@ -1,7 +1,18 @@
-import { Row, Col, Typography, Segmented, Modal, Spin, Image, Grid } from 'antd'
+import {
+    Row,
+    Col,
+    Typography,
+    Segmented,
+    Modal,
+    Spin,
+    Image,
+    Grid,
+    Button,
+} from 'antd'
 import { db } from '../../../app/boot'
 import { updateExpenseState } from '../../../app/redux/expense/expense.slice'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
+import html2canvas from 'html2canvas'
 import {
     EXPENSE_REPOSITORY,
     VEHICLE_REPOSITORY,
@@ -24,6 +35,9 @@ import { Expense } from '../../../domain/entities/SystemSettings'
 import { formatNumberWithCommas } from '../../../app/components/utils'
 import { Trip, Vehicle } from '@/domain/entities/Transport'
 import { capitalize } from '../utils'
+import jsPDF from 'jspdf'
+import { WaterMark } from '@ant-design/pro-components'
+import { FaPrint } from 'react-icons/fa'
 function calculateDates(monthsBehind: number) {
     const currentDate = moment()
     const targetDate = moment(currentDate).subtract(monthsBehind, 'months')
@@ -576,10 +590,22 @@ function FinancialReport() {
     // eslint-disable-next-line no-console
     console.log(openBreakdown, costOfSales, reports.expenseBreakdown)
     const { xs } = Grid.useBreakpoint()
+
+    const handlePrint = () => {
+        const input = document.getElementById('divToPrint')
+        if (!input) return
+        html2canvas(input).then((canvas) => {
+            const imgData = canvas.toDataURL('image/png')
+            const pdf = new jsPDF()
+            pdf.addImage(imgData, 'JPEG', 0, 0, 0, 0)
+            // pdf.output('dataurlnewwindow');
+            pdf.save(`${teamData.name}-income statement-${moment().format()}.pdf`)
+        })
+    }
     return (
         <div className="page-layout">
             <Row>
-                <Col>
+                <Col xs={24} lg={12}>
                     {/* <ProFormSelect
                         fieldProps={{
                             onSelect: onSelect,
@@ -607,7 +633,7 @@ function FinancialReport() {
                             },
                         ]}
                     /> */}
-                    <div style={{ overflow: 'scroll' }}>
+                    <div style={{ overflow: xs ? 'scroll' : undefined }}>
                         <Segmented
                             value={currentFilter}
                             size="large"
@@ -632,6 +658,21 @@ function FinancialReport() {
                             ]}
                         />
                     </div>
+                </Col>
+                <Col xs={24} lg={12}>
+                    <Row justify={'end'}>
+                        <Col>
+                            <Button
+                                onClick={handlePrint}
+                                icon={<FaPrint style={{ marginRight: 5 }} />}
+                                type="primary"
+                                size="large"
+                                shape="round"
+                            >
+                                Print to PDF
+                            </Button>
+                        </Col>
+                    </Row>
                 </Col>
             </Row>
             <Modal
@@ -974,7 +1015,8 @@ function FinancialReport() {
                             <th>Total</th>
                             <th></th>
                             <th>
-                                ₱{formatNumberWithCommas(
+                                ₱
+                                {formatNumberWithCommas(
                                     (costOfSales?.totalGastCost || 0).toFixed(2)
                                 )}
                             </th>
@@ -983,438 +1025,620 @@ function FinancialReport() {
                     </table>
                 </div>
             </Modal>
-            <br />
-            <Typography.Paragraph
-                style={{ textAlign: 'center', fontSize: 22, marginBottom: 0 }}
-            >
-                {teamData.name}
-            </Typography.Paragraph>
-            <Typography.Paragraph style={{ textAlign: 'center' }}>
-                Income statement
-            </Typography.Paragraph>
-            {currentFilter === 'today' ? (
-                <Typography.Paragraph style={{ textAlign: 'center' }}>
-                    <Typography.Text style={{ fontWeight: 'bold' }}>
-                        {moment.unix(reports.start).format('MMM DD, YYYY')}
-                    </Typography.Text>
-                </Typography.Paragraph>
-            ) : (
-                <Typography.Paragraph style={{ textAlign: 'center' }}>
-                    From{' '}
-                    <Typography.Text style={{ fontWeight: 'bold' }}>
-                        {moment.unix(reports.start).format('MMM DD')}
-                    </Typography.Text>{' '}
-                    to{' '}
-                    <Typography.Text style={{ fontWeight: 'bold' }}>
-                        {moment.unix(reports.end).format('MMM DD, ')}
-                    </Typography.Text>
-                    {moment.unix(reports.end).format('YYYY')}
-                </Typography.Paragraph>
-            )}
-            {loading ? (
-                <Spin />
-            ) : (
-                <Row gutter={[12, 24]}>
-                    <Col xs={24} lg={8}>
-                        <table>
-                            <tr>
-                                <th
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    Revenues
-                                </th>
-                                <th
-                                    style={{ textAlign: 'right', width: 100 }}
-                                ></th>
-                            </tr>
-                            {reports.revenue.map((revenue: any) => {
-                                return (
-                                    <tr>
-                                        <td
-                                            className=""
-                                            onClick={() =>
-                                                handleShowBreakdown(
-                                                    revenue.label,
-                                                    'revenue'
-                                                )
-                                            }
-                                            style={{
-                                                textAlign: 'left',
-                                                ...cellStyle,
-                                                textTransform: 'capitalize',
-                                                cursor: 'pointer',
-                                            }}
-                                        >
-                                            <Typography.Link>
-                                                {revenue.label}
-                                            </Typography.Link>
-                                        </td>
-                                        <td style={{ textAlign: 'right' }}>
-                                            <Typography.Text
-                                                style={{ fontWeight: 'normal' }}
-                                            >
-                                                {' '}
-                                                {formatNumberWithCommas(
-                                                    revenue.value.toFixed(2)
-                                                )}
-                                            </Typography.Text>
-                                        </td>
-                                    </tr>
-                                )
-                            })}
-                            {!reports.expenseBreakdown['fare revenue'] &&
-                                !reports.collectionReport['fare revenue'] && (
-                                    <tr>
-                                        <td
-                                            onClick={() =>
-                                                handleShowBreakdown(
-                                                    'Fare Revenue',
-                                                    'revenue',
-                                                    costOfSales.cashCollections,
-                                                    costOfSales.cashRevenue
-                                                )
-                                            }
-                                        >
-                                            <Typography.Link>
-                                                Cash Revenue
-                                            </Typography.Link>
-                                        </td>
-                                        <td style={{ textAlign: 'right' }}>
-                                            {formatNumberWithCommas(
-                                                (
-                                                    costOfSales.cashRevenue
-                                                ).toFixed(2)
-                                            )}{' '}
-                                        </td>
-                                    </tr>
-                                )}
-                                {!reports.expenseBreakdown['fare revenue'] &&
-                                    !reports.collectionReport['fare revenue'] && (
-                                        <tr>
-                                            <td
-                                                onClick={() =>
-                                                    handleShowBreakdown(
-                                                        'Fare Revenue',
-                                                        'revenue',
-                                                        costOfSales.cards,
-                                                        costOfSales.cardRevenue
-                                                    )
-                                                }
-                                            >
-                                                <Typography.Link>
-                                                    Card Revenue
-                                                </Typography.Link>
-                                            </td>
-                                            <td style={{ textAlign: 'right' }}>
-                                                {formatNumberWithCommas(
-                                                    (
-                                                        costOfSales.cardRevenue
-                                                    ).toFixed(2)
-                                                )}{' '}
-                                            </td>
-                                        </tr>
-                                    )}
-                            <tr>
-                                <th
-                                    style={{ textAlign: 'left', ...cellStyle }}
-                                ></th>
-                                <th style={{ textAlign: 'right' }}>
-                                    <hr />
-                                </th>
-                            </tr>
-                            <tr>
-                                <th
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        fontWeight: 'normal',
-                                    }}
-                                >
-                                    Total Revenues
-                                </th>
-                                <th style={{ textAlign: 'right' }}>
-                                    ₱
-                                    {formatNumberWithCommas(
-                                        overallCollection.toFixed(2)
-                                    )}{' '}
-                                </th>
-                            </tr>
-                        </table>
-                    </Col>
-                    <Col xs={24} lg={8}>
-                        <table>
-                            <tr>
-                                <th
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                    }}
-                                >
-                                    Cost of Sales
-                                </th>
-                                <th
-                                    style={{ textAlign: 'right', width: 100 }}
-                                ></th>
-                            </tr>
 
-                            <tr>
-                                <td
+            <Row justify={'center'}>
+                <Col>
+                    <div
+                        id="divToPrint"
+                        style={{
+                            backgroundColor: '#fff',
+                            width: '210mm',
+                            minHeight: '297mm',
+                            padding: '24px',
+                        }}
+                    >
+                        <WaterMark
+                            image="/logo192.png"
+                            markStyle={{
+                                opacity: 0.1,
+                            }}
+                            content={[
+                                `Perati-${teamData.name.toUpperCase()}`,
+                                `${teamData.name.toUpperCase()}-2023`,
+                            ]}
+                            style={{ height: '297mm' }}
+                        >
+                            {xs ? (
+                                <Typography.Paragraph
                                     style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        textTransform: 'capitalize',
+                                        textAlign: 'center',
+                                        fontSize: 22,
+                                        marginBottom: 0,
                                     }}
                                 >
-                                    <Typography.Link
-                                        onClick={() =>
-                                            handleShowCostOfSaleBreakdown(
-                                                'driver'
-                                            )
-                                        }
+                                    {teamData.name}
+                                </Typography.Paragraph>
+                            ) : (
+                                <Typography.Title
+                                    style={{
+                                        textAlign: 'center',
+                                        marginBottom: 0,
+                                    }}
+                                >
+                                    {teamData.name}
+                                </Typography.Title>
+                            )}
+                            <Typography.Paragraph
+                                style={{ textAlign: 'center' }}
+                            >
+                                Income statement
+                            </Typography.Paragraph>
+                            {currentFilter === 'today' ? (
+                                <Typography.Paragraph
+                                    style={{ textAlign: 'center' }}
+                                >
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
                                     >
-                                        Driver-Salaries
-                                    </Typography.Link>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    {formatNumberWithCommas(
-                                        (
-                                            costOfSales?.driverSalaries || 0
-                                        ).toFixed(2)
-                                    )}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        textTransform: 'capitalize',
-                                    }}
+                                        {moment
+                                            .unix(reports.start)
+                                            .format('MMM DD, YYYY')}
+                                    </Typography.Text>
+                                </Typography.Paragraph>
+                            ) : (
+                                <Typography.Paragraph
+                                    style={{ textAlign: 'center' }}
                                 >
-                                    <Typography.Link
-                                        onClick={() =>
-                                            handleShowCostOfSaleBreakdown(
-                                                'assistant'
-                                            )
-                                        }
+                                    From{' '}
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
                                     >
-                                        Assistant-Salaries
-                                    </Typography.Link>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    {formatNumberWithCommas(
-                                        (
-                                            costOfSales?.assistantSalaries || 0
-                                        ).toFixed(2)
-                                    )}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                    }}
-                                >
-                                    <Typography.Link
-                                        onClick={() => handleShowGas()}
+                                        {moment
+                                            .unix(reports.start)
+                                            .format('MMM DD')}
+                                    </Typography.Text>{' '}
+                                    to{' '}
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
                                     >
-                                        Gasoline
-                                    </Typography.Link>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    {formatNumberWithCommas(
-                                        (
-                                            costOfSales?.totalGastCost || 0
-                                        ).toFixed(2)
-                                    )}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                    }}
-                                >
-                                    <Typography.Link
-                                        onClick={() =>
-                                            handleShowBreakdown(
-                                                `${cardPercent}% Card Revenue Expense`,
-                                                'expense',
-                                                costOfSales.cards,
-                                                costOfSales.cardRevenueExpense
-                                            )
-                                        }
-                                    >
-                                        {cardPercent}% Card Revenue Expense
-                                    </Typography.Link>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    {formatNumberWithCommas(
-                                        (
-                                            costOfSales?.cardRevenueExpense || 0
-                                        ).toFixed(2)
-                                    )}
-                                </td>
-                            </tr>
-                            {/* <tr>
-                                <td style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        textTransform: 'capitalize',
-                                    }}>
-                                        
-                                    <Typography.Link>
-                                        DEPRECIATION EXPENSE-CA
-                                    </Typography.Link>
-                                    
-                                </td>
-                                <td style={{ textAlign: 'right' }}>5000</td>
-                            </tr> */}
-                            <tr>
-                                <th
-                                    style={{ textAlign: 'left', ...cellStyle }}
-                                ></th>
-                                <th style={{ textAlign: 'right' }}>
-                                    <hr />
-                                </th>
-                            </tr>
-                            <tr>
-                                <th
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        fontWeight: 'normal',
-                                    }}
-                                >
-                                    Total Cost of Sales
-                                </th>
-                                <th style={{ textAlign: 'right' }}>
-                                    ₱
-                                    {formatNumberWithCommas(
-                                        overallExpense.toFixed(2)
-                                    )}{' '}
-                                </th>
-                            </tr>
-                            <tr>
-                                <th
-                                    style={{ textAlign: 'left', ...cellStyle }}
-                                ></th>
-                                <th style={{ textAlign: 'right' }}>
-                                    <hr />
-                                </th>
-                            </tr>
-                            <tr>
-                                <th
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        fontWeight: 'normal',
-                                    }}
-                                >
-                                    Gross Profit
-                                </th>
-                                <th style={{ textAlign: 'right' }}>
-                                    ₱
-                                    {formatNumberWithCommas(
-                                        (
-                                            overallCollection - overallExpense
-                                        ).toFixed(2)
-                                    )}
-                                </th>
-                            </tr>
-                        </table>
-                    </Col>
-                    <Col xs={24} lg={8}>
-                        <table>
-                            <tr>
-                                <th
-                                    style={{
-                                        textAlign: 'left',
-                                        ...cellStyle,
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    Expenses
-                                </th>
-                                <th
-                                    style={{ textAlign: 'right', width: 100 }}
-                                ></th>
-                            </tr>
-                            {reports.expense
-                                .sort((a: any, b: any) =>
-                                    a.label.localeCompare(b.label)
-                                )
-                                .map((expense: any) => {
-                                    return (
-                                        <tr>
-                                            <td
-                                                onClick={() =>
-                                                    handleShowBreakdown(
-                                                        expense.label,
-                                                        'expense'
+                                        {moment
+                                            .unix(reports.end)
+                                            .format('MMM DD, ')}
+                                    </Typography.Text>
+                                    {moment.unix(reports.end).format('YYYY')}
+                                </Typography.Paragraph>
+                            )}
+                            {loading ? (
+                                <Spin />
+                            ) : (
+                                <Row gutter={[12, 24]}>
+                                    <Col xs={24} lg={8}>
+                                        <table>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        textTransform:
+                                                            'capitalize',
+                                                    }}
+                                                >
+                                                    Revenues
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                        width: 100,
+                                                    }}
+                                                ></th>
+                                            </tr>
+                                            {reports.revenue.map(
+                                                (revenue: any) => {
+                                                    return (
+                                                        <tr>
+                                                            <td
+                                                                className=""
+                                                                onClick={() =>
+                                                                    handleShowBreakdown(
+                                                                        revenue.label,
+                                                                        'revenue'
+                                                                    )
+                                                                }
+                                                                style={{
+                                                                    textAlign:
+                                                                        'left',
+                                                                    ...cellStyle,
+                                                                    textTransform:
+                                                                        'capitalize',
+                                                                    cursor: 'pointer',
+                                                                }}
+                                                            >
+                                                                <Typography.Link>
+                                                                    {
+                                                                        revenue.label
+                                                                    }
+                                                                </Typography.Link>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        fontWeight:
+                                                                            'normal',
+                                                                    }}
+                                                                >
+                                                                    {' '}
+                                                                    {formatNumberWithCommas(
+                                                                        revenue.value.toFixed(
+                                                                            2
+                                                                        )
+                                                                    )}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
                                                     )
                                                 }
-                                                style={{
-                                                    textAlign: 'left',
-                                                    ...cellStyle,
-                                                    textTransform: 'capitalize',
-                                                    cursor: 'pointer',
-                                                }}
-                                            >
-                                                <Typography.Link>
-                                                    {expense.label}
-                                                </Typography.Link>
-                                            </td>
-                                            <td style={{ textAlign: 'right' }}>
-                                                <Typography.Text
+                                            )}
+                                            {!reports.expenseBreakdown[
+                                                'fare revenue'
+                                            ] &&
+                                                !reports.collectionReport[
+                                                    'fare revenue'
+                                                ] && (
+                                                    <tr>
+                                                        <td
+                                                            onClick={() =>
+                                                                handleShowBreakdown(
+                                                                    'Fare Revenue',
+                                                                    'revenue',
+                                                                    costOfSales.cashCollections,
+                                                                    costOfSales.cashRevenue
+                                                                )
+                                                            }
+                                                        >
+                                                            <Typography.Link>
+                                                                Cash Revenue
+                                                            </Typography.Link>
+                                                        </td>
+                                                        <td
+                                                            style={{
+                                                                textAlign:
+                                                                    'right',
+                                                            }}
+                                                        >
+                                                            {formatNumberWithCommas(
+                                                                costOfSales.cashRevenue.toFixed(
+                                                                    2
+                                                                )
+                                                            )}{' '}
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            {!reports.expenseBreakdown[
+                                                'fare revenue'
+                                            ] &&
+                                                !reports.collectionReport[
+                                                    'fare revenue'
+                                                ] && (
+                                                    <tr>
+                                                        <td
+                                                            onClick={() =>
+                                                                handleShowBreakdown(
+                                                                    'Fare Revenue',
+                                                                    'revenue',
+                                                                    costOfSales.cards,
+                                                                    costOfSales.cardRevenue
+                                                                )
+                                                            }
+                                                        >
+                                                            <Typography.Link>
+                                                                Card Revenue
+                                                            </Typography.Link>
+                                                        </td>
+                                                        <td
+                                                            style={{
+                                                                textAlign:
+                                                                    'right',
+                                                            }}
+                                                        >
+                                                            {formatNumberWithCommas(
+                                                                costOfSales.cardRevenue.toFixed(
+                                                                    2
+                                                                )
+                                                            )}{' '}
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            <tr>
+                                                <th
                                                     style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                    }}
+                                                ></th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    <hr />
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
                                                         fontWeight: 'normal',
                                                     }}
                                                 >
-                                                    {' '}
+                                                    Total Revenues
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    ₱
                                                     {formatNumberWithCommas(
-                                                        expense.value.toFixed(2)
+                                                        overallCollection.toFixed(
+                                                            2
+                                                        )
+                                                    )}{' '}
+                                                </th>
+                                            </tr>
+                                        </table>
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <table>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                    }}
+                                                >
+                                                    Cost of Sales
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                        width: 100,
+                                                    }}
+                                                ></th>
+                                            </tr>
+
+                                            <tr>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        textTransform:
+                                                            'capitalize',
+                                                    }}
+                                                >
+                                                    <Typography.Link
+                                                        onClick={() =>
+                                                            handleShowCostOfSaleBreakdown(
+                                                                'driver'
+                                                            )
+                                                        }
+                                                    >
+                                                        Driver-Salaries
+                                                    </Typography.Link>
+                                                </td>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            costOfSales?.driverSalaries ||
+                                                            0
+                                                        ).toFixed(2)
                                                     )}
-                                                </Typography.Text>
-                                            </td>
-                                        </tr>
-                                    )
-                                })}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        textTransform:
+                                                            'capitalize',
+                                                    }}
+                                                >
+                                                    <Typography.Link
+                                                        onClick={() =>
+                                                            handleShowCostOfSaleBreakdown(
+                                                                'assistant'
+                                                            )
+                                                        }
+                                                    >
+                                                        Assistant-Salaries
+                                                    </Typography.Link>
+                                                </td>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            costOfSales?.assistantSalaries ||
+                                                            0
+                                                        ).toFixed(2)
+                                                    )}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                    }}
+                                                >
+                                                    <Typography.Link
+                                                        onClick={() =>
+                                                            handleShowGas()
+                                                        }
+                                                    >
+                                                        Gasoline
+                                                    </Typography.Link>
+                                                </td>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            costOfSales?.totalGastCost ||
+                                                            0
+                                                        ).toFixed(2)
+                                                    )}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                    }}
+                                                >
+                                                    <Typography.Link
+                                                        onClick={() =>
+                                                            handleShowBreakdown(
+                                                                `${cardPercent}% Card Revenue Expense`,
+                                                                'expense',
+                                                                costOfSales.cards,
+                                                                costOfSales.cardRevenueExpense
+                                                            )
+                                                        }
+                                                    >
+                                                        {cardPercent}% Card
+                                                        Revenue Expense
+                                                    </Typography.Link>
+                                                </td>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            costOfSales?.cardRevenueExpense ||
+                                                            0
+                                                        ).toFixed(2)
+                                                    )}
+                                                </td>
+                                            </tr>
+                                            {/* <tr>
+                                    <td style={{
+                                            textAlign: 'left',
+                                            ...cellStyle,
+                                            textTransform: 'capitalize',
+                                        }}>
+                                            
+                                        <Typography.Link>
+                                            DEPRECIATION EXPENSE-CA
+                                        </Typography.Link>
+                                        
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>5000</td>
+                                </tr> */}
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                    }}
+                                                ></th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    <hr />
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        fontWeight: 'normal',
+                                                    }}
+                                                >
+                                                    Total Cost of Sales
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    ₱
+                                                    {formatNumberWithCommas(
+                                                        overallExpense.toFixed(
+                                                            2
+                                                        )
+                                                    )}{' '}
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                    }}
+                                                ></th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    <hr />
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        fontWeight: 'normal',
+                                                    }}
+                                                >
+                                                    Gross Profit
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    ₱
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            overallCollection -
+                                                            overallExpense
+                                                        ).toFixed(2)
+                                                    )}
+                                                </th>
+                                            </tr>
+                                        </table>
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <table>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        textTransform:
+                                                            'capitalize',
+                                                        width: 200,
+                                                    }}
+                                                >
+                                                    Expenses
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                        width: 150,
+                                                    }}
+                                                ></th>
+                                            </tr>
+                                            {reports.expense
+                                                .sort((a: any, b: any) =>
+                                                    a.label.localeCompare(
+                                                        b.label
+                                                    )
+                                                )
+                                                .map((expense: any) => {
+                                                    return (
+                                                        <tr>
+                                                            <td
+                                                                onClick={() =>
+                                                                    handleShowBreakdown(
+                                                                        expense.label,
+                                                                        'expense'
+                                                                    )
+                                                                }
+                                                                style={{
+                                                                    textAlign:
+                                                                        'left',
+                                                                    ...cellStyle,
+                                                                    textTransform:
+                                                                        'capitalize',
+                                                                    cursor: 'pointer',
+                                                                }}
+                                                            >
+                                                                <Typography.Link>
+                                                                    {
+                                                                        expense.label
+                                                                    }
+                                                                </Typography.Link>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        fontWeight:
+                                                                            'normal',
+                                                                    }}
+                                                                >
+                                                                    {' '}
+                                                                    {formatNumberWithCommas(
+                                                                        expense.value.toFixed(
+                                                                            2
+                                                                        )
+                                                                    )}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                    )
+                                                })}
 
-                            {/* <tr>
-                                <th
-                                    style={{ textAlign: 'left', ...cellStyle }}
-                                ></th>
-                                <th style={{ textAlign: 'right' }}>
-                                    <hr />
-                                </th>
-                            </tr> */}
-                            {/* <tr>
-                                <th style={{ textAlign: 'left', ...cellStyle, fontWeight: 'normal' }}>
-                                    Total Expense
-                                </th>
-                                <th style={{ textAlign: 'right' }}>
-                                    ₱
-                                    {formatNumberWithCommas(
-                                        reports.totalExpense.toFixed(2)
-                                    )}{' '}
-                                </th>
-                            </tr> */}
-                        </table>
-                    </Col>
-                </Row>
-            )}
+                                            {/* <tr>
+                                    <th
+                                        style={{ textAlign: 'left', ...cellStyle }}
+                                    ></th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        <hr />
+                                    </th>
+                                </tr> */}
+                                            {/* <tr>
+                                    <th style={{ textAlign: 'left', ...cellStyle, fontWeight: 'normal' }}>
+                                        Total Expense
+                                    </th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        ₱
+                                        {formatNumberWithCommas(
+                                            reports.totalExpense.toFixed(2)
+                                        )}{' '}
+                                    </th>
+                                </tr> */}
+                                        </table>
+                                    </Col>
+                                </Row>
+                            )}
 
-            <br />
-            {/* <Typography.Paragraph style={{marginLeft: -10, fontWeight: 'bold', marginBottom: 0}}>
-        Expense
-        </Typography.Paragraph> */}
+                            <br />
+                            {/* <Typography.Paragraph style={{marginLeft: -10, fontWeight: 'bold', marginBottom: 0}}>
+            Expense
+            </Typography.Paragraph> */}
+                        </WaterMark>
+                    </div>
+                </Col>
+            </Row>
         </div>
     )
 }

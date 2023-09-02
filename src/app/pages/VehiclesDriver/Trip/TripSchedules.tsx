@@ -663,7 +663,8 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Misc. Expenses
+                                                                            Misc.
+                                                                            Expenses
                                                                         </Typography.Text>
                                                                     </td>
                                                                     <td
@@ -784,9 +785,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 </Typography.Text>
                                                             </Row>
                                                             <Row>
-                                                                <Typography.Text
-                                                                    type='secondary'
-                                                                >
+                                                                <Typography.Text type="secondary">
                                                                     Driver
                                                                 </Typography.Text>
                                                             </Row>
@@ -842,12 +841,11 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 <Row>
                                                                     <Typography.Text
                                                                         style={{}}
-                                                                        type='secondary'
-                                                                        >
+                                                                        type="secondary"
+                                                                    >
                                                                         Conductor
                                                                     </Typography.Text>
                                                                 </Row>
-
                                                             </div>
                                                         }
                                                     />
@@ -856,8 +854,20 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                         )}
                                     </Row>
                                     <Divider />
-                                    <Row justify={'center'} style={{paddingBottom: 14}}>
-                                    {schedule.signatureUrl ? <Image src={schedule.signatureUrl} preview={false} /> : <Empty description={"No signature."} />}
+                                    <Row
+                                        justify={'center'}
+                                        style={{ paddingBottom: 14 }}
+                                    >
+                                        {schedule.signatureUrl ? (
+                                            <Image
+                                                src={schedule.signatureUrl}
+                                                preview={false}
+                                            />
+                                        ) : (
+                                            <Empty
+                                                description={'No signature.'}
+                                            />
+                                        )}
                                     </Row>
                                 </Card>
                             ),
