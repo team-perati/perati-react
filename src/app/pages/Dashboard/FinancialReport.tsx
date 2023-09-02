@@ -75,10 +75,12 @@ function FinancialReport() {
             //     totalCollection:
             //         state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
             // expenses: state.expense.expenses,
-            activeTeam: state.team.selectedTeamData.partnerCode,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
+    // eslint-disable-next-line no-console
+    console.log(activeTeam)
     const cardPercent = teamData.cardPercentage || 2
     const cardRatio = cardPercent / 100
     const [currentFilter, setCurrentFilter] = useState('today')
@@ -174,6 +176,8 @@ function FinancialReport() {
 
             // const categories: string[] = []
             const snapshot = await getDocs(q)
+            // eslint-disable-next-line no-console
+
             const financialReport: any = {
                 totalExpense: 0,
                 totalCollection: 0,
@@ -329,11 +333,13 @@ function FinancialReport() {
                 where('shiftStartTime', '>=', startOfDay),
                 where('shiftStartTime', '<=', endOfDay),
                 where('partnerCode', '==', activeTeam),
-                where('tallied', '==', true),
+                // where('tallied', '==', true),
                 where('status', '==', 'done'),
                 where('paymentStatus', '==', 'pending')
             )
             const snapshot = await getDocs(q)
+            // eslint-disable-next-line no-console
+            console.log(snapshot.size, startOfDay)
             const drivers: any = []
             const assistants: any = []
             const gas: any = []
@@ -588,7 +594,7 @@ function FinancialReport() {
     // // eslint-disable-next-line no-console
     // console.log(costOfSales)
     // eslint-disable-next-line no-console
-    console.log(openBreakdown, costOfSales, reports.expenseBreakdown)
+    // console.log(openBreakdown, costOfSales, reports.expenseBreakdown)
     const { xs } = Grid.useBreakpoint()
 
     const handlePrint = () => {
@@ -599,9 +605,31 @@ function FinancialReport() {
             const pdf = new jsPDF()
             pdf.addImage(imgData, 'JPEG', 0, 0, 0, 0)
             // pdf.output('dataurlnewwindow');
-            pdf.save(`${teamData.name}-income statement-${moment().format()}.pdf`)
+            pdf.save(
+                `${teamData.name}-income statement-${moment().format()}.pdf`
+            )
         })
     }
+
+    useEffect(() => {
+        return () => {
+            handleCancelBreakdown()
+            handleCancelCostOfSaleBreakdown()
+            handleCancelGas()
+            setReports({
+                revenue: [],
+                expense: [],
+                start: 0,
+                end: 0,
+                totalExpense: 0,
+                totalCollection: 0,
+                expenseBreakdown: [],
+                revenueBreakdown: [],
+                expenseReport: {},
+                collectionReport: {},
+            })
+        }
+    }, [])
     return (
         <div className="page-layout">
             <Row>

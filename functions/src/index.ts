@@ -15,6 +15,9 @@ initializeApp()
 // import * as logger from "firebase-functions/logger";
 const auth = admin.auth()
 const db = getFirestore()
+db.settings({
+    ignoreUndefinedProperties:true
+})
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
 

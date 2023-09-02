@@ -164,6 +164,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
     async Logout(callback: () => void) {
         await signOut(auth)
         localStorage.removeItem('uid')
+        localStorage.clear()
         callback && callback()
     }
 

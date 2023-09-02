@@ -59,6 +59,9 @@ export interface Personnel extends Actions {
     email: string
     firstName: string
     lastName: string
+    activeTeam: string
+    dontShowWelcomeMessage: boolean
+    myTeams: string[]
     role:
         | 'accounting_manager'
         | 'administrative_staff'

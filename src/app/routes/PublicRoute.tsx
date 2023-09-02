@@ -55,6 +55,7 @@ const PublicRoute = (prop: any) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     useEffect(() => {
+        if (!user) return
         // @ts-ignore
         if (user.role && loggedIn) {
             // const search = location.search || ''

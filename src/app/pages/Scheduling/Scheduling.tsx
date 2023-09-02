@@ -73,7 +73,7 @@ function Scheduling(props: any) {
     const { activeTeam, email, drivers, assistants, styles } = useAppSelector(
         (state) => ({
             email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
+            activeTeam: state.team.selectedTeamData.partnerCode,
             drivers: state.team.drivers,
             assistants: state.team.assistants,
             selectedTeamData: state.team.selectedTeamData,

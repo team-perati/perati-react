@@ -107,7 +107,7 @@ const RouteManager = () => {
     const { userRole, isLoggedInUser } = useAppSelector(
         (state) => ({
             // @ts-ignore
-            userRole: state.auth.user?.role || '',
+            userRole: state.auth?.user?.role || '',
             isLoggedInUser: state?.auth?.isLoggedIn,
             // activeTeam: state.auth.user.activeTeam,
             // selectedTeamData: state.team.selectedTeamData,

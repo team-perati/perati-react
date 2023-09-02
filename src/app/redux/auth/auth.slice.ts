@@ -3,10 +3,13 @@ import { LoginProp, User } from '../../../domain/entities/default/AdminUser'
 // import { AuthLocalImplementation } from '../../../data/repositories/auth/auth.local'
 import { AuthService } from '../../../domain/usecases/auth.usecase'
 import { AuthFirebaseImplementation } from '../../../data/repositories/auth/auth.firebase'
+import { Personnel } from '@/domain/entities/Transport'
 
 interface InitState {
     isLoggedIn: boolean
-    user: User
+    user: User & {
+        role: Personnel['role']
+    }
     errMessage: string
     loading: boolean
 }
@@ -24,6 +27,7 @@ const initialState: InitState = {
         firstName: '',
         lastName: '',
         dontShowWelcomeMessage: false,
+        role: 'driver',
     },
     errMessage: '',
 }
@@ -93,7 +97,7 @@ export const authSlice = createSlice({
         },
     },
     extraReducers: (builder) => {
-        builder.addCase(login.fulfilled, (state, action) => {
+        builder.addCase(login.fulfilled, (state, action: any) => {
             if (!action.payload) return
             state.user = action.payload
 

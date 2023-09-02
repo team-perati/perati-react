@@ -234,9 +234,9 @@ function ProtectedRoute(props: any) {
         await dispatch(logout())
         // navigate(`/login${search}`)
 
-        navigate(`/`, {
-            replace: true,
-        })
+        // navigate(`/`, {
+        //     replace: true,
+        // })
     }
     const handleChange = async (info: UploadChangeParam<UploadFile<any>>) => {
         if (info.file && info.file.type && !info.file.type.includes('text')) {
@@ -284,6 +284,8 @@ function ProtectedRoute(props: any) {
         setCurrentPage(item.name)
         setCurrentKey(item.key)
         if (location.pathname.includes(path) && path !== '/') return
+        // @ts-ignore
+        if (!user.role) return
         // eslint-disable-next-line no-console
         // console.log(path)
         // @ts-ignore
