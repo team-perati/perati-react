@@ -600,6 +600,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         element: <Driver />,
     },
     {
+        name: 'Reports and Analytics',
+        icon: <MdOutlineAnalytics style={iconStyle} />,
+        key: 'reports-and-analytics',
+        path: 'reports',
+        element: <DashboardLayout />,
+    },
+    {
         name: 'Savings Accounts',
         icon: <MdSavings style={iconStyle} />,
         key: 'savings',
