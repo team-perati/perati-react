@@ -80,7 +80,7 @@ function FinancialReport() {
         shallowEqual
     )
     // eslint-disable-next-line no-console
-    console.log(activeTeam)
+    // console.log(activeTeam)
     const cardPercent = teamData.cardPercentage || 2
     const cardRatio = cardPercent / 100
     const [currentFilter, setCurrentFilter] = useState('today')
@@ -206,7 +206,7 @@ function FinancialReport() {
                     const newAmount = data.amount - less
                     amount = newAmount
                     // eslint-disable-next-line no-console
-                    console.log(data.amount, amount, less)
+                    // console.log(data.amount, amount, less)
                     if (!expenseReport['Card Revenue Expense']) {
                         expenseReport['Card Revenue Expense'] = 0
                     }
@@ -339,7 +339,7 @@ function FinancialReport() {
             )
             const snapshot = await getDocs(q)
             // eslint-disable-next-line no-console
-            console.log(snapshot.size, startOfDay)
+            // console.log(snapshot.size, startOfDay)
             const drivers: any = []
             const assistants: any = []
             const gas: any = []
@@ -393,7 +393,7 @@ function FinancialReport() {
                 const vehicleSnap = await getDoc(ref)
                 const vehicle = vehicleSnap.data() as Vehicle
                 // eslint-disable-next-line no-console
-                console.log(vehicleSnap.exists(), trip)
+                // console.log(vehicleSnap.exists(), trip)
 
                 if (vehicleSnap.exists()) {
                     gas.push({
