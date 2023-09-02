@@ -970,6 +970,7 @@ function Scheduling(props: any) {
                 okButtonProps={{
                     loading,
                 }}
+                destroyOnClose
                 cancelButtonProps={{
                     loading,
                 }}
@@ -1752,6 +1753,7 @@ function Scheduling(props: any) {
                     loading,
                 }}
                 centered
+                destroyOnClose
             >
                 <ProForm
                     initialValues={
@@ -2138,7 +2140,7 @@ function Scheduling(props: any) {
                         paid.
                     </ProFormCheckbox> */}
                     <ProForm.Item label={'Signature'}>
-                        <div style={{ border: `1px solid rgba(0,0,0, 0.2)` }}>
+                        <div style={{ border: `1px solid rgba(0,0,0, 0.2)`,  position: 'relative', }}>
                             
                         <div style={{ padding: 12, position: 'absolute' }}>
                                 {/* @ts-ignore */}
