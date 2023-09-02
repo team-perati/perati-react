@@ -1082,7 +1082,7 @@ function FinancialReport() {
                                         marginBottom: 0,
                                     }}
                                 >
-                                    {teamData.name}
+                                    {teamData.headline}
                                 </Typography.Paragraph>
                             ) : (
                                 <Typography.Title
@@ -1091,7 +1091,28 @@ function FinancialReport() {
                                         marginBottom: 0,
                                     }}
                                 >
+                                    {teamData.headline}
+                                </Typography.Title>
+                            )}
+                            {xs ? (
+                                <Typography.Paragraph
+                                    style={{
+                                        textAlign: 'center',
+                                        fontSize: 18,
+                                        marginBottom: 0,
+                                    }}
+                                >
                                     {teamData.name}
+                                </Typography.Paragraph>
+                            ) : (
+                                <Typography.Title
+                                    style={{
+                                        textAlign: 'center',
+                                        margin: 0,
+                                    }}
+                                    level={5}
+                                >
+                                    ({teamData.name})
                                 </Typography.Title>
                             )}
                             <Typography.Paragraph

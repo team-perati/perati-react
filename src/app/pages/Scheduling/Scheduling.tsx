@@ -833,7 +833,7 @@ function Scheduling(props: any) {
                         },
                         {
                             dataIndex: 'totalRevenue',
-                            title: 'Revenue',
+                            title: 'Total Revenue',
                         },
                         {
                             dataIndex: 'signatureUrl',
@@ -1593,12 +1593,7 @@ function Scheduling(props: any) {
                                                                     }}
                                                                 >
                                                                     ₱
-                                                                    {selectedTrip
-                                                                        .assistant
-                                                                        .salary +
-                                                                        selectedTrip
-                                                                            .assistant
-                                                                            .dailyAllowance ||
+                                                                    {vehicle?.temporaryShiftDetails?.totalExpenses ||
                                                                         '---'}
                                                                 </Typography.Text>
                                                             </td>
