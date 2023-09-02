@@ -1074,29 +1074,50 @@ function FinancialReport() {
                                                 handleShowBreakdown(
                                                     'Fare Revenue',
                                                     'revenue',
-                                                    [
-                                                        ...costOfSales.cashCollections,
-                                                        ...costOfSales.cards,
-                                                    ],
-                                                    costOfSales.cashRevenue +
-                                                        costOfSales.cardRevenue
+                                                    costOfSales.cashCollections,
+                                                    costOfSales.cashRevenue
                                                 )
                                             }
                                         >
                                             <Typography.Link>
-                                                Fare Revenue
+                                                Cash Revenue
                                             </Typography.Link>
                                         </td>
                                         <td style={{ textAlign: 'right' }}>
                                             {formatNumberWithCommas(
                                                 (
-                                                    costOfSales.cashRevenue +
-                                                    costOfSales.cardRevenue
+                                                    costOfSales.cashRevenue
                                                 ).toFixed(2)
                                             )}{' '}
                                         </td>
                                     </tr>
                                 )}
+                                {!reports.expenseBreakdown['fare revenue'] &&
+                                    !reports.collectionReport['fare revenue'] && (
+                                        <tr>
+                                            <td
+                                                onClick={() =>
+                                                    handleShowBreakdown(
+                                                        'Fare Revenue',
+                                                        'revenue',
+                                                        costOfSales.cards,
+                                                        costOfSales.cardRevenue
+                                                    )
+                                                }
+                                            >
+                                                <Typography.Link>
+                                                    Card Revenue
+                                                </Typography.Link>
+                                            </td>
+                                            <td style={{ textAlign: 'right' }}>
+                                                {formatNumberWithCommas(
+                                                    (
+                                                        costOfSales.cardRevenue
+                                                    ).toFixed(2)
+                                                )}{' '}
+                                            </td>
+                                        </tr>
+                                    )}
                             <tr>
                                 <th
                                     style={{ textAlign: 'left', ...cellStyle }}
