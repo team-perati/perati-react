@@ -769,14 +769,14 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="cashCollected"
-                                label="Total Cash Collected"
+                                label="Cash Revenue"
                             />
                         </Col>
                         <Col span={12}>
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="cardRevenue"
-                                label="Total Card Revenue"
+                                label="Card Revenue"
                             />
                         </Col>
                     </Row>
@@ -785,7 +785,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalGasCost"
-                                label="Total Gas Cost"
+                                label="Gas Cost"
                             />
                         </Col>
                         <Col span={12}>
@@ -834,7 +834,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalCashReceived"
-                                label="Total Cash Received"
+                                label="Cash Received"
                                 addonAfter={'each'}
                             />
                         </Col>

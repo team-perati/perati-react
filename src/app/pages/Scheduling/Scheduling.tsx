@@ -819,11 +819,11 @@ function Scheduling(props: any) {
                     columns={[
                         {
                             dataIndex: 'cashCollected',
-                            title: 'Cash Collected',
+                            title: 'Cash Revenue',
                         },
                         {
                             dataIndex: 'cardRevenue',
-                            title: 'Card Collected',
+                            title: 'Card Revenue',
                         },
                         {
                             dataIndex: 'totalCashReceived',
@@ -1325,7 +1325,7 @@ function Scheduling(props: any) {
                             <ProFormDigit
                                 // addonBefore={'₱'}
                                 name="cashCollected"
-                                label="Cash Collected"
+                                label="Cash Revenue"
                             />
                         </Col>
                         <Col xs={24} md={12}>
@@ -2053,7 +2053,7 @@ function Scheduling(props: any) {
                             <ProFormDigit
                                 // addonBefore={'₱'}
                                 name="cashCollected"
-                                label="Cash Collected"
+                                label="Cash Revenue"
                             />
                         </Col>
                         <Col xs={24} md={12}>
