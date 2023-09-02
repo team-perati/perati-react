@@ -226,6 +226,7 @@ function VehiclesDriversContainer() {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'driver')
                 )
             )
@@ -249,6 +250,7 @@ function VehiclesDriversContainer() {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'assistant')
                 )
             )
