@@ -133,7 +133,7 @@ function Scheduling(props: any) {
     }
     const handleStartActiveTrip = async (vehicle: Vehicle) => {
         // eslint-disable-next-line no-console
-        console.log(vehicle)
+        // console.log(vehicle)
         setSelectedTrip(vehicle)
         setVehicle(vehicle)
         // startForm.resetFields()
@@ -178,7 +178,7 @@ function Scheduling(props: any) {
             )
             setShort(vehicle.temporaryShiftDetails?.totalShort || 0)
             // eslint-disable-next-line no-console
-            console.log(vehicle, additionals)
+            // console.log(vehicle, additionals)
             setEndDrawerOpen(true)
         } catch (err) {
             // eslint-disable-next-line no-console
@@ -188,7 +188,7 @@ function Scheduling(props: any) {
 
     const onSubmitStartTrip = async (values: any) => {
         // eslint-disable-next-line no-console
-        console.log(values)
+        // console.log(values)
 
         setLoading(true)
 
@@ -375,7 +375,7 @@ function Scheduling(props: any) {
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
-            console.log(payload)
+            // console.log(payload)
             await addDoc(collection(db, TRIPS_REPOSITORY), payload)
 
             await updateDoc(
@@ -505,17 +505,17 @@ function Scheduling(props: any) {
 
             const short = totalCashReceived - cashCollected
             // eslint-disable-next-line no-console
-            console.log(payload)
+            // console.log(payload)
             // @ts-ignore
             // eslint-disable-next-line no-console
-            console.log(payload, signatureRef?.current.toData())
+            // console.log(payload, signatureRef?.current.toData())
             const dataUrl = await handleUploadChange({
                 name: 'add-remittance-confirmation',
                 // @ts-ignore
                 file: signatureRef?.current.toDataURL(),
             })
             // eslint-disable-next-line no-console
-            console.log(dataUrl)
+            // console.log(dataUrl)
 
             await updateDoc(
                 doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
@@ -738,7 +738,7 @@ function Scheduling(props: any) {
     // }, [suggestions])
 
     // eslint-disable-next-line no-console
-    console.log(schedule, suggestions, revenueBreakdown)
+    // console.log(schedule, suggestions, revenueBreakdown)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
@@ -802,7 +802,7 @@ function Scheduling(props: any) {
         signatureRef?.current?.clear()
     }
     // eslint-disable-next-line no-console
-    console.log(totalExpense)
+    // console.log(totalExpense)
     return (
         <div className="page-layout">
             <Modal
