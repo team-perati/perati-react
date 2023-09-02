@@ -1006,7 +1006,8 @@ function Scheduling(props: any) {
                         if (
                             vals['totalGasCost'] !== undefined &&
                             vals['dispatchingCost'] !== undefined &&
-                            vals['dailyQuotaIncentives'] !== undefined
+                            vals['dailyQuotaIncentives'] !== undefined &&
+                            vals['miscellaneousExpenses'] !== undefined
                         ) {
                             const pendingExpense =
                                 vehicle?.temporaryShiftDetails?.totalExpenses ||
@@ -1016,7 +1017,7 @@ function Scheduling(props: any) {
                                     vals['dispatchingCost'] +
                                     vals['dailyQuotaIncentives'] +
                                     getDriverAssistantTripExpense() +
-                                    pendingExpense
+                                    pendingExpense + vals['miscellaneousExpenses']
                             )
                         }
                     }}
