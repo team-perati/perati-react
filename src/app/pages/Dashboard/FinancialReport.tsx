@@ -81,8 +81,8 @@ function FinancialReport() {
     )
     // eslint-disable-next-line no-console
     // console.log(activeTeam)
-    const cardPercent = teamData.cardPercentage || 2
-    const cardRatio = cardPercent / 100
+    // const cardPercent = teamData.cardPercentage || 2
+    // const cardRatio = cardPercent / 100
     const [currentFilter, setCurrentFilter] = useState('today')
     const [loading, setLoading] = useState(false)
     const [reports, setReports] = useState<{
@@ -202,24 +202,24 @@ function FinancialReport() {
                     data.category.toLowerCase() === 'fare revenue' &&
                     data.purpose.includes('without')
                 ) {
-                    const less = data.amount * cardRatio
-                    const newAmount = data.amount - less
-                    amount = newAmount
+                    // const less = data.amount * cardRatio
+                    // const newAmount = data.amount - less
+                    // amount = newAmount
                     // eslint-disable-next-line no-console
                     // console.log(data.amount, amount, less)
-                    if (!expenseReport['Card Revenue Expense']) {
-                        expenseReport['Card Revenue Expense'] = 0
-                    }
-                    expenseReport['Card Revenue Expense'] += less
-                    if (!expenseBreakdown['Card Revenue Expense']) {
-                        expenseBreakdown['Card Revenue Expense'] = []
-                    }
-                    expenseBreakdown['Card Revenue Expense'].push({
-                        ...data,
-                        category: 'Card Revenue Expense',
-                        amount: less,
-                        purpose: `${cardPercent}% of ${data.amount} fare collection system's share`,
-                    })
+                    // if (!expenseReport['Card Revenue Expense']) {
+                    //     expenseReport['Card Revenue Expense'] = 0
+                    // }
+                    // expenseReport['Card Revenue Expense'] += less
+                    // if (!expenseBreakdown['Card Revenue Expense']) {
+                    //     expenseBreakdown['Card Revenue Expense'] = []
+                    // }
+                    // expenseBreakdown['Card Revenue Expense'].push({
+                    //     ...data,
+                    //     category: 'Card Revenue Expense',
+                    //     amount: less,
+                    //     purpose: `${cardPercent}% of ${data.amount} fare collection system's share`,
+                    // })
                 }
                 if (data.type === 'payable') {
                     if (!expenseReport[data.category]) {
@@ -285,7 +285,7 @@ function FinancialReport() {
             })
         }
         main()
-    }, [currentFilter, activeTeam, cardRatio, cardPercent])
+    }, [currentFilter, activeTeam])
 
     const [costOfSales, setCostOfSales] = useState<{
         driverSalaries: number
@@ -404,27 +404,27 @@ function FinancialReport() {
                         start: moment.unix(trip.shiftStartTime).format('h:mmA'),
                         end: moment.unix(trip.shiftEndTime).format('h:mmA'),
                     })
-                    const less = trip.cardRevenue * cardRatio
+                    // const less = trip.cardRevenue
                     cards.push({
                         date: trip.shiftStartTime,
                         requestDate: trip.shiftStartTime,
                         title: `${vehicle.title}-${vehicle.routeName}`,
-                        amount: trip.cardRevenue - less,
+                        amount: trip.cardRevenue,
                         category: 'Card Revenue',
-                        purpose: `Card Collection with less ${cardPercent}%`,
+                        // purpose: `Card Collection with less ${cardPercent}%`,
                         signatureUrl: trip?.signatureUrl || '',
                         total: 0,
                     })
-                    cardsExpense.push({
-                        date: trip.shiftStartTime,
-                        requestDate: trip.shiftStartTime,
-                        title: `${vehicle.title}-${vehicle.routeName}`,
-                        amount: less,
-                        category: 'Card Revenue Expense',
-                        purpose: `${cardPercent}% of ${trip.cardRevenue} fare collection system's  share`,
-                        signatureUrl: trip?.signatureUrl || '',
-                        total: 0,
-                    })
+                    // cardsExpense.push({
+                    //     date: trip.shiftStartTime,
+                    //     requestDate: trip.shiftStartTime,
+                    //     title: `${vehicle.title}-${vehicle.routeName}`,
+                    //     amount: less,
+                    //     category: 'Card Revenue Expense',
+                    //     purpose: `${cardPercent}% of ${trip.cardRevenue} fare collection system's  share`,
+                    //     signatureUrl: trip?.signatureUrl || '',
+                    //     total: 0,
+                    // })
                     cashCollections.push({
                         date: trip.shiftStartTime,
                         requestDate: trip.shiftStartTime,
@@ -435,9 +435,9 @@ function FinancialReport() {
                         signatureUrl: trip?.signatureUrl || '',
                         total: 0,
                     })
-                    cardRevenueExpense += less
-                    const newAmount = trip.cardRevenue - less
-                    cardRevenue += newAmount
+                    // cardRevenueExpense += less
+                    // const newAmount = trip.cardRevenue - less
+                    cardRevenue += trip.cardRevenue
                 }
                 return true
             })
@@ -480,8 +480,6 @@ function FinancialReport() {
         costOfSales.driverSalaries,
         costOfSales.assistantSalaries,
         costOfSales.totalGastCost,
-        cardRatio,
-        cardPercent,
     ])
 
     const cellStyle = {
@@ -1432,7 +1430,7 @@ function FinancialReport() {
                                                     )}
                                                 </td>
                                             </tr>
-                                            <tr>
+                                            {/* <tr>
                                                 <td
                                                     style={{
                                                         textAlign: 'left',
@@ -1465,7 +1463,7 @@ function FinancialReport() {
                                                         ).toFixed(2)
                                                     )}
                                                 </td>
-                                            </tr>
+                                            </tr> */}
                                             {/* <tr>
                                     <td style={{
                                             textAlign: 'left',
