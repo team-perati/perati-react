@@ -28,7 +28,7 @@ import {
     getDoc,
     doc,
 } from 'firebase/firestore'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
 import { Expense } from '../../../domain/entities/SystemSettings'
@@ -36,7 +36,7 @@ import { formatNumberWithCommas } from '../../../app/components/utils'
 import { Trip, Vehicle } from '@/domain/entities/Transport'
 import { capitalize } from '../utils'
 import jsPDF from 'jspdf'
-import { WaterMark } from '@ant-design/pro-components'
+import { ProFormDateRangePicker, WaterMark } from '@ant-design/pro-components'
 import { FaPrint } from 'react-icons/fa'
 function calculateDates(monthsBehind: number) {
     const currentDate = moment()
@@ -146,146 +146,155 @@ function FinancialReport() {
         const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
         return startDate.unix()
     }
-    useEffect(() => {
-        const main = async () => {
-            setLoading(true)
+    
+    const mainQuery = async (data?: [number, number]) => {
+        setLoading(true)
 
-            const dates = calculateDates(1)
-            const endOfDay =
-                currentFilter === 'lastMonth'
-                    ? dates.end
-                    : moment().endOf('day').unix() // Today
-            const startOfDay =
-                currentFilter === 'today'
-                    ? moment().startOf('day').unix()
-                    : currentFilter === 'week'
-                    ? moment().subtract(7, 'days').startOf('day').unix()
-                    : currentFilter === 'month'
-                    ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
-                    : currentFilter === 'lastMonth'
-                    ? dates.start
-                    : moment().subtract(31, 'days').startOf('day').unix()
-            const ref = collection(db, 'expense')
+        const dates = calculateDates(1)
+        const endOfDay = data ? data[1] : currentFilter === 'lastMonth'
+        ? dates.end
+        : moment().endOf('day').unix() // Today
+            
+        const startOfDay = data ? data[0] : currentFilter === 'today'
+        ? moment().startOf('day').unix()
+        : currentFilter === 'week'
+        ? moment().subtract(7, 'days').startOf('day').unix()
+        : currentFilter === 'month'
+        ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
+        : currentFilter === 'lastMonth'
+        ? dates.start
+        : moment().subtract(31, 'days').startOf('day').unix()
+            
+        const ref = collection(db, 'expense')
 
-            const q = query(
-                ref,
-                where('requestDate', '>=', startOfDay),
-                where('requestDate', '<=', endOfDay),
-                where('partnerCode', '==', activeTeam)
-            )
+        const q = query(
+            ref,
+            where('requestDate', '>=', startOfDay),
+            where('requestDate', '<=', endOfDay),
+            where('partnerCode', '==', activeTeam)
+        )
 
-            // const categories: string[] = []
-            const snapshot = await getDocs(q)
-            // eslint-disable-next-line no-console
+        // const categories: string[] = []
+        const snapshot = await getDocs(q)
+        // eslint-disable-next-line no-console
 
-            const financialReport: any = {
-                totalExpense: 0,
-                totalCollection: 0,
-            }
-            const expenseReport: any = {}
-            const collectionReport: any = {}
-            const expenseBreakdown: any = {}
-            const revenueBreakdown: any = {}
-            // let totalLess = 0
-            snapshot.docs.forEach((doc) => {
-                const data = doc.data()
-                // if(!categories.includes(data.category)) categories.push(data.category)
-                // const monthly = moment.unix(data.requestDate).format('MMM-YYYY')
-                // eslint-disable-next-line no-console
-                // console.log(data);
-
-                const name =
-                    data.type === 'payable' ? 'totalExpense' : 'totalCollection'
-                let amount = data.amount
-
-                if (
-                    data.category.toLowerCase() === 'fare revenue' &&
-                    data.purpose.includes('without')
-                ) {
-                    // const less = data.amount * cardRatio
-                    // const newAmount = data.amount - less
-                    // amount = newAmount
-                    // eslint-disable-next-line no-console
-                    // console.log(data.amount, amount, less)
-                    // if (!expenseReport['Card Revenue Expense']) {
-                    //     expenseReport['Card Revenue Expense'] = 0
-                    // }
-                    // expenseReport['Card Revenue Expense'] += less
-                    // if (!expenseBreakdown['Card Revenue Expense']) {
-                    //     expenseBreakdown['Card Revenue Expense'] = []
-                    // }
-                    // expenseBreakdown['Card Revenue Expense'].push({
-                    //     ...data,
-                    //     category: 'Card Revenue Expense',
-                    //     amount: less,
-                    //     purpose: `${cardPercent}% of ${data.amount} fare collection system's share`,
-                    // })
-                }
-                if (data.type === 'payable') {
-                    if (!expenseReport[data.category]) {
-                        expenseReport[data.category] = 0
-                    }
-                    if (!expenseBreakdown[data.category]) {
-                        expenseBreakdown[data.category] = []
-                    }
-                    expenseBreakdown[data.category].push(data)
-                    expenseReport[data.category] += amount
-
-                    financialReport[name] += amount
-                } else {
-                    if (!collectionReport[data.category]) {
-                        collectionReport[data.category] = 0
-                    }
-                    collectionReport[data.category] += amount
-                    financialReport[name] += amount
-
-                    if (!revenueBreakdown[data.category]) {
-                        revenueBreakdown[data.category] = []
-                    }
-                    revenueBreakdown[data.category].push(data)
-                }
-            })
-            // collectionReport['totalCollection']
-            // // eslint-disable-next-line no-console
-            // console.log(collectionReport, expenseReport)
-            setReports({
-                revenue: Object.keys(collectionReport).map((key) => {
-                    const mainData = collectionReport[key]
-                    // const data = Object.keys(collectionReport[key])
-                    // const values: any = []
-
-                    // data.forEach((dataKey)=> {
-                    //     values.push({label: dataKey, value: mainData[dataKey]})
-                    // })
-                    return {
-                        label: key,
-                        value: mainData,
-                    }
-                }),
-                expense: Object.keys(expenseReport).map((key) => {
-                    const mainData = expenseReport[key]
-                    // const data = Object.keys(expenseReport[key])
-                    // const values: any = []
-
-                    // data.forEach((dataKey)=> {
-                    //     values.push({label: dataKey, value: mainData[dataKey]})
-                    // })
-                    return {
-                        label: key,
-                        value: mainData,
-                    }
-                }),
-                expenseBreakdown,
-                revenueBreakdown,
-                expenseReport,
-                collectionReport,
-                start: startOfDay,
-                end: endOfDay,
-                ...financialReport,
-            })
+        const financialReport: any = {
+            totalExpense: 0,
+            totalCollection: 0,
         }
-        main()
-    }, [currentFilter, activeTeam])
+        const expenseReport: any = {}
+        const collectionReport: any = {}
+        const expenseBreakdown: any = {}
+        const revenueBreakdown: any = {}
+        // let totalLess = 0
+        snapshot.docs.forEach((doc) => {
+            const data = doc.data()
+            // if(!categories.includes(data.category)) categories.push(data.category)
+            // const monthly = moment.unix(data.requestDate).format('MMM-YYYY')
+            // eslint-disable-next-line no-console
+            // console.log(data);
+
+            const name =
+                data.type === 'payable' ? 'totalExpense' : 'totalCollection'
+            let amount = data.amount
+
+            if (
+                data.category.toLowerCase() === 'fare revenue' &&
+                data.purpose.includes('without')
+            ) {
+                // const less = data.amount * cardRatio
+                // const newAmount = data.amount - less
+                // amount = newAmount
+                // eslint-disable-next-line no-console
+                // console.log(data.amount, amount, less)
+                // if (!expenseReport['Card Revenue Expense']) {
+                //     expenseReport['Card Revenue Expense'] = 0
+                // }
+                // expenseReport['Card Revenue Expense'] += less
+                // if (!expenseBreakdown['Card Revenue Expense']) {
+                //     expenseBreakdown['Card Revenue Expense'] = []
+                // }
+                // expenseBreakdown['Card Revenue Expense'].push({
+                //     ...data,
+                //     category: 'Card Revenue Expense',
+                //     amount: less,
+                //     purpose: `${cardPercent}% of ${data.amount} fare collection system's share`,
+                // })
+            }
+            if (data.type === 'payable') {
+                if (!expenseReport[data.category]) {
+                    expenseReport[data.category] = 0
+                }
+                if (!expenseBreakdown[data.category]) {
+                    expenseBreakdown[data.category] = []
+                }
+                expenseBreakdown[data.category].push(data)
+                expenseReport[data.category] += amount
+
+                financialReport[name] += amount
+            } else {
+                if (!collectionReport[data.category]) {
+                    collectionReport[data.category] = 0
+                }
+                collectionReport[data.category] += amount
+                financialReport[name] += amount
+
+                if (!revenueBreakdown[data.category]) {
+                    revenueBreakdown[data.category] = []
+                }
+                revenueBreakdown[data.category].push(data)
+            }
+        })
+        // collectionReport['totalCollection']
+        // // eslint-disable-next-line no-console
+        // console.log(collectionReport, expenseReport)
+        setReports({
+            revenue: Object.keys(collectionReport).map((key) => {
+                const mainData = collectionReport[key]
+                // const data = Object.keys(collectionReport[key])
+                // const values: any = []
+
+                // data.forEach((dataKey)=> {
+                //     values.push({label: dataKey, value: mainData[dataKey]})
+                // })
+                return {
+                    label: key,
+                    value: mainData,
+                }
+            }),
+            expense: Object.keys(expenseReport).map((key) => {
+                const mainData = expenseReport[key]
+                // const data = Object.keys(expenseReport[key])
+                // const values: any = []
+
+                // data.forEach((dataKey)=> {
+                //     values.push({label: dataKey, value: mainData[dataKey]})
+                // })
+                return {
+                    label: key,
+                    value: mainData,
+                }
+            }),
+            expenseBreakdown,
+            revenueBreakdown,
+            expenseReport,
+            collectionReport,
+            start: startOfDay,
+            end: endOfDay,
+            ...financialReport,
+        })
+    }
+    useEffect(() => {
+
+        if(!currentFilter){
+            if(!reports.start || !reports.end) return
+            mainQuery([reports.start, reports.end])
+
+            return
+        }
+        mainQuery()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentFilter, activeTeam, reports.start, reports.end])
 
     const [costOfSales, setCostOfSales] = useState<{
         driverSalaries: number
@@ -628,8 +637,41 @@ function FinancialReport() {
             })
         }
     }, [])
+
+    const [open, setOpen] = useState(false)
+    const ref = useRef(null)
     return (
         <div className="page-layout">
+            <Row>
+                <Col>
+                    <ProFormDateRangePicker
+                    fieldProps={{
+                        ref: ref,
+                        open: open,
+                        onOpenChange: (val) => setOpen(val),
+                        onChange: (vals, format) => {
+                            // eslint-disable-next-line no-console
+                            console.log(vals, format, ref.current);
+                            if(!vals) {
+                                return
+                            }
+                            setReports({
+                                ...reports,
+                                start: vals[0]?.unix() || 0,
+                                end: vals[1]?.unix() || 0
+                            })
+                            setCurrentFilter('')
+                            setOpen(false)
+                            if(ref.current) {
+                                // @ts-ignore
+                                ref.current.blur()
+                            }
+                        }
+                    }}
+                    />
+                    
+                </Col>
+            </Row>
             <Row>
                 <Col xs={24} lg={12}>
                     {/* <ProFormSelect
@@ -686,19 +728,21 @@ function FinancialReport() {
                     </div>
                 </Col>
                 <Col xs={24} lg={12}>
-                    <Row justify={'end'}>
-                        <Col>
-                            <Button
-                                onClick={handlePrint}
-                                icon={<FaPrint style={{ marginRight: 5 }} />}
-                                type="primary"
-                                size="large"
-                                shape="round"
-                            >
-                                Print to PDF
-                            </Button>
-                        </Col>
-                    </Row>
+                    {!xs && (
+                        <Row justify={'end'}>
+                            <Col>
+                                <Button
+                                    onClick={handlePrint}
+                                    icon={<FaPrint style={{ marginRight: 5 }} />}
+                                    type="primary"
+                                    size="large"
+                                    shape="round"
+                                >
+                                    Print to PDF
+                                </Button>
+                            </Col>
+                        </Row>
+                    )}
                 </Col>
             </Row>
             <Modal
@@ -1056,7 +1100,7 @@ function FinancialReport() {
                 <Col>
                     <div
                         id="divToPrint"
-                        style={{
+                        style={xs ? {} : {
                             backgroundColor: '#fff',
                             width: '210mm',
                             minHeight: '297mm',
