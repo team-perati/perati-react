@@ -657,8 +657,8 @@ function FinancialReport() {
                             }
                             setReports({
                                 ...reports,
-                                start: vals[0]?.unix() || 0,
-                                end: vals[1]?.unix() || 0
+                                start: vals[0]?.startOf('day').unix() || 0,
+                                end: vals[1]?.endOf('day').unix() || 0
                             })
                             setCurrentFilter('')
                             setOpen(false)
