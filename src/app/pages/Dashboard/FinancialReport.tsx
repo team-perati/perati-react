@@ -65,7 +65,7 @@ function FinancialReport() {
         }),
         shallowEqual
     )
-    const cardPercent = teamData.cardPercentage
+    const cardPercent = teamData.cardPercentage || 2
     const cardRatio = cardPercent / 100
     const [currentFilter, setCurrentFilter] = useState('today')
     const [loading, setLoading] = useState(false)
