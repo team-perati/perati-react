@@ -548,11 +548,11 @@ function Scheduling(props: any) {
         } catch (err) {
             // @ts-ignore
             // eslint-disable-next-line no-console
-            if (err instanceof Error) {
-                message.error(err.message)
-            } else {
-                message.error('An unknown error occurred.')
-            }
+            // if (err instanceof Error) {
+            //     message.error(err.message)
+            // } else {
+            //     message.error('An unknown error occurred.')
+            // }
         }
         setLoading(false)
         endForm.resetFields()
@@ -2212,12 +2212,12 @@ function Scheduling(props: any) {
                             )
                         }
                     } catch (err) {
-                        if (err instanceof Error) {
-                            message.destroy()
-                            message.error(err.message)
-                        } else {
-                            message.error('An unknown error occurred.')
-                        }
+                        // if (err instanceof Error) {
+                        //     message.destroy()
+                        //     message.error(err.message)
+                        // } else {
+                        //     message.error('An unknown error occurred.')
+                        // }
                     }
                     return (
                         <Col xs={24} md={12} key={sched.id}>
