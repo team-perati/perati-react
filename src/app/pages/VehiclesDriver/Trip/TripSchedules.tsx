@@ -12,6 +12,8 @@ import {
     // BadgeProps,
     Statistic,
     Tooltip,
+    Image,
+    Empty,
 } from 'antd'
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
@@ -766,52 +768,6 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                     Driver
                                                                 </Typography.Text>
                                                             </Row>
-                                                            {/* <Row
-                                                                wrap={false}
-                                                                gutter={[4, 0]}
-                                                            >
-                                                                <Col>In:</Col>
-                                                                <Col>
-                                                                    <Typography.Text>
-                                                                        {schedule
-                                                                            ?.driver
-                                                                            ?.timeInOfTheDay
-                                                                            ? moment
-                                                                                  .unix(
-                                                                                      schedule
-                                                                                          ?.driver
-                                                                                          .timeInOfTheDay
-                                                                                  )
-                                                                                  .format(
-                                                                                      ' h:mmA'
-                                                                                  )
-                                                                            : '--'}
-                                                                    </Typography.Text>
-                                                                </Col>
-                                                            </Row>
-                                                            <Row
-                                                                wrap={false}
-                                                                gutter={[4, 0]}
-                                                            >
-                                                                <Col>Out:</Col>
-                                                                <Col>
-                                                                    <Typography.Text>
-                                                                        {schedule
-                                                                            ?.driver
-                                                                            ?.timeOutOfTheDay
-                                                                            ? moment
-                                                                                  .unix(
-                                                                                      schedule
-                                                                                          ?.driver
-                                                                                          ?.timeOutOfTheDay
-                                                                                  )
-                                                                                  .format(
-                                                                                      ' h:mmA'
-                                                                                  )
-                                                                            : '--'}
-                                                                    </Typography.Text>
-                                                                </Col>
-                                                            </Row> */}
                                                         </div>
                                                     }
                                                 />
@@ -869,66 +825,16 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                     </Typography.Text>
                                                                 </Row>
 
-                                                                {/* <Row
-                                                                    wrap={false}
-                                                                    gutter={[
-                                                                        4, 0,
-                                                                    ]}
-                                                                >
-                                                                    <Col>
-                                                                        In:
-                                                                    </Col>
-                                                                    <Col>
-                                                                        <Typography.Text>
-                                                                            {schedule
-                                                                                ?.assistant
-                                                                                ?.timeInOfTheDay
-                                                                                ? moment
-                                                                                      .unix(
-                                                                                          schedule
-                                                                                              ?.assistant
-                                                                                              .timeInOfTheDay
-                                                                                      )
-                                                                                      .format(
-                                                                                          ' h:mmA'
-                                                                                      )
-                                                                                : '--'}
-                                                                        </Typography.Text>
-                                                                    </Col>
-                                                                </Row>
-                                                                <Row
-                                                                    wrap={false}
-                                                                    gutter={[
-                                                                        4, 0,
-                                                                    ]}
-                                                                >
-                                                                    <Col>
-                                                                        Out:
-                                                                    </Col>
-                                                                    <Col>
-                                                                        <Typography.Text>
-                                                                            {schedule
-                                                                                ?.assistant
-                                                                                ?.timeOutOfTheDay
-                                                                                ? moment
-                                                                                      .unix(
-                                                                                          schedule
-                                                                                              ?.assistant
-                                                                                              ?.timeOutOfTheDay
-                                                                                      )
-                                                                                      .format(
-                                                                                          ' h:mmA'
-                                                                                      )
-                                                                                : '--'}
-                                                                        </Typography.Text>
-                                                                    </Col>
-                                                                </Row> */}
                                                             </div>
                                                         }
                                                     />
                                                 </List.Item>
                                             </Col>
                                         )}
+                                    </Row>
+                                    <Divider />
+                                    <Row justify={'center'} style={{paddingBottom: 14}}>
+                                    {schedule.signatureUrl ? <Image src={schedule.signatureUrl} preview={false} /> : <Empty description={"No signature."} />}
                                     </Row>
                                 </Card>
                             ),
