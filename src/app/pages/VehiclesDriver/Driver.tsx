@@ -306,7 +306,7 @@ const DriverContainer = () => {
             }}
         >
             <Row gutter={[12, 12]}>
-                <Col xs={24} lg={16}>
+                <Col xs={24} lg={18}>
                     <Card
                         bodyStyle={{}}
                         title={
