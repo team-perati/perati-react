@@ -164,6 +164,7 @@ const VehicleContainer = () => {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'driver')
                 )
             )
@@ -187,6 +188,7 @@ const VehicleContainer = () => {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'assistant')
                 )
             )

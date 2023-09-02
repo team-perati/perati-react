@@ -750,6 +750,7 @@ function Scheduling(props: any) {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'driver')
                 )
             )
@@ -773,6 +774,7 @@ function Scheduling(props: any) {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'assistant')
                 )
             )
