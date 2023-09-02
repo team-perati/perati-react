@@ -285,7 +285,7 @@ function ProtectedRoute(props: any) {
         setCurrentKey(item.key)
         if (location.pathname.includes(path) && path !== '/') return
         // eslint-disable-next-line no-console
-        console.log(path)
+        // console.log(path)
         // @ts-ignore
         const mainPath = getUserRoute(user.role)
         navigate(`/app/${mainPath}${path}`)
@@ -294,7 +294,7 @@ function ProtectedRoute(props: any) {
         }
     }
     // eslint-disable-next-line no-console
-    console.log(props)
+    // console.log(props)
     const handleExitOnboarding = (exitNumber: number) => {}
     const handleChangeStep = (step: number) => {
         if (step === 2) {
@@ -371,7 +371,7 @@ function ProtectedRoute(props: any) {
         setTimeout(() => {
             const el = document.getElementsByClassName('ant-drawer-mask')
             // eslint-disable-next-line no-console
-            console.log(el)
+            // console.log(el)
 
             if (el[0]) {
                 const mask = el[0]

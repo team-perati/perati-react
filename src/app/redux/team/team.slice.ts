@@ -61,6 +61,7 @@ export const initialTeamState: TeamSlice = {
         loanInterestType: 'reducing-balance',
         ...initialSystemState,
         totalPersonnel: 0,
+        cardPercentage: 0,
     },
     myTeams: [],
     currentTeamMembers: [],

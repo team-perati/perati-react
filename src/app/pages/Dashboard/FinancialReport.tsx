@@ -1,8 +1,11 @@
-import { Row, Col, Typography, Segmented, Modal } from 'antd'
+import { Row, Col, Typography, Segmented, Modal, Spin, Image, Grid } from 'antd'
 import { db } from '../../../app/boot'
 import { updateExpenseState } from '../../../app/redux/expense/expense.slice'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
-import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
+import {
+    EXPENSE_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../data/repositories/constants'
 import {
     collection,
     query,
@@ -11,19 +14,50 @@ import {
     limit,
     onSnapshot,
     getDocs,
+    getDoc,
+    doc,
 } from 'firebase/firestore'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
 import { Expense } from '../../../domain/entities/SystemSettings'
 import { formatNumberWithCommas } from '../../../app/components/utils'
+import { Trip, Vehicle } from '@/domain/entities/Transport'
+import { capitalize } from '../utils'
+function calculateDates(monthsBehind: number) {
+    const currentDate = moment()
+    const targetDate = moment(currentDate).subtract(monthsBehind, 'months')
 
+    const firstDate = moment(targetDate).startOf('month')
+    const lastDate = moment(targetDate).endOf('month')
+
+    return {
+        start: firstDate.unix(),
+        end: lastDate.unix(),
+    }
+}
+
+interface PersonnelBreakdown {
+    salary: number
+    incentives: number
+    title: string
+    allowance: number
+}
+
+interface GasBreakdown {
+    date: number
+    title: string
+    amount: number
+    volume: number
+    start: string
+    end: string
+}
 function FinancialReport() {
-    const { activeTeam } = useAppSelector(
+    const { activeTeam, teamData } = useAppSelector(
         (state) => ({
             styles: state.styles,
             // totalExpenses:
-            //     state.team.selectedTeamData?.financialPerformance?.totalExpense,
+            teamData: state.team.selectedTeamData,
             //     totalCollection:
             //         state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
             // expenses: state.expense.expenses,
@@ -31,8 +65,22 @@ function FinancialReport() {
         }),
         shallowEqual
     )
-    const [currentFilter, setCurrentFilter] = useState('month')
-    const [reports, setReports] = useState<any>({
+    const cardPercent = teamData.cardPercentage
+    const cardRatio = cardPercent / 100
+    const [currentFilter, setCurrentFilter] = useState('today')
+    const [loading, setLoading] = useState(false)
+    const [reports, setReports] = useState<{
+        revenue: any[]
+        expense: any[]
+        start: number
+        end: number
+        totalExpense: number
+        totalCollection: number
+        expenseBreakdown: any
+        revenueBreakdown: any
+        expenseReport: any
+        collectionReport: any
+    }>({
         revenue: [],
         expense: [],
         start: 0,
@@ -44,6 +92,8 @@ function FinancialReport() {
         expenseReport: {},
         collectionReport: {},
     })
+    const [overallExpense, setOverallExpense] = useState(0)
+    const [overallCollection, setOverallCollection] = useState(0)
     const dispatch = useAppDispatch()
     useEffect(() => {
         if (!activeTeam) return
@@ -82,7 +132,13 @@ function FinancialReport() {
     }
     useEffect(() => {
         const main = async () => {
-            const endOfDay = moment().endOf('day').unix() // Today
+            setLoading(true)
+
+            const dates = calculateDates(1)
+            const endOfDay =
+                currentFilter === 'lastMonth'
+                    ? dates.end
+                    : moment().endOf('day').unix() // Today
             const startOfDay =
                 currentFilter === 'today'
                     ? moment().startOf('day').unix()
@@ -90,6 +146,8 @@ function FinancialReport() {
                     ? moment().subtract(7, 'days').startOf('day').unix()
                     : currentFilter === 'month'
                     ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
+                    : currentFilter === 'lastMonth'
+                    ? dates.start
                     : moment().subtract(31, 'days').startOf('day').unix()
             const ref = collection(db, 'expense')
 
@@ -110,6 +168,7 @@ function FinancialReport() {
             const collectionReport: any = {}
             const expenseBreakdown: any = {}
             const revenueBreakdown: any = {}
+            // let totalLess = 0
             snapshot.docs.forEach((doc) => {
                 const data = doc.data()
                 // if(!categories.includes(data.category)) categories.push(data.category)
@@ -119,7 +178,31 @@ function FinancialReport() {
 
                 const name =
                     data.type === 'payable' ? 'totalExpense' : 'totalCollection'
-                const amount = data.amount
+                let amount = data.amount
+
+                if (
+                    data.category.toLowerCase() === 'fare revenue' &&
+                    data.purpose.includes('without')
+                ) {
+                    const less = data.amount * cardRatio
+                    const newAmount = data.amount - less
+                    amount = newAmount
+                    // eslint-disable-next-line no-console
+                    console.log(data.amount, amount, less)
+                    if (!expenseReport['Card Revenue Expense']) {
+                        expenseReport['Card Revenue Expense'] = 0
+                    }
+                    expenseReport['Card Revenue Expense'] += less
+                    if (!expenseBreakdown['Card Revenue Expense']) {
+                        expenseBreakdown['Card Revenue Expense'] = []
+                    }
+                    expenseBreakdown['Card Revenue Expense'].push({
+                        ...data,
+                        category: 'Card Revenue Expense',
+                        amount: less,
+                        purpose: `${cardPercent}% of ${data.amount} fare collection system's share`,
+                    })
+                }
                 if (data.type === 'payable') {
                     if (!expenseReport[data.category]) {
                         expenseReport[data.category] = 0
@@ -144,8 +227,9 @@ function FinancialReport() {
                     revenueBreakdown[data.category].push(data)
                 }
             })
-            // eslint-disable-next-line no-console
-            console.log(collectionReport, expenseReport)
+            // collectionReport['totalCollection']
+            // // eslint-disable-next-line no-console
+            // console.log(collectionReport, expenseReport)
             setReports({
                 revenue: Object.keys(collectionReport).map((key) => {
                     const mainData = collectionReport[key]
@@ -183,9 +267,202 @@ function FinancialReport() {
             })
         }
         main()
-    }, [currentFilter, activeTeam])
-    // eslint-disable-next-line no-console
-    console.log(currentFilter, reports)
+    }, [currentFilter, activeTeam, cardRatio, cardPercent])
+
+    const [costOfSales, setCostOfSales] = useState<{
+        driverSalaries: number
+        cardRevenueExpense: number
+        assistantSalaries: number
+        totalGastCost: number
+        cardRevenue: number
+        cashRevenue: number
+        drivers: any[]
+        assistants: any[]
+        gas: any[]
+        cards: any[]
+        cashCollections: any[]
+        cardsExpense: any[]
+    }>({
+        driverSalaries: 0,
+        assistantSalaries: 0,
+        totalGastCost: 0,
+        drivers: [],
+        assistants: [],
+        gas: [],
+        cards: [],
+        cardRevenue: 0,
+        cashRevenue: 0,
+        cardRevenueExpense: 0,
+        cashCollections: [],
+        cardsExpense: [],
+    })
+
+    useEffect(() => {
+        let end = reports?.end || moment().endOf('day').unix()
+        let start = reports?.start || moment().startOf('day').unix()
+        const main = async () => {
+            const endOfDay = end
+            const startOfDay = start
+            const ref = collection(db, 'trips')
+            let driverSalaries = 0
+            let assistantSalaries = 0
+            let totalGastCost = 0
+            let cardRevenue = 0
+            let cardRevenueExpense = 0
+            let cashRevenue = 0
+            const q = query(
+                ref,
+                where('shiftStartTime', '>=', startOfDay),
+                where('shiftStartTime', '<=', endOfDay),
+                where('partnerCode', '==', activeTeam),
+                where('tallied', '==', true),
+                where('status', '==', 'done'),
+                where('paymentStatus', '==', 'pending')
+            )
+            const snapshot = await getDocs(q)
+            const drivers: any = []
+            const assistants: any = []
+            const gas: any = []
+            const cards: any = []
+            const cardsExpense: any = []
+            const cashCollections: any = []
+            const resp = snapshot.docs.map(async (dc) => {
+                const trip = dc.data() as Trip
+                const driverSalary = trip.driverSalary || 0
+                const assistantSalary = trip.assistantSalary || 0
+                cashRevenue += trip.cashCollected
+                // if(!drivers[trip.driverId]) {
+                //     drivers[trip.driverId] = []
+                // }
+                drivers.push({
+                    salary: driverSalary,
+                    title:
+                        trip?.driver?.displayName ||
+                        trip?.driver?.firstName ||
+                        '',
+                    allowance: trip?.driver?.dailyAllowance,
+                    incentives: trip.dailyQuotaIncentives / 2,
+                })
+                // drivers[trip.driverId].push(trip)
+
+                // if(!assistants[trip.assistantId]) {
+                //     assistants[trip.assistantId] = []
+                // }
+                assistants.push({
+                    salary: assistantSalary,
+                    title:
+                        trip?.assistant?.displayName ||
+                        trip?.assistant?.firstName ||
+                        '',
+                    allowance: trip?.assistant?.dailyAllowance,
+                    incentives: trip.dailyQuotaIncentives / 2,
+                })
+
+                if (driverSalary) {
+                    driverSalaries += driverSalary + trip?.driverAllowance || 0
+                }
+                if (assistantSalary) {
+                    assistantSalaries +=
+                        assistantSalary + trip?.assistantAllowance || 0
+                }
+
+                if (trip.totalGasCost) {
+                    totalGastCost += trip.totalGasCost
+                }
+                const ref = doc(db, VEHICLE_REPOSITORY, trip.vehicleId)
+                const vehicleSnap = await getDoc(ref)
+                const vehicle = vehicleSnap.data() as Vehicle
+                // eslint-disable-next-line no-console
+                console.log(vehicleSnap.exists(), trip)
+
+                if (vehicleSnap.exists()) {
+                    gas.push({
+                        date: moment.unix(trip.shiftStartTime).format('MMM-D'),
+                        title: `${vehicle.title}-${vehicle.routeName}`,
+                        amount: trip.totalGasCost,
+                        volume: trip.totalGasConsumed,
+                        start: moment.unix(trip.shiftStartTime).format('h:mmA'),
+                        end: moment.unix(trip.shiftEndTime).format('h:mmA'),
+                    })
+                    const less = trip.cardRevenue * cardRatio
+                    cards.push({
+                        date: trip.shiftStartTime,
+                        requestDate: trip.shiftStartTime,
+                        title: `${vehicle.title}-${vehicle.routeName}`,
+                        amount: trip.cardRevenue - less,
+                        category: 'Card Revenue',
+                        purpose: `Card Collection with less ${cardPercent}%`,
+                        signatureUrl: trip?.signatureUrl || '',
+                        total: 0,
+                    })
+                    cardsExpense.push({
+                        date: trip.shiftStartTime,
+                        requestDate: trip.shiftStartTime,
+                        title: `${vehicle.title}-${vehicle.routeName}`,
+                        amount: less,
+                        category: 'Card Revenue Expense',
+                        purpose: `${cardPercent}% of ${trip.cardRevenue} fare collection system's  share`,
+                        signatureUrl: trip?.signatureUrl || '',
+                        total: 0,
+                    })
+                    cashCollections.push({
+                        date: trip.shiftStartTime,
+                        requestDate: trip.shiftStartTime,
+                        title: `${vehicle.title}-${vehicle.routeName}`,
+                        amount: trip.cashCollected,
+                        category: 'Cash Revenue',
+                        purpose: `Cash remittance: ${trip.driver?.displayName} - ${trip.assistant?.displayName}`,
+                        signatureUrl: trip?.signatureUrl || '',
+                        total: 0,
+                    })
+                    cardRevenueExpense += less
+                    const newAmount = trip.cardRevenue - less
+                    cardRevenue += newAmount
+                }
+                return true
+            })
+            await Promise.all(resp)
+            setOverallExpense(
+                reports?.totalExpense ||
+                    0 +
+                        driverSalaries +
+                        assistantSalaries +
+                        totalGastCost +
+                        cardRevenueExpense
+            )
+            setOverallCollection(
+                reports.totalCollection + cardRevenue + cashRevenue
+            )
+
+            setCostOfSales({
+                driverSalaries,
+                assistantSalaries,
+                cardRevenueExpense,
+                totalGastCost,
+                drivers,
+                assistants,
+                gas,
+                cards,
+                cardsExpense,
+                cashCollections,
+                cardRevenue,
+                cashRevenue,
+            })
+            setLoading(false)
+        }
+        main()
+    }, [
+        reports?.start,
+        reports?.end,
+        activeTeam,
+        reports?.totalExpense,
+        reports.totalCollection,
+        costOfSales.driverSalaries,
+        costOfSales.assistantSalaries,
+        costOfSales.totalGastCost,
+        cardRatio,
+        cardPercent,
+    ])
 
     const cellStyle = {
         width: 300,
@@ -199,9 +476,63 @@ function FinancialReport() {
         total: 0,
     })
 
+    const [costOfSaleBreakdown, setCostOfSaleBreakdown] = useState<any>({
+        open: false,
+        data: [],
+        label: '',
+        type: '',
+        total: 0,
+    })
+    const [gasBreakdown, setGasBreakdown] = useState<any>({
+        open: false,
+        data: [],
+        total: 0,
+    })
+    const handleShowCostOfSaleBreakdown = (type: 'assistant' | 'driver') => {
+        const personnel =
+            type === 'driver' ? costOfSales.drivers : costOfSales.assistants
+        const total =
+            type === 'driver'
+                ? costOfSales.driverSalaries
+                : costOfSales.assistantSalaries
+        setCostOfSaleBreakdown({
+            open: true,
+            data: personnel,
+            total,
+            type,
+            label: `${capitalize(type)} Salaries`,
+        })
+    }
+    const handleShowGas = () => {
+        const gas = costOfSales.gas
+        const total = costOfSales.totalGastCost
+        setGasBreakdown({
+            open: true,
+            data: gas,
+            total,
+        })
+    }
+    const handleCancelGas = () => {
+        setGasBreakdown({
+            open: false,
+            data: [],
+            total: 0,
+        })
+    }
+    const handleCancelCostOfSaleBreakdown = () => {
+        setCostOfSaleBreakdown({
+            open: false,
+            data: [],
+            label: '',
+            type: '',
+            total: 0,
+        })
+    }
     const handleShowBreakdown = (
         label: string,
-        type: 'expense' | 'revenue'
+        type: 'expense' | 'revenue',
+        data?: any[],
+        total?: number
     ) => {
         const obj =
             type === 'expense'
@@ -211,6 +542,17 @@ function FinancialReport() {
             type === 'expense'
                 ? reports.expenseReport
                 : reports.collectionReport
+
+        if (data && total) {
+            setOpenbreakdown({
+                open: true,
+                data,
+                label,
+                type,
+                total,
+            })
+            return
+        }
         setOpenbreakdown({
             open: true,
             data: obj[label] ? obj[label] : [],
@@ -229,9 +571,11 @@ function FinancialReport() {
             total: 0,
         })
     }
+    // // eslint-disable-next-line no-console
+    // console.log(costOfSales)
     // eslint-disable-next-line no-console
-    console.log(openBreakdown)
-
+    console.log(openBreakdown, costOfSales, reports.expenseBreakdown)
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <Row>
@@ -263,29 +607,31 @@ function FinancialReport() {
                             },
                         ]}
                     /> */}
-                    <Segmented
-                        value={currentFilter}
-                        size="large"
-                        onChange={onSelect}
-                        options={[
-                            {
-                                value: 'today',
-                                label: 'Today',
-                            },
-                            {
-                                value: 'month',
-                                label: 'Current Month',
-                            },
-                            {
-                                value: 'week',
-                                label: 'Last 7 days',
-                            },
-                            {
-                                value: 'thirtyDays',
-                                label: 'Last 30 days',
-                            },
-                        ]}
-                    />
+                    <div style={{ overflow: 'scroll' }}>
+                        <Segmented
+                            value={currentFilter}
+                            size="large"
+                            onChange={onSelect}
+                            options={[
+                                {
+                                    value: 'today',
+                                    label: 'Today',
+                                },
+                                // {
+                                //     value: 'week',
+                                //     label: 'Last 7 days',
+                                // },
+                                {
+                                    value: 'month',
+                                    label: 'Current Month',
+                                },
+                                {
+                                    value: 'lastMonth',
+                                    label: 'Last Month',
+                                },
+                            ]}
+                        />
+                    </div>
                 </Col>
             </Row>
             <Modal
@@ -301,123 +647,283 @@ function FinancialReport() {
                 open={openBreakdown.open}
                 onCancel={handleCancelBreakdown}
             >
-                <table style={{ width: '100%' }}>
-                    <tr>
-                        <th
-                            style={{
-                                textAlign: 'left',
-                                textTransform: 'capitalize',
-                            }}
-                        >
-                            Date
-                        </th>
-                        <th style={{ textAlign: 'left' }}>
-                            {openBreakdown.type === 'expense'
-                                ? 'Vendor'
-                                : 'Name'}
-                        </th>
-                        <th style={{ textAlign: 'right' }}></th>
-                    </tr>
-                    {openBreakdown.data.map((expense: Expense) => {
-                        return (
-                            <tr>
-                                <td
-                                    style={{
-                                        textAlign: 'left',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    {moment
-                                        .unix(expense.requestDate)
-                                        .format('MMM DD')}
-                                </td>
-                                <td
-                                    style={{
-                                        textAlign: 'left',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    {expense.title}
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    <Typography.Text
-                                        style={{ fontWeight: 'normal' }}
-                                    >
-                                        {' '}
-                                        {formatNumberWithCommas(
-                                            expense.amount.toFixed(2)
-                                        )}
-                                    </Typography.Text>
-                                </td>
-                            </tr>
-                        )
-                    })}
-                    <tr>
-                        <th style={{ textAlign: 'left' }}></th>
-                        <th></th>
-
-                        <th style={{ textAlign: 'right' }}>
-                            <hr />
-                        </th>
-                    </tr>
-                    <tr>
-                        <th style={{ textAlign: 'left' }}>Total</th>
-                        <th></th>
-                        <th style={{ textAlign: 'right' }}>
-                            ₱
-                            {formatNumberWithCommas(
-                                openBreakdown.total.toFixed(2)
-                            )}{' '}
-                        </th>
-                    </tr>
-                </table>
-            </Modal>
-            <br />
-            <Row justify={'center'}>
-                <Col>
-                    <Typography.Title level={3}>
-                        Income statement: From{' '}
-                        {moment.unix(reports.start).format('MMM DD')} to{' '}
-                        {moment.unix(reports.end).format('MMM DD, YYYY')}
-                    </Typography.Title>
-                </Col>
-            </Row>
-            <Row>
-                <Col span={12}>
-                    <table>
+                <div style={{ overflowX: xs ? 'scroll' : undefined }}>
+                    <table style={{ width: xs ? 600 : undefined }}>
                         <tr>
                             <th
                                 style={{
-                                    textAlign: 'left',
-                                    ...cellStyle,
+                                    textAlign: 'center',
                                     textTransform: 'capitalize',
                                 }}
                             >
-                                Revenue
+                                Date
                             </th>
-                            <th style={{ textAlign: 'right' }}></th>
+                            <th style={{ textAlign: 'center' }}>
+                                {openBreakdown.type === 'expense'
+                                    ? 'Vendor'
+                                    : 'Name'}
+                            </th>
+                            <th style={{ textAlign: 'center' }}>Amount</th>
+                            <th style={{ textAlign: 'center', width: 150 }}>
+                                Purpose
+                            </th>
+                            <th style={{ textAlign: 'center' }}>Signature</th>
                         </tr>
-                        {reports.revenue.map((revenue: any) => {
+                        {openBreakdown.data.map((expense: Expense) => {
                             return (
                                 <tr>
                                     <td
-                                        className=""
-                                        onClick={() =>
-                                            handleShowBreakdown(
-                                                revenue.label,
-                                                'revenue'
-                                            )
-                                        }
                                         style={{
-                                            textAlign: 'left',
-                                            ...cellStyle,
+                                            textAlign: 'center',
                                             textTransform: 'capitalize',
-                                            cursor: 'pointer',
+                                            width: 70,
                                         }}
                                     >
-                                        <Typography.Link>
-                                            {revenue.label}
-                                        </Typography.Link>
+                                        {moment
+                                            .unix(expense.requestDate)
+                                            .format('MMM DD')}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            width: 150,
+                                        }}
+                                    >
+                                        {expense.title}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            width: 100,
+                                        }}
+                                    >
+                                        <Typography.Text
+                                            style={{ fontWeight: 'normal' }}
+                                        >
+                                            {' '}
+                                            {formatNumberWithCommas(
+                                                expense.amount.toFixed(2)
+                                            )}
+                                        </Typography.Text>
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            padding: 6,
+                                        }}
+                                    >
+                                        {expense.purpose}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            padding: 6,
+                                        }}
+                                    >
+                                        {/* @ts-ignore */}
+                                        {expense.signatureUrl && (
+                                            <Image
+                                                // @ts-ignore
+                                                src={expense.signatureUrl}
+                                                width={100}
+                                            />
+                                        )}
+                                    </td>
+                                </tr>
+                            )
+                        })}
+                        <tr>
+                            <th style={{ textAlign: 'center' }}></th>
+                            <th></th>
+
+                            <th style={{ textAlign: 'center' }}>
+                                <hr />
+                            </th>
+                        </tr>
+                        <tr>
+                            <th style={{ textAlign: 'left' }}>Total</th>
+                            <th></th>
+                            <th style={{ textAlign: 'right' }}>
+                                ₱
+                                {formatNumberWithCommas(
+                                    (openBreakdown.total || 0).toFixed(2)
+                                )}{' '}
+                            </th>
+                        </tr>
+                    </table>
+                </div>
+            </Modal>
+            <Modal
+                footer={false}
+                title={
+                    <Typography.Title
+                        level={3}
+                        style={{ textTransform: 'capitalize' }}
+                    >
+                        {costOfSaleBreakdown.label}
+                    </Typography.Title>
+                }
+                open={costOfSaleBreakdown.open}
+                onCancel={handleCancelCostOfSaleBreakdown}
+            >
+                <div style={{ overflowX: xs ? 'scroll' : undefined }}>
+                    <table style={{ width: xs ? 986 : undefined }}>
+                        <tr>
+                            <th
+                                style={{
+                                    textAlign: 'center',
+                                    textTransform: 'capitalize',
+                                    width: 150,
+                                }}
+                            >
+                                Name
+                            </th>
+                            <th style={{ textAlign: 'center' }}>Salary</th>
+                            <th style={{ textAlign: 'center' }}>Allowance</th>
+                            <th style={{ textAlign: 'center' }}>Incentives</th>
+                            <th style={{ textAlign: 'center' }}>Total</th>
+                        </tr>
+                        {costOfSaleBreakdown.data.map(
+                            (emp: PersonnelBreakdown) => {
+                                return (
+                                    <tr>
+                                        <td
+                                            style={{
+                                                textAlign: 'center',
+                                                textTransform: 'capitalize',
+                                                width: 70,
+                                            }}
+                                        >
+                                            {emp.title}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'center',
+                                                width: 150,
+                                            }}
+                                        >
+                                            {formatNumberWithCommas(
+                                                emp.salary.toFixed(2)
+                                            )}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'center',
+                                                width: 100,
+                                            }}
+                                        >
+                                            <Typography.Text
+                                                style={{ fontWeight: 'normal' }}
+                                            >
+                                                {' '}
+                                                {formatNumberWithCommas(
+                                                    emp.allowance.toFixed(2)
+                                                )}
+                                            </Typography.Text>
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'center',
+                                                padding: 6,
+                                            }}
+                                        >
+                                            {formatNumberWithCommas(
+                                                emp.incentives.toFixed(2)
+                                            )}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'center',
+                                                padding: 6,
+                                            }}
+                                        >
+                                            {formatNumberWithCommas(
+                                                (
+                                                    emp.incentives +
+                                                    emp.allowance +
+                                                    emp.salary
+                                                ).toFixed(2)
+                                            )}
+                                        </td>
+                                    </tr>
+                                )
+                            }
+                        )}
+                        {/* <tr>
+                            <th style={{ textAlign: 'left' }}>
+
+                            </th>
+                            <th>
+
+                            </th>
+
+                            <th style={{ textAlign: 'right' }}>
+                                <hr />
+                            </th>
+                        </tr>
+                        <tr>
+                            <th style={{ textAlign: 'left' }}>Total</th>
+                            <th></th>
+                            <th style={{ textAlign: 'right' }}>
+                                ₱
+                                {formatNumberWithCommas(
+                                    openBreakdown.total.toFixed(2)
+                                )}{' '}
+                            </th>
+                        </tr> */}
+                    </table>
+                </div>
+            </Modal>
+            <Modal
+                footer={false}
+                title={
+                    <Typography.Title
+                        level={4}
+                        style={{ textTransform: 'capitalize' }}
+                    >
+                        Gasoline
+                    </Typography.Title>
+                }
+                open={gasBreakdown.open}
+                onCancel={handleCancelGas}
+            >
+                <div style={{ overflowX: xs ? 'scroll' : undefined }}>
+                    <table style={{ width: xs ? 500 : undefined }}>
+                        <tr>
+                            <th
+                                style={{
+                                    textAlign: 'center',
+                                    textTransform: 'capitalize',
+                                    width: 70,
+                                }}
+                            >
+                                Date
+                            </th>
+                            <th style={{ textAlign: 'center' }}>Vehicle</th>
+                            <th style={{ textAlign: 'center' }}>Amount</th>
+                            <th style={{ textAlign: 'center' }}>In Liters</th>
+                            <th style={{ textAlign: 'center' }}>Departure</th>
+                            <th style={{ textAlign: 'center' }}>Arrival</th>
+                        </tr>
+                        {gasBreakdown.data.map((emp: GasBreakdown) => {
+                            return (
+                                <tr>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            textTransform: 'capitalize',
+                                            width: 50,
+                                        }}
+                                    >
+                                        {emp.date}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            width: 150,
+                                        }}
+                                    >
+                                        {emp.title}
                                     </td>
                                     <td style={{ textAlign: 'right' }}>
                                         <Typography.Text
@@ -425,60 +931,115 @@ function FinancialReport() {
                                         >
                                             {' '}
                                             {formatNumberWithCommas(
-                                                revenue.value.toFixed(2)
+                                                emp.amount.toFixed(2)
                                             )}
                                         </Typography.Text>
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            padding: 6,
+                                        }}
+                                    >
+                                        {emp.volume}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            padding: 6,
+                                        }}
+                                    >
+                                        {emp.start}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'center',
+                                            padding: 6,
+                                        }}
+                                    >
+                                        {emp.end}
                                     </td>
                                 </tr>
                             )
                         })}
                         <tr>
-                            <th
-                                style={{ textAlign: 'left', ...cellStyle }}
-                            ></th>
-                            <th style={{ textAlign: 'right' }}>
+                            <th></th>
+                            <th></th>
+                            <th>
                                 <hr />
                             </th>
+                            <th></th>
                         </tr>
                         <tr>
-                            <th style={{ textAlign: 'left', ...cellStyle }}>
-                                Total Revenue
+                            <th>Total</th>
+                            <th></th>
+                            <th>
+                                ₱{formatNumberWithCommas(
+                                    (costOfSales?.totalGastCost || 0).toFixed(2)
+                                )}
                             </th>
-                            <th style={{ textAlign: 'right' }}>
-                                ₱
-                                {formatNumberWithCommas(
-                                    reports.totalCollection.toFixed(2)
-                                )}{' '}
-                            </th>
+                            <th></th>
                         </tr>
                     </table>
-                </Col>
-                <Col>
-                    <table>
-                        <tr>
-                            <th
-                                style={{
-                                    textAlign: 'left',
-                                    ...cellStyle,
-                                    textTransform: 'capitalize',
-                                }}
-                            >
-                                Expense
-                            </th>
-                            <th style={{ textAlign: 'right' }}></th>
-                        </tr>
-                        {reports.expense
-                            .sort((a: any, b: any) =>
-                                a.label.localeCompare(b.label)
-                            )
-                            .map((expense: any) => {
+                </div>
+            </Modal>
+            <br />
+            <Typography.Paragraph
+                style={{ textAlign: 'center', fontSize: 22, marginBottom: 0 }}
+            >
+                {teamData.name}
+            </Typography.Paragraph>
+            <Typography.Paragraph style={{ textAlign: 'center' }}>
+                Income statement
+            </Typography.Paragraph>
+            {currentFilter === 'today' ? (
+                <Typography.Paragraph style={{ textAlign: 'center' }}>
+                    <Typography.Text style={{ fontWeight: 'bold' }}>
+                        {moment.unix(reports.start).format('MMM DD, YYYY')}
+                    </Typography.Text>
+                </Typography.Paragraph>
+            ) : (
+                <Typography.Paragraph style={{ textAlign: 'center' }}>
+                    From{' '}
+                    <Typography.Text style={{ fontWeight: 'bold' }}>
+                        {moment.unix(reports.start).format('MMM DD')}
+                    </Typography.Text>{' '}
+                    to{' '}
+                    <Typography.Text style={{ fontWeight: 'bold' }}>
+                        {moment.unix(reports.end).format('MMM DD, ')}
+                    </Typography.Text>
+                    {moment.unix(reports.end).format('YYYY')}
+                </Typography.Paragraph>
+            )}
+            {loading ? (
+                <Spin />
+            ) : (
+                <Row gutter={[12, 24]}>
+                    <Col xs={24} lg={8}>
+                        <table>
+                            <tr>
+                                <th
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    Revenues
+                                </th>
+                                <th
+                                    style={{ textAlign: 'right', width: 100 }}
+                                ></th>
+                            </tr>
+                            {reports.revenue.map((revenue: any) => {
                                 return (
                                     <tr>
                                         <td
+                                            className=""
                                             onClick={() =>
                                                 handleShowBreakdown(
-                                                    expense.label,
-                                                    'expense'
+                                                    revenue.label,
+                                                    'revenue'
                                                 )
                                             }
                                             style={{
@@ -489,7 +1050,7 @@ function FinancialReport() {
                                             }}
                                         >
                                             <Typography.Link>
-                                                {expense.label}
+                                                {revenue.label}
                                             </Typography.Link>
                                         </td>
                                         <td style={{ textAlign: 'right' }}>
@@ -498,36 +1059,336 @@ function FinancialReport() {
                                             >
                                                 {' '}
                                                 {formatNumberWithCommas(
-                                                    expense.value.toFixed(2)
+                                                    revenue.value.toFixed(2)
                                                 )}
                                             </Typography.Text>
                                         </td>
                                     </tr>
                                 )
                             })}
+                            {!reports.expenseBreakdown['fare revenue'] &&
+                                !reports.collectionReport['fare revenue'] && (
+                                    <tr>
+                                        <td
+                                            onClick={() =>
+                                                handleShowBreakdown(
+                                                    'Fare Revenue',
+                                                    'revenue',
+                                                    [
+                                                        ...costOfSales.cashCollections,
+                                                        ...costOfSales.cards,
+                                                    ],
+                                                    costOfSales.cashRevenue +
+                                                        costOfSales.cardRevenue
+                                                )
+                                            }
+                                        >
+                                            <Typography.Link>
+                                                Fare Revenue
+                                            </Typography.Link>
+                                        </td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            {formatNumberWithCommas(
+                                                (
+                                                    costOfSales.cashRevenue +
+                                                    costOfSales.cardRevenue
+                                                ).toFixed(2)
+                                            )}{' '}
+                                        </td>
+                                    </tr>
+                                )}
+                            <tr>
+                                <th
+                                    style={{ textAlign: 'left', ...cellStyle }}
+                                ></th>
+                                <th style={{ textAlign: 'right' }}>
+                                    <hr />
+                                </th>
+                            </tr>
+                            <tr>
+                                <th
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        fontWeight: 'normal',
+                                    }}
+                                >
+                                    Total Revenues
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    ₱
+                                    {formatNumberWithCommas(
+                                        overallCollection.toFixed(2)
+                                    )}{' '}
+                                </th>
+                            </tr>
+                        </table>
+                    </Col>
+                    <Col xs={24} lg={8}>
+                        <table>
+                            <tr>
+                                <th
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                    }}
+                                >
+                                    Cost of Sales
+                                </th>
+                                <th
+                                    style={{ textAlign: 'right', width: 100 }}
+                                ></th>
+                            </tr>
 
-                        <tr>
-                            <th
-                                style={{ textAlign: 'left', ...cellStyle }}
-                            ></th>
-                            <th style={{ textAlign: 'right' }}>
-                                <hr />
-                            </th>
-                        </tr>
-                        <tr>
-                            <th style={{ textAlign: 'left', ...cellStyle }}>
-                                Total Expense
-                            </th>
-                            <th style={{ textAlign: 'right' }}>
-                                ₱
-                                {formatNumberWithCommas(
-                                    reports.totalExpense.toFixed(2)
-                                )}{' '}
-                            </th>
-                        </tr>
-                    </table>
-                </Col>
-            </Row>
+                            <tr>
+                                <td
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    <Typography.Link
+                                        onClick={() =>
+                                            handleShowCostOfSaleBreakdown(
+                                                'driver'
+                                            )
+                                        }
+                                    >
+                                        Driver-Salaries
+                                    </Typography.Link>
+                                </td>
+                                <td style={{ textAlign: 'right' }}>
+                                    {formatNumberWithCommas(
+                                        (
+                                            costOfSales?.driverSalaries || 0
+                                        ).toFixed(2)
+                                    )}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    <Typography.Link
+                                        onClick={() =>
+                                            handleShowCostOfSaleBreakdown(
+                                                'assistant'
+                                            )
+                                        }
+                                    >
+                                        Assistant-Salaries
+                                    </Typography.Link>
+                                </td>
+                                <td style={{ textAlign: 'right' }}>
+                                    {formatNumberWithCommas(
+                                        (
+                                            costOfSales?.assistantSalaries || 0
+                                        ).toFixed(2)
+                                    )}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                    }}
+                                >
+                                    <Typography.Link
+                                        onClick={() => handleShowGas()}
+                                    >
+                                        Gasoline
+                                    </Typography.Link>
+                                </td>
+                                <td style={{ textAlign: 'right' }}>
+                                    {formatNumberWithCommas(
+                                        (
+                                            costOfSales?.totalGastCost || 0
+                                        ).toFixed(2)
+                                    )}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                    }}
+                                >
+                                    <Typography.Link
+                                        onClick={() =>
+                                            handleShowBreakdown(
+                                                `${cardPercent}% Card Revenue Expense`,
+                                                'expense',
+                                                costOfSales.cards,
+                                                costOfSales.cardRevenueExpense
+                                            )
+                                        }
+                                    >
+                                        {cardPercent}% Card Revenue Expense
+                                    </Typography.Link>
+                                </td>
+                                <td style={{ textAlign: 'right' }}>
+                                    {formatNumberWithCommas(
+                                        (
+                                            costOfSales?.cardRevenueExpense || 0
+                                        ).toFixed(2)
+                                    )}
+                                </td>
+                            </tr>
+                            {/* <tr>
+                                <td style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        textTransform: 'capitalize',
+                                    }}>
+                                        
+                                    <Typography.Link>
+                                        DEPRECIATION EXPENSE-CA
+                                    </Typography.Link>
+                                    
+                                </td>
+                                <td style={{ textAlign: 'right' }}>5000</td>
+                            </tr> */}
+                            <tr>
+                                <th
+                                    style={{ textAlign: 'left', ...cellStyle }}
+                                ></th>
+                                <th style={{ textAlign: 'right' }}>
+                                    <hr />
+                                </th>
+                            </tr>
+                            <tr>
+                                <th
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        fontWeight: 'normal',
+                                    }}
+                                >
+                                    Total Cost of Sales
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    ₱
+                                    {formatNumberWithCommas(
+                                        overallExpense.toFixed(2)
+                                    )}{' '}
+                                </th>
+                            </tr>
+                            <tr>
+                                <th
+                                    style={{ textAlign: 'left', ...cellStyle }}
+                                ></th>
+                                <th style={{ textAlign: 'right' }}>
+                                    <hr />
+                                </th>
+                            </tr>
+                            <tr>
+                                <th
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        fontWeight: 'normal',
+                                    }}
+                                >
+                                    Gross Profit
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    ₱
+                                    {formatNumberWithCommas(
+                                        (
+                                            overallCollection - overallExpense
+                                        ).toFixed(2)
+                                    )}
+                                </th>
+                            </tr>
+                        </table>
+                    </Col>
+                    <Col xs={24} lg={8}>
+                        <table>
+                            <tr>
+                                <th
+                                    style={{
+                                        textAlign: 'left',
+                                        ...cellStyle,
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    Expenses
+                                </th>
+                                <th
+                                    style={{ textAlign: 'right', width: 100 }}
+                                ></th>
+                            </tr>
+                            {reports.expense
+                                .sort((a: any, b: any) =>
+                                    a.label.localeCompare(b.label)
+                                )
+                                .map((expense: any) => {
+                                    return (
+                                        <tr>
+                                            <td
+                                                onClick={() =>
+                                                    handleShowBreakdown(
+                                                        expense.label,
+                                                        'expense'
+                                                    )
+                                                }
+                                                style={{
+                                                    textAlign: 'left',
+                                                    ...cellStyle,
+                                                    textTransform: 'capitalize',
+                                                    cursor: 'pointer',
+                                                }}
+                                            >
+                                                <Typography.Link>
+                                                    {expense.label}
+                                                </Typography.Link>
+                                            </td>
+                                            <td style={{ textAlign: 'right' }}>
+                                                <Typography.Text
+                                                    style={{
+                                                        fontWeight: 'normal',
+                                                    }}
+                                                >
+                                                    {' '}
+                                                    {formatNumberWithCommas(
+                                                        expense.value.toFixed(2)
+                                                    )}
+                                                </Typography.Text>
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
+
+                            {/* <tr>
+                                <th
+                                    style={{ textAlign: 'left', ...cellStyle }}
+                                ></th>
+                                <th style={{ textAlign: 'right' }}>
+                                    <hr />
+                                </th>
+                            </tr> */}
+                            {/* <tr>
+                                <th style={{ textAlign: 'left', ...cellStyle, fontWeight: 'normal' }}>
+                                    Total Expense
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    ₱
+                                    {formatNumberWithCommas(
+                                        reports.totalExpense.toFixed(2)
+                                    )}{' '}
+                                </th>
+                            </tr> */}
+                        </table>
+                    </Col>
+                </Row>
+            )}
 
             <br />
             {/* <Typography.Paragraph style={{marginLeft: -10, fontWeight: 'bold', marginBottom: 0}}>

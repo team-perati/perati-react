@@ -83,6 +83,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             partnerCode: sluggifiedName,
             owner: user.email,
             avatar: rainbowColors[randomIdx],
+            cardPercentage: 0,
         }
         const resp = await createTeam(teamPayload)
         if (!resp) {

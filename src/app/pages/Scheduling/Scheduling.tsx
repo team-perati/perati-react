@@ -296,18 +296,18 @@ function Scheduling(props: any) {
             const pendingDispatchingCost =
                 vehicle?.temporaryShiftDetails?.dispatchingCost || 0
 
-                const pendingCardRevenue =
+            const pendingCardRevenue =
                 vehicle?.temporaryShiftDetails?.cardRevenue || 0
 
-                const pendingCashCollected =
+            const pendingCashCollected =
                 vehicle?.temporaryShiftDetails?.cashCollected || 0
 
             const pendingTotalCashReceived =
                 vehicle?.temporaryShiftDetails?.totalCashReceived || 0
 
-                const totalCashReceived = parseFloat(
-                    values?.totalCashReceived || '0'
-                )
+            const totalCashReceived = parseFloat(
+                values?.totalCashReceived || '0'
+            )
             const totalExpenses =
                 gasCost +
                 dailyQuotaIncentives +
@@ -367,8 +367,7 @@ function Scheduling(props: any) {
                 assistantAllowance,
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
                 signatureUrl: dataUrl,
-                totalCashReceived: totalCashReceived + pendingTotalCashReceived
-                
+                totalCashReceived: totalCashReceived + pendingTotalCashReceived,
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
