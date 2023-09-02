@@ -590,7 +590,6 @@ function Scheduling(props: any) {
             data: undefined,
         })
     }
-    const [tomorrowSched, setTomorrowSched] = useState(0)
     const [revenueBreakdown, setRevenueBreakdown] = useState<{
         open: boolean
         data: any
@@ -607,8 +606,7 @@ function Scheduling(props: any) {
             //     .subtract(7, 'days')
             //     .startOf('day')
             //     .unix() // 7 days ago
-            const tomorrow = moment().add(1, 'day').unix()
-            setTomorrowSched(tomorrow)
+            // const tomorrow = moment().add(1, 'day').unix()
             const q = query(
                 ref,
                 // where('shiftStartTime', '>=', startOfDay),
@@ -2145,7 +2143,7 @@ function Scheduling(props: any) {
                         level={xs ? 2 : 1}
                         style={{ textAlign: 'center', fontWeight: '400' }}
                     >
-                        {moment.unix(tomorrowSched).format('MMMM DD, YYYY')}
+                        {moment().format('MMMM DD, YYYY')}
                     </Typography.Title>
                 </Col>
                 <Col></Col>
