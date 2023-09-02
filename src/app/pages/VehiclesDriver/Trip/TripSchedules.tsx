@@ -655,6 +655,36 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                         </Typography.Text>
                                                                     </td>
                                                                 </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Misc. Expenses
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {schedule.miscellaneousExpenses ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
                                                             </tbody>
                                                         </table>
                                                     }

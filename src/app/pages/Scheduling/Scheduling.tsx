@@ -259,6 +259,7 @@ function Scheduling(props: any) {
         //                   driverSalary
         // assistantSalary
         try {
+            const miscellaneousExpenses = parseFloat(values?.miscellaneousExpenses || '0')
             const cash = parseFloat(values?.cashCollected || '0')
             const card = parseFloat(values?.cardRevenue || '0')
             const gasCost = parseFloat(values?.totalGasCost || '0')
@@ -316,7 +317,7 @@ function Scheduling(props: any) {
                 dispatchingCost +
                 driverAllowance +
                 assistantAllowance +
-                pendingExpenses
+                pendingExpenses + miscellaneousExpenses
 
             const dataUrl = await handleUploadChange({
                 name: 'end-shift-confirmation',
@@ -353,7 +354,7 @@ function Scheduling(props: any) {
                 shiftEndTime: end.unix(),
                 totalExpenses,
                 cashCollected: cash + pendingCashCollected,
-                miscellaneousExpenses: 0,
+                miscellaneousExpenses,
                 maintenanceFee: 0,
                 totalRevenue,
                 cardRevenue: card + pendingCardRevenue,
@@ -1317,30 +1318,30 @@ function Scheduling(props: any) {
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={'₱'}
+                                // addonBefore={'₱'}
                                 name="cashCollected"
-                                label="Total cash collected"
+                                label="Cash Collected"
                             />
                         </Col>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={<div>₱</div>}
+                                // addonBefore={<div>₱</div>}
                                 name="cardRevenue"
-                                label="Total card revenue"
+                                label="Card Revenue"
                             />
                         </Col>
                     </Row>
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={<div>₱</div>}
+                                // addonBefore={<div>₱</div>}
                                 name="totalGasCost"
-                                label="Total gas cost"
+                                label="Gas Cost"
                             />
                         </Col>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonAfter={'Liter'}
+                                // addonAfter={'Liter'}
                                 name="totalGasConsumed"
                                 label="Gas Equivalent in Liters"
                             />
@@ -1365,7 +1366,7 @@ function Scheduling(props: any) {
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={<div>₱</div>}
+                                // addonBefore={<div>₱</div>}
                                 name="dailyQuotaIncentives"
                                 label="Daily Quota Incentives"
                                 addonAfter={<b>each</b>}
@@ -1373,7 +1374,7 @@ function Scheduling(props: any) {
                         </Col>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={<div>₱</div>}
+                                // addonBefore={<div>₱</div>}
                                 name="dispatchingCost"
                                 label="Dispatching Cost"
                             />
@@ -1382,13 +1383,21 @@ function Scheduling(props: any) {
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={<div>₱</div>}
+                                // addonBefore={<div>₱</div>}
                                 name="totalCashReceived"
-                                label="Total Cash Received"
+                                label="Cash Received"
                                 // addonAfter={'each'}
                             />
                         </Col>
-                        <Col xs={24} md={12}></Col>
+                        <Col xs={24} md={12}>
+
+                            <ProFormDigit
+                                // addonBefore={<div>₱</div>}
+                                name="miscellaneousExpenses"
+                                label="Miscellaneous Expenses"
+                                // addonAfter={'each'}
+                            />
+                        </Col>
                     </Row>
 
                     <ProFormTextArea
@@ -1628,6 +1637,19 @@ function Scheduling(props: any) {
                                                                 >
                                                                     + Quota
                                                                     Incentives
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    + Misc.
+                                                                    Expenses
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>
@@ -2017,32 +2039,49 @@ function Scheduling(props: any) {
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={'₱'}
+                                // addonBefore={'₱'}
                                 name="cashCollected"
-                                label="Total cash collected"
+                                label="Cash Collected"
                             />
                         </Col>
                         <Col xs={24} md={12}>
                             <ProFormDigit
                                 // addonBefore={<div>₱</div>}
                                 name="cardRevenue"
-                                label="Total card revenue"
+                                label="Card Revenue"
                             />
                         </Col>
                     </Row>
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonBefore={<div>₱</div>}
+                                // addonBefore={<div>₱</div>}
                                 name="totalGasCost"
-                                label="Total gas cost"
+                                label="Gas Cost"
                             />
                         </Col>
                         <Col xs={24} md={12}>
                             <ProFormDigit
-                                addonAfter={'Liter'}
+                                // addonAfter={'Liter'}
                                 name="totalGasConsumed"
                                 label="Gas Equivalent in Liters"
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                // addonBefore={<div>₱</div>}
+                                name="totalCashReceived"
+                                label="Cash Received"
+                                // addonAfter={'each'}
+                            />
+                        </Col>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                // addonBefore={<div>₱</div>}
+                                name="dispatchingCost"
+                                label="Dispatching Cost"
                             />
                         </Col>
                     </Row>
@@ -2062,23 +2101,6 @@ function Scheduling(props: any) {
                             />
                         </Col>
                     </Row> */}
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                addonBefore={<div>₱</div>}
-                                name="dispatchingCost"
-                                label="Dispatching Cost"
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                addonBefore={<div>₱</div>}
-                                name="totalCashReceived"
-                                label="Total Cash Received"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                    </Row>
                     <ProFormTextArea
                         name="notes"
                         label="Notes"
