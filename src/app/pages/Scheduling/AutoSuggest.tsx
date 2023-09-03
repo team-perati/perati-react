@@ -235,7 +235,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             driverAllowance,
             assistantAllowance,
             shiftHistory: [],
-            totalCashReceived
+            totalCashReceived,
         }
         // eslint-disable-next-line no-console
         console.log(payload)
@@ -706,15 +706,15 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                     <Statistic
                                         title={
                                             <Typography.Text>
-                                                Total Revenue
+                                                Gross Revenue
                                             </Typography.Text>
                                         }
                                         value={totalRevenue}
                                         precision={2}
-                                        valueStyle={{
-                                            color:
-                                                short >= 0 ? '#3f8600' : 'red',
-                                        }}
+                                        // valueStyle={{
+                                        //     color:
+                                        //         short >= 0 ? '#3f8600' : 'red',
+                                        // }}
                                         prefix={
                                             <span>
                                                 {short > 0 ? (

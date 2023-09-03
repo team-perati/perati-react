@@ -290,6 +290,9 @@ function Scheduling(props: any) {
             const pendingExpenses =
                 vehicle?.temporaryShiftDetails?.totalExpenses || 0
 
+            const pendingGasConsumed =
+                vehicle?.temporaryShiftDetails?.totalGasConsumed || 0
+
             const pendingGasCost =
                 vehicle?.temporaryShiftDetails?.totalGasCost || 0
 
@@ -350,7 +353,7 @@ function Scheduling(props: any) {
                 assistantPayoutStatus: 'pending',
                 hours: 0,
                 shiftStartTime: strt.unix(),
-                totalGasConsumed,
+                totalGasConsumed: totalGasConsumed + pendingGasConsumed,
                 totalGasCost: gasCost + pendingGasCost,
                 distanceTraveled: 0,
                 totalPassengers: 0,
@@ -372,6 +375,7 @@ function Scheduling(props: any) {
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
                 signatureUrl: dataUrl,
                 totalCashReceived: totalCashReceived + pendingTotalCashReceived,
+                title: `${vehicle?.title} - ${vehicle?.routeName}`,
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
@@ -833,7 +837,7 @@ function Scheduling(props: any) {
                         },
                         {
                             dataIndex: 'totalRevenue',
-                            title: 'Total Revenue',
+                            title: 'Gross Revenue',
                         },
                         {
                             dataIndex: 'signatureUrl',
@@ -1465,17 +1469,17 @@ function Scheduling(props: any) {
                                             //     showRevenueBreakdown()
                                             // }
                                             >
-                                                Total Revenue
+                                                Gross Revenue
                                             </Typography.Text>
                                         }
-                                        style={{
-                                            color: '#1890ff',
-                                        }}
+                                        // style={{
+                                        //     color: '#1890ff',
+                                        // }}
                                         value={totalRevenue}
                                         precision={2}
-                                        valueStyle={{
-                                            color: '#3f8600',
-                                        }}
+                                        // valueStyle={{
+                                        //     color: '#3f8600',
+                                        // }}
                                         prefix={'₱'}
                                     />
                                 </Card>
@@ -1594,7 +1598,9 @@ function Scheduling(props: any) {
                                                                     }}
                                                                 >
                                                                     ₱
-                                                                    {vehicle?.temporaryShiftDetails?.totalExpenses ||
+                                                                    {vehicle
+                                                                        ?.temporaryShiftDetails
+                                                                        ?.totalExpenses ||
                                                                         '---'}
                                                                 </Typography.Text>
                                                             </td>
@@ -2140,9 +2146,13 @@ function Scheduling(props: any) {
                         paid.
                     </ProFormCheckbox> */}
                     <ProForm.Item label={'Signature'}>
-                        <div style={{ border: `1px solid rgba(0,0,0, 0.2)`,  position: 'relative', }}>
-                            
-                        <div style={{ padding: 12, position: 'absolute' }}>
+                        <div
+                            style={{
+                                border: `1px solid rgba(0,0,0, 0.2)`,
+                                position: 'relative',
+                            }}
+                        >
+                            <div style={{ padding: 12, position: 'absolute' }}>
                                 {/* @ts-ignore */}
                                 <Button
                                     onClick={clearSignature}

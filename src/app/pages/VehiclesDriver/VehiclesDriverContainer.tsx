@@ -281,7 +281,7 @@ function VehiclesDriversContainer() {
     //     }
 
     //     main()
-        
+
     // }, [])
     return (
         <div className="page-layout">
@@ -370,7 +370,6 @@ function VehiclesDriversContainer() {
                         </Row>
                     </ProCard>
                 </Col>
-            
 
                 {/* <ProCard.Divider type={'vertical'} /> */}
 

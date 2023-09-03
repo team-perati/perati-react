@@ -148,7 +148,7 @@ export interface Trip extends Actions {
     vehicleId: string
     partnerCode: string
     paymentStatus: 'pending' | 'paid'
-    status: 'waiting' | 'active' | 'started' | 'overtime' | 'done'
+    status: 'waiting' | 'active' | 'started' | 'overtime' | 'done' | 'approved'
     notes: string
     amountCollected: number
     driver?: Personnel
@@ -177,6 +177,7 @@ export interface Trip extends Actions {
     shiftHistory: Vehicle['temporaryShiftDetails'][]
     totalCashReceived?: number
     signatureUrl?: string
+    title?: string
 }
 
 export interface Reservation {

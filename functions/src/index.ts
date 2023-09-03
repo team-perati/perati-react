@@ -30,7 +30,23 @@ export const unionbankredirect2 = onRequest((req: any, res: any) => {
   logger.info(req.body, {structuredData: true});
   res.send("Hello from Firebase!");
 });
+function compareObjects(beforeObject: any, afterObject: any, title: string, referenceId: string) {
+    const changedObject: any = {};
 
+    for (const key in afterObject) {
+        if (!Object.hasOwnProperty.call(beforeObject, key)  || beforeObject[key] !== afterObject[key]) {
+            changedObject[key] = afterObject[key];
+        }
+    }
+
+    return {
+        modifications: changedObject,
+        partnerCode: beforeObject?.partnerCode || '',
+        modifiedBy: afterObject?.modifiedBy || '',
+        title,
+        referenceId
+    };
+}
 export const unionbankredirect = onRequest((req: any, res: any) => {
       logger.info(req.body, {structuredData: true});
     //   res.send("Hello from Firebase!");
@@ -155,7 +171,8 @@ const calculateExpenseMetricOnUpdate = onDocumentUpdated(
         const prevAmount = beforeData.amount
         const name =
             beforeData.type === 'payable' ? 'totalExpense' : 'totalCollection'
-
+        const changes = compareObjects(beforeData, afterData, 'Finance',event.params.documentId)
+        await db.collection('notifications').add(changes)
         return db
             .collection('team')
             .doc(event.data.after.data().partnerCode)
@@ -207,7 +224,7 @@ exports.calculatetripmetrics = onDocumentCreated(
         const afterTripData = event.data.data()
         const prevVehicleId = afterTripData.vehicleId
         const tripId = event.params.documentId
-        if (afterTripData.status === 'done' && !afterTripData.tallied) {
+        if (afterTripData.status === 'approved' && !afterTripData.tallied) {
             const driverId = afterTripData.driverId
             if (driverId) {
                 // const driverSnap = await db.collection('personnel').doc(driverId).get()
@@ -766,7 +783,11 @@ const calculateShareMetricOnUpdate = onDocumentUpdated(
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
         const newAmount = event.data.after.data().amount
         const prevAmount = event.data.before.data().amount
+        const afterData = event.data.after.data()
         const beforeData = event.data.before.data()
+
+        const changes = compareObjects(beforeData, afterData, "Shares Account", event.params.documentId)
+        await db.collection('notifications').add(changes)
 
         const beforeTypeOfShare =
             event.data.before.data().type === 'common'
@@ -877,6 +898,24 @@ exports.countnumberofpersonnelondelete = onDocumentDeleted(
             .update({
                 totalPersonnel: FieldValue.increment(-1),
             })
+    }
+)
+
+exports.countnumberofpersonnelondelete = onDocumentUpdated(
+    '/personnel/{documentId}',
+    async (event: any) => {
+        const afterData = event.data.after.data()
+        if(afterData.isRemoved){
+            const beforeData = event.data.before.data()
+            const changes = compareObjects(beforeData, afterData, "Employee", event.params.documentId)
+            await db.collection('notifications').add(changes)
+            return db
+                .collection('team')
+                .doc(event.data.data().partnerCode)
+                .update({
+                    totalPersonnel: FieldValue.increment(-1),
+                })
+        }
     }
 )
 

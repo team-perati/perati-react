@@ -85,8 +85,15 @@ function TripContainer() {
 
     const handleSubmit = async (datum: any, status?: Trip['status']) => {
         // setLoading(true)
-        const { date, driverId, assistantId, notes, shiftStartTime, hours, totalCashReceived } =
-            datum
+        const {
+            date,
+            driverId,
+            assistantId,
+            notes,
+            shiftStartTime,
+            hours,
+            totalCashReceived,
+        } = datum
         const dt = moment(date)
         const strt = moment(shiftStartTime, 'h:mmA')
             .month(dt.month())
@@ -134,7 +141,7 @@ function TripContainer() {
             driverAllowance: 0,
             assistantAllowance: 0,
             shiftHistory: [],
-            totalCashReceived: totalCashReceived || 0
+            totalCashReceived: totalCashReceived || 0,
         }
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {

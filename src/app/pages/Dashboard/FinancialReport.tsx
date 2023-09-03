@@ -151,22 +151,25 @@ function FinancialReport() {
     const mainQuery = async (data?: [number, number]) => {
         setLoading(true)
         try {
-            
             const dates = calculateDates(1)
-            const endOfDay = data ? data[1] : currentFilter === 'lastMonth'
-            ? dates.end
-            : moment().endOf('day').unix() // Today
-                
-            const startOfDay = data ? data[0] : currentFilter === 'today'
-            ? moment().startOf('day').unix()
-            : currentFilter === 'week'
-            ? moment().subtract(7, 'days').startOf('day').unix()
-            : currentFilter === 'month'
-            ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
-            : currentFilter === 'lastMonth'
-            ? dates.start
-            : moment().subtract(31, 'days').startOf('day').unix()
-                
+            const endOfDay = data
+                ? data[1]
+                : currentFilter === 'lastMonth'
+                ? dates.end
+                : moment().endOf('day').unix() // Today
+
+            const startOfDay = data
+                ? data[0]
+                : currentFilter === 'today'
+                ? moment().startOf('day').unix()
+                : currentFilter === 'week'
+                ? moment().subtract(7, 'days').startOf('day').unix()
+                : currentFilter === 'month'
+                ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
+                : currentFilter === 'lastMonth'
+                ? dates.start
+                : moment().subtract(31, 'days').startOf('day').unix()
+
             const ref = collection(db, 'expense')
 
             const q = query(
@@ -285,23 +288,21 @@ function FinancialReport() {
                 end: endOfDay,
                 ...financialReport,
             })
-        }catch(err){
+        } catch (err) {
             // eslint-disable-next-line no-console
-            console.log(err);
-            
+            console.log(err)
         }
         setLoading(false)
     }
     useEffect(() => {
-
-        if(!currentFilter){
-            if(!reports.start || !reports.end) return
+        if (!currentFilter) {
+            if (!reports.start || !reports.end) return
             mainQuery([reports.start, reports.end])
 
             return
         }
         mainQuery()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentFilter, activeTeam, reports.start, reports.end])
 
     const [costOfSales, setCostOfSales] = useState<{
@@ -339,162 +340,167 @@ function FinancialReport() {
         const main = async () => {
             try {
                 const endOfDay = end
-            const startOfDay = start
-            const ref = collection(db, 'trips')
-            let driverSalaries = 0
-            let assistantSalaries = 0
-            let totalGastCost = 0
-            let cardRevenue = 0
-            let cardRevenueExpense = 0
-            let cashRevenue = 0
-            let totalCashReceived = 0
-            const q = query(
-                ref,
-                where('shiftStartTime', '>=', startOfDay),
-                where('shiftStartTime', '<=', endOfDay),
-                where('partnerCode', '==', activeTeam),
-                // where('tallied', '==', true),
-                where('status', '==', 'done'),
-                where('paymentStatus', '==', 'pending')
-            )
-            const snapshot = await getDocs(q)
-            // eslint-disable-next-line no-console
-            // console.log(snapshot.size, startOfDay)
-            const drivers: any = []
-            const assistants: any = []
-            const gas: any = []
-            const cards: any = []
-            const cardsExpense: any = []
-            const cashCollections: any = []
-            const resp = snapshot.docs.map(async (dc) => {
-                const trip = dc.data() as Trip
-                const driverSalary = trip.driverSalary || 0
-                const assistantSalary = trip.assistantSalary || 0
-                cashRevenue += trip.cashCollected
-                
-                totalCashReceived += trip?.totalCashReceived || 0
-                
+                const startOfDay = start
+                const ref = collection(db, 'trips')
+                let driverSalaries = 0
+                let assistantSalaries = 0
+                let totalGastCost = 0
+                let cardRevenue = 0
+                let cardRevenueExpense = 0
+                let cashRevenue = 0
+                let totalCashReceived = 0
+                const q = query(
+                    ref,
+                    where('shiftStartTime', '>=', startOfDay),
+                    where('shiftStartTime', '<=', endOfDay),
+                    where('partnerCode', '==', activeTeam),
+                    // where('tallied', '==', true),
+                    where('status', '==', 'done'),
+                    where('paymentStatus', '==', 'pending')
+                )
+                const snapshot = await getDocs(q)
                 // eslint-disable-next-line no-console
-                console.log(trip.totalCashReceived)
-                // if(!drivers[trip.driverId]) {
-                //     drivers[trip.driverId] = []
-                // }
-                drivers.push({
-                    salary: driverSalary,
-                    title:
-                        trip?.driver?.displayName ||
-                        trip?.driver?.firstName ||
-                        '',
-                    allowance: trip?.driver?.dailyAllowance,
-                    incentives: trip.dailyQuotaIncentives / 2,
+                // console.log(snapshot.size, startOfDay)
+                const drivers: any = []
+                const assistants: any = []
+                const gas: any = []
+                const cards: any = []
+                const cardsExpense: any = []
+                const cashCollections: any = []
+                const resp = snapshot.docs.map(async (dc) => {
+                    const trip = dc.data() as Trip
+                    const driverSalary = trip.driverSalary || 0
+                    const assistantSalary = trip.assistantSalary || 0
+                    cashRevenue += trip.cashCollected
+
+                    totalCashReceived += trip?.totalCashReceived || 0
+
+                    // eslint-disable-next-line no-console
+                    console.log(trip.totalCashReceived)
+                    // if(!drivers[trip.driverId]) {
+                    //     drivers[trip.driverId] = []
+                    // }
+                    drivers.push({
+                        salary: driverSalary,
+                        title:
+                            trip?.driver?.displayName ||
+                            trip?.driver?.firstName ||
+                            '',
+                        allowance: trip?.driver?.dailyAllowance,
+                        incentives: trip.dailyQuotaIncentives / 2,
+                    })
+                    // drivers[trip.driverId].push(trip)
+
+                    // if(!assistants[trip.assistantId]) {
+                    //     assistants[trip.assistantId] = []
+                    // }
+                    assistants.push({
+                        salary: assistantSalary,
+                        title:
+                            trip?.assistant?.displayName ||
+                            trip?.assistant?.firstName ||
+                            '',
+                        allowance: trip?.assistant?.dailyAllowance,
+                        incentives: trip.dailyQuotaIncentives / 2,
+                    })
+
+                    if (driverSalary) {
+                        driverSalaries +=
+                            driverSalary + trip?.driverAllowance || 0
+                    }
+                    if (assistantSalary) {
+                        assistantSalaries +=
+                            assistantSalary + trip?.assistantAllowance || 0
+                    }
+
+                    if (trip.totalGasCost) {
+                        totalGastCost += trip.totalGasCost
+                    }
+                    const ref = doc(db, VEHICLE_REPOSITORY, trip.vehicleId)
+                    const vehicleSnap = await getDoc(ref)
+                    const vehicle = vehicleSnap.data() as Vehicle
+                    // eslint-disable-next-line no-console
+                    // console.log(vehicleSnap.exists(), `${vehicle.title}-${vehicle.routeName}`, trip)
+
+                    if (vehicleSnap.exists()) {
+                        gas.push({
+                            date: moment
+                                .unix(trip.shiftStartTime)
+                                .format('MMM-D'),
+                            title: `${vehicle.title}-${vehicle.routeName}`,
+                            amount: trip.totalGasCost,
+                            volume: trip.totalGasConsumed,
+                            start: moment
+                                .unix(trip.shiftStartTime)
+                                .format('h:mmA'),
+                            end: moment.unix(trip.shiftEndTime).format('h:mmA'),
+                        })
+                        // const less = trip.cardRevenue
+                        cards.push({
+                            date: trip.shiftStartTime,
+                            requestDate: trip.shiftStartTime,
+                            title: `${vehicle.title}-${vehicle.routeName}`,
+                            amount: trip.cardRevenue,
+                            category: 'Card Revenue',
+                            // purpose: `Card Collection with less ${cardPercent}%`,
+                            signatureUrl: trip?.signatureUrl || '',
+                            total: 0,
+                        })
+                        // cardsExpense.push({
+                        //     date: trip.shiftStartTime,
+                        //     requestDate: trip.shiftStartTime,
+                        //     title: `${vehicle.title}-${vehicle.routeName}`,
+                        //     amount: less,
+                        //     category: 'Card Revenue Expense',
+                        //     purpose: `${cardPercent}% of ${trip.cardRevenue} fare collection system's  share`,
+                        //     signatureUrl: trip?.signatureUrl || '',
+                        //     total: 0,
+                        // })
+                        cashCollections.push({
+                            date: trip.shiftStartTime,
+                            requestDate: trip.shiftStartTime,
+                            title: `${vehicle.title}-${vehicle.routeName}`,
+                            amount: trip.cashCollected,
+                            category: 'Cash Revenue',
+                            purpose: `Cash remittance: ${trip.driver?.displayName} - ${trip.assistant?.displayName}`,
+                            signatureUrl: trip?.signatureUrl || '',
+                            total: 0,
+                        })
+                        // cardRevenueExpense += less
+                        // const newAmount = trip.cardRevenue - less
+                        cardRevenue += trip.cardRevenue
+                    }
+                    return true
                 })
-                // drivers[trip.driverId].push(trip)
+                await Promise.all(resp)
+                setOverallCashReceived(totalCashReceived)
+                setOverallExpense(
+                    reports?.totalExpense ||
+                        0 +
+                            driverSalaries +
+                            assistantSalaries +
+                            totalGastCost +
+                            cardRevenueExpense
+                )
+                setOverallCollection(
+                    reports.totalCollection + cardRevenue + cashRevenue
+                )
 
-                // if(!assistants[trip.assistantId]) {
-                //     assistants[trip.assistantId] = []
-                // }
-                assistants.push({
-                    salary: assistantSalary,
-                    title:
-                        trip?.assistant?.displayName ||
-                        trip?.assistant?.firstName ||
-                        '',
-                    allowance: trip?.assistant?.dailyAllowance,
-                    incentives: trip.dailyQuotaIncentives / 2,
+                setCostOfSales({
+                    driverSalaries,
+                    assistantSalaries,
+                    cardRevenueExpense,
+                    totalGastCost,
+                    drivers,
+                    assistants,
+                    gas,
+                    cards,
+                    cardsExpense,
+                    cashCollections,
+                    cardRevenue,
+                    cashRevenue,
                 })
-
-                if (driverSalary) {
-                    driverSalaries += driverSalary + trip?.driverAllowance || 0
-                }
-                if (assistantSalary) {
-                    assistantSalaries +=
-                        assistantSalary + trip?.assistantAllowance || 0
-                }
-
-                if (trip.totalGasCost) {
-                    totalGastCost += trip.totalGasCost
-                }
-                const ref = doc(db, VEHICLE_REPOSITORY, trip.vehicleId)
-                const vehicleSnap = await getDoc(ref)
-                const vehicle = vehicleSnap.data() as Vehicle
-                // eslint-disable-next-line no-console
-                // console.log(vehicleSnap.exists(), `${vehicle.title}-${vehicle.routeName}`, trip)
-
-                if (vehicleSnap.exists()) {
-                    gas.push({
-                        date: moment.unix(trip.shiftStartTime).format('MMM-D'),
-                        title: `${vehicle.title}-${vehicle.routeName}`,
-                        amount: trip.totalGasCost,
-                        volume: trip.totalGasConsumed,
-                        start: moment.unix(trip.shiftStartTime).format('h:mmA'),
-                        end: moment.unix(trip.shiftEndTime).format('h:mmA'),
-                    })
-                    // const less = trip.cardRevenue
-                    cards.push({
-                        date: trip.shiftStartTime,
-                        requestDate: trip.shiftStartTime,
-                        title: `${vehicle.title}-${vehicle.routeName}`,
-                        amount: trip.cardRevenue,
-                        category: 'Card Revenue',
-                        // purpose: `Card Collection with less ${cardPercent}%`,
-                        signatureUrl: trip?.signatureUrl || '',
-                        total: 0,
-                    })
-                    // cardsExpense.push({
-                    //     date: trip.shiftStartTime,
-                    //     requestDate: trip.shiftStartTime,
-                    //     title: `${vehicle.title}-${vehicle.routeName}`,
-                    //     amount: less,
-                    //     category: 'Card Revenue Expense',
-                    //     purpose: `${cardPercent}% of ${trip.cardRevenue} fare collection system's  share`,
-                    //     signatureUrl: trip?.signatureUrl || '',
-                    //     total: 0,
-                    // })
-                    cashCollections.push({
-                        date: trip.shiftStartTime,
-                        requestDate: trip.shiftStartTime,
-                        title: `${vehicle.title}-${vehicle.routeName}`,
-                        amount: trip.cashCollected,
-                        category: 'Cash Revenue',
-                        purpose: `Cash remittance: ${trip.driver?.displayName} - ${trip.assistant?.displayName}`,
-                        signatureUrl: trip?.signatureUrl || '',
-                        total: 0,
-                    })
-                    // cardRevenueExpense += less
-                    // const newAmount = trip.cardRevenue - less
-                    cardRevenue += trip.cardRevenue
-                }
-                return true
-            })
-            await Promise.all(resp)
-            setOverallCashReceived(totalCashReceived)
-            setOverallExpense(
-                reports?.totalExpense ||
-                    0 +
-                        driverSalaries +
-                        assistantSalaries +
-                        totalGastCost +
-                        cardRevenueExpense
-            )
-            setOverallCollection(
-                reports.totalCollection + cardRevenue + cashRevenue
-            )
-
-            setCostOfSales({
-                driverSalaries,
-                assistantSalaries,
-                cardRevenueExpense,
-                totalGastCost,
-                drivers,
-                assistants,
-                gas,
-                cards,
-                cardsExpense,
-                cashCollections,
-                cardRevenue,
-                cashRevenue,
-            })
-            }catch(err){
+            } catch (err) {
                 if (err instanceof Error) {
                     // eslint-disable-next-line no-console
                     console.error(err.message)
@@ -502,7 +508,6 @@ function FinancialReport() {
                     // eslint-disable-next-line no-console
                     console.error('An unknown error occurred.')
                 }
-                
             }
             // setLoading(false)
         }
@@ -673,31 +678,30 @@ function FinancialReport() {
             <Row>
                 <Col>
                     <ProFormDateRangePicker
-                    fieldProps={{
-                        ref: ref,
-                        open: open,
-                        onOpenChange: (val) => setOpen(val),
-                        onChange: (vals, format) => {
-                            // eslint-disable-next-line no-console
-                            console.log(vals, format, ref.current);
-                            if(!vals) {
-                                return
-                            }
-                            setReports({
-                                ...reports,
-                                start: vals[0]?.startOf('day').unix() || 0,
-                                end: vals[1]?.endOf('day').unix() || 0
-                            })
-                            setCurrentFilter('')
-                            setOpen(false)
-                            if(ref.current) {
-                                // @ts-ignore
-                                ref.current.blur()
-                            }
-                        }
-                    }}
+                        fieldProps={{
+                            ref: ref,
+                            open: open,
+                            onOpenChange: (val) => setOpen(val),
+                            onChange: (vals, format) => {
+                                // eslint-disable-next-line no-console
+                                console.log(vals, format, ref.current)
+                                if (!vals) {
+                                    return
+                                }
+                                setReports({
+                                    ...reports,
+                                    start: vals[0]?.startOf('day').unix() || 0,
+                                    end: vals[1]?.endOf('day').unix() || 0,
+                                })
+                                setCurrentFilter('')
+                                setOpen(false)
+                                if (ref.current) {
+                                    // @ts-ignore
+                                    ref.current.blur()
+                                }
+                            },
+                        }}
                     />
-                    
                 </Col>
             </Row>
             <Row>
@@ -761,7 +765,9 @@ function FinancialReport() {
                             <Col>
                                 <Button
                                     onClick={handlePrint}
-                                    icon={<FaPrint style={{ marginRight: 5 }} />}
+                                    icon={
+                                        <FaPrint style={{ marginRight: 5 }} />
+                                    }
                                     type="primary"
                                     size="large"
                                     shape="round"
@@ -1128,12 +1134,16 @@ function FinancialReport() {
                 <Col>
                     <div
                         id="divToPrint"
-                        style={xs ? {} : {
-                            backgroundColor: '#fff',
-                            width: '210mm',
-                            minHeight: '297mm',
-                            padding: '24px',
-                        }}
+                        style={
+                            xs
+                                ? {}
+                                : {
+                                      backgroundColor: '#fff',
+                                      width: '210mm',
+                                      minHeight: '297mm',
+                                      padding: '24px',
+                                  }
+                        }
                     >
                         <WaterMark
                             image="/logo192.png"
@@ -1409,7 +1419,8 @@ function FinancialReport() {
                                                         )
                                                     )}{' '}
                                                 </th>
-                                            </tr><tr>
+                                            </tr>
+                                            <tr>
                                                 <th
                                                     style={{
                                                         textAlign: 'left',

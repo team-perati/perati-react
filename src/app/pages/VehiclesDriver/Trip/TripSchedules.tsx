@@ -14,6 +14,8 @@ import {
     Tooltip,
     Image,
     Empty,
+    Button,
+    message,
 } from 'antd'
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
@@ -31,6 +33,7 @@ import ShiftScheduler from '../ShiftScheduler'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
+import ViewEndTripDetails from './ViewEndTripDetails'
 
 interface TripSchedulesProps {
     status: Trip['status']
@@ -185,10 +188,55 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     //   };
 
     const navigate = useNavigate()
+    const [endDrawerOpen, setEndDrawerOpen] = useState(false)
+    const [vehicle, setVehicle] = useState<Trip | undefined>(undefined)
+
+    const showEndTripVehicle = async (vehicle: Trip) => {
+        // eslint-disable-next-line no-console
+        try {
+            setVehicle(vehicle)
+            // endForm.resetFields()
+            // clearSignature()
+            const driverData = vehicle?.driver
+            const assistantData = vehicle?.assistant
+            if (driverData && !driverData.salary) {
+                message.error('Driver has no salary')
+            }
+            if (assistantData && !assistantData.salary) {
+                message.error('Conductor has no salary')
+            }
+            // eslint-disable-next-line no-console
+            // console.log(vehicle, additionals)
+            setEndDrawerOpen(true)
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+        }
+    }
+
+    const onSuccessUpdateTrip = async (data: any) => {}
+    const cancelEndTrip = () => {
+        setEndDrawerOpen(false)
+        // endForm.resetFields()
+        // setTotalExpense(0)
+    }
     if (!data) return null
 
     return (
         <div>
+            {endDrawerOpen && (
+                <ViewEndTripDetails
+                    title={
+                        vehicle?.title
+                            ? vehicle.title
+                            : `${data.title} - ${data.routeName}`
+                    }
+                    isEdit
+                    vehicle={vehicle as any}
+                    onFinish={onSuccessUpdateTrip}
+                    onClose={cancelEndTrip}
+                />
+            )}
             {status === 'waiting' ? (
                 <ShiftScheduler />
             ) : (
@@ -206,6 +254,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                     //         </Button>,
                     //     ];
                     // }}
+
                     expandable={{
                         expandedRowKeys,
                         onExpandedRowsChange: setExpandedRowKeys,
@@ -246,6 +295,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                 )
                             },
                         },
+
                         // subTitle: {
                         //     dataIndex: 'driverPayoutStatus',
                         //     render: (isPaid, record) => {
@@ -507,6 +557,9 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                             schedule.totalRevenue
                                                         }
                                                         prefix={'₱'}
+                                                        // valueStyle={{
+                                                        //     color: "#1890ff"
+                                                        // }}
                                                         precision={2}
                                                     />
                                                 </Tooltip>
@@ -697,6 +750,9 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                             0
                                                         }
                                                         prefix={'₱'}
+                                                        valueStyle={{
+                                                            color: 'red',
+                                                        }}
                                                         precision={2}
                                                     />
                                                 </Tooltip>
@@ -871,6 +927,18 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                     </Row>
                                 </Card>
                             ),
+                        },
+
+                        actions: {
+                            render: (text, row, index, action) => [
+                                <Button
+                                    type="link"
+                                    size="large"
+                                    onClick={() => showEndTripVehicle(row)}
+                                >
+                                    View More
+                                </Button>,
+                            ],
                         },
                     }}
                 />
