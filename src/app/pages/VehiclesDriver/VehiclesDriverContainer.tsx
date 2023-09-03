@@ -12,7 +12,6 @@ import {
     Menu,
     Row,
     Segmented,
-    Statistic,
     Tabs,
     Typography,
 } from 'antd'
@@ -371,26 +370,7 @@ function VehiclesDriversContainer() {
                         </Row>
                     </ProCard>
                 </Col>
-                <Col xs={12} md={6} lg={4}>
-                    <ProCard
-                        hoverable
-                        style={{
-                            maxHeight: 100,
-                            cursor: 'pointer',
-                        }}
-                        bodyStyle={{
-                            maxHeight: 100,
-                            padding: 16,
-                        }}
-                        onClick={handleViewScheduling}
-                        colSpan={xs ? 100 : '200px'}
-                    >
-                        <Statistic
-                            title="Total Cash Received"
-                            value={0}
-                        />
-                    </ProCard>
-                </Col>
+            
 
                 {/* <ProCard.Divider type={'vertical'} /> */}
 
