@@ -253,6 +253,7 @@ const ActiveTrip = () => {
         const cash = parseFloat(values?.cashCollected || '0')
         const card = parseFloat(values?.cardRevenue || '0')
         const gasCost = parseFloat(values?.totalGasCost || '0')
+        const totalCashReceived = parseFloat(values?.totalCashReceived || '0')
         const driverSalary = parseFloat(values?.driverSalary || '0')
         const assistantSalary = parseFloat(values?.assistantSalary || '0')
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
@@ -316,6 +317,7 @@ const ActiveTrip = () => {
             driverAllowance,
             assistantAllowance,
             shiftHistory: data?.temporaryShiftDetails?.history || [],
+            totalCashReceived
         }
         // eslint-disable-next-line no-console
         console.log(payload)

@@ -172,6 +172,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         const card = parseFloat(values?.cardRevenue || '0')
         const gasCost = parseFloat(values?.totalGasCost || '0')
         const driverSalary = parseFloat(values?.driverSalary || '0')
+        const totalCashReceived = parseFloat(values?.totalCashReceived || '0')
         const assistantSalary = parseFloat(values?.assistantSalary || '0')
         const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
         const driverAllowance = selectedTrip?.driver?.dailyAllowance || 0
@@ -234,6 +235,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             driverAllowance,
             assistantAllowance,
             shiftHistory: [],
+            totalCashReceived
         }
         // eslint-disable-next-line no-console
         console.log(payload)

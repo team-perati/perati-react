@@ -11,6 +11,7 @@ const { getFirestore } = require('firebase-admin/firestore')
 const logger = require('firebase-functions/logger')
 const moment = require('moment')
 const { onRequest } = require('firebase-functions/v2/https')
+const axios = require('axios');
 initializeApp()
 // import * as logger from "firebase-functions/logger";
 const auth = admin.auth()
@@ -25,7 +26,33 @@ db.settings({
 //   logger.info("Hello logs!", {structuredData: true});
 //   response.send("Hello from Firebase!");
 // });
+export const unionbankredirect2 = onRequest((req: any, res: any) => {
+  logger.info(req.body, {structuredData: true});
+  res.send("Hello from Firebase!");
+});
 
+export const unionbankredirect = onRequest((req: any, res: any) => {
+      logger.info(req.body, {structuredData: true});
+    //   res.send("Hello from Firebase!");
+        const config = {
+            method: 'post',
+            url: 'https://api-uat.unionbankph.com/partners/sb/partners/v1/oauth2/token?grant_type=password&client_id=01a9dae7-7dc0-46dc-ba58-8df86850ccec&username=jdelacruzsb&password=password&scope=account_info',
+            headers: { 
+                'Accept': 'text/html', 
+                'Content-Type': 'application/x-www-form-urlencoded', 
+            }
+        };
+        
+        axios(config)
+        .then(function (response: any) {
+            res.send(JSON.stringify(response.data));
+        })
+        .catch(function (error: any) {
+            res.send(error);
+        });
+      
+    });
+    
 const registeremployeerfid = onRequest(async (req: any, res: any) => {
     // Check for POST request
     if (req.method !== 'POST') {
