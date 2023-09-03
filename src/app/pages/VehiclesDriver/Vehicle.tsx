@@ -110,7 +110,7 @@ const VehicleContainer = () => {
     }
 
     const handleUpdate = async (datum: any) => {
-        console.log(datum)
+        // console.log(datum)
 
         setLoading(true)
         if (!data) return

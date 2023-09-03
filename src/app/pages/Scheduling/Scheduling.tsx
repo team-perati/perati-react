@@ -1380,8 +1380,8 @@ function Scheduling(props: any) {
                             <ProFormDigit
                                 // addonBefore={<div>₱</div>}
                                 name="dailyQuotaIncentives"
-                                label="Daily Quota Incentives"
-                                addonAfter={<b>each</b>}
+                                label="Total Quota Incentives"
+                                // addonAfter={<b>each</b>}
                             />
                         </Col>
                         <Col xs={24} md={12}>

@@ -215,7 +215,7 @@ function ExpensesContainer() {
                 label: `${beutified}%`,
             }
         })
-        console.log(objsArrs, mapped)
+        // console.log(objsArrs, mapped)
         setData(mapped.filter(Boolean).sort((a: any, b: any) => b.y - a.y))
         // setData(objsArrs.map(([driverId, revenue]: any) => {
         //     return { x: driverId, y: revenue }

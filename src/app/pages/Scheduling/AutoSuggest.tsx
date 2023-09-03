@@ -95,7 +95,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         setStartDrawerOpen(false)
     }
     const handleStartActiveTrip = async (trip: Trip) => {
-        console.log(trip)
+        // console.log(trip)
 
         setSelectedTrip(trip)
         startForm.resetFields()
@@ -194,6 +194,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             driverAllowance +
             assistantAllowance
 
+        // eslint-disable-next-line no-unused-vars
         const payload: Trip = {
             creation: moment().unix(),
             modified: moment().unix(),
@@ -238,7 +239,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             totalCashReceived,
         }
         // eslint-disable-next-line no-console
-        console.log(payload)
+        // console.log(payload)
 
         // await updateDoc(
         //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
@@ -452,7 +453,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         suggest()
     }, [suggestions])
 
-    console.log(vehicles, schedule)
+    // console.log(vehicles, schedule)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     return (
@@ -553,7 +554,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                     form={endForm}
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
-                        console.log(changed, vals)
+                        // console.log(changed, vals)
                         if (
                             vals['cashCollected'] &&
                             vals['totalCashReceived']

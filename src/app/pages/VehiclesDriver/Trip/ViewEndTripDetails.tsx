@@ -96,7 +96,7 @@ const ViewEndTripDetails = ({
         })
     }
     // eslint-disable-next-line no-console
-    console.log(vehicle)
+    // console.log(vehicle)
 
     useEffect(() => {
         endForm.setFieldsValue({
@@ -581,8 +581,7 @@ const ViewEndTripDetails = ({
                             <ProFormDigit
                                 // addonBefore={<div>₱</div>}
                                 name="dailyQuotaIncentives"
-                                label="Daily Quota Incentives"
-                                addonAfter={<b>each</b>}
+                                label="Total Quota Incentives"
                             />
                         </Col>
                         <Col xs={24} md={12}>

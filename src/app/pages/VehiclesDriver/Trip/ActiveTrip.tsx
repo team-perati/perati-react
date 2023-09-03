@@ -276,6 +276,7 @@ const ActiveTrip = () => {
             driverAllowance +
             assistantAllowance
 
+        // eslint-disable-next-line no-unused-vars
         const payload: Trip = {
             creation: moment().unix(),
             modified: moment().unix(),
@@ -320,7 +321,7 @@ const ActiveTrip = () => {
             totalCashReceived,
         }
         // eslint-disable-next-line no-console
-        console.log(payload)
+        // console.log(payload)
 
         // await updateDoc(
         //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),

@@ -361,56 +361,100 @@ function FinancialReport() {
                 const snapshot = await getDocs(q)
                 // eslint-disable-next-line no-console
                 // console.log(snapshot.size, startOfDay)
-                const drivers: any = []
-                const assistants: any = []
+                // const drivers: any = []
+                // const assistants: any = []
                 const gas: any = []
                 const cards: any = []
                 const cardsExpense: any = []
                 const cashCollections: any = []
+                const driversObj: any = {}
+                const assistantsObj: any = {}
                 const resp = snapshot.docs.map(async (dc) => {
                     const trip = dc.data() as Trip
                     const driverSalary = trip.driverSalary || 0
                     const assistantSalary = trip.assistantSalary || 0
+                    const driverAllowance = trip?.driver?.dailyAllowance || 0
+                    const driverName = trip?.driver?.displayName || trip?.driver?.firstName || ''
+                    const assistantName = trip?.assistant?.displayName || trip?.assistant?.firstName || ''
+                    const assistantAllowance = trip?.assistant?.dailyAllowance || 0
                     cashRevenue += trip.cashCollected
+                    let incentives = (trip?.dailyQuotaIncentives || 0) / 2
 
                     totalCashReceived += trip?.totalCashReceived || 0
 
                     // eslint-disable-next-line no-console
-                    console.log(trip.totalCashReceived)
-                    // if(!drivers[trip.driverId]) {
-                    //     drivers[trip.driverId] = []
-                    // }
-                    drivers.push({
+                    // console.log(trip.totalCashReceived)
+                    if(!driversObj[trip.driverId]) {
+                        driversObj[trip.driverId] = {
+                            title: driverName,
+                            // total: 0,
+                            allowance: 0,
+                            incentives: 0,
+                            salary: 0,
+                            data: [],
+                        }
+                    }
+                    driversObj[trip.driverId]['salary'] += driverSalary
+                    driversObj[trip.driverId]['allowance'] += driverAllowance
+                    driversObj[trip.driverId]['incentives'] += incentives
+                    driversObj[trip.driverId]['data'].push({
                         salary: driverSalary,
-                        title:
-                            trip?.driver?.displayName ||
-                            trip?.driver?.firstName ||
-                            '',
-                        allowance: trip?.driver?.dailyAllowance,
-                        incentives: trip.dailyQuotaIncentives / 2,
+                        title: driverName,
+                        allowance: driverAllowance,
+                        incentives,
                     })
+                    // -----------------------
+                    
+                    if(!assistantsObj[trip.assistantId]) {
+                        assistantsObj[trip.assistantId] = {
+                            title: assistantName,
+                            allowance: 0,
+                            incentives: 0,
+                            salary: 0,
+                            data: [],
+                        }
+                    }
+                    assistantsObj[trip.assistantId]['salary'] += assistantSalary
+                    assistantsObj[trip.assistantId]['allowance'] += assistantAllowance
+                    assistantsObj[trip.assistantId]['incentives'] += incentives
+                    assistantsObj[trip.assistantId]['data'].push({
+                        salary: assistantSalary,
+                        title: assistantName,
+                        allowance: assistantAllowance,
+                        incentives,
+                    })
+
+                    // drivers.push({
+                    //     salary: driverSalary,
+                    //     title:
+                    //         trip?.driver?.displayName ||
+                    //         trip?.driver?.firstName ||
+                    //         '',
+                    //     allowance: trip?.driver?.dailyAllowance,
+                    //     incentives: trip.dailyQuotaIncentives / 2,
+                    // })
                     // drivers[trip.driverId].push(trip)
 
                     // if(!assistants[trip.assistantId]) {
                     //     assistants[trip.assistantId] = []
                     // }
-                    assistants.push({
-                        salary: assistantSalary,
-                        title:
-                            trip?.assistant?.displayName ||
-                            trip?.assistant?.firstName ||
-                            '',
-                        allowance: trip?.assistant?.dailyAllowance,
-                        incentives: trip.dailyQuotaIncentives / 2,
-                    })
+                    // assistants.push({
+                    //     salary: assistantSalary,
+                    //     title:
+                    //         trip?.assistant?.displayName ||
+                    //         trip?.assistant?.firstName ||
+                    //         '',
+                    //     allowance: trip?.assistant?.dailyAllowance,
+                    //     incentives: incentives,
+                    // })
 
                     if (driverSalary) {
                         driverSalaries +=
-                            driverSalary + trip?.driverAllowance || 0
+                            driverSalary + incentives + driverAllowance
                     }
                     if (assistantSalary) {
                         assistantSalaries +=
-                            assistantSalary + trip?.assistantAllowance || 0
+                            assistantSalary + incentives + assistantAllowance
                     }
 
                     if (trip.totalGasCost) {
@@ -472,7 +516,17 @@ function FinancialReport() {
                     }
                     return true
                 })
+
                 await Promise.all(resp)
+                const drivers = Object.keys(driversObj).map(key=> {
+                    return driversObj[key]
+                })
+                const assistants = Object.keys(assistantsObj).map(key=> {
+                    return assistantsObj[key]
+                })
+                
+                    // eslint-disable-next-line no-console
+                    // console.log(drivers, driversObj, assistantsObj)
                 setOverallCashReceived(totalCashReceived)
                 setOverallExpense(
                     reports?.totalExpense ||
@@ -684,7 +738,7 @@ function FinancialReport() {
                             onOpenChange: (val) => setOpen(val),
                             onChange: (vals, format) => {
                                 // eslint-disable-next-line no-console
-                                console.log(vals, format, ref.current)
+                                // console.log(vals, format, ref.current)
                                 if (!vals) {
                                     return
                                 }
@@ -780,6 +834,8 @@ function FinancialReport() {
                 </Col>
             </Row>
             <Modal
+                centered
+                width={"100vw"}
                 footer={false}
                 title={
                     <Typography.Title
@@ -791,9 +847,12 @@ function FinancialReport() {
                 }
                 open={openBreakdown.open}
                 onCancel={handleCancelBreakdown}
+                bodyStyle={{
+                    width: '100%'
+                }}
             >
-                <div style={{ overflowX: xs ? 'scroll' : undefined }}>
-                    <table style={{ width: xs ? 600 : undefined }}>
+                <div style={{ overflowX: xs ? 'scroll' : undefined, width: "100%" }}>
+                    <table style={{ width: "100%", minWidth: 900 }}>
                         <tr>
                             <th
                                 style={{
@@ -809,10 +868,10 @@ function FinancialReport() {
                                     : 'Name'}
                             </th>
                             <th style={{ textAlign: 'center' }}>Amount</th>
-                            <th style={{ textAlign: 'center', width: 150 }}>
+                            <th style={{ textAlign: 'center', width: 250 }}>
                                 Purpose
                             </th>
-                            <th style={{ textAlign: 'center' }}>Signature</th>
+                            <th style={{ textAlign: 'center', width: 100 }}>Signature</th>
                         </tr>
                         {openBreakdown.data.map((expense: Expense) => {
                             return (
@@ -838,7 +897,7 @@ function FinancialReport() {
                                     </td>
                                     <td
                                         style={{
-                                            textAlign: 'center',
+                                            textAlign: 'right',
                                             width: 100,
                                         }}
                                     >
@@ -910,9 +969,10 @@ function FinancialReport() {
                 }
                 open={costOfSaleBreakdown.open}
                 onCancel={handleCancelCostOfSaleBreakdown}
+                width={650}
             >
-                <div style={{ overflowX: xs ? 'scroll' : undefined }}>
-                    <table style={{ width: xs ? 986 : undefined }}>
+                <div style={{ overflowX: 'scroll' }}>
+                    <table style={{ width: 600 }}>
                         <tr>
                             <th
                                 style={{
@@ -923,10 +983,10 @@ function FinancialReport() {
                             >
                                 Name
                             </th>
-                            <th style={{ textAlign: 'center' }}>Salary</th>
-                            <th style={{ textAlign: 'center' }}>Allowance</th>
-                            <th style={{ textAlign: 'center' }}>Incentives</th>
-                            <th style={{ textAlign: 'center' }}>Total</th>
+                            <th style={{ textAlign: 'center', width: 100 }}>Salary</th>
+                            <th style={{ textAlign: 'center', width: 100 }}>Allowance</th>
+                            <th style={{ textAlign: 'center', width: 100 }}>Incentives</th>
+                            <th style={{ textAlign: 'right', width: 100 }}>Total</th>
                         </tr>
                         {costOfSaleBreakdown.data.map(
                             (emp: PersonnelBreakdown) => {
@@ -936,7 +996,6 @@ function FinancialReport() {
                                             style={{
                                                 textAlign: 'center',
                                                 textTransform: 'capitalize',
-                                                width: 70,
                                             }}
                                         >
                                             {emp.title}
@@ -944,7 +1003,6 @@ function FinancialReport() {
                                         <td
                                             style={{
                                                 textAlign: 'center',
-                                                width: 150,
                                             }}
                                         >
                                             {formatNumberWithCommas(
@@ -954,7 +1012,6 @@ function FinancialReport() {
                                         <td
                                             style={{
                                                 textAlign: 'center',
-                                                width: 100,
                                             }}
                                         >
                                             <Typography.Text
@@ -978,7 +1035,7 @@ function FinancialReport() {
                                         </td>
                                         <td
                                             style={{
-                                                textAlign: 'center',
+                                                textAlign: 'right',
                                                 padding: 6,
                                             }}
                                         >
@@ -994,13 +1051,11 @@ function FinancialReport() {
                                 )
                             }
                         )}
-                        {/* <tr>
-                            <th style={{ textAlign: 'left' }}>
-
-                            </th>
-                            <th>
-
-                            </th>
+                        <tr>
+                            <th style={{ textAlign: 'left' }}></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
 
                             <th style={{ textAlign: 'right' }}>
                                 <hr />
@@ -1009,13 +1064,15 @@ function FinancialReport() {
                         <tr>
                             <th style={{ textAlign: 'left' }}>Total</th>
                             <th></th>
+                            <th></th>
+                            <th></th>
                             <th style={{ textAlign: 'right' }}>
                                 ₱
                                 {formatNumberWithCommas(
-                                    openBreakdown.total.toFixed(2)
+                                    costOfSaleBreakdown.total.toFixed(2)
                                 )}{' '}
                             </th>
-                        </tr> */}
+                        </tr>
                     </table>
                 </div>
             </Modal>

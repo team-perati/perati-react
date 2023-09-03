@@ -163,7 +163,7 @@ const DashboardLayout = () => {
     const [currentFilter, setCurrentFilter] = useState('')
     const [drivers, setDrivers] = useState<any>([])
     const [assistants, setAssistants] = useState<any>([])
-    const [schedule, setSchedule] = useState<any>([])
+    const [, setSchedule] = useState<any>([])
     const [suggestions, setSuggestions] = useState<any>([])
     // const [dates, setDates] = useState<any>([])
 
@@ -210,7 +210,7 @@ const DashboardLayout = () => {
                 vehiclePerformance[trip.vehicleId] = 0
             }
             // eslint-disable-next-line no-console
-            console.log(trip)
+            // console.log(trip)
 
             vehiclePerformance[trip.vehicleId] += trip.totalRevenue
             // const driverName = `${trip.driver.firstName ? trip.driver.firstName[0] : ''}. ${trip?.driver?.lastName || ''}`
@@ -226,7 +226,7 @@ const DashboardLayout = () => {
 
             const yExpense = trip.totalExpenses || 0
             // eslint-disable-next-line no-console
-            console.log(trip.assistant, trip.driver)
+            // console.log(trip.assistant, trip.driver)
 
             // const tripId = doc.id
             const driverName = `${trip.driver.firstName[0]}. ${trip.driver.lastName}`
@@ -314,7 +314,7 @@ const DashboardLayout = () => {
         })
 
         // eslint-disable-next-line no-console
-        console.log(sortedVehicles, updatedPairs, suggestions)
+        // console.log(sortedVehicles, updatedPairs, suggestions)
         setSuggestions(suggestions)
         // setSchedule(updatedPairs)
         setRevenueHistData(revenueArr)
@@ -402,7 +402,7 @@ const DashboardLayout = () => {
         .sort((a: any, b: any) => b.y - a.y)
 
     // eslint-disable-next-line no-console
-    console.log(schedule)
+    // console.log(schedule)
 
     // const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()

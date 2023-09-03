@@ -364,7 +364,7 @@ function AppRoute() {
         setTimeout(() => {
             const el = document.getElementsByClassName('ant-drawer-mask')
             // eslint-disable-next-line no-console
-            console.log(el)
+            // console.log(el)
 
             if (el[0]) {
                 const mask = el[0]
@@ -389,7 +389,7 @@ function AppRoute() {
         setCurrentPage(path)
     }, [])
     // eslint-disable-next-line no-console
-    console.log(getRouteName())
+    // console.log(getRouteName())
 
     return (
         <div
