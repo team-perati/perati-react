@@ -295,7 +295,7 @@ const DashboardLayout = () => {
         const suggestions = sortedVehicles.map((vehicle, idx) => {
             const pair = updatedPairs[idx]
             // const newObjs: any = {}
-
+            if(!pair) return false
             const pairKeys = Object.keys(pair)
             const obj: any = {}
             pairKeys.forEach((key) => {
@@ -315,7 +315,7 @@ const DashboardLayout = () => {
 
         // eslint-disable-next-line no-console
         // console.log(sortedVehicles, updatedPairs, suggestions)
-        setSuggestions(suggestions)
+        setSuggestions(suggestions.filter(Boolean))
         // setSchedule(updatedPairs)
         setRevenueHistData(revenueArr)
         setExpenseHistData(expenseArr)

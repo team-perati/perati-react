@@ -163,6 +163,10 @@ const MyPersonnel = () => {
                             value={toSearch}
                             onChange={(e) => handleSearch(e.target.value)}
                             allowClear
+                            onClick={(e) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                            }}
                             placeholder={'Search name'}
                             suffix={
                                 <Button icon={<SearchOutlined />} type="link" />
