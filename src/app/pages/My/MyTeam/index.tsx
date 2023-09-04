@@ -6,7 +6,7 @@ import {
     Input,
     Popconfirm,
     Row,
-    Table,
+    // Table,
     Tooltip,
     Typography,
     message,
@@ -56,7 +56,8 @@ import {
 } from 'firebase/firestore'
 import moment from 'moment'
 import { db } from '../../../../app/boot'
-import { Personnel } from '@/domain/entities/Transport'
+import { Personnel } from '../../../../domain/entities/Transport'
+import Table from '../../../../app/components/Table'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
@@ -143,6 +144,15 @@ const MyPersonnel = () => {
 
     const [toSearch, setToSearch] = useState('')
 
+    const cachedFilters = localStorage.getItem('personnelFilters') 
+    const filters = cachedFilters ? JSON.parse(cachedFilters) : []
+    const [currentFilters, setCurrentFilters] = useState(filters)
+    // eslint-disable-next-line no-console
+    // console.log(filters);
+    useEffect(() => {
+        setCurrentFilters(filters)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     const columns: any = [
         {
             title: (
@@ -223,6 +233,7 @@ const MyPersonnel = () => {
                 const val = positions.find((pos) => pos.value === text)
                 return <div>{val?.label || text}</div>
             },
+            filteredValue: currentFilters
         },
         {
             title: 'Actions',
@@ -617,8 +628,16 @@ const MyPersonnel = () => {
                         // padding: '0 12px 0',
                         borderRadius: 10,
                     }}
+                    onChange={(pagination: any, filters: any) => {
+                        // eslint-disable-next-line no-console
+                        // console.log(filters);
+                        localStorage.setItem('personnelFilters', JSON.stringify(filters['role']))
+                        setCurrentFilters(filters['role'])
+                    }}
                     columns={columns}
                     bordered={false}
+                    toolBarRender={false}
+                    
                 />
             </div>
 
