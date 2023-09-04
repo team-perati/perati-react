@@ -12,7 +12,7 @@ import {
     HomeFilled,
     UsergroupAddOutlined,
     GlobalOutlined,
-    ScheduleOutlined,
+    // ScheduleOutlined,
     // ScheduleOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
@@ -496,13 +496,54 @@ export const cashierRoutes: Array<MenuDataItem> = [
         key: 'home',
         path: 'home',
         element: <CashierDashboard />,
+    },{
+        name: 'Vehicle Dispatch',
+        icon: <FaBus style={iconStyle} />,
+        key: 'transport',
+        path: 'transport',
+        element: <VehiclesDriversContainer />,
+        // children: [
+        // ]
     },
     {
-        name: 'Scheduling',
-        icon: <ScheduleOutlined style={iconStyle} />,
-        key: 'scheduling',
-        path: 'scheduling',
+        path: 'transport/new-vehicle',
+        key: 'transport-new-vehicle',
+        element: <VehicleContainer />,
+    },
+    {
+        // name: 'Scheduling',
+        // icon: <ScheduleOutlined style={iconStyle} />,
+        key: 'transport-scheduling',
+        path: 'transport/scheduling',
         element: <Scheduling />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/scheduling/personnel',
+        path: 'transport/scheduling/personnel/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/scheduling/personnel',
+        path: 'transport/scheduling/personnel/:personnelId/update',
+        element: <Driver />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/personnel',
+        path: 'transport/personnel/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/personnel',
+        path: 'transport/personnel/:personnelId/update',
+        element: <Driver />,
     },
 ]
 
