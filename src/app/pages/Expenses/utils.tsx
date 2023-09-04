@@ -23,7 +23,7 @@ export const cashierColumns: ProColumns<Expense>[] = [
     {
         title: 'Reference No.',
         dataIndex: 'referenceNumber',
-        sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
+        // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
     },
     {
         title: 'Title',
