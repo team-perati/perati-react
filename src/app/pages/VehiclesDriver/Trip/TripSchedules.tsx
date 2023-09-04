@@ -931,7 +931,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
 
                         actions: {
                             render: (text, row, index, action) => [
-                                <div style={{position: 'absolute', top: -8, left: -50,}}>
+                                <div style={{position: 'absolute', top: -8, left: -64,}}>
                                 <Button
                                     type="link"
                                     size="large"

@@ -211,6 +211,7 @@ function Scheduling(props: any) {
         setLoading(false)
         message.success('Successfully changed driver/assistant.')
         setStartDrawerOpen(false)
+        startForm.resetFields()
     }
 
     const getDriverAssistantTripExpense = () => {
