@@ -987,8 +987,8 @@ function Scheduling(props: any) {
                     onValuesChange={(changed, vals) => {
                         // console.log(changed, vals)
                         if (
-                            vals['cashCollected'] &&
-                            vals['totalCashReceived']
+                            Object.hasOwnProperty.call(vals, 'cashCollected') &&
+                            Object.hasOwnProperty.call(vals, 'totalCashReceived')
                         ) {
                             const pendingCashReceived =
                                 vehicle?.temporaryShiftDetails
@@ -1004,7 +1004,7 @@ function Scheduling(props: any) {
                                     totalPendingShort
                             )
                         }
-                        if (vals['cashCollected'] && vals['cardRevenue']) {
+                        if (Object.hasOwnProperty.call(vals, 'cashCollected') && Object.hasOwnProperty.call(vals, 'cardRevenue')) {
                             const pendingRevenue =
                                 vehicle?.temporaryShiftDetails?.totalRevenue ||
                                 0
@@ -1015,10 +1015,10 @@ function Scheduling(props: any) {
                             )
                         }
                         if (
-                            vals['totalGasCost'] !== undefined &&
-                            vals['dispatchingCost'] !== undefined &&
-                            vals['dailyQuotaIncentives'] !== undefined &&
-                            vals['miscellaneousExpenses'] !== undefined
+                            Object.hasOwnProperty.call(vals, 'totalGasCost') &&
+                            Object.hasOwnProperty.call(vals, 'dispatchingCost') &&
+                            Object.hasOwnProperty.call(vals, 'dailyQuotaIncentives') &&
+                            Object.hasOwnProperty.call(vals, 'miscellaneousExpenses')
                         ) {
                             const pendingExpense =
                                 vehicle?.temporaryShiftDetails?.totalExpenses ||
