@@ -295,7 +295,7 @@ const DashboardLayout = () => {
         const suggestions = sortedVehicles.map((vehicle, idx) => {
             const pair = updatedPairs[idx]
             // const newObjs: any = {}
-            if(!pair) return false
+            if (!pair) return false
             const pairKeys = Object.keys(pair)
             const obj: any = {}
             pairKeys.forEach((key) => {

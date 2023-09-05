@@ -1,4 +1,4 @@
-import { Team, TeamMember, TeamPermission } from '@/domain/entities/Team'
+import { Team, TeamPermission } from '@/domain/entities/Team'
 import { createSlice } from '@reduxjs/toolkit'
 import { Borrow } from '../../../domain/entities/Borrow'
 import { Personnel } from '../../../domain/entities/Transport'
@@ -8,6 +8,7 @@ import {
     // getTeamMemberPermission,
     getTeamMembers,
 } from './team.action'
+import { Member } from '@/domain/entities/Member'
 
 interface TeamSlice {
     showBorrowersForm: boolean
@@ -20,7 +21,7 @@ interface TeamSlice {
     selectedTeamId: string
     selectedTeamData: Team
     myTeams: Team[]
-    currentTeamMembers: TeamMember[]
+    currentTeamMembers: Member[]
     loading: boolean
     currentTeamPermission: TeamPermission
     drivers: Personnel[]
@@ -62,6 +63,7 @@ export const initialTeamState: TeamSlice = {
         ...initialSystemState,
         totalPersonnel: 0,
         cardPercentage: 0,
+        totalMembers: 0,
     },
     myTeams: [],
     currentTeamMembers: [],

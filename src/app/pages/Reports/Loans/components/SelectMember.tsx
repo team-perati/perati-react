@@ -14,6 +14,7 @@ import { TeamMember } from '../../../../../domain/entities/Team'
 import { useLocation } from 'react-router-dom'
 import SelectList from '../../../../components/SelectList'
 import moment from 'moment'
+import { Member } from '@/domain/entities/Member'
 
 interface SelectMemberProp {
     onCancel: () => void
@@ -43,9 +44,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             value: string
         }[]
     >([])
-    const [selectedMember, setSelectedMember] = useState<null | TeamMember>(
-        null
-    )
+    const [selectedMember, setSelectedMember] = useState<null | Member>(null)
 
     const onSubmit = async (data: any) => {
         const member = members.find((member) => member.id === data.member)
@@ -62,9 +61,7 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
     }
 
     const handleSelect = (data: any) => {
-        const memberData = members.find(
-            (member) => member.id === data || member.memberId === data
-        )
+        const memberData = members.find((member) => member.id === data)
         if (memberData) {
             form.setFieldsValue({
                 ...memberData,

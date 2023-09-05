@@ -19,14 +19,17 @@ const Invite = () => {
         await addTeamMember(
             {
                 ...teamMemberInitialState,
-                status: 'pending',
-                role: 'viewer',
-                dateAccepted: moment().unix(),
-                memberId: user.id as string,
+                // status: 'pending',
+                role: 'regular_member',
+                // dateAccepted: moment().unix(),
+                // memberId: user.id as string,
                 isRemoved: false,
                 creation: moment().unix(),
                 modified: moment().unix(),
                 modifiedBy: user.email,
+                tags: [],
+                name: user.displayName,
+                accountNumber: '',
             },
             partnerCode
         )

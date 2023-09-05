@@ -11,7 +11,7 @@ import { capitalize } from '../../utils'
 import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 import Table from '../../../components/Table'
-import { TeamMember } from '../../../../domain/entities/Team'
+// import { TeamMember } from '../../../../domain/entities/Team'
 
 const Menu = ({ data, columns }: { data: Member[]; columns: any[] }) => {
     const styles = useAppSelector((state) => state.styles, shallowEqual)
@@ -99,7 +99,7 @@ const MembersReceivableTable = ({
     currentMonth,
     shareDividendFrequency,
 }: {
-    data: Array<TeamMember>
+    data: Array<Member>
     currentMonth: string
     shareDividendFrequency: DividendFrequency
 }) => {
@@ -114,7 +114,7 @@ const MembersReceivableTable = ({
         if (toSearch) {
             timeout = setTimeout(() => {
                 const copied = [...data]
-                const filtered = copied.filter((member: TeamMember) => {
+                const filtered = copied.filter((member) => {
                     const splittedTitle =
                         (member.displayName as string) ||
                         (member.email as string)
@@ -166,6 +166,9 @@ const MembersReceivableTable = ({
                         }
                         // addonBefore={xs ? null : <>Search name</>}
                         size="large"
+                        style={{
+                            borderRadius: 20,
+                        }}
                     />
                 </Col>
 

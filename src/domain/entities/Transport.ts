@@ -133,6 +133,7 @@ export interface Personnel extends Actions {
     maternityLeaveBalance: number
     salaryBalance: number
     dailyAllowance: number
+    bondFundAgainstAccident: number
 }
 
 export interface Trip extends Actions {

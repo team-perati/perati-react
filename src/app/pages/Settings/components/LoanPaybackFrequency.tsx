@@ -17,7 +17,7 @@ const LoanPaybackFrequency = () => {
     const {
         styles,
         paymentFrequency,
-        currentTeamPermission,
+        // currentTeamPermission,
         activeTeam,
         withInitialLoanPayment,
     } = useAppSelector(
@@ -25,7 +25,7 @@ const LoanPaybackFrequency = () => {
             paymentFrequency: state.team.selectedTeamData.paymentFrequency,
             withInitialLoanPayment:
                 state.team.selectedTeamData.withInitialLoanPayment,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
             styles: state.styles,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
@@ -97,9 +97,9 @@ const LoanPaybackFrequency = () => {
                         <Row>
                             <Col span={24}>
                                 <Select
-                                    disabled={
-                                        currentTeamPermission.role === 'viewer'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role === 'viewer'
+                                    // }
                                     value={value}
                                     style={{
                                         width: 200,
@@ -170,41 +170,39 @@ const LoanPaybackFrequency = () => {
                 </Row>
                 <Divider /> */}
 
-                {currentTeamPermission.role !== 'viewer' && (
-                    // <div className={'settings-card-footer'}>
-                    <Row justify={'space-between'}>
-                        <Col>
-                            <Row>
-                                <Col span={24}>
-                                    <SettingsFooterDescription>
-                                        With initial loan payment{' '}
-                                        <Switch
-                                            checked={initialLoanPayment}
-                                            onChange={
-                                                handleToggleUniformLoanInterest
-                                            }
-                                        />
-                                    </SettingsFooterDescription>
-                                </Col>
-                            </Row>
-                        </Col>
-                        <Col>
-                            {/* {currentTeamPermission.role !== 'viewer' && ( */}
-                            <Button
-                                loading={loading}
-                                onClick={handleSavePaymentFreq}
-                                style={{
-                                    backgroundColor: styles.primary,
-                                    color: 'white',
-                                }}
-                            >
-                                Save
-                            </Button>
-                            {/* )} */}
-                        </Col>
-                    </Row>
-                    // </div>
-                )}
+                {/* {currentTeamPermission.role !== 'viewer' && ( */}
+                <Row justify={'space-between'}>
+                    <Col>
+                        <Row>
+                            <Col span={24}>
+                                <SettingsFooterDescription>
+                                    With initial loan payment{' '}
+                                    <Switch
+                                        checked={initialLoanPayment}
+                                        onChange={
+                                            handleToggleUniformLoanInterest
+                                        }
+                                    />
+                                </SettingsFooterDescription>
+                            </Col>
+                        </Row>
+                    </Col>
+                    <Col>
+                        {/* {currentTeamPermission.role !== 'viewer' && ( */}
+                        <Button
+                            loading={loading}
+                            onClick={handleSavePaymentFreq}
+                            style={{
+                                backgroundColor: styles.primary,
+                                color: 'white',
+                            }}
+                        >
+                            Save
+                        </Button>
+                        {/* )} */}
+                    </Col>
+                </Row>
+                {/* )} */}
                 {/*<Row justify={'space-between'}>*/}
                 {/*    <Col>*/}
                 {/*        /!*<Row>*!/*/}

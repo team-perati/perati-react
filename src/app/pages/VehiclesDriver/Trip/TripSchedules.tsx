@@ -931,15 +931,20 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
 
                         actions: {
                             render: (text, row, index, action) => [
-                                <div style={{position: 'absolute', top: -8, left: -64,}}>
-                                <Button
-                                    type="link"
-                                    size="large"
-                                    onClick={() => showEndTripVehicle(row)}
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                        top: -8,
+                                        left: -64,
+                                    }}
                                 >
-                                    View More
-                                </Button>
-
+                                    <Button
+                                        type="link"
+                                        size="large"
+                                        onClick={() => showEndTripVehicle(row)}
+                                    >
+                                        View More
+                                    </Button>
                                 </div>,
                             ],
                         },

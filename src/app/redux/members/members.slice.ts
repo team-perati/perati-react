@@ -24,7 +24,6 @@ const initialState: InitState = {
     members: [],
     applyLoanData: {
         ...teamMemberInitialState,
-        role: 'viewer',
         status: 'pending',
         isRemoved: false,
         dateAccepted: 0,

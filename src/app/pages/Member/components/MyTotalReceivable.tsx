@@ -19,7 +19,7 @@ const MyTotalReceivable = () => {
     })
     const { xs } = Grid.useBreakpoint()
     const [myData, setMyData] = useState<TeamMember>()
-    const { activeTeam, memberId, currentYear, deductionFormula, teamData } =
+    const { activeTeam, memberId, currentYear, deductionFormula } =
         useAppSelector(
             (state) => ({
                 // shareDividendFrequency: state.systemConfig.shareDividendFrequency,
@@ -27,7 +27,7 @@ const MyTotalReceivable = () => {
                 deductionFormula: state.systemConfig.deductionFormula,
                 activeTeam: state.auth.user.activeTeam,
                 currentYear: state.systemConfig.currentYear,
-                teamData: state.team.selectedTeamData,
+                // teamData: state.team.selectedTeamData,
                 memberId: state.team.currentTeamPermission.memberId,
             }),
             shallowEqual
@@ -62,51 +62,51 @@ const MyTotalReceivable = () => {
             totalReceivable: 0,
             totalDeductions: 0,
         }
-        const member: TeamMember = myData
-        if (
-            teamData.overallExpenses[currentYear] &&
-            teamData.overallExpenses[currentYear]['Annual']
-        ) {
-            annualData.totalExpenses =
-                teamData.overallExpenses[currentYear]['Annual']
-        }
-        if (
-            member.memberShare[currentYear] &&
-            member.memberShare[currentYear]['Annual']
-        ) {
-            annualData.totalShares = member.memberShare[currentYear]['Annual']
-        }
+        // const member: TeamMember = myData
+        // if (
+        //     teamData.overallExpenses[currentYear] &&
+        //     teamData.overallExpenses[currentYear]['Annual']
+        // ) {
+        //     annualData.totalExpenses =
+        //         teamData.overallExpenses[currentYear]['Annual']
+        // }
+        // if (
+        //     member.memberShare[currentYear] &&
+        //     member.memberShare[currentYear]['Annual']
+        // ) {
+        //     annualData.totalShares = member.memberShare[currentYear]['Annual']
+        // }
 
-        if (
-            member.incomeContribution[currentYear] &&
-            member.incomeContribution[currentYear]['Annual']
-        ) {
-            annualData.totalIncome =
-                member.incomeContribution[currentYear]['Annual']
-        }
+        // if (
+        //     member.incomeContribution[currentYear] &&
+        //     member.incomeContribution[currentYear]['Annual']
+        // ) {
+        //     annualData.totalIncome =
+        //         member.incomeContribution[currentYear]['Annual']
+        // }
 
-        if (
-            member.memberLoanRemainingBalance[currentYear] &&
-            member.memberLoanRemainingBalance[currentYear]['Annual']
-        ) {
-            annualData.totalRemainingBalance =
-                member.memberLoanRemainingBalance[currentYear]['Annual']
-        }
+        // if (
+        //     member.memberLoanRemainingBalance[currentYear] &&
+        //     member.memberLoanRemainingBalance[currentYear]['Annual']
+        // ) {
+        //     annualData.totalRemainingBalance =
+        //         member.memberLoanRemainingBalance[currentYear]['Annual']
+        // }
 
-        if (
-            member.weightedMemberShare[currentYear] &&
-            member.weightedMemberShare[currentYear]['Annual']
-        ) {
-            annualData.totalWeightedShares =
-                member.weightedMemberShare[currentYear]['Annual']
-        }
+        // if (
+        //     member.weightedMemberShare[currentYear] &&
+        //     member.weightedMemberShare[currentYear]['Annual']
+        // ) {
+        //     annualData.totalWeightedShares =
+        //         member.weightedMemberShare[currentYear]['Annual']
+        // }
 
-        if (
-            member.memberLoan[currentYear] &&
-            member.memberLoan[currentYear]['Annual']
-        ) {
-            annualData.overallLoan = member.memberLoan[currentYear]['Annual']
-        }
+        // if (
+        //     member.memberLoan[currentYear] &&
+        //     member.memberLoan[currentYear]['Annual']
+        // ) {
+        //     annualData.overallLoan = member.memberLoan[currentYear]['Annual']
+        // }
 
         const annualWeightedAverage = parseFloat(
             annualData.totalWeightedShares.toFixed(2)
@@ -120,21 +120,21 @@ const MyTotalReceivable = () => {
             totalIncome: 0,
         }
 
-        if (
-            teamData.overallIncome[currentYear] &&
-            teamData.overallIncome[currentYear]['Annual']
-        ) {
-            annualTeamData.totalIncome =
-                teamData.overallIncome[currentYear]['Annual']
-        }
+        // if (
+        //     teamData.overallIncome[currentYear] &&
+        //     teamData.overallIncome[currentYear]['Annual']
+        // ) {
+        //     annualTeamData.totalIncome =
+        //         teamData.overallIncome[currentYear]['Annual']
+        // }
 
-        if (
-            teamData.weightedMemberShares[currentYear] &&
-            teamData.weightedMemberShares[currentYear]['Annual']
-        ) {
-            annualTeamData.totalWeightedShares =
-                teamData.weightedMemberShares[currentYear]['Annual']
-        }
+        // if (
+        //     teamData.weightedMemberShares[currentYear] &&
+        //     teamData.weightedMemberShares[currentYear]['Annual']
+        // ) {
+        //     annualTeamData.totalWeightedShares =
+        //         teamData.weightedMemberShares[currentYear]['Annual']
+        // }
         let percentage =
             annualWeightedAverage / annualTeamData.totalWeightedShares || 0
         percentage = parseFloat(percentage.toFixed(2))
@@ -174,10 +174,10 @@ const MyTotalReceivable = () => {
     }, [
         myData,
         currentYear,
-        teamData.overallExpenses,
+        // teamData.overallExpenses,
         deductionFormula,
-        teamData.overallIncome,
-        teamData.weightedMemberShares,
+        // teamData.overallIncome,
+        // teamData.weightedMemberShares,
     ])
 
     return (

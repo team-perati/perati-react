@@ -50,16 +50,17 @@ function AddShare() {
     const handleSubmit = async (data: any) => {
         setLoading(true)
         const member = members.find((member) => member.id === data.memberId)
+        if (!member) return
         const payload: Omit<Share, 'id'> = {
             ...data,
-            memberId: data.memberId,
+            memberId: member.id,
             amount: data.amount,
             creation: moment(data.creation, 'MMMM DD, YYYY').unix(),
             modified: moment().unix(),
             modifiedBy: user.email,
             partnerCode: activeTeam,
             isRemoved: false,
-            memberUid: member?.memberId as string,
+            memberUid: member?.id as string,
             displayName: member?.displayName,
             type: 'common',
         }

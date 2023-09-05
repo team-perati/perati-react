@@ -372,11 +372,19 @@ function FinancialReport() {
                 const resp = snapshot.docs.map(async (dc) => {
                     const trip = dc.data() as Trip
                     const driverSalary = trip.driverSalary || 0
+                    const driverAllowance = trip?.driverAllowance || 0
+                    const driverName =
+                        trip?.driver?.displayName ||
+                        trip?.driver?.firstName ||
+                        ''
+
                     const assistantSalary = trip.assistantSalary || 0
-                    const driverAllowance = trip?.driver?.dailyAllowance || 0
-                    const driverName = trip?.driver?.displayName || trip?.driver?.firstName || ''
-                    const assistantName = trip?.assistant?.displayName || trip?.assistant?.firstName || ''
-                    const assistantAllowance = trip?.assistant?.dailyAllowance || 0
+                    const assistantAllowance = trip?.assistantAllowance || 0
+                    const assistantName =
+                        trip?.assistant?.displayName ||
+                        trip?.assistant?.firstName ||
+                        ''
+
                     cashRevenue += trip.cashCollected
                     let incentives = (trip?.dailyQuotaIncentives || 0) / 2
 
@@ -384,8 +392,8 @@ function FinancialReport() {
 
                     // eslint-disable-next-line no-console
                     // console.log(trip.totalCashReceived)
-                    if(!driversObj[trip.driverId]) {
-                        driversObj[trip.driverId] = {
+                    if (!driversObj[trip?.driver?.id as string]) {
+                        driversObj[trip?.driver?.id as string] = {
                             title: driverName,
                             // total: 0,
                             allowance: 0,
@@ -394,19 +402,22 @@ function FinancialReport() {
                             data: [],
                         }
                     }
-                    driversObj[trip.driverId]['salary'] += driverSalary
-                    driversObj[trip.driverId]['allowance'] += driverAllowance
-                    driversObj[trip.driverId]['incentives'] += incentives
-                    driversObj[trip.driverId]['data'].push({
+                    driversObj[trip?.driver?.id as string]['salary'] +=
+                        driverSalary
+                    driversObj[trip?.driver?.id as string]['allowance'] +=
+                        driverAllowance
+                    driversObj[trip?.driver?.id as string]['incentives'] +=
+                        incentives
+                    driversObj[trip?.driver?.id as string]['data'].push({
                         salary: driverSalary,
                         title: driverName,
                         allowance: driverAllowance,
                         incentives,
                     })
                     // -----------------------
-                    
-                    if(!assistantsObj[trip.assistantId]) {
-                        assistantsObj[trip.assistantId] = {
+
+                    if (!assistantsObj[trip.assistant?.id as string]) {
+                        assistantsObj[trip.assistant?.id as string] = {
                             title: assistantName,
                             allowance: 0,
                             incentives: 0,
@@ -414,10 +425,13 @@ function FinancialReport() {
                             data: [],
                         }
                     }
-                    assistantsObj[trip.assistantId]['salary'] += assistantSalary
-                    assistantsObj[trip.assistantId]['allowance'] += assistantAllowance
-                    assistantsObj[trip.assistantId]['incentives'] += incentives
-                    assistantsObj[trip.assistantId]['data'].push({
+                    assistantsObj[trip.assistant?.id as string]['salary'] +=
+                        assistantSalary
+                    assistantsObj[trip.assistant?.id as string]['allowance'] +=
+                        assistantAllowance
+                    assistantsObj[trip.assistant?.id as string]['incentives'] +=
+                        incentives
+                    assistantsObj[trip.assistant?.id as string]['data'].push({
                         salary: assistantSalary,
                         title: assistantName,
                         allowance: assistantAllowance,
@@ -518,15 +532,15 @@ function FinancialReport() {
                 })
 
                 await Promise.all(resp)
-                const drivers = Object.keys(driversObj).map(key=> {
+                const drivers = Object.keys(driversObj).map((key) => {
                     return driversObj[key]
                 })
-                const assistants = Object.keys(assistantsObj).map(key=> {
+                const assistants = Object.keys(assistantsObj).map((key) => {
                     return assistantsObj[key]
                 })
-                
-                    // eslint-disable-next-line no-console
-                    // console.log(drivers, driversObj, assistantsObj)
+
+                // eslint-disable-next-line no-console
+                // console.log(drivers, driversObj, assistantsObj)
                 setOverallCashReceived(totalCashReceived)
                 setOverallExpense(
                     reports?.totalExpense ||
@@ -536,6 +550,14 @@ function FinancialReport() {
                             totalGastCost +
                             cardRevenueExpense
                 )
+                // eslint-disable-next-line no-console
+                console.log(
+                    reports.totalCollection,
+                    cardRevenue,
+                    cashRevenue,
+                    drivers
+                )
+
                 setOverallCollection(
                     reports.totalCollection + cardRevenue + cashRevenue
                 )
@@ -835,7 +857,7 @@ function FinancialReport() {
             </Row>
             <Modal
                 centered
-                width={"100vw"}
+                width={'100vw'}
                 footer={false}
                 title={
                     <Typography.Title
@@ -848,11 +870,16 @@ function FinancialReport() {
                 open={openBreakdown.open}
                 onCancel={handleCancelBreakdown}
                 bodyStyle={{
-                    width: '100%'
+                    width: '100%',
                 }}
             >
-                <div style={{ overflowX: xs ? 'scroll' : undefined, width: "100%" }}>
-                    <table style={{ width: "100%", minWidth: 900 }}>
+                <div
+                    style={{
+                        overflowX: xs ? 'scroll' : undefined,
+                        width: '100%',
+                    }}
+                >
+                    <table style={{ width: '100%', minWidth: 900 }}>
                         <tr>
                             <th
                                 style={{
@@ -871,7 +898,9 @@ function FinancialReport() {
                             <th style={{ textAlign: 'center', width: 250 }}>
                                 Purpose
                             </th>
-                            <th style={{ textAlign: 'center', width: 100 }}>Signature</th>
+                            <th style={{ textAlign: 'center', width: 100 }}>
+                                Signature
+                            </th>
                         </tr>
                         {openBreakdown.data.map((expense: Expense) => {
                             return (
@@ -983,10 +1012,18 @@ function FinancialReport() {
                             >
                                 Name
                             </th>
-                            <th style={{ textAlign: 'center', width: 100 }}>Salary</th>
-                            <th style={{ textAlign: 'center', width: 100 }}>Allowance</th>
-                            <th style={{ textAlign: 'center', width: 100 }}>Incentives</th>
-                            <th style={{ textAlign: 'right', width: 100 }}>Total</th>
+                            <th style={{ textAlign: 'center', width: 100 }}>
+                                Salary
+                            </th>
+                            <th style={{ textAlign: 'center', width: 100 }}>
+                                Allowance
+                            </th>
+                            <th style={{ textAlign: 'center', width: 100 }}>
+                                Incentives
+                            </th>
+                            <th style={{ textAlign: 'right', width: 100 }}>
+                                Total
+                            </th>
                         </tr>
                         {costOfSaleBreakdown.data.map(
                             (emp: PersonnelBreakdown) => {

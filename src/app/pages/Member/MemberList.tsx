@@ -5,8 +5,8 @@ import {
     SearchOutlined,
     // MoreOutlined,
 } from '@ant-design/icons'
-import { useAppDispatch, useAppSelector } from '../../store'
-import { shallowEqual } from 'react-redux'
+import { useAppDispatch } from '../../store'
+// import { shallowEqual } from 'react-redux'
 import { updateSharesState } from '../../redux/shares/shares.slice'
 import Table from '../../components/Table'
 import YearSelection from '../Reports/MembersReceivableReport/components/YearSelection'
@@ -17,16 +17,16 @@ const MemberList = () => {
     const dispatch = useAppDispatch()
     const [toSearch, setToSearch] = useState('')
     // const navigate = useNavigate()
-    const { members, currentYear } = useAppSelector(
-        (state) => ({
-            members: state.team.currentTeamMembers,
-            currentYear: state.systemConfig.currentYear,
-        }),
-        shallowEqual
-    )
+    // const { members, currentYear } = useAppSelector(
+    //     (state) => ({
+    //         members: state.team.currentTeamMembers,
+    //         currentYear: state.systemConfig.currentYear,
+    //     }),
+    //     shallowEqual
+    // )
     // const [activeFilter, setActiveFilter] = useState('all')
     const [filteredMembers, setFilteredMembers] = useState<TeamMember[]>([])
-    const [defaultMember, setDefaultMember] = useState<TeamMember[]>([])
+    const [defaultMember] = useState<TeamMember[]>([])
     // const [showInviteMember, setShowInviteMember] = useState(false)
 
     // const [currentData, setCurrentData] =
@@ -138,46 +138,46 @@ const MemberList = () => {
         }
     }, [defaultMember, toSearch])
 
-    useEffect(() => {
-        setDefaultMember(
-            members
-                .filter(
-                    (member: TeamMember) =>
-                        member.memberShare && member.memberShare[currentYear]
-                )
-                .map((member: TeamMember) => ({
-                    ...member,
-                    totalIncomeContribution:
-                        member.incomeContribution[currentYear] &&
-                        member.incomeContribution[currentYear]['Annual']
-                            ? member.incomeContribution[currentYear]['Annual']
-                            : 0,
-                    totalLoanContribution:
-                        member.memberLoan[currentYear] &&
-                        member.memberLoan[currentYear]['Annual']
-                            ? member.memberLoan[currentYear]['Annual']
-                            : 0,
+    // useEffect(() => {
+    //     setDefaultMember(
+    //         members
+    //             .filter(
+    //                 (member: TeamMember) =>
+    //                     member.memberShare && member.memberShare[currentYear]
+    //             )
+    //             .map((member: TeamMember) => ({
+    //                 ...member,
+    //                 totalIncomeContribution:
+    //                     member.incomeContribution[currentYear] &&
+    //                     member.incomeContribution[currentYear]['Annual']
+    //                         ? member.incomeContribution[currentYear]['Annual']
+    //                         : 0,
+    //                 totalLoanContribution:
+    //                     member.memberLoan[currentYear] &&
+    //                     member.memberLoan[currentYear]['Annual']
+    //                         ? member.memberLoan[currentYear]['Annual']
+    //                         : 0,
 
-                    totalContribution:
-                        member.memberShare[currentYear] &&
-                        member.memberShare[currentYear]['Annual']
-                            ? member.memberShare[currentYear]['Annual']
-                            : 0,
-                    totalWeightedContribution:
-                        member.weightedMemberShare[currentYear] &&
-                        member.weightedMemberShare[currentYear]['Annual']
-                            ? member.weightedMemberShare[currentYear]['Annual']
-                            : 0,
-                    totalRemainingBalance:
-                        member.memberLoanRemainingBalance[currentYear] &&
-                        member.memberLoanRemainingBalance[currentYear]['Annual']
-                            ? member.memberLoanRemainingBalance[currentYear][
-                                  'Annual'
-                              ]
-                            : 0,
-                }))
-        )
-    }, [members, currentYear])
+    //                 totalContribution:
+    //                     member.memberShare[currentYear] &&
+    //                     member.memberShare[currentYear]['Annual']
+    //                         ? member.memberShare[currentYear]['Annual']
+    //                         : 0,
+    //                 totalWeightedContribution:
+    //                     member.weightedMemberShare[currentYear] &&
+    //                     member.weightedMemberShare[currentYear]['Annual']
+    //                         ? member.weightedMemberShare[currentYear]['Annual']
+    //                         : 0,
+    //                 totalRemainingBalance:
+    //                     member.memberLoanRemainingBalance[currentYear] &&
+    //                     member.memberLoanRemainingBalance[currentYear]['Annual']
+    //                         ? member.memberLoanRemainingBalance[currentYear][
+    //                               'Annual'
+    //                           ]
+    //                         : 0,
+    //             }))
+    //     )
+    // }, [members, currentYear])
 
     // useEffect(() => {
     //     if (activeFilter === 'non-member') {

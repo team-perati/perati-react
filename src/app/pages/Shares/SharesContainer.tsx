@@ -94,7 +94,7 @@ const SharesContainer = () => {
         shares,
         styles,
         // currentYear,
-        currentTeamPermission,
+        // currentTeamPermission,
         activeTeam,
         systemData,
         members,
@@ -104,7 +104,7 @@ const SharesContainer = () => {
             shares: state.shares.shares,
             members: state.team.currentTeamMembers,
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             // currentYear: state.systemConfig.currentYear,
             systemData: state.team.selectedTeamData,
         }),
@@ -241,8 +241,8 @@ const SharesContainer = () => {
             <AddShare />
 
             <Row
-                className="divider-section"
-                // justify={xs ? 'start' : 'space-evenly'}
+            // className="divider-section"
+            // justify={xs ? 'start' : 'space-evenly'}
             >
                 <Col xs={12} md={6}>
                     <ProCard
@@ -321,60 +321,57 @@ const SharesContainer = () => {
                     </ProCard>
                 </Col> */}
             </Row>
-            {currentTeamPermission.role !== 'viewer' && (
-                <div
-                    style={{
-                        padding: '16px 0',
-                    }}
+            {/* {currentTeamPermission.role !== 'viewer' && ( */}
+            <div
+                style={{
+                    padding: '16px 0',
+                }}
+            >
+                <Row
+                    align={'middle'}
+                    gutter={[
+                        {
+                            xs: 6,
+                            md: 12,
+                        },
+                        {
+                            xs: 6,
+                            md: 12,
+                        },
+                    ]}
+                    wrap={false}
                 >
-                    <Row
-                        align={'middle'}
-                        gutter={[
-                            {
-                                xs: 6,
-                                md: 12,
-                            },
-                            {
-                                xs: 6,
-                                md: 12,
-                            },
-                        ]}
-                        wrap={false}
-                    >
-                        <Col>
-                            <Button
-                                size={'large'}
-                                shape={'round'}
-                                onClick={() => handleShowAddShare()}
-                                style={{
-                                    backgroundColor: styles.primary,
-                                    color: 'white',
-                                }}
-                            >
-                                <PlusOutlined />
-                                Share
-                            </Button>
-                        </Col>
+                    <Col>
+                        <Button
+                            size={'large'}
+                            shape={'round'}
+                            onClick={() => handleShowAddShare()}
+                            style={{
+                                backgroundColor: styles.primary,
+                                color: 'white',
+                            }}
+                        >
+                            <PlusOutlined />
+                            Share
+                        </Button>
+                    </Col>
 
-                        <Col>
-                            <Input
-                                value={toSearch}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                allowClear
-                                placeholder={'Search by title'}
-                                suffix={
-                                    <Button
-                                        icon={<SearchOutlined />}
-                                        type="link"
-                                    />
-                                }
-                                // addonBefore={xs ? null : <>Search name</>}
-                                size="large"
-                            />
-                        </Col>
-                    </Row>
-                </div>
-            )}
+                    <Col>
+                        <Input
+                            value={toSearch}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            allowClear
+                            placeholder={'Search by title'}
+                            suffix={
+                                <Button icon={<SearchOutlined />} type="link" />
+                            }
+                            // addonBefore={xs ? null : <>Search name</>}
+                            size="large"
+                        />
+                    </Col>
+                </Row>
+            </div>
+            {/* )} */}
             {/* <div style={{ overflow: 'auto' }}> */}
             <Table
                 scroll={{ x: 800 }}
@@ -385,7 +382,7 @@ const SharesContainer = () => {
                         title: '',
                         key: 'option',
                         valueType: 'option',
-                        hideInTable: currentTeamPermission.role === 'viewer',
+                        // hideInTable: currentTeamPermission.role === 'viewer',
                         align: 'center',
                         render: (_, row, idx) => {
                             const toReturn = [

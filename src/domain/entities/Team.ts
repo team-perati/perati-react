@@ -3,6 +3,7 @@ import { initialSystemState } from '../../app/redux/system.slice'
 import { User } from './default/AdminUser'
 import { Member } from './Member'
 import { SystemSettings } from './SystemSettings'
+import { Personnel } from './Transport'
 
 type TeamRole = 'owner' | 'editor' | 'viewer' | 'chairman'
 
@@ -39,6 +40,7 @@ export interface Team extends TeamSettings {
     totalPersonnel: number
     backgroundUrl: string
     cardPercentage: number
+    totalMembers: number
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole
@@ -88,14 +90,17 @@ interface TeamMate
         'email' | 'accountNumber' | 'phoneNumber' | 'tags' | 'name'
     > {
     memberId: string
-    role: TeamRole
+    // role: TeamRole
     status: TeamMemberStatus
     isRemoved: boolean
     dateAccepted: number
 }
 
 export type TeamMember = TeamMate & Partial<User>
-
+export type CoopMember = TeamMate &
+    Partial<Personnel> & {
+        role: 'regular_member'
+    }
 export interface TeamPermission {
     role: TeamRole
     status: TeamMemberStatus

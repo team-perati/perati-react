@@ -2,6 +2,7 @@ import { TeamFirebaseImplementation } from '../../../data/repositories/team/team
 import { TeamService } from '../../../domain/usecases/team.usecase'
 import { Team, TeamMember, TeamPermission } from '../../../domain/entities/Team'
 import { createAsyncThunk } from '@reduxjs/toolkit'
+import { Member } from '../../../domain/entities/Member'
 const localImpl = new TeamFirebaseImplementation()
 
 export const createTeam = async (payload: Team) => {
@@ -66,10 +67,7 @@ export const updateTeam = createAsyncThunk(
     }
 )
 
-export const addTeamMember = async (
-    payload: TeamMember,
-    partnerCode: string
-) => {
+export const addTeamMember = async (payload: Member, partnerCode: string) => {
     const teamService = new TeamService(localImpl)
     return await teamService.addTeamMember(payload, partnerCode)
 }

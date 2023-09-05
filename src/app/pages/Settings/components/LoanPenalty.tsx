@@ -15,10 +15,10 @@ function LoanPenalty() {
     const dispatch = useAppDispatch()
     const [loading, setLoading] = useState(false)
 
-    const { loanPenalty, currentTeamPermission, activeTeam } = useAppSelector(
+    const { loanPenalty, activeTeam } = useAppSelector(
         (state) => ({
             loanPenalty: state.team.selectedTeamData.loanPenalty,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
@@ -90,12 +90,12 @@ function LoanPenalty() {
                             <Col span={24}>
                                 <Switch
                                     loading={loading}
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                     checked={value}
                                     checkedChildren={'Enabled'}
                                     unCheckedChildren={'Disabled'}

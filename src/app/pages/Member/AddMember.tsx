@@ -1,6 +1,14 @@
-import { ProForm, ProFormSelect, ProFormText } from '@ant-design/pro-components'
+/* eslint-disable no-unused-vars */
+import {
+    ProForm,
+    ProFormDatePicker,
+    ProFormDigit,
+    ProFormSelect,
+    ProFormText,
+    ProFormTextArea,
+} from '@ant-design/pro-components'
 import { useState } from 'react'
-import { Button, Card, message } from 'antd'
+import { Button, Card, Col, Row, Typography, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { capitalize, randomId } from '../utils'
 import { Member } from '../../../domain/entities/Member'
@@ -8,8 +16,11 @@ import { memberStateInitialValues } from './UpdateMember'
 import moment from 'moment'
 import { shallowEqual } from 'react-redux'
 import { addTeamMember } from '../../redux/team/team.action'
-import { TeamMember } from '../../../domain/entities/Team'
+import { CoopMember, TeamMember } from '../../../domain/entities/Team'
 import { updateTeamState } from '../../redux/team/team.slice'
+import { ArrowLeftOutlined } from '@ant-design/icons'
+import { useNavigate } from 'react-router-dom'
+import { civilStatuses } from '../../../data/repositories/constants'
 
 export const teamRoleOptions = [
     {
@@ -36,51 +47,58 @@ export const getRoleValue = (role: string) => {
     return value
 }
 
-function AddMember({
-    isModal,
-    onFinish,
-}: {
-    isModal?: boolean
-    onFinish?: () => void
-}) {
-    const { styles, email, activeTeam, currentTeamMembers } = useAppSelector(
-        (state) => ({
-            styles: state.styles,
-            email: state.auth.user.email,
-            activeTeam: state.auth.user.activeTeam,
-            currentTeamMembers: state.team.currentTeamMembers,
-        }),
-        shallowEqual
-    )
+function AddMember() {
+    const { styles, email, activeTeam, team, currentTeamMembers } =
+        useAppSelector(
+            (state) => ({
+                styles: state.styles,
+                email: state.auth.user.email,
+                activeTeam: state.auth.user.activeTeam,
+                team: state.team.selectedTeamData,
+                currentTeamMembers: state.team.currentTeamMembers,
+            }),
+            shallowEqual
+        )
+    const [isEdit] = useState(false)
     const dispatch = useAppDispatch()
     const [emailRequired, setEmailRequired] = useState(true)
     const [loading, setLoading] = useState(false)
     const [form] = ProForm.useForm()
+    function formatNumberWithLeadingZeros(number: number) {
+        return String(number ? number : 1).padStart(5, '0')
+    }
     const handleFinish = async (values: any) => {
         setLoading(true)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { sendEmail, ...rest } = values
-        const payload: TeamMember = {
+        const payload: Member = {
             ...memberStateInitialValues,
-            ...rest,
+            ...values,
             creation: moment().unix(),
-            name: capitalize(`${rest.firstName} ${rest.lastName}`),
-            displayName: capitalize(`${rest.firstName} ${rest.lastName}`),
+            name: capitalize(`${values.firstName} ${values.lastName}`),
+            displayName: capitalize(`${values.firstName} ${values.lastName}`),
             modified: moment().unix(),
             modifiedBy: email,
-            accountNumber: `${moment().year()}${randomId(7)}`,
-            role: values.role,
+            accountNumber: `${moment().year()}C${formatNumberWithLeadingZeros(
+                team.totalMembers
+            )}`,
             status: 'accepted',
             dateAccepted: moment().unix(),
             isRemoved: false,
             memberId: undefined,
+            partnerCode: activeTeam,
+            role: 'regular_member',
+            memberShares: values.initialShare,
+            currentSavingsBalance: values.initialSavings,
+            dateOfBirth: moment(values.birthdate, 'MMM DD, YYYY').unix(),
         }
+        // eslint-disable-next-line no-console
+        console.log(payload, String(1).padStart(5, '0'))
+
         const res = await addTeamMember(payload, activeTeam)
         message.success('successfully added member')
         setLoading(false)
         form.resetFields()
         if (typeof res === 'string') {
-            payload.memberId = res
             payload.id = res
         }
         dispatch(
@@ -88,7 +106,8 @@ function AddMember({
                 currentTeamMembers: [...currentTeamMembers, payload],
             })
         )
-        onFinish && onFinish()
+        navigate(-1)
+        // onFinish && onFinish()
     }
 
     const onValuesChange = (val: any) => {
@@ -104,117 +123,235 @@ function AddMember({
             }
         }
     }
-    return (
-        <div className={isModal ? '' : 'page-layout'}>
-            <Card
-                style={{
-                    boxShadow: '0 20px 40px rgb(57 76 96 / 15%)',
-                    backgroundColor: isModal ? 'transparent' : undefined,
-                }}
-                bodyStyle={{
-                    backgroundColor: isModal ? 'transparent' : undefined,
-                }}
-            >
-                <ProForm<Member>
-                    form={form}
-                    onFinish={handleFinish}
-                    initialValues={{
-                        ...memberStateInitialValues,
-                        startDate: moment(),
-                    }}
-                    onValuesChange={onValuesChange}
-                    autoFocusFirstInput
-                    submitter={false}
-                    style={{
-                        backgroundColor: isModal ? 'transparent' : undefined,
-                    }}
-                >
-                    <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        label="First Name"
-                        name="firstName"
-                        width={'md'}
-                    />
-                    <ProFormText
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        label="Last Name"
-                        name="lastName"
-                        width={'md'}
-                    />
 
-                    <ProFormText
-                        rules={[
-                            {
-                                required: emailRequired,
-                                message: 'Invalid email',
-                                type: 'email',
-                            },
-                        ]}
-                        label={'Email'}
-                        name="email"
-                        width={'md'}
-                    />
-                    <ProFormSelect
+    const navigate = useNavigate()
+    return (
+        <div
+            style={{
+                paddingTop: 24,
+                maxWidth: 936,
+            }}
+        >
+            <br />
+            <Row justify={'center'}>
+                <Col xs={24} lg={18}>
+                    <Card
                         style={{
-                            width: 250,
+                            boxShadow: '0 20px 40px rgb(57 76 96 / 15%)',
                         }}
-                        rules={[
-                            {
-                                required: true,
-                                message: 'Missing role',
-                            },
-                        ]}
-                        options={teamRoleOptions}
-                        name="role"
-                        label={'Role'}
-                    />
-                    {/* <ProFormText
-                        label={'Phone Number'}
-                        name="phoneNumber"
-                        width={'md'}
-                    /> */}
-                    {/* <ProFormDatePicker
-                        rules={[
-                            {
-                                required: true,
-                                message: 'This field is required.',
-                            },
-                        ]}
-                        name={'startDate'}
-                        label="Start Date"
-                        width={'sm'}
-                    /> */}
-                    {/* <ProFormCheckbox.Group
-                        name="sendEmail"
-                        layout="horizontal"
-                        options={['Send email invitation']}
-                    /> */}
-                    <Button
-                        htmlType="submit"
-                        size="large"
-                        loading={loading}
-                        // disabled={password.length > 1 && email.length > 1 ? false : true}
-                        style={{
-                            fontWeight: 'bold',
-                            width: '100%',
-                            color: 'white',
-                            backgroundColor: styles.primary,
-                        }}
+                        bodyStyle={{}}
+                        title={
+                            <Row>
+                                <Col span={8}>
+                                    <Button
+                                        type="link"
+                                        onClick={() => navigate(-1)}
+                                    >
+                                        <ArrowLeftOutlined
+                                            style={{ fontSize: 18 }}
+                                        />
+                                    </Button>
+                                </Col>
+                                <Col span={8} style={{ textAlign: 'center' }}>
+                                    {isEdit ? 'Update' : 'New'} Member
+                                </Col>
+                                <Col span={8}></Col>
+                            </Row>
+                        }
                     >
-                        Submit
-                    </Button>
-                </ProForm>
-            </Card>
+                        <ProForm<Member>
+                            form={form}
+                            onFinish={handleFinish}
+                            onValuesChange={onValuesChange}
+                            autoFocusFirstInput
+                            submitter={false}
+                            style={{}}
+                        >
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        Basic Information
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 12]}>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormText
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required.',
+                                                },
+                                            ]}
+                                            label="First Name"
+                                            name="firstName"
+                                            width={'md'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormText
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required.',
+                                                },
+                                            ]}
+                                            label="Last Name"
+                                            name="lastName"
+                                            width={'md'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormText
+                                            label="Middle Name"
+                                            name="middleName"
+                                            width={'md'}
+                                        />
+                                    </Col>
+                                </Row>
+                                <Row gutter={[12, 12]}>
+                                    <Col xs={24} sm={24} lg={8}>
+                                        <ProFormSelect
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                },
+                                            ]}
+                                            options={[
+                                                {
+                                                    label: 'Male',
+                                                    value: 'male',
+                                                },
+                                                {
+                                                    label: 'Female',
+                                                    value: 'female',
+                                                },
+                                            ]}
+                                            name="gender"
+                                            label={'Gender'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} sm={24} lg={8}>
+                                        <ProFormText
+                                            rules={[
+                                                {
+                                                    required: emailRequired,
+                                                    message: 'Invalid email',
+                                                    type: 'email',
+                                                },
+                                            ]}
+                                            label={'Email'}
+                                            name="email"
+                                        />
+                                    </Col>
+                                    <Col xs={24} sm={24} lg={8}>
+                                        <ProFormText
+                                            label={'Phone Number'}
+                                            name="phoneNumber"
+                                        />
+                                    </Col>
+                                </Row>
+                                <Row gutter={[12, 12]}>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormDatePicker
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required.',
+                                                },
+                                            ]}
+                                            fieldProps={{
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                                format: 'MMM DD, YYYY',
+                                            }}
+                                            name={'birthdate'}
+                                            label="Birthday"
+                                        />
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormSelect
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                },
+                                            ]}
+                                            options={civilStatuses}
+                                            label={'Civil Status'}
+                                            name="maritalStatus"
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <ProFormTextArea
+                                    rules={[
+                                        {
+                                            required: true,
+                                        },
+                                    ]}
+                                    label={'Address'}
+                                    name="address"
+                                />
+                            </ProForm.Item>
+
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        Membership Information
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 12]}>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormDigit
+                                            label={'Membership Fee'}
+                                            name="membershipFee"
+                                        />
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormDigit
+                                            label={'Initial Savings Balance'}
+                                            name="initialSavings"
+                                        />
+                                    </Col>
+                                    <Col xs={24} lg={8}>
+                                        <ProFormDigit
+                                            label={'Initial Share Capital'}
+                                            name="initialShare"
+                                        />
+                                    </Col>
+                                </Row>
+                            </ProForm.Item>
+                            <Button
+                                htmlType="submit"
+                                size="large"
+                                loading={loading}
+                                // disabled={password.length > 1 && email.length > 1 ? false : true}
+                                style={{
+                                    fontWeight: 'bold',
+                                    // width: '100%',
+                                    color: 'white',
+                                    backgroundColor: styles.primary,
+                                }}
+                            >
+                                Submit
+                            </Button>
+                        </ProForm>
+                    </Card>
+                </Col>
+            </Row>
+            <br />
+            <br />
+            <br />
+            <br />
         </div>
     )
 }

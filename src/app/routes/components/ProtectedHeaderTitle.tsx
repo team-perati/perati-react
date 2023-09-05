@@ -152,11 +152,11 @@ export const TeamHeader = ({
                     await handleSelectTeam(newTeams[newTeams.length - 1])
                     return
                 }
-                dispatch(
-                    updateTeamState({
-                        currentTeamPermission: data,
-                    })
-                )
+                // dispatch(
+                //     updateTeamState({
+                //         currentTeamPermission: data,
+                //     })
+                // )
             }
         )
         dispatch(getMyTeams(userMyTeams))

@@ -25,36 +25,38 @@ export interface Member extends Actions {
     gender: 'male' | 'female'
     phone: string
     presentAddress: string
-    weightedMemberShare: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    memberShare: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    memberLoan: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    memberLoanRemainingBalance: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    incomeContribution: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
+    partnerCode: string
+    displayName: string
+    // weightedMemberShare: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // memberShare: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // memberLoan: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // memberLoanRemainingBalance: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // incomeContribution: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
     memberShares: number
     memberPreferredShares: number
     monthlyShareCapitalDeductions: number
@@ -62,4 +64,5 @@ export interface Member extends Actions {
     vacationLeaveBalance: number
     paternityLeaveBalance: number
     maternityLeaveBalance: number
+    role: 'regular_member'
 }

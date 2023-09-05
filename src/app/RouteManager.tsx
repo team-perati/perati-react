@@ -52,13 +52,16 @@ import { useAppDispatch, useAppSelector } from './store'
 import ProtectedRoute from './routes/ProtectedRoute'
 import {
     cashierRoutes,
+    coreBankingRoutes,
     gmRoutes,
     hrRoutes,
+    iconStyle,
     protectedRoutes,
     treasurerRoutes,
 } from './routes'
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
+import { FaLandmark } from 'react-icons/fa'
 // import UserRegister from './pages/Register/Registeration'
 
 const init = [
@@ -142,7 +145,29 @@ const RouteManager = () => {
             // if (userRole === 'general_manager') return routes
             // @ts-ignore
             if (userRole === 'chairman') {
-                paths = protectedRoutes
+                paths = [
+                    ...protectedRoutes,
+
+                    // {type: 'divider'},
+                    {
+                        name: 'Core Banking',
+                        label: 'Core Banking',
+                        type: 'group',
+                        key: 'groupings',
+                        children: coreBankingRoutes,
+                        icon: (
+                            <FaLandmark
+                                style={{
+                                    ...iconStyle,
+                                    color: 'black',
+                                    opacity: 1,
+                                }}
+                            />
+                        ),
+                        open: true,
+                        selected: true,
+                    },
+                ]
             }
             // @ts-ignore
             if (userRole === 'cashier') {
@@ -158,7 +183,15 @@ const RouteManager = () => {
             }
             // @ts-ignore
             if (userRole === 'general_manager') {
-                paths = gmRoutes
+                paths = [
+                    ...gmRoutes,
+                    {
+                        label: 'Core Banking',
+                        type: 'group',
+                        key: 'groupings',
+                        children: coreBankingRoutes,
+                    },
+                ]
             }
             // @ts-ignore
             if (userRole === 'hr_manager') {

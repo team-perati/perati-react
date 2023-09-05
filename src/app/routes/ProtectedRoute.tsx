@@ -488,75 +488,47 @@ function ProtectedRoute(props: any) {
                         lineHeight: 0,
                     },
                     activeKey: currentKey,
-                    rootClassName: 'protected-menu',
+                    // rootClassName: 'protected-menu',
+                    openKeys: ['groupings'],
                 }}
+                className="protected-menu"
                 collapsedButtonRender={false}
-                // collapsedButtonRender={() => {
-                //     return (
-                //         <div
-                //             style={{
-                //                 top: "50%",
-                //                 right: 1,
-                //                 height: 50,
-                //                 // zIndex: 999999,
-                //                 position: 'absolute',
-                //                 // backgroundColor: '#d4d4d4',
-                //                 // width: '100%'
-                //             }}
-                //         >
-
-                //             <Row justify={'end'}>
-                //                 <Col>
-                //                     <Button onClick={() => setCollapsed(!collapsed)} type='text' style={{zIndex: 999999, padding: 0, width: collapsed ? 40 : 50, height: collapsed ? 40 : 50, backgroundColor: '#f1f1f1', borderRadius: "50%"}}>
-                //                         {collapsed ? (
-                //                             <RightOutlined
-                //                                 style={{
-                //                                     color: styles.primary,
-                //                                     fontSize: 24,
-                //                                 }}
-                //                             />
-                //                         ) : (
-                //                             <LeftOutlined
-                //                                 style={{
-                //                                     color: styles.primary,
-                //                                     fontSize: 24,
-                //                                 }}
-                //                             />
-                //                         )}
-                //                     </Button>
-                //                 </Col>
-                //             </Row>
-                //         </div>
-                //     )
-                // }}
                 onCollapse={(val) => setCollapsed(val)}
                 collapsed={collapsed}
                 // @ts-ignore
                 menuDataRender={() => {
-                    // if (isViewer) {
-                    //     return viewerRoutes
-                    // // }
-                    // const routes = [...protectedRoutes]
-                    // // @ts-ignore
-                    // // const myAccess = getPageAccess(user.role, pages)
-                    // // @ts-ignore
-                    // if (user.role === 'general_manager') return routes
-                    // // @ts-ignore
-                    // if (user.role === 'chairman') return routes
-                    // // @ts-ignore
-                    // if (user.role === 'hr_manager') return hrRoutes
-                    // // @ts-ignore
-                    // if (user.role === 'accounting_manager') return acRoutes
-                    // // @ts-ignore
-                    // if (user.role === 'it_support') return itRoutes
-                    // // @ts-ignore
-                    // if (user.role === 'dispatcher') return dispatcherRoutes
-                    // // @ts-ignore
-                    // if (user.role === 'cashier') return cashierRoutes
-                    // // @ts-ignore
-                    // if (user.role === 'treasurer') return treasurerRoutes
-
                     return props.paths
+                }}
+                subMenuItemRender={(
+                    item: any,
+                    dom: ReactNode,
+                    submenuProps: any
+                ) => {
+                    // eslint-disable-next-line no-console
+                    console.log(submenuProps, item)
+
+                    return (
+                        <Row>
+                            <Col span={24}>
+                                <Typography.Text
+                                    className={
+                                        item.key !== currentKey
+                                            ? 'menu-hover'
+                                            : ''
+                                    }
+                                    style={{
+                                        color:
+                                            item.key === currentKey
+                                                ? '#fff'
+                                                : undefined,
+                                        width: '100%',
+                                    }}
+                                >
+                                    {dom}
+                                </Typography.Text>
+                            </Col>
+                        </Row>
+                    )
                 }}
                 menuItemRender={(item: any, dom: ReactNode) => {
                     if (item.key === 'managedata') {
@@ -602,6 +574,7 @@ function ProtectedRoute(props: any) {
                                     item.key === currentKey
                                         ? '#fff'
                                         : undefined,
+                                width: '100%',
                             }}
                             onClick={() => handleNavigate(item)}
                         >

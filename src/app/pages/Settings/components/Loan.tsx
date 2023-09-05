@@ -35,7 +35,7 @@ const Loan = () => {
         maximumLoanAmount,
         styles,
         uniformLoanInterest,
-        currentTeamPermission,
+        // currentTeamPermission,
         loanInterestType,
     } = useAppSelector(
         (state) => ({
@@ -46,7 +46,7 @@ const Loan = () => {
             uniformLoanInterest:
                 state.team.selectedTeamData.uniformLoanInterest,
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -148,10 +148,10 @@ const Loan = () => {
                                 applications
                             </SettingsDescription>
                             <Input
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 style={{
                                     width: 200,
@@ -172,12 +172,12 @@ const Loan = () => {
                                     checked={uniformLoanInterest}
                                     onChange={handleToggleUniformLoanInterest}
                                     loading={loading}
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                 />
                             </SettingsFooterDescription>
                         </Col>
@@ -196,21 +196,21 @@ const Loan = () => {
                             </Row>
                         </Col>
                         <Col>
-                            {currentTeamPermission.role === 'viewer' ||
+                            {/* {currentTeamPermission.role === 'viewer' ||
                             currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
-                            ) : (
-                                <Button
-                                    loading={loading}
-                                    onClick={handleSaveLoanInterest}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                >
-                                    Save
-                                </Button>
-                            )}
+                            ) : ( */}
+                            <Button
+                                loading={loading}
+                                onClick={handleSaveLoanInterest}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                Save
+                            </Button>
+                            {/* )} */}
                         </Col>
                     </Row>
                 </div>
@@ -243,21 +243,21 @@ const Loan = () => {
                     <Row justify={'space-between'} wrap={false}>
                         <Col></Col>
                         <Col>
-                            {currentTeamPermission.role === 'viewer' ||
+                            {/* {currentTeamPermission.role === 'viewer' ||
                             currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
-                            ) : (
-                                <Button
-                                    loading={loading}
-                                    onClick={handleSave}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                >
-                                    Save
-                                </Button>
-                            )}
+                            ) : ( */}
+                            <Button
+                                loading={loading}
+                                onClick={handleSave}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                Save
+                            </Button>
+                            {/* )} */}
                         </Col>
                     </Row>
                 </div>

@@ -43,54 +43,54 @@ export interface SystemSettings {
     withInitialLoanPayment: boolean
     compoundInterest: 'fix' | 'continuous'
     loanPenalty: boolean
-    weightedMemberShares: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    memberShares: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    overallLoan: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    overallIncome: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    overallPrincipal: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    remainingBalance: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    overallUnpaidInterest: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
-    overallExpenses: {
-        [key: string]: {
-            [key: string]: number
-            Annual: number
-        }
-    }
+    // weightedMemberShares: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // memberShares: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // overallLoan: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // overallIncome: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // overallPrincipal: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // remainingBalance: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // overallUnpaidInterest: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
+    // overallExpenses: {
+    //     [key: string]: {
+    //         [key: string]: number
+    //         Annual: number
+    //     }
+    // }
     financialPerformance: {
         remainingBalance: number
         overallLoan: number

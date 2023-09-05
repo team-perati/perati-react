@@ -10,7 +10,6 @@ import {
     CarOutlined,
     DashboardOutlined,
     HomeFilled,
-    UsergroupAddOutlined,
     GlobalOutlined,
     // ScheduleOutlined,
     // ScheduleOutlined,
@@ -23,6 +22,8 @@ import {
     FaCreativeCommonsShare,
     FaPercentage,
 } from 'react-icons/fa'
+import { SiGoogleanalytics } from 'react-icons/si'
+import { IoPeopleSharp } from 'react-icons/io5'
 import {
     MdCardMembership,
     MdOutlineAnalytics,
@@ -45,9 +46,12 @@ import Driver from '../pages/VehiclesDriver/Driver'
 import PersonnelDashboard from '../pages/Personnel/PersonnelDashboard'
 import FinancialReport from '../pages/Dashboard/FinancialReport'
 import DashboardLayout from '../pages/Dashboard/DashboardLayout'
+import AddMember from '../pages/Member/AddMember'
+import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
+import Payroll from '../pages/Accounting/Payroll'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
-const iconStyle = {
+export const iconStyle = {
     fontSize: 16,
 }
 export const hrRoutes: Array<MenuDataItem> = [
@@ -60,7 +64,7 @@ export const hrRoutes: Array<MenuDataItem> = [
     },
     {
         name: 'Human Resource',
-        icon: <UsergroupAddOutlined style={iconStyle} />,
+        icon: <IoPeopleSharp style={iconStyle} />,
         key: 'personnel',
         path: 'home',
         element: <PersonnelContainer />,
@@ -83,6 +87,13 @@ export const hrRoutes: Array<MenuDataItem> = [
         key: 'hr-user-update',
         path: 'home/:personnelId/update',
         element: <Driver />,
+    },
+    {
+        name: 'Payroll',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'payroll',
+        path: 'payroll',
+        element: <Payroll />,
     },
     {
         name: 'Vehicle Scheduling',
@@ -205,7 +216,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
     // },
     {
         name: 'Human Resource',
-        icon: <UsergroupAddOutlined style={iconStyle} />,
+        icon: <IoPeopleSharp style={iconStyle} />,
         key: 'personnel',
         path: 'hr',
         element: <PersonnelContainer />,
@@ -229,20 +240,6 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    {
-        name: 'Loans',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'loans',
-        path: 'loans',
-        element: <LoansContainer />,
-    },
-    // {
-    //     name: 'Member Ledger',
-    //     key: 'receivable',
-    //     path: 'receivable',
-    //     icon: <TransactionOutlined style={iconStyle} />,
-    //     element: <MemberReceivableReport />
-    // },
     // {
     //     name: 'Payroll',
     //     icon: <DollarOutlined style={iconStyle} />,
@@ -250,25 +247,18 @@ export const protectedRoutes: Array<MenuDataItem> = [
     //     path: '/payroll',
     // },
     {
+        name: 'Payroll',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'payroll',
+        path: 'payroll',
+        element: <Payroll />,
+    },
+    {
         name: 'Reports and Analytics',
-        icon: <MdOutlineAnalytics style={iconStyle} />,
+        icon: <SiGoogleanalytics style={iconStyle} />,
         key: 'reports-and-analytics',
         path: 'reports',
         element: <DashboardLayout />,
-    },
-    {
-        name: 'Savings Accounts',
-        icon: <MdSavings style={iconStyle} />,
-        key: 'savings',
-        path: 'savings',
-        element: <SavingsContainer />,
-    },
-    {
-        name: 'Share Capital',
-        icon: <FaPercentage style={iconStyle} />,
-        key: 'shares',
-        path: 'shares',
-        element: <SharesContainer />,
     },
     {
         name: 'Vehicle Dispatch',
@@ -496,7 +486,8 @@ export const cashierRoutes: Array<MenuDataItem> = [
         key: 'home',
         path: 'home',
         element: <CashierDashboard />,
-    },{
+    },
+    {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
@@ -564,6 +555,44 @@ export const treasurerRoutes: Array<MenuDataItem> = [
     },
 ]
 
+export const coreBankingRoutes: Array<MenuDataItem> = [
+    {
+        name: 'Loans',
+        icon: <FaCashRegister style={iconStyle} />,
+        key: 'loans',
+        path: 'loans',
+        element: <LoansContainer />,
+    },
+    {
+        name: 'Member Ledger',
+        key: 'receivable',
+        path: 'receivable',
+        icon: <TransactionOutlined style={iconStyle} />,
+        element: <MemberReceivableReport />,
+    },
+    {
+        name: 'Savings Accounts',
+        icon: <MdSavings style={iconStyle} />,
+        key: 'savings',
+        path: 'savings',
+        element: <SavingsContainer />,
+    },
+    {
+        name: 'Share Capital',
+        icon: <FaPercentage style={iconStyle} />,
+        key: 'shares',
+        path: 'shares',
+        element: <SharesContainer />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'receivable/new-member',
+        path: 'receivable/new-member',
+        element: <AddMember />,
+    },
+]
+
 export const gmRoutes: Array<MenuDataItem> = [
     {
         name: 'Home',
@@ -602,17 +631,10 @@ export const gmRoutes: Array<MenuDataItem> = [
     },
     {
         name: 'Human Resource',
-        icon: <UsergroupAddOutlined style={iconStyle} />,
+        icon: <IoPeopleSharp style={iconStyle} />,
         key: 'hr',
         path: 'hr',
         element: <PersonnelContainer />,
-    },
-    {
-        name: 'Loans',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'loans',
-        path: 'loans',
-        element: <LoansContainer />,
     },
     // {
     //     name: 'Products',
@@ -641,25 +663,18 @@ export const gmRoutes: Array<MenuDataItem> = [
         element: <Driver />,
     },
     {
+        name: 'Payroll',
+        icon: <DollarOutlined style={iconStyle} />,
+        key: 'payroll',
+        path: 'payroll',
+        element: <Payroll />,
+    },
+    {
         name: 'Reports and Analytics',
         icon: <MdOutlineAnalytics style={iconStyle} />,
         key: 'reports-and-analytics',
         path: 'reports',
         element: <DashboardLayout />,
-    },
-    {
-        name: 'Savings Accounts',
-        icon: <MdSavings style={iconStyle} />,
-        key: 'savings',
-        path: 'savings',
-        element: <SavingsContainer />,
-    },
-    {
-        name: 'Share Capital',
-        icon: <FaPercentage style={iconStyle} />,
-        key: 'shares',
-        path: 'shares',
-        element: <SharesContainer />,
     },
     {
         name: 'Vehicle Dispatch',

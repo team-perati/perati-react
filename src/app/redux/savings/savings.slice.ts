@@ -23,7 +23,6 @@ export const initialSavingState: InitState = {
     addData: {
         ...teamMemberInitialState,
         memberId: '',
-        role: 'viewer',
         status: 'pending',
         isRemoved: false,
         dateAccepted: 0,

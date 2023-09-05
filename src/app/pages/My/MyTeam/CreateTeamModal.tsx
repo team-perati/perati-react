@@ -84,6 +84,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             owner: user.email,
             avatar: rainbowColors[randomIdx],
             cardPercentage: 0,
+            totalMembers: 0,
         }
         const resp = await createTeam(teamPayload)
         if (!resp) {
@@ -96,17 +97,20 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         await addTeamMember(
             {
                 ...teamMemberInitialState,
-                status: 'accepted',
-                role: 'chairman',
-                dateAccepted: moment().unix(),
-                memberId: params?.userId || (user.id as string),
+                // status: 'accepted',
+                role: 'regular_member',
+                // dateAccepted: moment().unix(),
+                // memberId: params?.userId || (user.id as string),
                 isRemoved: false,
                 creation: moment().unix(),
                 modified: moment().unix(),
                 modifiedBy: user.email,
                 firstName: user.firstName,
                 lastName: user.lastName,
-                displayName: user.displayName,
+                name: user.displayName,
+                tags: [],
+                accountNumber: `${moment().format('YYYY')}C00001`,
+                partnerCode: teamPayload.partnerCode,
             },
             teamPayload.partnerCode
         )

@@ -16,7 +16,7 @@ const Savings = () => {
     const {
         activeTeam,
         styles,
-        currentTeamPermission,
+        // currentTeamPermission,
         minimumBalance,
         maximumBalance,
     } = useAppSelector(
@@ -24,7 +24,7 @@ const Savings = () => {
             minimumBalance: state.team.selectedTeamData.minimumBalance,
             maximumBalance: state.team.selectedTeamData.maximumBalance,
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -68,10 +68,10 @@ const Savings = () => {
                                 accounts.
                             </SettingsDescription>
                             <InputNumber
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 style={{
                                     width: 200,
@@ -88,21 +88,21 @@ const Savings = () => {
                     <Row justify={'space-between'} wrap={false}>
                         <Col></Col>
                         <Col>
-                            {currentTeamPermission.role === 'viewer' ||
+                            {/* {currentTeamPermission.role === 'viewer' ||
                             currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
-                            ) : (
-                                <Button
-                                    loading={loading}
-                                    onClick={handleSave}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                >
-                                    Save
-                                </Button>
-                            )}
+                            ) : ( */}
+                            <Button
+                                loading={loading}
+                                onClick={handleSave}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                Save
+                            </Button>
+                            {/* )} */}
                         </Col>
                     </Row>
                 </div>
@@ -119,10 +119,10 @@ const Savings = () => {
                                 accounts.
                             </SettingsDescription>
                             <InputNumber
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 style={{
                                     width: 200,
@@ -139,21 +139,21 @@ const Savings = () => {
                     <Row justify={'space-between'} wrap={false}>
                         <Col></Col>
                         <Col>
-                            {currentTeamPermission.role === 'viewer' ||
+                            {/* {currentTeamPermission.role === 'viewer' ||
                             currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
-                            ) : (
-                                <Button
-                                    loading={loading}
-                                    onClick={handleSave}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                >
-                                    Save
-                                </Button>
-                            )}
+                            ) : ( */}
+                            <Button
+                                loading={loading}
+                                onClick={handleSave}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                Save
+                            </Button>
+                            {/* )} */}
                         </Col>
                     </Row>
                 </div>

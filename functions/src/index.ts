@@ -224,7 +224,7 @@ exports.calculatetripmetrics = onDocumentCreated(
         const afterTripData = event.data.data()
         const prevVehicleId = afterTripData.vehicleId
         const tripId = event.params.documentId
-        if (afterTripData.status === 'approved' && !afterTripData.tallied) {
+        if (afterTripData.status === 'done' && !afterTripData.tallied) {
             const driverId = afterTripData.driverId
             if (driverId) {
                 // const driverSnap = await db.collection('personnel').doc(driverId).get()
@@ -901,14 +901,13 @@ exports.countnumberofpersonnelondelete = onDocumentDeleted(
     }
 )
 
-exports.countnumberofpersonnelondelete = onDocumentUpdated(
+exports.onpersonnelupdate = onDocumentUpdated(
     '/personnel/{documentId}',
     async (event: any) => {
         const afterData = event.data.after.data()
+        const beforeData = event.data.before.data()
+
         if(afterData.isRemoved){
-            const beforeData = event.data.before.data()
-            const changes = compareObjects(beforeData, afterData, "Employee", event.params.documentId)
-            await db.collection('notifications').add(changes)
             return db
                 .collection('team')
                 .doc(event.data.data().partnerCode)
@@ -916,6 +915,59 @@ exports.countnumberofpersonnelondelete = onDocumentUpdated(
                     totalPersonnel: FieldValue.increment(-1),
                 })
         }
+        
+        const changes = compareObjects(beforeData, afterData, "Employee", event.params.documentId)
+        return db.collection('notifications').add(changes)
+    }
+)
+
+
+exports.oncreatemember = onDocumentCreated(
+    '/members/{documentId}',
+    async (event: any) => {
+        const personnelData = event.data.data()
+        const id = event.params.documentId
+        logger.info('Employee creation', personnelData)
+        const { displayName, email, partnerCode } = personnelData
+        const password = partnerCode.toUpperCase() + moment().format('YYYY')
+        logger.info('Employee creation', personnelData, `${password}`)
+        try {
+            await auth.createUser({
+                uid: id,
+                email,
+                password: `${password}`,
+                displayName,
+                emailVerified: true,
+            })
+        } catch (err) {
+            logger.info('Error creating user on personnel creation', err)
+        }
+        return db
+            .collection('team')
+            .doc(personnelData.partnerCode)
+            .update({
+                totalMembers: FieldValue.increment(1),
+            })
+    }
+)
+
+exports.onupdatemembers = onDocumentUpdated(
+    '/members/{documentId}',
+    async (event: any) => {
+        const afterData = event.data.after.data()
+        const beforeData = event.data.before.data()
+
+        if(afterData.isRemoved){
+            await db
+                .collection('team')
+                .doc(event.data.data().partnerCode)
+                .update({
+                    totalMembers: FieldValue.increment(-1),
+                })
+        }
+        
+        const changes = compareObjects(beforeData, afterData, "Employee", event.params.documentId)
+        return db.collection('notifications').add(changes)
     }
 )
 

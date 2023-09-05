@@ -17,7 +17,12 @@ import {
 import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
 import { message } from 'antd'
-import { PERSONNEL_REPOSITORY, TEAM_REPOSITORY } from '../constants'
+import {
+    MEMBERS_REPOSITORY,
+    PERSONNEL_REPOSITORY,
+    TEAM_REPOSITORY,
+} from '../constants'
+import { Member } from '../../../domain/entities/Member'
 
 export class TeamFirebaseImplementation implements TeamRepository {
     async createTeam(payload: Team): Promise<any> {
@@ -59,16 +64,12 @@ export class TeamFirebaseImplementation implements TeamRepository {
         })
     }
 
-    async getTeamMembers(
-        partnerCode: string,
-        payload: any
-    ): Promise<TeamMember[]> {
-        const ref = collection(db, PERSONNEL_REPOSITORY)
+    async getTeamMembers(partnerCode: string, payload: any): Promise<Member[]> {
+        const ref = collection(db, MEMBERS_REPOSITORY)
         let q = query(
             ref,
-            where('isRemoved', '==', false),
             where('partnerCode', '==', partnerCode),
-            where('role', '==', 'regular_member')
+            where('isRemoved', '==', false)
         )
         // const year = moment()
         //     .set('year', parseInt(payload.currentYear))
@@ -144,21 +145,11 @@ export class TeamFirebaseImplementation implements TeamRepository {
         // return await Promise.all(data)
     }
     async addTeamMember(
-        payload: TeamMember,
+        payload: Member,
         partnerCode: string
     ): Promise<boolean | string> {
         payload = firebaseAdd(payload)
-        const ref = await addDoc(
-            collection(db, TEAM_REPOSITORY, partnerCode, 'members'),
-            payload
-        )
-        if (!payload.memberId) {
-            await updateDoc(ref, {
-                memberId: ref.id,
-                id: ref.id,
-            })
-            return ref.id
-        }
+        await addDoc(collection(db, 'members'), payload)
         return true
     }
     async removeTeamMember(

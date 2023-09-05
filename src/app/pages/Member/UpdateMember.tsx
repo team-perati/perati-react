@@ -10,7 +10,7 @@ import {
 } from '@ant-design/pro-components'
 import React, { useEffect, useState } from 'react'
 import { Member } from '../../../domain/entities/Member'
-import moment from 'moment'
+// import moment from 'moment'
 import { shallowEqual } from 'react-redux'
 export const memberStateInitialValues: Member = {
     id: '',
@@ -34,36 +34,36 @@ export const memberStateInitialValues: Member = {
     email: '',
     phoneNumber: '',
     accountNumber: '',
-    weightedMemberShare: {
-        [moment().format('YYYY')]: {
-            [moment().format('MMMM')]: 0,
-            Annual: 0,
-        },
-    },
-    memberShare: {
-        [moment().format('YYYY')]: {
-            [moment().format('MMMM')]: 0,
-            Annual: 0,
-        },
-    },
-    memberLoan: {
-        [moment().format('YYYY')]: {
-            [moment().format('MMMM')]: 0,
-            Annual: 0,
-        },
-    },
-    incomeContribution: {
-        [moment().format('YYYY')]: {
-            [moment().format('MMMM')]: 0,
-            Annual: 0,
-        },
-    },
-    memberLoanRemainingBalance: {
-        [moment().format('YYYY')]: {
-            [moment().format('MMMM')]: 0,
-            Annual: 0,
-        },
-    },
+    // weightedMemberShare: {
+    //     [moment().format('YYYY')]: {
+    //         [moment().format('MMMM')]: 0,
+    //         Annual: 0,
+    //     },
+    // },
+    // memberShare: {
+    //     [moment().format('YYYY')]: {
+    //         [moment().format('MMMM')]: 0,
+    //         Annual: 0,
+    //     },
+    // },
+    // memberLoan: {
+    //     [moment().format('YYYY')]: {
+    //         [moment().format('MMMM')]: 0,
+    //         Annual: 0,
+    //     },
+    // },
+    // incomeContribution: {
+    //     [moment().format('YYYY')]: {
+    //         [moment().format('MMMM')]: 0,
+    //         Annual: 0,
+    //     },
+    // },
+    // memberLoanRemainingBalance: {
+    //     [moment().format('YYYY')]: {
+    //         [moment().format('MMMM')]: 0,
+    //         Annual: 0,
+    //     },
+    // },
     isRemoved: false,
     dateOfBirth: 0,
     gender: 'male',
@@ -76,6 +76,9 @@ export const memberStateInitialValues: Member = {
     vacationLeaveBalance: 5,
     paternityLeaveBalance: 7,
     maternityLeaveBalance: 105,
+    role: 'regular_member',
+    partnerCode: '',
+    displayName: '',
 }
 function UpdateMember() {
     const dispatch = useAppDispatch()

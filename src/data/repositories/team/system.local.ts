@@ -50,36 +50,36 @@ export class SystemLocalImplementation
                 totalIncomeContribution: 0,
                 totalRemainingBalance: 0,
                 accountNumber: '',
-                weightedMemberShare: {
-                    [moment().format('YYYY')]: {
-                        [moment().format('MMMM')]: 0,
-                        Annual: 0,
-                    },
-                },
-                memberShare: {
-                    [moment().format('YYYY')]: {
-                        [moment().format('MMMM')]: 0,
-                        Annual: 0,
-                    },
-                },
-                memberLoan: {
-                    [moment().format('YYYY')]: {
-                        [moment().format('MMMM')]: 0,
-                        Annual: 0,
-                    },
-                },
-                incomeContribution: {
-                    [moment().format('YYYY')]: {
-                        [moment().format('MMMM')]: 0,
-                        Annual: 0,
-                    },
-                },
-                memberLoanRemainingBalance: {
-                    [moment().format('YYYY')]: {
-                        [moment().format('MMMM')]: 0,
-                        Annual: 0,
-                    },
-                },
+                // weightedMemberShare: {
+                //     [moment().format('YYYY')]: {
+                //         [moment().format('MMMM')]: 0,
+                //         Annual: 0,
+                //     },
+                // },
+                // memberShare: {
+                //     [moment().format('YYYY')]: {
+                //         [moment().format('MMMM')]: 0,
+                //         Annual: 0,
+                //     },
+                // },
+                // memberLoan: {
+                //     [moment().format('YYYY')]: {
+                //         [moment().format('MMMM')]: 0,
+                //         Annual: 0,
+                //     },
+                // },
+                // incomeContribution: {
+                //     [moment().format('YYYY')]: {
+                //         [moment().format('MMMM')]: 0,
+                //         Annual: 0,
+                //     },
+                // },
+                // memberLoanRemainingBalance: {
+                //     [moment().format('YYYY')]: {
+                //         [moment().format('MMMM')]: 0,
+                //         Annual: 0,
+                //     },
+                // },
                 isRemoved: false,
                 dateOfBirth: 0,
                 gender: 'male',
@@ -95,6 +95,9 @@ export class SystemLocalImplementation
                 vacationLeaveBalance: 5,
                 paternityLeaveBalance: 7,
                 maternityLeaveBalance: 105,
+                role: 'regular_member',
+                partnerCode: '',
+                displayName: '',
             }
             const resp = this.AddMember(memberData)
             if (resp) {

@@ -3,7 +3,7 @@ import { Member } from '../../../domain/entities/Member'
 import moment from 'moment'
 import { Loan } from '../../../domain/entities/Loan'
 import { Share } from '../../../domain/entities/Share'
-import { getWeight } from '../../../app/pages/Reports/MembersReceivableReport/helper'
+// import { getWeight } from '../../../app/pages/Reports/MembersReceivableReport/helper'
 import { message } from 'antd'
 
 export class MemberLocalImplementation implements MemberRepository {
@@ -103,14 +103,13 @@ export class MemberLocalImplementation implements MemberRepository {
     calculateMemberLoanIncome(loan: Loan, remove?: boolean) {
         const member = this.findMember(loan.memberId)
         if (member) {
-            const memberIncomeContribution: Member['incomeContribution'] = {
-                ...member.incomeContribution,
-            }
+            // const memberIncomeContribution: Member['incomeContribution'] = {
+            //     ...member.incomeContribution,
+            // }
             // const payments = loan.payments
             // payments.forEach((payment) => {
             //     const income = payment.interest - payment.paidPendingInterest
             //     const principalPayment = payment.principal
-
             //     const monthOfPayment = moment
             //         .unix(payment.creation)
             //         .format('MMMM')
@@ -122,11 +121,9 @@ export class MemberLocalImplementation implements MemberRepository {
             //             Annual: 0,
             //         }
             //     }
-
             //     if (!memberIncomeContribution[yearOfPayment][monthOfPayment]) {
             //         memberIncomeContribution[yearOfPayment][monthOfPayment] = 0
             //     }
-
             //     if (!remove) {
             //         memberIncomeContribution[yearOfPayment]['Annual'] += income
             //         memberIncomeContribution[yearOfPayment][monthOfPayment] +=
@@ -151,66 +148,63 @@ export class MemberLocalImplementation implements MemberRepository {
             //         )
             //     }
             // })
-
-            member.incomeContribution = memberIncomeContribution
-            const resp = this.UpdateMember(member)
-            if (resp) return resp
+            // member.incomeContribution = memberIncomeContribution
+            // const resp = this.UpdateMember(member)
+            // if (resp) return resp
         }
 
         return undefined
     }
     calculateMemberLoan(payload: Loan, remove?: true) {
-        const monthOfLoan = moment.unix(payload.creation).format('MMMM')
-        const yearOfLoan = moment.unix(payload.creation).format('YYYY')
+        // const monthOfLoan = moment.unix(payload.creation).format('MMMM')
+        // const yearOfLoan = moment.unix(payload.creation).format('YYYY')
         const member = this.findMember(payload.memberId)
         if (member) {
-            const memberLoan: Member['memberLoan'] = {
-                ...member.memberLoan,
-            }
-            if (!memberLoan[yearOfLoan]) {
-                memberLoan[yearOfLoan] = {
-                    Annual: 0,
-                }
-            }
-
-            if (!memberLoan[yearOfLoan][monthOfLoan]) {
-                memberLoan[yearOfLoan][monthOfLoan] = 0
-            }
-            let newMember
-            if (!remove) {
-                memberLoan[yearOfLoan]['Annual'] += payload.amount
-                memberLoan[yearOfLoan][monthOfLoan] += payload.amount
-
-                this.addLoanToSystem(
-                    yearOfLoan,
-                    payload.amount,
-                    payload.remainingBalance
-                )
-                newMember = this.calculateMemberLoanIncome(payload)
-                if (newMember) {
-                    newMember.totalLoan += payload.amount
-                }
-            } else {
-                memberLoan[yearOfLoan]['Annual'] -= payload.amount
-                memberLoan[yearOfLoan][monthOfLoan] -= payload.amount
-                this.addLoanToSystem(
-                    yearOfLoan,
-                    -payload.amount,
-                    -payload.remainingBalance
-                )
-                newMember = this.calculateMemberLoanIncome(payload, true)
-                if (newMember) {
-                    newMember.totalLoan -= payload.amount
-                }
-            }
-            if (newMember) {
-                newMember = {
-                    ...newMember,
-                    memberLoan,
-                }
-                const resp = this.UpdateMember(newMember)
-                if (resp) return true
-            }
+            // const memberLoan: Member['memberLoan'] = {
+            //     ...member.memberLoan,
+            // }
+            // if (!memberLoan[yearOfLoan]) {
+            //     memberLoan[yearOfLoan] = {
+            //         Annual: 0,
+            //     }
+            // }
+            // if (!memberLoan[yearOfLoan][monthOfLoan]) {
+            //     memberLoan[yearOfLoan][monthOfLoan] = 0
+            // }
+            // let newMember
+            // if (!remove) {
+            //     memberLoan[yearOfLoan]['Annual'] += payload.amount
+            //     memberLoan[yearOfLoan][monthOfLoan] += payload.amount
+            //     this.addLoanToSystem(
+            //         yearOfLoan,
+            //         payload.amount,
+            //         payload.remainingBalance
+            //     )
+            //     newMember = this.calculateMemberLoanIncome(payload)
+            //     if (newMember) {
+            //         newMember.totalLoan += payload.amount
+            //     }
+            // } else {
+            //     memberLoan[yearOfLoan]['Annual'] -= payload.amount
+            //     memberLoan[yearOfLoan][monthOfLoan] -= payload.amount
+            //     this.addLoanToSystem(
+            //         yearOfLoan,
+            //         -payload.amount,
+            //         -payload.remainingBalance
+            //     )
+            //     newMember = this.calculateMemberLoanIncome(payload, true)
+            //     if (newMember) {
+            //         newMember.totalLoan -= payload.amount
+            //     }
+            // }
+            // if (newMember) {
+            //     newMember = {
+            //         ...newMember,
+            //         memberLoan,
+            //     }
+            //     const resp = this.UpdateMember(newMember)
+            //     if (resp) return true
+            // }
         }
         return false
     }
@@ -247,58 +241,53 @@ export class MemberLocalImplementation implements MemberRepository {
         }
     }
     calculateMemberShare(payload: Share, remove?: boolean) {
-        const monthOfShare = moment.unix(payload.creation).format('MMMM')
-        const yearOfShare = moment.unix(payload.creation).format('YYYY')
-        const weights = getWeight(payload.creation) || 0
-        const weightedShare = weights * payload.amount
+        // const monthOfShare = moment.unix(payload.creation).format('MMMM')
+        // const yearOfShare = moment.unix(payload.creation).format('YYYY')
+        // const weights = getWeight(payload.creation) || 0
+        // const weightedShare = weights * payload.amount
         const member = this.findMember(payload.memberId)
         if (member) {
-            const weightedMemberShare: Member['weightedMemberShare'] = {
-                ...member.weightedMemberShare,
-            }
-            const memberShare: Member['memberShare'] = {
-                ...member.memberShare,
-            }
-            if (!weightedMemberShare[yearOfShare]) {
-                weightedMemberShare[yearOfShare] = {
-                    Annual: 0,
-                }
-            }
-
-            if (!memberShare[yearOfShare]) {
-                memberShare[yearOfShare] = {
-                    Annual: 0,
-                }
-            }
-
-            if (!weightedMemberShare[yearOfShare][monthOfShare]) {
-                weightedMemberShare[yearOfShare][monthOfShare] = 0
-            }
-
-            if (!memberShare[yearOfShare][monthOfShare]) {
-                memberShare[yearOfShare][monthOfShare] = 0
-            }
-
-            if (!remove) {
-                weightedMemberShare[yearOfShare]['Annual'] += weightedShare
-                weightedMemberShare[yearOfShare][monthOfShare] += weightedShare
-                memberShare[yearOfShare]['Annual'] += payload.amount
-                memberShare[yearOfShare][monthOfShare] += payload.amount
-                member.totalShare += payload.amount
-                this.addShareToSystem(yearOfShare, payload.amount)
-                this.addWeightedShareToSystem(yearOfShare, weightedShare)
-            } else {
-                weightedMemberShare[yearOfShare]['Annual'] -= weightedShare
-                weightedMemberShare[yearOfShare][monthOfShare] -= weightedShare
-                memberShare[yearOfShare]['Annual'] -= payload.amount
-                memberShare[yearOfShare][monthOfShare] -= payload.amount
-                member.totalShare -= payload.amount
-
-                this.addShareToSystem(yearOfShare, -payload.amount)
-                this.addWeightedShareToSystem(yearOfShare, -weightedShare)
-            }
-            member.weightedMemberShare = weightedMemberShare
-            member.memberShare = memberShare
+            // const weightedMemberShare: Member['weightedMemberShare'] = {
+            //     ...member.weightedMemberShare,
+            // }
+            // const memberShare: Member['memberShare'] = {
+            //     ...member.memberShare,
+            // }
+            // if (!weightedMemberShare[yearOfShare]) {
+            //     weightedMemberShare[yearOfShare] = {
+            //         Annual: 0,
+            //     }
+            // }
+            // if (!memberShare[yearOfShare]) {
+            //     memberShare[yearOfShare] = {
+            //         Annual: 0,
+            //     }
+            // }
+            // if (!weightedMemberShare[yearOfShare][monthOfShare]) {
+            //     weightedMemberShare[yearOfShare][monthOfShare] = 0
+            // }
+            // if (!memberShare[yearOfShare][monthOfShare]) {
+            //     memberShare[yearOfShare][monthOfShare] = 0
+            // }
+            // if (!remove) {
+            //     weightedMemberShare[yearOfShare]['Annual'] += weightedShare
+            //     weightedMemberShare[yearOfShare][monthOfShare] += weightedShare
+            //     memberShare[yearOfShare]['Annual'] += payload.amount
+            //     memberShare[yearOfShare][monthOfShare] += payload.amount
+            //     member.totalShare += payload.amount
+            //     this.addShareToSystem(yearOfShare, payload.amount)
+            //     this.addWeightedShareToSystem(yearOfShare, weightedShare)
+            // } else {
+            //     weightedMemberShare[yearOfShare]['Annual'] -= weightedShare
+            //     weightedMemberShare[yearOfShare][monthOfShare] -= weightedShare
+            //     memberShare[yearOfShare]['Annual'] -= payload.amount
+            //     memberShare[yearOfShare][monthOfShare] -= payload.amount
+            //     member.totalShare -= payload.amount
+            //     this.addShareToSystem(yearOfShare, -payload.amount)
+            //     this.addWeightedShareToSystem(yearOfShare, -weightedShare)
+            // }
+            // member.weightedMemberShare = weightedMemberShare
+            // member.memberShare = memberShare
             // const newMemb = this.UpdateMember(member)
         }
     }

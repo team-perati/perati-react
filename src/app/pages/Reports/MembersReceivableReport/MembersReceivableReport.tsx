@@ -11,7 +11,11 @@ import { Expense } from '../../../../domain/entities/SystemSettings'
 // import YearSelection from './components/YearSelection'
 import YearSelection from './components/YearSelection'
 import { getTeamMembers } from '../../../redux/team/team.action'
-import { TeamMember } from '../../../../domain/entities/Team'
+// import { TeamMember } from '../../../../domain/entities/Team'
+import { Button, Col, Grid, Row, Statistic } from 'antd'
+import { ProCard } from '@ant-design/pro-components'
+import { MdPerson } from 'react-icons/md'
+import { useNavigate } from 'react-router-dom'
 
 export const maintenancePercentage = 0.1
 interface MonthObjProp {
@@ -56,68 +60,33 @@ keyValueDates.forEach((keyValueDate) => {
 })
 function MemberReceivableReport() {
     const {
-        // shares,
         members,
-        // expenses,
-        // loans,
-        // loansReady,
-        // sharesReady,
         shareDividendFrequency,
         deductionFrequency,
         deductionFormula,
         systemData,
         currentYear,
         activeTeam,
+        styles,
     } = useAppSelector(
         (state) => ({
             members: state.team.currentTeamMembers,
-            // expenses: state.systemConfig.expenses,
-            // loans: state.loans.loans,
-            // loansReady: state.loans.ready,
-            // sharesReady: state.shares.ready,
-            // membersReady: state.members.ready,
             shareDividendFrequency: state.systemConfig.shareDividendFrequency,
             deductionFrequency: state.systemConfig.deductionFrequency,
             deductionFormula: state.systemConfig.deductionFormula,
             systemData: state.team.selectedTeamData,
             currentYear: state.systemConfig.currentYear,
             activeTeam: state.auth.user.activeTeam,
+            styles: state.styles,
         }),
         shallowEqual
     )
     // const [currentYear, setCurrentYear] = useState(moment().format('YYYY'))
     // const { xs } = Grid.useBreakpoint()
     const [currentMonth] = useState(12)
-    // const [totalIncome, setTotalIncome] = useState(0)
-    // const [values, setValues] = useState<MonthsObjProp>(obj)
-    // const [cashInHand, setCashInHand] = useState(0)
-    // const [currentData, setCurrentData] =
-    //     useState<MemberReceivableReportSummary>({
-    //         totalShares: 0,
-    //         totalIncome: 0,
-    //         totalExpenses: 0,
-    //         totalRemainingBalance: 0,
-    //         totalUnpaidInterest: 0,
-    //         totalWeightedShares: 0,
-    //         totalPrincipalPaid: 0,
-    //         overallLoan: 0,
-    //     })
-    // const [totalDeduction, setTotalDeduction] = useState(0)
-    // const [grossShare] = useState(0)
-    // const [totalIncome] = useState(0)
-    // const [totalPrincipal, setTotalPrincipal] = useState(0)
-    // const [currentShares] = useState<Share[]>([])
-    // const [currentLoans] = useState<Loan[]>([])
     const [, setMembersReceivableBreakdown] = useState<MemberReceivable[]>([])
 
     const dispatch = useAppDispatch()
-    // const handleMonthChange = (payload: number) => {
-    //     setCurrentMonth(payload)
-    // }
-    // const handleYearChange = (payload: string) => {
-    //     setCurrentYear(payload)
-    // }
-
     useEffect(() => {
         if (!systemData.financialPerformance) return
         // if (!membersReady) return
@@ -201,24 +170,7 @@ function MemberReceivableReport() {
         // )
         // setCurrentData(annualData)
         const memberPayable: MemberReceivable[] = []
-        members.forEach((member: TeamMember) => {
-            // if (!member.weightedMemberShare[currentYear]) {
-            //     return
-            // }
-            // const memberShares =
-            //     member.memberShares
-            // // const annualContribution = member.memberShare[currentYear]['Annual']
-            // let percentage = memberShares / systemData?.financialPerformance?.memberShares || 0
-            // const dividendByWeightedShare = percentage * systemData?.financialPerformance?.overallIncome
-            // const gross = annualContribution + dividendByWeightedShare
-            // let totalDeductions = 0
-
-            // if (deductionFormula === 'equal') {
-            //     totalDeductions = annualData.totalExpenses / members.length
-            // }
-            // if (deductionFormula === 'percentage') {
-            //     totalDeductions = percentage * annualData.totalExpenses
-            // }
+        members.forEach((member) => {
             const net = 0
             memberPayable.push({
                 id: member.id,
@@ -267,10 +219,79 @@ function MemberReceivableReport() {
 
     //     // setCurrentData(annualData)
     // }, [systemData])
+
+    const navigate = useNavigate()
+    const handleNewMember = () => {
+        navigate('new-member')
+    }
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <YearSelection />
+            <Row>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            maxHeight: 100,
+                            padding: 16,
+                        }}
+                        onClick={handleNewMember}
+                        colSpan={xs ? 100 : '200px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <MdPerson
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 20,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleNewMember}
+                                >
+                                    New Member
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            borderRadius: 0,
+                            height: '100%',
 
+                            backgroundColor: 'transparent',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title="Total Members"
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={systemData.totalMembers || 0}
+                        />
+                    </ProCard>
+                </Col>
+            </Row>
             <MembersReceivableTable
                 currentMonth={keyValueDates[currentMonth].label}
                 data={members}

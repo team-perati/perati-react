@@ -35,7 +35,7 @@ const DistributionPolicy = () => {
     const {
         activeTeam,
         styles,
-        currentTeamPermission,
+        // currentTeamPermission,
         dividendPayoutRatio,
         retainedEarnings,
         dividendFrequency,
@@ -43,7 +43,7 @@ const DistributionPolicy = () => {
     } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
             dividendPayoutRatio:
                 state.team.selectedTeamData?.dividendPayoutRatio || 0,
@@ -106,10 +106,10 @@ const DistributionPolicy = () => {
                                 be made
                             </SettingsDescription>
                             <InputNumber
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 addonAfter={'%'}
                                 style={{
@@ -131,10 +131,10 @@ const DistributionPolicy = () => {
                                 as dividends
                             </SettingsDescription>
                             <InputNumber
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 size={'large'}
                                 addonAfter={'%'}
                                 style={{
@@ -159,12 +159,12 @@ const DistributionPolicy = () => {
                             <Row>
                                 <Select
                                     options={dividendPayoutFrequencyTypes}
-                                    disabled={
-                                        currentTeamPermission.role ===
-                                            'viewer' ||
-                                        currentTeamPermission.status !==
-                                            'accepted'
-                                    }
+                                    // disabled={
+                                    //     currentTeamPermission.role ===
+                                    //         'viewer' ||
+                                    //     currentTeamPermission.status !==
+                                    //         'accepted'
+                                    // }
                                     size={'large'}
                                     style={{
                                         width: 200,
@@ -184,10 +184,10 @@ const DistributionPolicy = () => {
                                 Annual general assembly date
                             </SettingsDescription>
                             <DatePicker
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                                 onChange={(e) =>
                                     handleValuesChange(
                                         'dividendPayoutDate',
@@ -208,21 +208,21 @@ const DistributionPolicy = () => {
                     <Row justify={'space-between'} wrap={false}>
                         <Col></Col>
                         <Col>
-                            {currentTeamPermission.role === 'viewer' ||
+                            {/* {currentTeamPermission.role === 'viewer' ||
                             currentTeamPermission.status !== 'accepted' ? (
                                 <Button disabled>Save</Button>
-                            ) : (
-                                <Button
-                                    loading={loading}
-                                    onClick={handleSave}
-                                    style={{
-                                        backgroundColor: styles.primary,
-                                        color: 'white',
-                                    }}
-                                >
-                                    Save
-                                </Button>
-                            )}
+                            ) : ( */}
+                            <Button
+                                loading={loading}
+                                onClick={handleSave}
+                                style={{
+                                    backgroundColor: styles.primary,
+                                    color: 'white',
+                                }}
+                            >
+                                Save
+                            </Button>
+                            {/* )} */}
                         </Col>
                     </Row>
                 </div>

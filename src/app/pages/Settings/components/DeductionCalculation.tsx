@@ -10,7 +10,7 @@ function DeductionCalculation() {
     const dispatch = useAppDispatch()
 
     const {
-        currentTeamPermission,
+        // currentTeamPermission,
         deductionFrequency,
         deductionFormula,
         styles,
@@ -22,7 +22,7 @@ function DeductionCalculation() {
             uniformLoanInterest:
                 state.team.selectedTeamData.uniformLoanInterest,
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -82,12 +82,12 @@ function DeductionCalculation() {
                                 <Row>
                                     <Col span={24}>
                                         <Select
-                                            disabled={
-                                                currentTeamPermission.role ===
-                                                    'viewer' ||
-                                                currentTeamPermission.status !==
-                                                    'accepted'
-                                            }
+                                            // disabled={
+                                            //     currentTeamPermission.role ===
+                                            //         'viewer' ||
+                                            //     currentTeamPermission.status !==
+                                            //         'accepted'
+                                            // }
                                             value={value.deductionFormula}
                                             style={{
                                                 width: 200,
@@ -127,12 +127,12 @@ function DeductionCalculation() {
                                     <Col span={24}>
                                         <Select
                                             value={value.deductionFrequency}
-                                            disabled={
-                                                currentTeamPermission.role ===
-                                                    'viewer' ||
-                                                currentTeamPermission.status !==
-                                                    'accepted'
-                                            }
+                                            // disabled={
+                                            //     currentTeamPermission.role ===
+                                            //         'viewer' ||
+                                            //     currentTeamPermission.status !==
+                                            //         'accepted'
+                                            // }
                                             style={{
                                                 width: 200,
                                             }}
@@ -181,9 +181,7 @@ function DeductionCalculation() {
                         {/*</Row>*/}
                     </Col>
                     <Col>
-                        {currentTeamPermission.role === 'viewer' ||
-                        currentTeamPermission.status !== 'accepted' ||
-                        value.deductionFrequency === deductionFrequency ? (
+                        {value.deductionFrequency === deductionFrequency ? (
                             <Button disabled>Save</Button>
                         ) : (
                             <Button

@@ -34,6 +34,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
     PERSONNEL_REPOSITORY,
     TEAM_REPOSITORY,
+    civilStatuses,
     employmentStatusOptions,
     positions,
 } from '../../../data/repositories/constants'
@@ -332,6 +333,60 @@ const DriverContainer = () => {
                             </Row>
                         }
                     >
+                        <Row>
+                            <Col span={12}>
+                                <Row>
+                                    <Col span={10}>
+                                        {imageUrl ? (
+                                            <div>
+                                                <Image
+                                                    src={imageUrl}
+                                                    alt="avatar"
+                                                    style={{ width: '100%' }}
+                                                />
+                                                <Upload
+                                                    showUploadList={false}
+                                                    beforeUpload={beforeUpload}
+                                                    multiple={false}
+                                                    customRequest={() => null}
+                                                    onChange={handleChange}
+                                                >
+                                                    <Button
+                                                        type="text"
+                                                        icon={
+                                                            <UploadOutlined />
+                                                        }
+                                                    >
+                                                        Replace
+                                                    </Button>
+                                                </Upload>
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <Upload
+                                                    name="avatar"
+                                                    listType="picture-card"
+                                                    className="avatar-uploader"
+                                                    showUploadList={false}
+                                                    beforeUpload={beforeUpload}
+                                                    multiple={false}
+                                                    customRequest={() => null}
+                                                    onChange={handleChange}
+                                                >
+                                                    {uploadButton}
+                                                </Upload>
+                                            </div>
+                                        )}
+                                    </Col>
+                                    <Col span={14}>
+                                        <Card.Meta
+                                            title="Picture"
+                                            description="Photo identification"
+                                        />
+                                    </Col>
+                                </Row>
+                            </Col>
+                        </Row>
                         <ProForm<Personnel>
                             form={form}
                             onFinish={handleFinish}
@@ -484,28 +539,7 @@ const DriverContainer = () => {
                                                     required: true,
                                                 },
                                             ]}
-                                            options={[
-                                                {
-                                                    label: 'Single',
-                                                    value: 'single',
-                                                },
-                                                {
-                                                    label: 'Maried',
-                                                    value: 'maried',
-                                                },
-                                                {
-                                                    label: 'Widowed',
-                                                    value: 'widowed',
-                                                },
-                                                {
-                                                    label: 'Divorced',
-                                                    value: 'divorced',
-                                                },
-                                                {
-                                                    label: 'Separated',
-                                                    value: 'separated',
-                                                },
-                                            ]}
+                                            options={civilStatuses}
                                             label={'Civil Status'}
                                             name="maritalStatus"
                                         />
@@ -793,6 +827,19 @@ const DriverContainer = () => {
                                             />
                                         </Col>
                                     </Row>
+                                    <Row>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                name={'bondFundAgainstAccident'}
+                                                label="Bond Fund Against Accident"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                            />
+                                        </Col>
+                                    </Row>
                                 </ProForm.Item>
                             )}
                             {!isPersonal && (
@@ -814,7 +861,7 @@ const DriverContainer = () => {
                                             <Col span={8}>
                                                 <ProFormDigit
                                                     name={'sickLeaveBalance'}
-                                                    label="Sick Leave Balance"
+                                                    label="Sick Leave"
                                                     fieldProps={{
                                                         style: {
                                                             width: '100%',
@@ -827,7 +874,7 @@ const DriverContainer = () => {
                                                     name={
                                                         'vacationLeaveBalance'
                                                     }
-                                                    label="Vacation Leave Balance"
+                                                    label="Vacation"
                                                     fieldProps={{
                                                         style: {
                                                             width: '100%',
@@ -841,7 +888,7 @@ const DriverContainer = () => {
                                                         name={
                                                             'paternityLeaveBalance'
                                                         }
-                                                        label="Paternity Leave Balance"
+                                                        label="Paternity Leave"
                                                         fieldProps={{
                                                             style: {
                                                                 width: '100%',
@@ -855,7 +902,7 @@ const DriverContainer = () => {
                                                         name={
                                                             'maternityLeaveBalance'
                                                         }
-                                                        label="Maternity Leave Balance"
+                                                        label="Maternity Leave"
                                                         fieldProps={{
                                                             style: {
                                                                 width: '100%',
@@ -1050,56 +1097,6 @@ const DriverContainer = () => {
                 </Col>
                 {isEdit && (
                     <Col xs={24} lg={8}>
-                        <Card headStyle={{ height: 64 }}>
-                            <Row>
-                                <Col span={14}>
-                                    <Card.Meta
-                                        title="Picture"
-                                        description="Photo identification"
-                                    />
-                                </Col>
-                                <Col span={10}>
-                                    {imageUrl ? (
-                                        <div>
-                                            <Image
-                                                src={imageUrl}
-                                                alt="avatar"
-                                                style={{ width: '100%' }}
-                                            />
-                                            <Upload
-                                                showUploadList={false}
-                                                beforeUpload={beforeUpload}
-                                                multiple={false}
-                                                customRequest={() => null}
-                                                onChange={handleChange}
-                                            >
-                                                <Button
-                                                    type="text"
-                                                    icon={<UploadOutlined />}
-                                                >
-                                                    Replace
-                                                </Button>
-                                            </Upload>
-                                        </div>
-                                    ) : (
-                                        <div>
-                                            <Upload
-                                                name="avatar"
-                                                listType="picture-card"
-                                                className="avatar-uploader"
-                                                showUploadList={false}
-                                                beforeUpload={beforeUpload}
-                                                multiple={false}
-                                                customRequest={() => null}
-                                                onChange={handleChange}
-                                            >
-                                                {uploadButton}
-                                            </Upload>
-                                        </div>
-                                    )}
-                                </Col>
-                            </Row>
-                        </Card>
                         {isPersonal && (
                             <>
                                 <br />

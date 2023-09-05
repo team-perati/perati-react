@@ -346,8 +346,8 @@ function Scheduling(props: any) {
                 partnerCode: activeTeam,
                 timeIn: '',
                 date: strt.format('ddd, MMMM DD, YYYY'),
-                driverId: selectedTrip?.currentAssistantId as string,
-                assistantId: selectedTrip?.currentAssistantId as string,
+                driverId: selectedTrip.driver.id as string,
+                assistantId: selectedTrip.assistant.id as string,
                 vehicleId: selectedTrip?.id as string,
                 notes: values.notes,
                 driverPayoutStatus: 'pending',
@@ -986,52 +986,79 @@ function Scheduling(props: any) {
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
                         // console.log(changed, vals)
-                        if (
-                            Object.hasOwnProperty.call(vals, 'cashCollected') &&
-                            Object.hasOwnProperty.call(vals, 'totalCashReceived')
-                        ) {
-                            const pendingCashReceived =
-                                vehicle?.temporaryShiftDetails
-                                    ?.totalCashReceived || 0
-                            const pendingCashCollected =
-                                vehicle?.temporaryShiftDetails?.cashCollected ||
-                                0
-                            const totalPendingShort =
-                                pendingCashReceived - pendingCashCollected
-                            setShort(
-                                vals['totalCashReceived'] -
-                                    vals['cashCollected'] +
-                                    totalPendingShort
-                            )
-                        }
-                        if (Object.hasOwnProperty.call(vals, 'cashCollected') && Object.hasOwnProperty.call(vals, 'cardRevenue')) {
-                            const pendingRevenue =
-                                vehicle?.temporaryShiftDetails?.totalRevenue ||
-                                0
-                            setTotalRevenue(
-                                vals['cashCollected'] +
-                                    vals['cardRevenue'] +
-                                    pendingRevenue
-                            )
-                        }
-                        if (
-                            Object.hasOwnProperty.call(vals, 'totalGasCost') &&
-                            Object.hasOwnProperty.call(vals, 'dispatchingCost') &&
-                            Object.hasOwnProperty.call(vals, 'dailyQuotaIncentives') &&
-                            Object.hasOwnProperty.call(vals, 'miscellaneousExpenses')
-                        ) {
-                            const pendingExpense =
-                                vehicle?.temporaryShiftDetails?.totalExpenses ||
-                                0
-                            setTotalExpense(
-                                vals['totalGasCost'] +
-                                    vals['dispatchingCost'] +
-                                    vals['dailyQuotaIncentives'] +
-                                    getDriverAssistantTripExpense() +
-                                    pendingExpense +
-                                    vals['miscellaneousExpenses']
-                            )
-                        }
+                        const pendingCashReceived =
+                            vehicle?.temporaryShiftDetails?.totalCashReceived ||
+                            0
+                        const pendingCashCollected =
+                            vehicle?.temporaryShiftDetails?.cashCollected || 0
+                        // const pendingCashReceived = vehicle?.temporaryShiftDetails?.totalCashReceived
+                        const cashCollected = vals['cashCollected'] || 0
+                        const totalCashReceived =
+                            vals['totalCashReceived'] || 0 + pendingCashReceived
+                        const cardRevenue = vals['cardRevenue'] || 0
+                        const totalGasCost = vals['totalGasCost'] || 0
+                        const dispatchingCost = vals['dispatchingCost'] || 0
+                        const dailyQuotaIncentives =
+                            vals['dailyQuotaIncentives'] || 0
+                        const miscellaneousExpenses =
+                            vals['miscellaneousExpenses'] || 0
+
+                        const pendingExpense =
+                            vehicle?.temporaryShiftDetails?.totalExpenses || 0
+                        const pendingRevenue =
+                            vehicle?.temporaryShiftDetails?.totalRevenue || 0
+                        const pendingShort =
+                            pendingCashReceived - pendingCashCollected
+                        setTotalExpense(
+                            totalGasCost +
+                                dispatchingCost +
+                                dailyQuotaIncentives +
+                                getDriverAssistantTripExpense() +
+                                pendingExpense +
+                                miscellaneousExpenses
+                        )
+                        setTotalRevenue(
+                            cashCollected + cardRevenue + pendingRevenue
+                        )
+                        // const currentExpense = dispatchingCost + dailyQuotaIncentives + miscellaneousExpenses
+                        setShort(
+                            totalCashReceived -
+                                cashCollected +
+                                miscellaneousExpenses +
+                                dispatchingCost -
+                                pendingShort
+                        )
+                        // eslint-disable-next-line no-console
+                        // console.log( Object.hasOwnProperty.call(vals, 'totalGasCost') &&
+                        // Object.hasOwnProperty.call(
+                        //     vals,
+                        //     'dispatchingCost'
+                        // ) &&
+                        // Object.hasOwnProperty.call(
+                        //     vals,
+                        //     'dailyQuotaIncentives'
+                        // ) &&
+                        // Object.hasOwnProperty.call(
+                        //     vals,
+                        //     'miscellaneousExpenses'
+                        // ), vals);
+
+                        // if (
+                        //     Object.hasOwnProperty.call(vals, 'totalGasCost') &&
+                        //     Object.hasOwnProperty.call(
+                        //         vals,
+                        //         'dispatchingCost'
+                        //     ) &&
+                        //     Object.hasOwnProperty.call(
+                        //         vals,
+                        //         'dailyQuotaIncentives'
+                        //     ) &&
+                        //     Object.hasOwnProperty.call(
+                        //         vals,
+                        //         'miscellaneousExpenses'
+                        //     )
+                        // ) {
+                        // }
                     }}
                 >
                     {selectedTrip && selectedTrip.driver && (
@@ -1433,7 +1460,7 @@ function Scheduling(props: any) {
                                     <Statistic
                                         title={
                                             <Typography.Text>
-                                                Short
+                                                Short/Over
                                             </Typography.Text>
                                         }
                                         value={short}

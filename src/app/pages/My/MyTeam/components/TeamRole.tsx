@@ -31,16 +31,16 @@ interface TeamRoleProps {
 const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
     // const [team, setTeam] = useState(teamMember)
     const [role, setRole] = useState('')
-    const { user, selectedTeamData, currentTeamPermission } = useAppSelector(
+    const { selectedTeamData } = useAppSelector(
         (state) => ({
             selectedTeamData: state.team.selectedTeamData,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             user: state.auth.user,
         }),
         shallowEqual
     )
 
-    const [canEdit, setCanEdit] = useState(false)
+    // const [canEdit, setCanEdit] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
     const [visible, setVisible] = useState(false)
     const handleChangeRole = (val: any) => {
@@ -79,20 +79,20 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
         setRole(row.role)
     }, [row.role])
 
-    useEffect(() => {
-        if (row.email === selectedTeamData.owner || row.email === user.email)
-            return setCanEdit(false)
-        setCanEdit(
-            currentTeamPermission.role !== 'viewer' &&
-                currentTeamPermission.status === 'accepted'
-        )
-    }, [
-        currentTeamPermission.role,
-        currentTeamPermission.status,
-        row.email,
-        selectedTeamData.owner,
-        user.email,
-    ])
+    // useEffect(() => {
+    //     if (row.email === selectedTeamData.owner || row.email === user.email)
+    //         return setCanEdit(false)
+    //     setCanEdit(
+    //         currentTeamPermission.role !== 'viewer' &&
+    //             currentTeamPermission.status === 'accepted'
+    //     )
+    // }, [
+    //     currentTeamPermission.role,
+    //     currentTeamPermission.status,
+    //     row.email,
+    //     selectedTeamData.owner,
+    //     user.email,
+    // ])
 
     return (
         <Row align="middle" gutter={[4, 0]} wrap={false}>
@@ -164,8 +164,6 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                         {row.status ===
                                                         'pending'
                                                             ? 'Accept as'
-                                                            : !canEdit
-                                                            ? 'Roles'
                                                             : 'Update role'}
                                                     </Typography.Paragraph>
                                                     <Select
@@ -181,58 +179,56 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                                         }
                                                     />
                                                 </div>
-                                                {canEdit ? (
-                                                    <>
-                                                        <Divider
-                                                            style={{
-                                                                margin: '10px 0 15px',
-                                                            }}
-                                                        />
-                                                        <div
-                                                            style={{
-                                                                padding:
-                                                                    '0 12px 12px',
-                                                            }}
+                                                {/* {canEdit ? ( */}
+                                                <>
+                                                    <Divider
+                                                        style={{
+                                                            margin: '10px 0 15px',
+                                                        }}
+                                                    />
+                                                    <div
+                                                        style={{
+                                                            padding:
+                                                                '0 12px 12px',
+                                                        }}
+                                                    >
+                                                        <Row
+                                                            justify="end"
+                                                            gutter={[12, 12]}
                                                         >
-                                                            <Row
-                                                                justify="end"
-                                                                gutter={[
-                                                                    12, 12,
-                                                                ]}
-                                                            >
-                                                                <Col>
-                                                                    <Button
-                                                                        onClick={
-                                                                            handleCloseRoleChange
-                                                                        }
-                                                                    >
-                                                                        Cancel
-                                                                    </Button>
-                                                                </Col>
-                                                                <Col>
-                                                                    <Button
-                                                                        loading={
-                                                                            isSaving
-                                                                        }
-                                                                        onClick={
-                                                                            handleSave
-                                                                        }
-                                                                        style={{
-                                                                            backgroundColor:
-                                                                                'rgb(19, 121, 170, .9)',
-                                                                            border: 'none',
-                                                                            color: 'white',
-                                                                        }}
-                                                                    >
-                                                                        Save
-                                                                    </Button>
-                                                                </Col>
-                                                            </Row>
-                                                        </div>
-                                                    </>
-                                                ) : (
+                                                            <Col>
+                                                                <Button
+                                                                    onClick={
+                                                                        handleCloseRoleChange
+                                                                    }
+                                                                >
+                                                                    Cancel
+                                                                </Button>
+                                                            </Col>
+                                                            <Col>
+                                                                <Button
+                                                                    loading={
+                                                                        isSaving
+                                                                    }
+                                                                    onClick={
+                                                                        handleSave
+                                                                    }
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            'rgb(19, 121, 170, .9)',
+                                                                        border: 'none',
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Save
+                                                                </Button>
+                                                            </Col>
+                                                        </Row>
+                                                    </div>
+                                                </>
+                                                {/* ) : (
                                                     <br />
-                                                )}
+                                                )} */}
                                             </div>
                                         }
                                     >
@@ -296,33 +292,32 @@ const TeamRole = ({ row, onSuccess, removeMember }: TeamRoleProps) => {
                                 </div>
                             }
                         > */}
-                        {canEdit && (
-                            <Popconfirm
-                                title={'Are you sure to remove this member?'}
-                                okButtonProps={{
-                                    style: {
-                                        backgroundColor:
-                                            'rgb(19, 121, 170, .9)',
-                                        border: 'none',
-                                        color: 'white',
-                                    },
-                                    loading: isSaving,
-                                }}
-                                okText="Remove"
-                                onConfirm={handleRemoveMember}
-                            >
-                                <Button type="link" style={{ padding: 0 }}>
-                                    <Tooltip title="Remove personnel">
-                                        <MinusCircleOutlined
-                                            style={{
-                                                fontSize: 16,
-                                                color: 'red',
-                                            }}
-                                        />
-                                    </Tooltip>
-                                </Button>
-                            </Popconfirm>
-                        )}
+                        {/* {canEdit && ( */}
+                        <Popconfirm
+                            title={'Are you sure to remove this member?'}
+                            okButtonProps={{
+                                style: {
+                                    backgroundColor: 'rgb(19, 121, 170, .9)',
+                                    border: 'none',
+                                    color: 'white',
+                                },
+                                loading: isSaving,
+                            }}
+                            okText="Remove"
+                            onConfirm={handleRemoveMember}
+                        >
+                            <Button type="link" style={{ padding: 0 }}>
+                                <Tooltip title="Remove personnel">
+                                    <MinusCircleOutlined
+                                        style={{
+                                            fontSize: 16,
+                                            color: 'red',
+                                        }}
+                                    />
+                                </Tooltip>
+                            </Button>
+                        </Popconfirm>
+                        {/* )} */}
                         {/* </Dropdown> */}
                     </Col>
                 </Row>

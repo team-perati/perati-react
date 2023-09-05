@@ -20,14 +20,14 @@ function LoanInterest() {
         loanInterestRate,
         styles,
         uniformLoanInterest,
-        currentTeamPermission,
+        // currentTeamPermission,
     } = useAppSelector(
         (state) => ({
             loanInterestRate: state.team.selectedTeamData.loanInterestRate,
             uniformLoanInterest:
                 state.team.selectedTeamData.uniformLoanInterest,
             styles: state.styles,
-            currentTeamPermission: state.team.currentTeamPermission,
+            // currentTeamPermission: state.team.currentTeamPermission,
             activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -100,10 +100,10 @@ function LoanInterest() {
                             Default interest to be used for loan applications
                         </SettingsDescription>
                         <Input
-                            disabled={
-                                currentTeamPermission.role === 'viewer' ||
-                                currentTeamPermission.status !== 'accepted'
-                            }
+                            // disabled={
+                            //     currentTeamPermission.role === 'viewer' ||
+                            //     currentTeamPermission.status !== 'accepted'
+                            // }
                             size={'large'}
                             style={{
                                 width: 200,
@@ -125,10 +125,10 @@ function LoanInterest() {
                                 checked={uniformLoanInterest}
                                 onChange={handleToggleUniformLoanInterest}
                                 loading={loading}
-                                disabled={
-                                    currentTeamPermission.role === 'viewer' ||
-                                    currentTeamPermission.status !== 'accepted'
-                                }
+                                // disabled={
+                                //     currentTeamPermission.role === 'viewer' ||
+                                //     currentTeamPermission.status !== 'accepted'
+                                // }
                             />
                         </SettingsFooterDescription>
                     </Col>
@@ -146,21 +146,21 @@ function LoanInterest() {
                         </Row>
                     </Col>
                     <Col>
-                        {currentTeamPermission.role === 'viewer' ||
+                        {/* {currentTeamPermission.role === 'viewer' ||
                         currentTeamPermission.status !== 'accepted' ? (
                             <Button disabled>Save</Button>
-                        ) : (
-                            <Button
-                                loading={loading}
-                                onClick={handleSaveLoanInterest}
-                                style={{
-                                    backgroundColor: styles.primary,
-                                    color: 'white',
-                                }}
-                            >
-                                Save
-                            </Button>
-                        )}
+                        ) : ( */}
+                        <Button
+                            loading={loading}
+                            onClick={handleSaveLoanInterest}
+                            style={{
+                                backgroundColor: styles.primary,
+                                color: 'white',
+                            }}
+                        >
+                            Save
+                        </Button>
+                        {/* )} */}
                     </Col>
                 </Row>
             </div>

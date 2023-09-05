@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import './index.css'
 import { ReactNode, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -559,57 +560,57 @@ function AppRoute() {
 
                     return viewerRoutes
                 }}
-                menuItemRender={(item: any, dom: ReactNode) => {
-                    if (item.key === 'managedata') {
-                        return (
-                            <Upload
-                                customRequest={() => null}
-                                onChange={handleChange}
-                                showUploadList={false}
-                                multiple={false}
-                                maxCount={1}
-                                iconRender={() => dom}
-                                accept=".txt"
-                            >
-                                <Button
-                                    className={
-                                        item.key !== currentKey
-                                            ? 'menu-hover'
-                                            : ''
-                                    }
-                                    style={{
-                                        position: 'absolute',
-                                        width: '100%',
-                                        top: 0,
-                                        left: 0,
-                                        backgroundColor: 'transparent',
-                                        border: 'none',
-                                        fontWeight: 500,
-                                    }}
-                                    type="text"
-                                >
-                                    {dom}
-                                </Button>
-                            </Upload>
-                        )
-                    }
-                    return (
-                        <Typography.Text
-                            className={
-                                item.key !== currentKey ? 'menu-hover' : ''
-                            }
-                            style={{
-                                color:
-                                    item.key === currentKey
-                                        ? '#fff'
-                                        : undefined,
-                            }}
-                            onClick={() => handleNavigate(item)}
-                        >
-                            {dom}
-                        </Typography.Text>
-                    )
-                }}
+                // menuItemRender={(item: any, dom: ReactNode) => {
+                //     if (item.key === 'managedata') {
+                //         return (
+                //             <Upload
+                //                 customRequest={() => null}
+                //                 onChange={handleChange}
+                //                 showUploadList={false}
+                //                 multiple={false}
+                //                 maxCount={1}
+                //                 iconRender={() => dom}
+                //                 accept=".txt"
+                //             >
+                //                 <Button
+                //                     className={
+                //                         item.key !== currentKey
+                //                             ? 'menu-hover'
+                //                             : ''
+                //                     }
+                //                     style={{
+                //                         position: 'absolute',
+                //                         width: '100%',
+                //                         top: 0,
+                //                         left: 0,
+                //                         backgroundColor: 'transparent',
+                //                         border: 'none',
+                //                         fontWeight: 500,
+                //                     }}
+                //                     type="text"
+                //                 >
+                //                     {dom}
+                //                 </Button>
+                //             </Upload>
+                //         )
+                //     }
+                //     return (
+                //         <span
+                //             className={
+                //                 item.key !== currentKey ? 'menu-hover' : ''
+                //             }
+                //             style={{
+                //                 color:
+                //                     item.key === currentKey
+                //                         ? '#fff'
+                //                         : undefined,
+                //             }}
+                //             onClick={() => handleNavigate(item)}
+                //         >
+                //             {dom}
+                //         </span>
+                //     )
+                // }}
                 // onCollapse={handleCloseKeys}
                 contentStyle={{
                     margin: 0,

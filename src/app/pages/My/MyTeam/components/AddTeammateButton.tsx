@@ -3,7 +3,7 @@ import { Button, Col, Modal, Row, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useAppSelector } from '../../../../store'
-import AddMember from '../../../Member/AddMember'
+// import AddMember from '../../../Member/AddMember'
 
 const AddTeammateButton = () => {
     const [partnerCode, setPartnerCode] = useState('')
@@ -23,9 +23,9 @@ const AddTeammateButton = () => {
         setShowModal(false)
     }
 
-    const handleAddMemberFinish = () => {
-        handleCloseModal()
-    }
+    // const handleAddMemberFinish = () => {
+    //     handleCloseModal()
+    // }
     useEffect(() => {
         if (!user || !user.activeTeam) return
         setPartnerCode(user.activeTeam)
@@ -83,7 +83,7 @@ const AddTeammateButton = () => {
                 onCancel={handleCloseModal}
                 bodyStyle={{ padding: 0 }}
             >
-                <AddMember isModal onFinish={handleAddMemberFinish} />
+                {/* <AddMember isModal onFinish={handleAddMemberFinish} /> */}
             </Modal>
         </div>
     )

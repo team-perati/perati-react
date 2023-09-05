@@ -1,16 +1,17 @@
+import { Member } from '../entities/Member'
 import { Team, TeamMember, TeamPermission } from '../entities/Team'
 
 export interface TeamRepository {
     createTeam: (payload: Team) => Promise<any>
     getMyTeam(teamId: string, callback: (payload: Team) => void): () => void
     getMyTeams: (payload: string[]) => Promise<Team[]>
-    getTeamMembers: (partnerCode: string, payload: any) => Promise<TeamMember[]>
+    getTeamMembers: (partnerCode: string, payload: any) => Promise<Member[]>
     getTeamMember: (payload: {
         partnerCode: string
         memberId: string
     }) => Promise<TeamMember | undefined>
     addTeamMember(
-        payload: TeamMember,
+        payload: Member,
         partnerCode: string
     ): Promise<boolean | string>
     removeTeamMember(memberId: string, partnerCode: string): Promise<boolean>

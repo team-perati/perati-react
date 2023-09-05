@@ -247,166 +247,154 @@ function Payroll(props: PayrollInterface) {
     // eslint-disable-next-line no-unused-vars
     const generatePayrollList = async () => {
         // const currentDate = new Date()
-
         // Format the current date to YYYY-MM-DD for comparison
         // const currentDateString = currentDate.toISOString().split('T')[0]
         // Check if it's the 10th or 25th of the month
-        const releaseDate = moment('2023-08-30')
-            .hours(0)
-            .minutes(0)
-            .seconds(0)
-            .milliseconds(0)
-        const is15th = releaseDate.get('date') === 15
-        const cutOffDate = releaseDate.clone().subtract(5, 'days')
-
-        let startCutOffDate: any = undefined
-        if (is15th) {
-            startCutOffDate = releaseDate
-                .clone()
-                .subtract(1, 'month')
-                .set('D', 26)
-        } else {
-            startCutOffDate = releaseDate.clone().set('D', 11)
-        }
-        // Query the shifts collection for relevant shift data
-        const personnelQ = query(
-            collection(db, PERSONNEL_REPOSITORY),
-            where('status', '==', 'active')
-        )
-
-        const personnelQSnapshot = await getDocs(personnelQ)
-
-        const personnelPayslipObj: any = {}
-        const totalPayrollAmountObj: any = {}
-        const pq = personnelQSnapshot.docs.map(async (personnelSnap) => {
-            try {
-                const employee = personnelSnap.data() as Personnel
-
-                if (!personnelPayslipObj[employee.partnerCode]) {
-                    personnelPayslipObj[employee.partnerCode] = []
-                }
-                if (!totalPayrollAmountObj[employee.partnerCode]) {
-                    totalPayrollAmountObj[employee.partnerCode] = 0
-                }
-
-                const employeeAttendanceQ = query(
-                    collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
-                    where('employeeId', '==', personnelSnap.id),
-                    where('timeIn', '>=', startCutOffDate.unix()),
-                    where('timeIn', '<=', cutOffDate.unix())
-                )
-
-                const personnelQSnapshot = await getDocs(employeeAttendanceQ)
-                if (personnelQSnapshot.empty) return
-
-                const attendanceLogs: any[] = []
-                let totalEmployeeHours = 0
-                // const payrollObj: any = {}
-                const dates: string[] = []
-
-                personnelQSnapshot.forEach((snap) => {
-                    const attendanceData = snap.data()
-                    const date = moment
-                        .unix(attendanceData.timeIn)
-                        .format('MM-DD-YYYY')
-                    if (!dates.includes(date)) {
-                        dates.push(date)
-                    }
-                    // const results = calculateNetPay(attendanceData.timeIn, attendanceData.timeOut, employee.hourlyRate, 8)
-                    const attendanceEntry = {
-                        attendanceId: snap.id,
-                        date,
-                        hours: calculateTotalWorkingHours(attendanceData),
-                    }
-                    totalEmployeeHours += attendanceEntry.hours
-                    attendanceLogs.push(attendanceEntry)
-                })
-                // const numberOfDays = dates.length
-                // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
-                const totalDays = totalEmployeeHours / totalShiftHours
-                const totalEmployeePay = employee.salary * totalDays
-                const deductions = calculateDeductions(totalEmployeePay)
-                const pagIbigDeductions = is15th
-                    ? deductions.pagIbig.employee
-                    : deductions.pagIbig.employer
-                const philHealthDeductions = is15th
-                    ? deductions.philHealth.employee
-                    : deductions.philHealth.employer
-                const sssDeductions = is15th
-                    ? deductions.sss.employee
-                    : deductions.sss.employer
-                const totalDeductions =
-                    pagIbigDeductions + philHealthDeductions + sssDeductions
-                const payslipObject = {
-                    totalHoursRendered: totalEmployeeHours,
-                    salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
-                    startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
-                    cutOffDate: cutOffDate.format('MM-DD-YYYY'),
-                    totalPayrollAmount: totalEmployeePay,
-                    attendanceLogs,
-                    hourlyRate: employee.hourlyRate,
-                    overtimeHours: 0,
-                    employeeId: personnelSnap.id,
-                    incentives: 0,
-                    bonus: 0,
-                    commission: 0,
-                    allowance: 0,
-                    otherDeductions: 0,
-                    otherAdditionals: 0,
-                    lateDeductions: 0,
-                    absentDeductions: 0,
-                    netPay: is15th
-                        ? totalEmployeePay - totalDeductions
-                        : totalEmployeePay,
-                    totalDeductions: is15th ? totalDeductions : 0,
-                    totalEmployerLiabilities: is15th ? 0 : totalDeductions,
-                    pagIbigDeductions,
-                    philHealthDeductions,
-                    sssDeductions,
-                    grossPay: 0,
-                    partnerCode: employee.partnerCode,
-                }
-                totalPayrollAmountObj[employee.partnerCode] +=
-                    payslipObject.netPay
-                personnelPayslipObj[employee.partnerCode].push(payslipObject)
-            } catch (err) {
-                if (err instanceof Error) {
-                    message.error(err.message)
-                } else {
-                    message.error('An unknown error occurred.')
-                }
-            }
-        })
-        try {
-            await Promise.all(pq)
-
-            const keys = Object.keys(personnelPayslipObj)
-            const promised = keys.map(async (key) => {
-                const payrolEntry = {
-                    salaryReleaseDate: releaseDate.unix(),
-                    startCutOffDate: startCutOffDate.unix(),
-                    cutOffDate: cutOffDate.unix(),
-                    totalPayrollAmount: totalPayrollAmountObj[key],
-                    status: 'pending',
-                    payrollData: personnelPayslipObj[key],
-                    partnerCode: key,
-                }
-
-                const id =
-                    releaseDate.format('MM-DD-YYYY') +
-                    '-' +
-                    payrolEntry.partnerCode
-                await setDoc(doc(db, PAYROLLS_REPOSITORY, id), payrolEntry)
-            })
-
-            await Promise.all(promised)
-        } catch (err) {
-            if (err instanceof Error) {
-                message.error(err.message)
-            } else {
-                message.error('An unknown error occurred.')
-            }
-        }
+        // const releaseDate = moment('2023-08-30')
+        //     .hours(0)
+        //     .minutes(0)
+        //     .seconds(0)
+        //     .milliseconds(0)
+        // const is15th = releaseDate.get('date') === 15
+        // const cutOffDate = releaseDate.clone().subtract(5, 'days')
+        // let startCutOffDate: any = undefined
+        // if (is15th) {
+        //     startCutOffDate = releaseDate
+        //         .clone()
+        //         .subtract(1, 'month')
+        //         .set('D', 26)
+        // } else {
+        //     startCutOffDate = releaseDate.clone().set('D', 11)
+        // }
+        // // Query the shifts collection for relevant shift data
+        // const personnelQ = query(
+        //     collection(db, PERSONNEL_REPOSITORY),
+        //     where('status', '==', 'active')
+        // )
+        // const personnelQSnapshot = await getDocs(personnelQ)
+        // const personnelPayslipObj: any = {}
+        // const totalPayrollAmountObj: any = {}
+        // const pq = personnelQSnapshot.docs.map(async (personnelSnap) => {
+        //     try {
+        //         const employee = personnelSnap.data() as Personnel
+        //         if (!personnelPayslipObj[employee.partnerCode]) {
+        //             personnelPayslipObj[employee.partnerCode] = []
+        //         }
+        //         if (!totalPayrollAmountObj[employee.partnerCode]) {
+        //             totalPayrollAmountObj[employee.partnerCode] = 0
+        //         }
+        //         const employeeAttendanceQ = query(
+        //             collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
+        //             where('employeeId', '==', personnelSnap.id),
+        //             where('timeIn', '>=', startCutOffDate.unix()),
+        //             where('timeIn', '<=', cutOffDate.unix())
+        //         )
+        //         const personnelQSnapshot = await getDocs(employeeAttendanceQ)
+        //         if (personnelQSnapshot.empty) return
+        //         const attendanceLogs: any[] = []
+        //         let totalEmployeeHours = 0
+        //         // const payrollObj: any = {}
+        //         const dates: string[] = []
+        //         personnelQSnapshot.forEach((snap) => {
+        //             const attendanceData = snap.data()
+        //             const date = moment
+        //                 .unix(attendanceData.timeIn)
+        //                 .format('MM-DD-YYYY')
+        //             if (!dates.includes(date)) {
+        //                 dates.push(date)
+        //             }
+        //             // const results = calculateNetPay(attendanceData.timeIn, attendanceData.timeOut, employee.hourlyRate, 8)
+        //             const attendanceEntry = {
+        //                 attendanceId: snap.id,
+        //                 date,
+        //                 hours: calculateTotalWorkingHours(attendanceData),
+        //             }
+        //             totalEmployeeHours += attendanceEntry.hours
+        //             attendanceLogs.push(attendanceEntry)
+        //         })
+        //         // const numberOfDays = dates.length
+        //         // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
+        //         const totalDays = totalEmployeeHours / totalShiftHours
+        //         const totalEmployeePay = employee.salary * totalDays
+        //         const deductions = calculateDeductions(totalEmployeePay)
+        //         const pagIbigDeductions = is15th
+        //             ? deductions.pagIbig.employee
+        //             : deductions.pagIbig.employer
+        //         const philHealthDeductions = is15th
+        //             ? deductions.philHealth.employee
+        //             : deductions.philHealth.employer
+        //         const sssDeductions = is15th
+        //             ? deductions.sss.employee
+        //             : deductions.sss.employer
+        //         const totalDeductions =
+        //             pagIbigDeductions + philHealthDeductions + sssDeductions
+        //         const payslipObject = {
+        //             totalHoursRendered: totalEmployeeHours,
+        //             salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
+        //             startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
+        //             cutOffDate: cutOffDate.format('MM-DD-YYYY'),
+        //             totalPayrollAmount: totalEmployeePay,
+        //             attendanceLogs,
+        //             hourlyRate: employee.hourlyRate,
+        //             overtimeHours: 0,
+        //             employeeId: personnelSnap.id,
+        //             incentives: 0,
+        //             bonus: 0,
+        //             commission: 0,
+        //             allowance: 0,
+        //             otherDeductions: 0,
+        //             otherAdditionals: 0,
+        //             lateDeductions: 0,
+        //             absentDeductions: 0,
+        //             netPay: is15th
+        //                 ? totalEmployeePay - totalDeductions
+        //                 : totalEmployeePay,
+        //             totalDeductions: is15th ? totalDeductions : 0,
+        //             totalEmployerLiabilities: is15th ? 0 : totalDeductions,
+        //             pagIbigDeductions,
+        //             philHealthDeductions,
+        //             sssDeductions,
+        //             grossPay: 0,
+        //             partnerCode: employee.partnerCode,
+        //         }
+        //         totalPayrollAmountObj[employee.partnerCode] +=
+        //             payslipObject.netPay
+        //         personnelPayslipObj[employee.partnerCode].push(payslipObject)
+        //     } catch (err) {
+        //         if (err instanceof Error) {
+        //             message.error(err.message)
+        //         } else {
+        //             message.error('An unknown error occurred.')
+        //         }
+        //     }
+        // })
+        // try {
+        //     await Promise.all(pq)
+        //     const keys = Object.keys(personnelPayslipObj)
+        //     const promised = keys.map(async (key) => {
+        //         const payrolEntry = {
+        //             salaryReleaseDate: releaseDate.unix(),
+        //             startCutOffDate: startCutOffDate.unix(),
+        //             cutOffDate: cutOffDate.unix(),
+        //             totalPayrollAmount: totalPayrollAmountObj[key],
+        //             status: 'pending',
+        //             payrollData: personnelPayslipObj[key],
+        //             partnerCode: key,
+        //         }
+        //         const id =
+        //             releaseDate.format('MM-DD-YYYY') +
+        //             '-' +
+        //             payrolEntry.partnerCode
+        //         await setDoc(doc(db, PAYROLLS_REPOSITORY, id), payrolEntry)
+        //     })
+        //     await Promise.all(promised)
+        // } catch (err) {
+        //     if (err instanceof Error) {
+        //         message.error(err.message)
+        //     } else {
+        //         message.error('An unknown error occurred.')
+        //     }
+        // }
     }
 
     // eslint-disable-next-line no-unused-vars
@@ -514,53 +502,7 @@ function Payroll(props: PayrollInterface) {
                     label="Payroll schedule"
                 />
             </ModalForm>
-            {/* <ProCard
-                style={{
-                    maxHeight: 100,
-                    cursor: 'pointer',
-                }}
-                bodyStyle={{
-                    maxHeight: 100,
-                    padding: 16,
-                }}
-                // onClick={handleNewDriver}
-                colSpan={xs ? 100 : '200px'}
-            >
-                <Upload
-                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                    showUploadList={false}
-                    multiple={false}
-                    customRequest={() => null}
-                    onChange={handleChange}
-                >
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <DatabaseFilled
-                                style={{
-                                    fontSize: xs ? 16 : 28,
-                                    color: styles.primary,
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                    <Row justify={'center'} align={'middle'}>
-                        <Col>
-                            <Button
-                                style={{
-                                    color: styles.primary,
-                                    fontSize: xs ? 16 : 20,
-                                    padding: 0,
-                                }}
-                                type={'text'}
-                                loading={loading}
-                                // onClick={handleNewDriver}
-                            >
-                                Import Attendance
-                            </Button>
-                        </Col>
-                    </Row>
-                </Upload>
-            </ProCard> */}
+
             {showPayroll.show && (
                 <PayrollContainer
                     onCancel={handleClosePayroll}
@@ -568,7 +510,7 @@ function Payroll(props: PayrollInterface) {
                 />
             )}
             <Typography.Title level={4}>Latest Payroll</Typography.Title>
-            <Button onClick={generatePayrollList}>Generate Payroll</Button>
+            <Button onClick={handleShowPayroll}>Generate Payroll</Button>
             {/* <Button onClick={employeeTimeIn}>Driver Time In</Button> */}
             {/* <Button onClick={employeeTimeIn}>Assistant Time In</Button> */}
             <Table

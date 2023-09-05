@@ -12,6 +12,7 @@ export const TEAM_REPOSITORY = 'team'
 export const USERS_REPOSITORY = 'personnel'
 export const PAYMENTS_REPOSITORY = 'payments'
 export const BORROWERS_REPOSITORY = 'borrowers'
+export const MEMBERS_REPOSITORY = 'members'
 export const paymentMethods = [
     {
         label: 'Cash',
@@ -225,4 +226,27 @@ export const positions = [
     //     value: 'marketing_sales',
     //     label: 'Marketing and Sales',
     // },
+]
+
+export const civilStatuses = [
+    {
+        label: 'Single',
+        value: 'single',
+    },
+    {
+        label: 'Maried',
+        value: 'maried',
+    },
+    {
+        label: 'Widowed',
+        value: 'widowed',
+    },
+    {
+        label: 'Divorced',
+        value: 'divorced',
+    },
+    {
+        label: 'Separated',
+        value: 'separated',
+    },
 ]

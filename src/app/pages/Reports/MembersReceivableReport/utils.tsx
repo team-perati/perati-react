@@ -2,7 +2,8 @@ import { ProColumns } from '@ant-design/pro-components'
 import { MemberReceivable } from '../../../../domain/entities/MemberReceivable'
 import { Statistic, Typography } from 'antd'
 import React from 'react'
-export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
+import { Member } from '@/domain/entities/Member'
+export const annualDividendColumns: ProColumns<Member>[] = [
     {
         title: 'Name',
         dataIndex: 'displayName',
@@ -31,11 +32,11 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
     //     },
     // },
     {
-        title: 'Capital Share',
+        title: 'Share Capital',
         dataIndex: 'memberShares',
         order: 4,
         search: false,
-        sorter: (a: any, b: any) => a.memberShares - b.memberShares,
+        sorter: (a: Member, b: Member) => a.memberShares - b.memberShares,
         hideInSearch: true,
         renderText: (
             text: any
@@ -124,30 +125,30 @@ export const annualDividendColumns: ProColumns<MemberReceivable>[] = [
             )
         },
     },
-    {
-        title: 'Interest Paid',
-        dataIndex: 'totalIncomeContribution',
-        order: 4,
-        search: false,
-        sorter: (a: any, b: any) =>
-            a.totalIncomeContribution - b.totalIncomeContribution,
-        hideInSearch: true,
-        renderText: (
-            text: any
-            // record: MemberReceivable,
-            // index: number,
-            // action: ProCoreActionType
-        ) => {
-            return (
-                <Statistic
-                    value={text}
-                    prefix={<Typography.Text>₱</Typography.Text>}
-                    prefixCls={'₱'}
-                    precision={2}
-                />
-            )
-        },
-    },
+    // {
+    //     title: 'Interest Paid',
+    //     dataIndex: 'totalIncomeContribution',
+    //     order: 4,
+    //     search: false,
+    //     sorter: (a: any, b: any) =>
+    //         a.totalIncomeContribution - b.totalIncomeContribution,
+    //     hideInSearch: true,
+    //     renderText: (
+    //         text: any
+    //         // record: MemberReceivable,
+    //         // index: number,
+    //         // action: ProCoreActionType
+    //     ) => {
+    //         return (
+    //             <Statistic
+    //                 value={text}
+    //                 prefix={<Typography.Text>₱</Typography.Text>}
+    //                 prefixCls={'₱'}
+    //                 precision={2}
+    //             />
+    //         )
+    //     },
+    // },
     // {
     //     title: 'Weighted Contribution',
     //     dataIndex: 'weightedContributions',

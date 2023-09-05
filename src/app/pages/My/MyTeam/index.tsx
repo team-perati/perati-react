@@ -58,6 +58,7 @@ import moment from 'moment'
 import { db } from '../../../../app/boot'
 import { Personnel } from '../../../../domain/entities/Transport'
 import Table from '../../../../app/components/Table'
+import { Member } from '@/domain/entities/Member'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email } = useAppSelector(
@@ -144,14 +145,14 @@ const MyPersonnel = () => {
 
     const [toSearch, setToSearch] = useState('')
 
-    const cachedFilters = localStorage.getItem('personnelFilters') 
+    const cachedFilters = localStorage.getItem('personnelFilters')
     const filters = cachedFilters ? JSON.parse(cachedFilters) : []
     const [currentFilters, setCurrentFilters] = useState(filters)
     // eslint-disable-next-line no-console
     // console.log(filters);
     useEffect(() => {
         setCurrentFilters(filters)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     const columns: any = [
         {
@@ -237,7 +238,7 @@ const MyPersonnel = () => {
                 const val = positions.find((pos) => pos.value === text)
                 return <div>{val?.label || text}</div>
             },
-            filteredValue: currentFilters
+            filteredValue: currentFilters,
         },
         {
             title: 'Actions',
@@ -322,7 +323,7 @@ const MyPersonnel = () => {
         if (toSearch) {
             timeout = setTimeout(() => {
                 const filtered = [...currentTeamMembers].filter(
-                    (teamMember: TeamMember) => {
+                    (teamMember: Member) => {
                         const splittedTitle = (teamMember.displayName as string)
                             .toLowerCase()
                             .replace(/ /g, '')
@@ -635,13 +636,15 @@ const MyPersonnel = () => {
                     onChange={(pagination: any, filters: any) => {
                         // eslint-disable-next-line no-console
                         // console.log(filters);
-                        localStorage.setItem('personnelFilters', JSON.stringify(filters['role']))
+                        localStorage.setItem(
+                            'personnelFilters',
+                            JSON.stringify(filters['role'])
+                        )
                         setCurrentFilters(filters['role'])
                     }}
                     columns={columns}
                     bordered={false}
                     toolBarRender={false}
-                    
                 />
             </div>
 
