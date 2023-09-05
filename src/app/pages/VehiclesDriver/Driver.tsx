@@ -3,9 +3,9 @@ import {
     InfoCircleOutlined,
     LoadingOutlined,
     PlusOutlined,
-    UploadOutlined,
+    // UploadOutlined,
 } from '@ant-design/icons'
-import ImgCrop from 'antd-img-crop';
+import ImgCrop from 'antd-img-crop'
 import {
     ProForm,
     ProFormDatePicker,
@@ -134,14 +134,12 @@ const DriverContainer = () => {
             await setDoc(
                 doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
                 {
-                
-                ...memberStateInitialValues,
-                isRemoved: false,
-                myTeams: [activeTeam],
-                type: 'admin',
-                creation: moment().unix(),
-                ...payload,
-
+                    ...memberStateInitialValues,
+                    isRemoved: false,
+                    myTeams: [activeTeam],
+                    type: 'admin',
+                    creation: moment().unix(),
+                    ...payload,
                 }
             )
             // const res = await addTeamMember(payload, activeTeam)
@@ -153,14 +151,15 @@ const DriverContainer = () => {
             dispatch(
                 updateTeamState({
                     currentTeamMembers: [
-                        ...currentTeamMembers, 
+                        ...currentTeamMembers,
                         {
                             ...memberStateInitialValues,
                             isRemoved: false,
                             myTeams: [activeTeam],
                             type: 'admin',
-                            ...payload
-                        }],
+                            ...payload,
+                        },
+                    ],
                 })
             )
         } else {
@@ -209,6 +208,8 @@ const DriverContainer = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [params, location])
     const [imageUrl, setImageUrl] = useState<string>()
+    // eslint-disable-next-line no-console
+    console.log(imageUrl)
 
     // const getBase64 = (img: any, callback: (url: string) => void) => {
     //     const reader = new FileReader()
@@ -216,21 +217,24 @@ const DriverContainer = () => {
     //     reader.readAsDataURL(img)
     // }
 
-    // const beforeUpload = (file: any) => {
-    //     const isJpgOrPng =
-    //         file.type === 'image/jpeg' || file.type === 'image/png'
-    //     if (!isJpgOrPng) {
-    //         message.error('You can only upload JPG/PNG file!')
-    //     }
-    //     // const isLt2M = file.size / 1024 / 1024 < 2
-    //     // if (!isLt2M) {
-    //     //     message.error('Image must smaller than 2MB!')
-    //     // }
-    //     return isJpgOrPng
-    // }
+    const beforeUpload = (file: any) => {
+        const isJpgOrPng =
+            file.type === 'image/jpeg' || file.type === 'image/png'
+        if (!isJpgOrPng) {
+            message.error('You can only upload JPG/PNG file!')
+        }
+        // const isLt2M = file.size / 1024 / 1024 < 2
+        // if (!isLt2M) {
+        //     message.error('Image must smaller than 2MB!')
+        // }
+        return isJpgOrPng
+    }
     const handleUploadChange = async (files: any) => {
-            setLoading(true)
-            const logoRef = ref(
+        // eslint-disable-next-line no-console
+        console.log(files)
+
+        setLoading(true)
+        const logoRef = ref(
             storage,
             `/${activeTeam}/personnel/${moment().unix()}/${files.file.name}`
         )
@@ -263,8 +267,6 @@ const DriverContainer = () => {
                 // For instance, get the download URL: https://firebasestorage.googleapis.com/...
                 getDownloadURL(uploadTask.snapshot.ref).then(
                     async (downloadURL) => {
-                        setImageUrl(downloadURL)
-                        setLoading(false)
                         await updateDoc(
                             doc(
                                 db,
@@ -275,7 +277,9 @@ const DriverContainer = () => {
                                 idUrl: downloadURL,
                             }
                         )
-                        message.success("Successfully uploaded")
+                        message.success('Successfully uploaded')
+                        setImageUrl(downloadURL)
+                        setLoading(false)
                     }
                 )
             }
@@ -347,50 +351,73 @@ const DriverContainer = () => {
                             </Row>
                         }
                     >
-                        <Row>
-                            <Col span={12}>
+                        <Row justify={'center'}>
+                            <Col>
                                 {imageUrl ? (
-                                    <div>
-                                        <Image
-                                            src={imageUrl}
-                                            alt="avatar"
-                                            style={{ width: '100%',
-                                        maxWidth: 150 }}
-                                        />
-                                        <ImgCrop onModalOk={(val: any) => {
-                                            // eslint-disable-next-line no-console
-                                            console.log(val);
-                                            handleUploadChange({
-                                                file: {
-                                                    name: val.name,
-                                                    originFileObj: val
-                                                }
-                                            })
-                                        }}>
+                                    <div style={{ position: 'relative' }}>
+                                        <ImgCrop
+                                            beforeCrop={beforeUpload}
+                                            // cropperProps={{
+                                            //     onCropAreaChange(croppedArea, croppedAreaPixels) {
+                                            //     // eslint-disable-next-line no-console
+                                            //         console.log(croppedArea, croppedAreaPixels);
+
+                                            //     },
+                                            // }}
+                                            cropShape="round"
+                                            onModalOk={(val: any) => {
+                                                // eslint-disable-next-line no-console
+                                                console.log(val)
+                                                handleUploadChange({
+                                                    file: {
+                                                        name: val.name,
+                                                        originFileObj: val,
+                                                    },
+                                                })
+                                            }}
+                                        >
                                             <Upload
                                                 showUploadList={false}
                                                 multiple={false}
                                                 customRequest={() => null}
+                                                // @ts-ignore
+                                                listType="picture-circle"
                                             >
-                                                <Button
-                                                    type="text"
-                                                    icon={
-                                                        <UploadOutlined />
-                                                    }
-                                                    loading={loading}
-                                                >
-                                                    Replace
-                                                </Button>
+                                                <Image
+                                                    src={imageUrl}
+                                                    alt="avatar"
+                                                    style={{
+                                                        width: '100%',
+                                                        maxWidth: 150,
+                                                        borderRadius: '50%',
+                                                        border: '1px solid black',
+                                                    }}
+                                                    preview={false}
+                                                />
+                                                {/* <div style={{borderRadius: 5,position: 'absolute', top: "45%", left: 0, width: '100%', backgroundColor: "rgba(0,0,0,0.4)"}}>
+                                                   
+                                                </div> */}
                                             </Upload>
                                         </ImgCrop>
+                                        <Row justify={'center'}>
+                                            <Col>
+                                                <Button
+                                                    loading={loading}
+                                                    style={{ marginTop: 5 }}
+                                                    shape="round"
+                                                >
+                                                    Upload
+                                                </Button>
+                                            </Col>
+                                        </Row>
                                     </div>
                                 ) : (
-                                    <ImgCrop 
+                                    <ImgCrop
+                                        cropShape="round"
                                         onModalOk={(val: any) => {
-                                            
                                             handleUploadChange({
                                                 name: val.name,
-                                                originFileObj: val
+                                                originFileObj: val,
                                             })
                                         }}
                                     >
@@ -399,7 +426,6 @@ const DriverContainer = () => {
                                             listType="picture-card"
                                             className="avatar-uploader"
                                             showUploadList={false}
-                                            
                                             multiple={false}
                                             customRequest={() => null}
                                             // onChange={handleChange}

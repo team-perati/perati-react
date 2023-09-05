@@ -131,8 +131,8 @@ const RouteManager = () => {
             dispatch(
                 isLoggedIn((callback) => {
                     // eslint-disable-next-line no-console
-                    console.log(callback);
-                    
+                    console.log(callback)
+
                     dispatch(
                         setAuthState({
                             user: callback,
@@ -173,15 +173,15 @@ const RouteManager = () => {
                         selected: true,
                     },
                 ]
-            // @ts-ignore
-            }else if (userRole === 'cashier') {
+                // @ts-ignore
+            } else if (userRole === 'cashier') {
                 paths = cashierRoutes
-            // @ts-ignore
-            }else if (userRole === 'treasurer') {
+                // @ts-ignore
+            } else if (userRole === 'treasurer') {
                 paths = treasurerRoutes
-            }else if (userRole === 'accounting_manager') {
+            } else if (userRole === 'accounting_manager') {
                 paths = treasurerRoutes
-            }else if (userRole === 'general_manager') {
+            } else if (userRole === 'general_manager') {
                 paths = [
                     ...gmRoutes,
                     {
@@ -191,11 +191,11 @@ const RouteManager = () => {
                         children: coreBankingRoutes,
                     },
                 ]
-            }else if (userRole === 'hr_manager') {
+            } else if (userRole === 'hr_manager') {
                 paths = hrRoutes
-            }else if (userRole === 'it_support') {
+            } else if (userRole === 'it_support') {
                 paths = gmRoutes
-            }else {
+            } else {
                 paths = defaultRoutes
             }
             // if (partnerCode === 'perati') {
@@ -231,8 +231,8 @@ const RouteManager = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, userRole])
     // eslint-disable-next-line no-console
-    console.log(userRole, user);
-    
+    console.log(userRole, user)
+
     // @ts-ignore
     // eslint-disable-next-line no-console
     // console.log(routes, isLoggedInUser, userRole);

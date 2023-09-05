@@ -18,7 +18,6 @@ import {
     Col,
     Descriptions,
     Grid,
-    Image,
     Row,
     Tag,
     Tooltip,
@@ -47,7 +46,7 @@ const PersonnelDashboard = () => {
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles, userId} = useAppSelector(
+    const { styles, userId } = useAppSelector(
         (state) => ({
             styles: state.styles,
             userId: state.auth.user.id,
@@ -162,7 +161,7 @@ const PersonnelDashboard = () => {
                 <Row gutter={[12, 12]}>
                     <Col>
                         {personnel?.idUrl ? (
-                            <Image width={90} src={personnel?.idUrl} />
+                            <Avatar style={{width: 90, height: 90}} src={personnel?.idUrl} />
                         ) : (
                             <Avatar
                                 size={90}

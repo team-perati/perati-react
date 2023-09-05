@@ -177,16 +177,23 @@ export const TeamHeader = ({
     }, [activeTeam, userId, userMyTeams])
     return (
         <Row align="middle" wrap={false} style={{ padding: '0 8px' }}>
-            <Col>
+            <Col span={24}>
                 <Row
                     className="onboard-step-1"
                     align="middle"
                     gutter={[6, 0]}
                     style={{ userSelect: 'none' }}
                 >
-                    {withAvatar && (
+                    {currentTeam.logoUrl ? (
                         <Col>
                             <Avatar
+                                src={currentTeam.logoUrl}
+                                size={35}
+                            />
+                        </Col>
+                    ) : (
+                        <Col>
+                             <Avatar
                                 size={
                                     sizeLevel
                                         ? sizeMapping[sizeLevel].avatarSize

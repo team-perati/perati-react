@@ -682,6 +682,8 @@ function AppRoute() {
                             </Col>
                             <Col>
                                 <Avatar
+                                    // @ts-ignore
+                                    src={user.idUrl}
                                     icon={<UserOutlined />}
                                     style={{
                                         cursor: 'pointer',

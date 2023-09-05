@@ -301,8 +301,7 @@ function PayrollContainer({
             open={true}
             onCancel={onCancel}
             centered
-            footer={false
-            }
+            footer={false}
             width={'900px'}
             title={
                 <Typography.Title level={4} style={{ marginBottom: 0 }}>
