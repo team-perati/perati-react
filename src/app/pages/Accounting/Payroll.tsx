@@ -1,10 +1,7 @@
-/* eslint-disable no-unused-vars */
 import { useAppSelector } from '../../../app/store'
-import { db, storage } from '../../../app/boot'
+import { db } from '../../../app/boot'
 import {
     PAYROLLS_REPOSITORY,
-    PERSONNEL_ATTENDANCE_REPOSITORY,
-    PERSONNEL_REPOSITORY,
 } from '../../../data/repositories/constants'
 import {
     Typography,
@@ -13,25 +10,18 @@ import {
     Button,
     Col,
     Row,
-    Upload,
     Grid,
-    UploadProps,
-    message,
 } from 'antd'
 import {
     collection,
     query,
     where,
     getDocs,
-    doc,
-    setDoc,
 } from 'firebase/firestore'
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import PayrollContainer from '../Personnel/Payroll/PayrollContainer'
-import { DatabaseFilled } from '@ant-design/icons'
 import {
     ModalForm,
     ProCard,
@@ -39,8 +29,7 @@ import {
     ProFormDigit,
     ProFormSelect,
 } from '@ant-design/pro-components'
-import Papa from 'papaparse'
-import { Personnel } from '@/domain/entities/Transport'
+import { GiBookPile } from 'react-icons/gi'
 
 interface PayrollInterface {}
 
@@ -94,119 +83,12 @@ function Payroll(props: PayrollInterface) {
             data: undefined,
         })
     }
-    const handleChange: UploadProps['onChange'] = (info: any) => {
-        Papa.parse(info.file.originFileObj, {
-            header: true,
-            skipEmptyLines: true,
-            complete: function (results) {
-                const rowsArray: any[] = []
-                const valuesArray: any[] = []
-
-                // Iterating data to get column name and their values
-                results.data.forEach((d: any) => {
-                    rowsArray.push(Object.keys(d))
-                    valuesArray.push(Object.values(d))
-                })
-
-                // Parsed Data Response in array format
-                setParsedData(results.data)
-
-                // Filtered Column Names
-                setTableRows(rowsArray[0])
-
-                // Filtered Values
-                setValues(valuesArray)
-                handleShowImporter(
-                    rowsArray[0].map((val: any) => ({
-                        value: val,
-                        label: val,
-                    })),
-                    valuesArray
-                )
-            },
-        })
-        // if (info.file.status === 'uploading') {
-        //     setLoading(true)
-        //     // handleUploadChange(info)
-        //     return
-        // }
-        // if (info.file.status === 'done') {
-        //     // Get this url from response in real world.
-        //     getBase64(info.file.originFileObj as any, (url: any) => {
-        //         setLoading(false)
-        //         setImageUrl(url)
-        //     })
-        // }
-    }
-
-    const [, setImageUrl] = useState<string>()
-    const [, setLoading] = useState(false)
-    // eslint-disable-next-line no-unused-vars
-    const handleUploadChange = async (files: any) => {
-        const logoRef = ref(
-            storage,
-            `/${activeTeam}/personnel/${moment().unix()}/${files.file.name}`
-        )
-        const uploadTask = uploadBytesResumable(
-            logoRef,
-            files.file.originFileObj
-        )
-        uploadTask.on(
-            'state_changed',
-            (snapshot) => {
-                // Observe state change events such as progress, pause, and resume
-                // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
-                switch (snapshot.state) {
-                    case 'paused':
-                        // eslint-disable-next-line no-console
-                        console.log('Upload is paused')
-                        break
-                    case 'running':
-                        // eslint-disable-next-line no-console
-                        console.log('Upload is running')
-                        break
-                }
-            },
-            (error) => {
-                message.error(error.message)
-                // Handle unsuccessful uploads
-                setLoading(false)
-            },
-            () => {
-                // Handle successful uploads on complete
-                // For instance, get the download URL: https://firebasestorage.googleapis.com/...
-                getDownloadURL(uploadTask.snapshot.ref).then(
-                    async (downloadURL) => {
-                        setImageUrl(downloadURL)
-                        setLoading(false)
-
-                        message.success('Success')
-                    }
-                )
-            }
-        )
-    }
 
     const [importer, setImporter] = useState<any>({
         show: false,
         columns: [],
         data: undefined,
     })
-    const [showCreatePayroll, setShowCreatePayroll] = useState(false)
-    const handleShowImporter = (columns: any[], data: any) => {
-        setImporter({
-            ...importer,
-            show: true,
-            columns,
-            data,
-        })
-    }
-    const handleShowPayrollDate = () => {
-        setShowCreatePayroll(true)
-    }
-    const handleCancelPayrollDate = () => {
-        setShowCreatePayroll(false)
-    }
 
     const handleCloseImporter = () => {
         setImporter({
@@ -215,237 +97,12 @@ function Payroll(props: PayrollInterface) {
         })
     }
 
-    // State to store parsed data
-    const [, setParsedData] = useState<any[]>([])
-    //State to store table Column name
-    const [, setTableRows] = useState<any[]>([])
-
-    //State to store the values
-    const [, setValues] = useState<any[]>([])
-    // const { xs } = Grid.useBreakpoint()
-
-    function calculateTotalWorkingHours(trip: any) {
-        const timeIn = moment(trip.timeIn, 'h:mm A')
-        const timeOut = moment(trip.timeOut, 'h:mm A')
-        const startOvertime = moment(trip.startOvertime, 'h:mm A')
-        const endOvertime = moment(trip.endOvertime, 'h:mm A')
-
-        // Calculate regular working hours
-        const regularWorkingHours = timeOut.diff(timeIn, 'hours', true)
-
-        // Calculate overtime hours if applicable
-        let overtimeHours = 0
-        if (endOvertime.isAfter(startOvertime)) {
-            overtimeHours = endOvertime.diff(startOvertime, 'hours', true)
-        }
-
-        // Total working hours will be the sum of regular working hours and overtime hours
-        const totalWorkingHours = regularWorkingHours + overtimeHours
-
-        return totalWorkingHours
-    }
-    // eslint-disable-next-line no-unused-vars
-    const generatePayrollList = async () => {
-        // const currentDate = new Date()
-        // Format the current date to YYYY-MM-DD for comparison
-        // const currentDateString = currentDate.toISOString().split('T')[0]
-        // Check if it's the 10th or 25th of the month
-        // const releaseDate = moment('2023-08-30')
-        //     .hours(0)
-        //     .minutes(0)
-        //     .seconds(0)
-        //     .milliseconds(0)
-        // const is15th = releaseDate.get('date') === 15
-        // const cutOffDate = releaseDate.clone().subtract(5, 'days')
-        // let startCutOffDate: any = undefined
-        // if (is15th) {
-        //     startCutOffDate = releaseDate
-        //         .clone()
-        //         .subtract(1, 'month')
-        //         .set('D', 26)
-        // } else {
-        //     startCutOffDate = releaseDate.clone().set('D', 11)
-        // }
-        // // Query the shifts collection for relevant shift data
-        // const personnelQ = query(
-        //     collection(db, PERSONNEL_REPOSITORY),
-        //     where('status', '==', 'active')
-        // )
-        // const personnelQSnapshot = await getDocs(personnelQ)
-        // const personnelPayslipObj: any = {}
-        // const totalPayrollAmountObj: any = {}
-        // const pq = personnelQSnapshot.docs.map(async (personnelSnap) => {
-        //     try {
-        //         const employee = personnelSnap.data() as Personnel
-        //         if (!personnelPayslipObj[employee.partnerCode]) {
-        //             personnelPayslipObj[employee.partnerCode] = []
-        //         }
-        //         if (!totalPayrollAmountObj[employee.partnerCode]) {
-        //             totalPayrollAmountObj[employee.partnerCode] = 0
-        //         }
-        //         const employeeAttendanceQ = query(
-        //             collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
-        //             where('employeeId', '==', personnelSnap.id),
-        //             where('timeIn', '>=', startCutOffDate.unix()),
-        //             where('timeIn', '<=', cutOffDate.unix())
-        //         )
-        //         const personnelQSnapshot = await getDocs(employeeAttendanceQ)
-        //         if (personnelQSnapshot.empty) return
-        //         const attendanceLogs: any[] = []
-        //         let totalEmployeeHours = 0
-        //         // const payrollObj: any = {}
-        //         const dates: string[] = []
-        //         personnelQSnapshot.forEach((snap) => {
-        //             const attendanceData = snap.data()
-        //             const date = moment
-        //                 .unix(attendanceData.timeIn)
-        //                 .format('MM-DD-YYYY')
-        //             if (!dates.includes(date)) {
-        //                 dates.push(date)
-        //             }
-        //             // const results = calculateNetPay(attendanceData.timeIn, attendanceData.timeOut, employee.hourlyRate, 8)
-        //             const attendanceEntry = {
-        //                 attendanceId: snap.id,
-        //                 date,
-        //                 hours: calculateTotalWorkingHours(attendanceData),
-        //             }
-        //             totalEmployeeHours += attendanceEntry.hours
-        //             attendanceLogs.push(attendanceEntry)
-        //         })
-        //         // const numberOfDays = dates.length
-        //         // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
-        //         const totalDays = totalEmployeeHours / totalShiftHours
-        //         const totalEmployeePay = employee.salary * totalDays
-        //         const deductions = calculateDeductions(totalEmployeePay)
-        //         const pagIbigDeductions = is15th
-        //             ? deductions.pagIbig.employee
-        //             : deductions.pagIbig.employer
-        //         const philHealthDeductions = is15th
-        //             ? deductions.philHealth.employee
-        //             : deductions.philHealth.employer
-        //         const sssDeductions = is15th
-        //             ? deductions.sss.employee
-        //             : deductions.sss.employer
-        //         const totalDeductions =
-        //             pagIbigDeductions + philHealthDeductions + sssDeductions
-        //         const payslipObject = {
-        //             totalHoursRendered: totalEmployeeHours,
-        //             salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
-        //             startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
-        //             cutOffDate: cutOffDate.format('MM-DD-YYYY'),
-        //             totalPayrollAmount: totalEmployeePay,
-        //             attendanceLogs,
-        //             hourlyRate: employee.hourlyRate,
-        //             overtimeHours: 0,
-        //             employeeId: personnelSnap.id,
-        //             incentives: 0,
-        //             bonus: 0,
-        //             commission: 0,
-        //             allowance: 0,
-        //             otherDeductions: 0,
-        //             otherAdditionals: 0,
-        //             lateDeductions: 0,
-        //             absentDeductions: 0,
-        //             netPay: is15th
-        //                 ? totalEmployeePay - totalDeductions
-        //                 : totalEmployeePay,
-        //             totalDeductions: is15th ? totalDeductions : 0,
-        //             totalEmployerLiabilities: is15th ? 0 : totalDeductions,
-        //             pagIbigDeductions,
-        //             philHealthDeductions,
-        //             sssDeductions,
-        //             grossPay: 0,
-        //             partnerCode: employee.partnerCode,
-        //         }
-        //         totalPayrollAmountObj[employee.partnerCode] +=
-        //             payslipObject.netPay
-        //         personnelPayslipObj[employee.partnerCode].push(payslipObject)
-        //     } catch (err) {
-        //         if (err instanceof Error) {
-        //             message.error(err.message)
-        //         } else {
-        //             message.error('An unknown error occurred.')
-        //         }
-        //     }
-        // })
-        // try {
-        //     await Promise.all(pq)
-        //     const keys = Object.keys(personnelPayslipObj)
-        //     const promised = keys.map(async (key) => {
-        //         const payrolEntry = {
-        //             salaryReleaseDate: releaseDate.unix(),
-        //             startCutOffDate: startCutOffDate.unix(),
-        //             cutOffDate: cutOffDate.unix(),
-        //             totalPayrollAmount: totalPayrollAmountObj[key],
-        //             status: 'pending',
-        //             payrollData: personnelPayslipObj[key],
-        //             partnerCode: key,
-        //         }
-        //         const id =
-        //             releaseDate.format('MM-DD-YYYY') +
-        //             '-' +
-        //             payrolEntry.partnerCode
-        //         await setDoc(doc(db, PAYROLLS_REPOSITORY, id), payrolEntry)
-        //     })
-        //     await Promise.all(promised)
-        // } catch (err) {
-        //     if (err instanceof Error) {
-        //         message.error(err.message)
-        //     } else {
-        //         message.error('An unknown error occurred.')
-        //     }
-        // }
-    }
-
-    // eslint-disable-next-line no-unused-vars
-    // const getBase64 = (img: any, callback: (url: string) => void) => {
-    //     const reader = new FileReader()
-    //     reader.addEventListener('load', () => callback(reader.result as string))
-    //     reader.readAsDataURL(img)
-    // }
-
-    function calculateDeductions(monthlyIncome: number) {
-        const deductions: any = {}
-
-        // PhilHealth
-        const philHealthEmployee = monthlyIncome * 0.045
-        const philHealthEmployer = monthlyIncome * 0.045
-        deductions.philHealth = {
-            employee: philHealthEmployee,
-            employer: philHealthEmployer,
-        }
-
-        // SSS
-        let sssEmployee = 0
-        let sssEmployer = 0
-
-        if (monthlyIncome < 20000) {
-            sssEmployee = monthlyIncome * 0.045
-            sssEmployer = monthlyIncome * 0.095
-        } else {
-            sssEmployer = 1900
-            sssEmployee = 900
-        }
-        deductions.sss = {
-            employee: sssEmployee,
-            employer: sssEmployer,
-        }
-
-        // Pag Ibig
-        const pagIbigEmployee = 100
-        const pagIbigEmployer = 100
-        deductions.pagIbig = {
-            employee: pagIbigEmployee,
-            employer: pagIbigEmployer,
-        }
-
-        return deductions
-    }
-
     const handleSubmitPayroll = async (data: any) => {
         // eslint-disable-next-line no-console
         console.log(data)
     }
+
+    const {xs} = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <ModalForm
@@ -503,18 +160,59 @@ function Payroll(props: PayrollInterface) {
                 />
             </ModalForm>
 
+            <Row>
+                <Col xs={12} lg={8}>
+                <ProCard
+                style={{
+                    maxHeight: 100,
+                    cursor: 'pointer',
+                }}
+                bodyStyle={{
+                    maxHeight: 100,
+                    padding: 16,
+                    maxWidth: 200
+                }}
+                onClick={handleShowPayroll}
+            >
+                <Row justify={'center'} align={'middle'}>
+                    <Col>
+                        <GiBookPile 
+                            style={{
+                                fontSize: xs ? 16 : 28,
+                                color: styles.primary,
+                            }}
+                        />
+                    </Col>
+                </Row>
+                <Row justify={'center'} align={'middle'}>
+                    <Col>
+                        <Button
+                            style={{
+                                color: styles.primary,
+                                fontSize: xs ? 16 : 20,
+                                padding: 0,
+                            }}
+                            type={'text'}
+                            onClick={handleShowPayroll}
+                        >
+                            New Payroll
+                        </Button>
+                    </Col>
+                </Row>
+            </ProCard>
+                </Col>
+            </Row>
             {showPayroll.show && (
                 <PayrollContainer
                     onCancel={handleClosePayroll}
                     data={showPayroll.data}
                 />
             )}
-            <Typography.Title level={4}>Latest Payroll</Typography.Title>
-            <Button onClick={handleShowPayroll}>Generate Payroll</Button>
             {/* <Button onClick={employeeTimeIn}>Driver Time In</Button> */}
             {/* <Button onClick={employeeTimeIn}>Assistant Time In</Button> */}
             <Table
                 scroll={{ x: 800 }}
+                bordered
                 pagination={false}
                 dataSource={data}
                 columns={[
