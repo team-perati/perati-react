@@ -5,6 +5,7 @@ import {
     PlusOutlined,
     UploadOutlined,
 } from '@ant-design/icons'
+import ImgCrop from 'antd-img-crop';
 import {
     ProForm,
     ProFormDatePicker,
@@ -24,7 +25,7 @@ import {
     Tooltip,
     Typography,
     Upload,
-    UploadProps,
+    // UploadProps,
 } from 'antd'
 import { addDoc, collection, doc, setDoc, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
@@ -105,24 +106,19 @@ const DriverContainer = () => {
         setLoading(true)
 
         const payload: any = {
-            ...memberStateInitialValues,
             ...data,
             isPWD: data.isPWD || false,
             isSeniorCitizen: data.isSeniorCitizen || false,
             startDate: moment(data.startDate).unix(),
             birthdate: moment(data.birthdate).unix(),
             partnerCode: activeTeam,
-            creation: moment().unix(),
             modified: moment().unix(),
             modifiedBy: email,
-            isRemoved: false,
             displayName: data.firstName + ' ' + data.lastName,
             regularLeaveDays: data.regularLeaveDays || 12,
             parentLeaveDays:
                 data.parentLeaveDays || data.gender === 'male' ? 7 : 78,
             activeTeam,
-            myTeams: [activeTeam],
-            type: 'admin',
         }
         if (!payload.status) {
             payload.status = 'active'
@@ -137,7 +133,16 @@ const DriverContainer = () => {
             payload.id = respData.id
             await setDoc(
                 doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
-                payload
+                {
+                
+                ...memberStateInitialValues,
+                isRemoved: false,
+                myTeams: [activeTeam],
+                type: 'admin',
+                creation: moment().unix(),
+                ...payload,
+
+                }
             )
             // const res = await addTeamMember(payload, activeTeam)
             // message.success('successfully added member')
@@ -147,15 +152,22 @@ const DriverContainer = () => {
             // }
             dispatch(
                 updateTeamState({
-                    currentTeamMembers: [...currentTeamMembers, payload],
+                    currentTeamMembers: [
+                        ...currentTeamMembers, 
+                        {
+                            ...memberStateInitialValues,
+                            isRemoved: false,
+                            myTeams: [activeTeam],
+                            type: 'admin',
+                            ...payload
+                        }],
                 })
             )
         } else {
             // eslint-disable-next-line
-            const { creation, ...rest } = payload
             await updateDoc(
                 doc(db, PERSONNEL_REPOSITORY, params.personnelId as string),
-                rest
+                payload
             )
         }
 
@@ -198,26 +210,27 @@ const DriverContainer = () => {
     }, [params, location])
     const [imageUrl, setImageUrl] = useState<string>()
 
-    const getBase64 = (img: any, callback: (url: string) => void) => {
-        const reader = new FileReader()
-        reader.addEventListener('load', () => callback(reader.result as string))
-        reader.readAsDataURL(img)
-    }
+    // const getBase64 = (img: any, callback: (url: string) => void) => {
+    //     const reader = new FileReader()
+    //     reader.addEventListener('load', () => callback(reader.result as string))
+    //     reader.readAsDataURL(img)
+    // }
 
-    const beforeUpload = (file: any) => {
-        const isJpgOrPng =
-            file.type === 'image/jpeg' || file.type === 'image/png'
-        if (!isJpgOrPng) {
-            message.error('You can only upload JPG/PNG file!')
-        }
-        const isLt2M = file.size / 1024 / 1024 < 2
-        if (!isLt2M) {
-            message.error('Image must smaller than 2MB!')
-        }
-        return isJpgOrPng && isLt2M
-    }
+    // const beforeUpload = (file: any) => {
+    //     const isJpgOrPng =
+    //         file.type === 'image/jpeg' || file.type === 'image/png'
+    //     if (!isJpgOrPng) {
+    //         message.error('You can only upload JPG/PNG file!')
+    //     }
+    //     // const isLt2M = file.size / 1024 / 1024 < 2
+    //     // if (!isLt2M) {
+    //     //     message.error('Image must smaller than 2MB!')
+    //     // }
+    //     return isJpgOrPng
+    // }
     const handleUploadChange = async (files: any) => {
-        const logoRef = ref(
+            setLoading(true)
+            const logoRef = ref(
             storage,
             `/${activeTeam}/personnel/${moment().unix()}/${files.file.name}`
         )
@@ -262,25 +275,26 @@ const DriverContainer = () => {
                                 idUrl: downloadURL,
                             }
                         )
+                        message.success("Successfully uploaded")
                     }
                 )
             }
         )
     }
-    const handleChange: UploadProps['onChange'] = (info: any) => {
-        if (info.file.status === 'uploading') {
-            setLoading(true)
-            handleUploadChange(info)
-            return
-        }
-        if (info.file.status === 'done') {
-            // Get this url from response in real world.
-            getBase64(info.file.originFileObj as any, (url) => {
-                setLoading(false)
-                setImageUrl(url)
-            })
-        }
-    }
+    // const handleChange: UploadProps['onChange'] = (info: any) => {
+    //     if (info.file.status === 'uploading') {
+    //         setLoading(true)
+    //         handleUploadChange(info)
+    //         return
+    //     }
+    //     if (info.file.status === 'done') {
+    //         // Get this url from response in real world.
+    //         getBase64(info.file.originFileObj as any, (url) => {
+    //             setLoading(false)
+    //             setImageUrl(url)
+    //         })
+    //     }
+    // }
     const uploadButton = (
         <div>
             {loading ? <LoadingOutlined /> : <PlusOutlined />}
@@ -335,58 +349,68 @@ const DriverContainer = () => {
                     >
                         <Row>
                             <Col span={12}>
-                                <Row>
-                                    <Col span={10}>
-                                        {imageUrl ? (
-                                            <div>
-                                                <Image
-                                                    src={imageUrl}
-                                                    alt="avatar"
-                                                    style={{ width: '100%' }}
-                                                />
-                                                <Upload
-                                                    showUploadList={false}
-                                                    beforeUpload={beforeUpload}
-                                                    multiple={false}
-                                                    customRequest={() => null}
-                                                    onChange={handleChange}
-                                                >
-                                                    <Button
-                                                        type="text"
-                                                        icon={
-                                                            <UploadOutlined />
-                                                        }
-                                                    >
-                                                        Replace
-                                                    </Button>
-                                                </Upload>
-                                            </div>
-                                        ) : (
-                                            <div>
-                                                <Upload
-                                                    name="avatar"
-                                                    listType="picture-card"
-                                                    className="avatar-uploader"
-                                                    showUploadList={false}
-                                                    beforeUpload={beforeUpload}
-                                                    multiple={false}
-                                                    customRequest={() => null}
-                                                    onChange={handleChange}
-                                                >
-                                                    {uploadButton}
-                                                </Upload>
-                                            </div>
-                                        )}
-                                    </Col>
-                                    <Col span={14}>
-                                        <Card.Meta
-                                            title="Picture"
-                                            description="Photo identification"
+                                {imageUrl ? (
+                                    <div>
+                                        <Image
+                                            src={imageUrl}
+                                            alt="avatar"
+                                            style={{ width: '100%',
+                                        maxWidth: 150 }}
                                         />
-                                    </Col>
-                                </Row>
+                                        <ImgCrop onModalOk={(val: any) => {
+                                            // eslint-disable-next-line no-console
+                                            console.log(val);
+                                            handleUploadChange({
+                                                file: {
+                                                    name: val.name,
+                                                    originFileObj: val
+                                                }
+                                            })
+                                        }}>
+                                            <Upload
+                                                showUploadList={false}
+                                                multiple={false}
+                                                customRequest={() => null}
+                                            >
+                                                <Button
+                                                    type="text"
+                                                    icon={
+                                                        <UploadOutlined />
+                                                    }
+                                                    loading={loading}
+                                                >
+                                                    Replace
+                                                </Button>
+                                            </Upload>
+                                        </ImgCrop>
+                                    </div>
+                                ) : (
+                                    <ImgCrop 
+                                        onModalOk={(val: any) => {
+                                            
+                                            handleUploadChange({
+                                                name: val.name,
+                                                originFileObj: val
+                                            })
+                                        }}
+                                    >
+                                        <Upload
+                                            name="avatar"
+                                            listType="picture-card"
+                                            className="avatar-uploader"
+                                            showUploadList={false}
+                                            
+                                            multiple={false}
+                                            customRequest={() => null}
+                                            // onChange={handleChange}
+                                        >
+                                            {uploadButton}
+                                        </Upload>
+                                    </ImgCrop>
+                                )}
                             </Col>
                         </Row>
+                        <br />
                         <ProForm<Personnel>
                             form={form}
                             onFinish={handleFinish}

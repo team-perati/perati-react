@@ -178,6 +178,24 @@ export const acRoutes: Array<MenuDataItem> = [
         path: '/expenses',
     },
 ]
+
+
+export const defaultRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        name: 'Home',
+        key: 'home',
+        path: 'home',
+        icon: <HomeFilled style={iconStyle} />,
+        element: <PersonnelDashboard />,
+    },
+]
 export const protectedRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',

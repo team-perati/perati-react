@@ -47,16 +47,16 @@ const PersonnelDashboard = () => {
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles } = useAppSelector(
+    const { styles, userId} = useAppSelector(
         (state) => ({
             styles: state.styles,
-            // email: state.auth.user.email,
+            userId: state.auth.user.id,
             // activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
     React.useEffect(() => {
-        const id = params.personnelId || params.userId
+        const id = params.personnelId || params.userId || userId
         if (!id) return
         const main = async () => {
             const personnelSnap = await getDoc(
@@ -79,7 +79,7 @@ const PersonnelDashboard = () => {
         }
 
         main()
-    }, [params])
+    }, [params, userId])
 
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()

@@ -1,5 +1,5 @@
 import { db } from '../../../../app/boot'
-import { Button, Col, Modal, Row, Statistic, Table, Typography } from 'antd'
+import { Col, Modal, Row, Statistic, Table, Typography } from 'antd'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import React, { useEffect, useRef, useState } from 'react'
 import { Trip } from '@/domain/entities/Transport'
@@ -301,15 +301,7 @@ function PayrollContainer({
             open={true}
             onCancel={onCancel}
             centered
-            footer={
-                <Row justify={'end'} gutter={[24, 24]}>
-                    <Col>
-                        <Button>Save as draft</Button>
-                    </Col>
-                    <Col>
-                        <Button type="primary">Finish Payroll</Button>
-                    </Col>
-                </Row>
+            footer={false
             }
             width={'900px'}
             title={

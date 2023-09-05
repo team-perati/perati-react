@@ -1,6 +1,7 @@
 import 'intro.js/introjs.css'
 import './index.css'
 import {
+    Avatar,
     Button,
     Col,
     Input,
@@ -183,13 +184,16 @@ const MyPersonnel = () => {
                 a.displayName.localeCompare(b.displayName),
 
             defaultSortOrder: 'ascend',
-            render: (text: string, row: any) => {
+            render: (text: string, row: Personnel) => {
+                // eslint-disable-next-line no-console
+                console.log(row.idUrl );
+                
                 return (
                     <Row align="middle" gutter={[12, 0]}>
                         <Col className="hide-on-mobile">
-                            <p className="team-avatar">
-                                <UserOutlined className="team-avatar-icon" />
-                            </p>
+                        {row.idUrl ? <Avatar src={row.idUrl} className="team-avatar"  /> :<p className="team-avatar">
+                                 <UserOutlined className="team-avatar-icon" />
+                            </p>}
                             {/* <Avatar
                                 className="team-avatar"
                                 // size={45}

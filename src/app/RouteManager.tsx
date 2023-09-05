@@ -53,6 +53,7 @@ import ProtectedRoute from './routes/ProtectedRoute'
 import {
     cashierRoutes,
     coreBankingRoutes,
+    defaultRoutes,
     gmRoutes,
     hrRoutes,
     iconStyle,
@@ -107,10 +108,11 @@ const initialRoutes = init.map((path) => {
 })
 const RouteManager = () => {
     const [routes, setRoutes] = useState(initialRoutes)
-    const { userRole, isLoggedInUser } = useAppSelector(
+    const { userRole, user, isLoggedInUser } = useAppSelector(
         (state) => ({
             // @ts-ignore
             userRole: state.auth?.user?.role || '',
+            user: state.auth?.user,
             isLoggedInUser: state?.auth?.isLoggedIn,
             // activeTeam: state.auth.user.activeTeam,
             // selectedTeamData: state.team.selectedTeamData,
@@ -128,6 +130,9 @@ const RouteManager = () => {
         if (isLoggedInUser) {
             dispatch(
                 isLoggedIn((callback) => {
+                    // eslint-disable-next-line no-console
+                    console.log(callback);
+                    
                     dispatch(
                         setAuthState({
                             user: callback,
@@ -168,21 +173,15 @@ const RouteManager = () => {
                         selected: true,
                     },
                 ]
-            }
             // @ts-ignore
-            if (userRole === 'cashier') {
+            }else if (userRole === 'cashier') {
                 paths = cashierRoutes
-            }
             // @ts-ignore
-            if (userRole === 'treasurer') {
+            }else if (userRole === 'treasurer') {
                 paths = treasurerRoutes
-            }
-            // @ts-ignore
-            if (userRole === 'accounting_manager') {
+            }else if (userRole === 'accounting_manager') {
                 paths = treasurerRoutes
-            }
-            // @ts-ignore
-            if (userRole === 'general_manager') {
+            }else if (userRole === 'general_manager') {
                 paths = [
                     ...gmRoutes,
                     {
@@ -192,14 +191,12 @@ const RouteManager = () => {
                         children: coreBankingRoutes,
                     },
                 ]
-            }
-            // @ts-ignore
-            if (userRole === 'hr_manager') {
+            }else if (userRole === 'hr_manager') {
                 paths = hrRoutes
-            }
-            // @ts-ignore
-            if (userRole === 'it_support') {
+            }else if (userRole === 'it_support') {
                 paths = gmRoutes
+            }else {
+                paths = defaultRoutes
             }
             // if (partnerCode === 'perati') {
             //     paths = protectedRoutes
@@ -233,6 +230,9 @@ const RouteManager = () => {
         // @ts-ignore
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, userRole])
+    // eslint-disable-next-line no-console
+    console.log(userRole, user);
+    
     // @ts-ignore
     // eslint-disable-next-line no-console
     // console.log(routes, isLoggedInUser, userRole);
