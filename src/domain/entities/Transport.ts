@@ -48,7 +48,14 @@ export interface Vehicle extends Actions {
     totalCashCollected: number
     totalGasCost: number
     totalGasConsumed: number
-    reservations: any[]
+    reservations: {
+        color: string
+        custom: string
+        end: string
+        id: string
+        start: string
+        title: string
+    }[]
     currentDriverId: string
     currentAssistantId: string
 }

@@ -186,14 +186,11 @@ export const TeamHeader = ({
                 >
                     {currentTeam.logoUrl ? (
                         <Col>
-                            <Avatar
-                                src={currentTeam.logoUrl}
-                                size={35}
-                            />
+                            <Avatar src={currentTeam.logoUrl} size={35} />
                         </Col>
                     ) : (
                         <Col>
-                             <Avatar
+                            <Avatar
                                 size={
                                     sizeLevel
                                         ? sizeMapping[sizeLevel].avatarSize

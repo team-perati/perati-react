@@ -124,23 +124,24 @@ const DriverContainer = () => {
             payload.status = 'active'
         }
         if (!isEdit) {
+            const addPayload = {
+                ...memberStateInitialValues,
+                myTeams: [activeTeam],
+                type: 'admin',
+                creation: moment().unix(),
+                ...payload,
+                isRemoved: false,
+            }
             const respData = await addDoc(
                 collection(db, PERSONNEL_REPOSITORY),
                 payload
             )
 
-            payload.memberId = respData.id
-            payload.id = respData.id
+            addPayload.memberId = respData.id
+            addPayload.id = respData.id
             await setDoc(
                 doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
-                {
-                    ...memberStateInitialValues,
-                    isRemoved: false,
-                    myTeams: [activeTeam],
-                    type: 'admin',
-                    creation: moment().unix(),
-                    ...payload,
-                }
+                addPayload
             )
             // const res = await addTeamMember(payload, activeTeam)
             // message.success('successfully added member')
@@ -150,16 +151,7 @@ const DriverContainer = () => {
             // }
             dispatch(
                 updateTeamState({
-                    currentTeamMembers: [
-                        ...currentTeamMembers,
-                        {
-                            ...memberStateInitialValues,
-                            isRemoved: false,
-                            myTeams: [activeTeam],
-                            type: 'admin',
-                            ...payload,
-                        },
-                    ],
+                    currentTeamMembers: [...currentTeamMembers, addPayload],
                 })
             )
         } else {

@@ -651,7 +651,6 @@ function ProtectedRoute(props: any) {
                             </Col>
                             <Col>
                                 <Avatar
-                                
                                     // @ts-ignore
                                     src={user.idUrl}
                                     icon={<UserOutlined />}

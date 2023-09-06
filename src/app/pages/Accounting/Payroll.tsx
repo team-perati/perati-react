@@ -1,23 +1,8 @@
 import { useAppSelector } from '../../../app/store'
 import { db } from '../../../app/boot'
-import {
-    PAYROLLS_REPOSITORY,
-} from '../../../data/repositories/constants'
-import {
-    Typography,
-    Table,
-    Badge,
-    Button,
-    Col,
-    Row,
-    Grid,
-} from 'antd'
-import {
-    collection,
-    query,
-    where,
-    getDocs,
-} from 'firebase/firestore'
+import { PAYROLLS_REPOSITORY } from '../../../data/repositories/constants'
+import { Typography, Table, Badge, Button, Col, Row, Grid } from 'antd'
+import { collection, query, where, getDocs } from 'firebase/firestore'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
@@ -102,7 +87,7 @@ function Payroll(props: PayrollInterface) {
         console.log(data)
     }
 
-    const {xs} = Grid.useBreakpoint()
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
             <ModalForm
@@ -162,44 +147,44 @@ function Payroll(props: PayrollInterface) {
 
             <Row>
                 <Col xs={12} lg={8}>
-                <ProCard
-                style={{
-                    maxHeight: 100,
-                    cursor: 'pointer',
-                }}
-                bodyStyle={{
-                    maxHeight: 100,
-                    padding: 16,
-                    maxWidth: 200
-                }}
-                onClick={handleShowPayroll}
-            >
-                <Row justify={'center'} align={'middle'}>
-                    <Col>
-                        <GiBookPile 
-                            style={{
-                                fontSize: xs ? 16 : 28,
-                                color: styles.primary,
-                            }}
-                        />
-                    </Col>
-                </Row>
-                <Row justify={'center'} align={'middle'}>
-                    <Col>
-                        <Button
-                            style={{
-                                color: styles.primary,
-                                fontSize: xs ? 16 : 20,
-                                padding: 0,
-                            }}
-                            type={'text'}
-                            onClick={handleShowPayroll}
-                        >
-                            New Payroll
-                        </Button>
-                    </Col>
-                </Row>
-            </ProCard>
+                    <ProCard
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            maxHeight: 100,
+                            padding: 16,
+                            maxWidth: 200,
+                        }}
+                        onClick={handleShowPayroll}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <GiBookPile
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 20,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleShowPayroll}
+                                >
+                                    New Payroll
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
                 </Col>
             </Row>
             {showPayroll.show && (

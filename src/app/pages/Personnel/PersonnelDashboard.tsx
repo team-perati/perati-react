@@ -161,7 +161,10 @@ const PersonnelDashboard = () => {
                 <Row gutter={[12, 12]}>
                     <Col>
                         {personnel?.idUrl ? (
-                            <Avatar style={{width: 90, height: 90}} src={personnel?.idUrl} />
+                            <Avatar
+                                style={{ width: 90, height: 90 }}
+                                src={personnel?.idUrl}
+                            />
                         ) : (
                             <Avatar
                                 size={90}
