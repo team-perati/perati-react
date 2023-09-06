@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import {
@@ -18,7 +18,7 @@ import {
 } from 'victory'
 
 import { Col, Divider, Grid, Row, Typography } from 'antd'
-import { ProFormSelect } from '@ant-design/pro-components'
+import { ProFormDateRangePicker, ProFormSelect } from '@ant-design/pro-components'
 import moment from 'moment'
 import {
     collection,
@@ -406,6 +406,12 @@ const DashboardLayout = () => {
 
     // const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
+    const [open, setOpen] = useState(false)
+    const ref = useRef(null)
+    const [dates, setDates] = useState<any[]>([
+        moment().startOf('month'),
+        moment().endOf('day'),
+    ])
     return (
         <div className="page-layout">
             <Row>
@@ -432,6 +438,39 @@ const DashboardLayout = () => {
                                 label: 'Last 30 days',
                             },
                         ]}
+                    />
+                </Col>
+            </Row>
+            
+            <Row>
+                <Col>
+                    <ProFormDateRangePicker
+                        fieldProps={{
+                            ref: ref,
+                            open: open,
+                            value: dates as any,
+                            onOpenChange: (val) => setOpen(val),
+                            onChange: (vals, format) => {
+                                // eslint-disable-next-line no-console
+                                // console.log(vals, format, ref.current)
+                                if (!vals) {
+                                    setDates([])
+                                    return
+                                }
+                                setDates([vals[0]?.startOf('day').unix() || 0, vals[1]?.endOf('day').unix() || 0])
+                                // setReports({
+                                //     ...reports,
+                                //     start: vals[0]?.startOf('day').unix() || 0,
+                                //     end: vals[1]?.endOf('day').unix() || 0,
+                                // })
+                                setCurrentFilter('')
+                                setOpen(false)
+                                if (ref.current) {
+                                    // @ts-ignore
+                                    ref.current.blur()
+                                }
+                            },
+                        }}
                     />
                 </Col>
             </Row>

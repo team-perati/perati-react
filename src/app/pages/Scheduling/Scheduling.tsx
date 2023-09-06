@@ -219,18 +219,18 @@ function Scheduling(props: any) {
         const assistantSalary = parseFloat(
             selectedTrip?.assistant?.salary || '0'
         )
-        const driverAllowance = parseFloat(
-            selectedTrip?.driver?.dailyAllowance || '0'
-        )
-        const assistantAllowance = parseFloat(
-            selectedTrip?.assistant?.dailyAllowance || '0'
-        )
+        // const driverAllowance = parseFloat(
+        //     selectedTrip?.driver?.dailyAllowance || '0'
+        // )
+        // const assistantAllowance = parseFloat(
+        //     selectedTrip?.assistant?.dailyAllowance || '0'
+        // )
 
         return (
             driverSalary +
-            assistantSalary +
-            driverAllowance +
-            assistantAllowance
+            assistantSalary 
+            // driverAllowance +
+            // assistantAllowance
         )
     }
 
@@ -271,12 +271,12 @@ function Scheduling(props: any) {
             const assistantSalary = parseFloat(
                 selectedTrip?.assistant?.salary || '0'
             )
-            const driverAllowance = parseFloat(
-                selectedTrip?.driver?.dailyAllowance || '0'
-            )
-            const assistantAllowance = parseFloat(
-                selectedTrip?.assistant?.dailyAllowance || '0'
-            )
+            // const driverAllowance = parseFloat(
+            //     selectedTrip?.driver?.dailyAllowance || '0'
+            // )
+            // const assistantAllowance = parseFloat(
+            //     selectedTrip?.assistant?.dailyAllowance || '0'
+            // )
             const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
             const dailyQuotaIncentives =
                 parseFloat(values?.dailyQuotaIncentives || '0') * 2
@@ -321,8 +321,8 @@ function Scheduling(props: any) {
                 driverSalary +
                 assistantSalary +
                 dispatchingCost +
-                driverAllowance +
-                assistantAllowance +
+                // driverAllowance +
+                // assistantAllowance +
                 pendingExpenses +
                 miscellaneousExpenses
 
@@ -371,12 +371,14 @@ function Scheduling(props: any) {
                 dispatchingCost: dispatchingCost + pendingDispatchingCost,
                 assistant: selectedTrip.assistant,
                 driver: selectedTrip.driver,
-                driverAllowance,
-                assistantAllowance,
+                // driverAllowance,
+                // assistantAllowance,
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
                 signatureUrl: dataUrl,
                 totalCashReceived: totalCashReceived + pendingTotalCashReceived,
                 title: `${vehicle?.title} - ${vehicle?.routeName}`,
+                driverAllowance: 0,
+                assistantAllowance: 0
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
@@ -1168,14 +1170,14 @@ function Scheduling(props: any) {
                                                     / Daily
                                                 </Typography.Text>
                                                 <br />
-                                                <Typography.Text type="secondary">
+                                                {/* <Typography.Text type="secondary">
                                                     ₱
                                                     {
                                                         selectedTrip.driver
                                                             .dailyAllowance
                                                     }{' '}
                                                     Allowance
-                                                </Typography.Text>
+                                                </Typography.Text> */}
                                             </Row>
                                         </div>
                                     }
@@ -1298,14 +1300,14 @@ function Scheduling(props: any) {
                                                     / Daily
                                                 </Typography.Text>
                                                 <br />
-                                                <Typography.Text type="secondary">
+                                                {/* <Typography.Text type="secondary">
                                                     ₱
                                                     {
                                                         selectedTrip.driver
                                                             .dailyAllowance
                                                     }{' '}
                                                     Allowance
-                                                </Typography.Text>
+                                                </Typography.Text> */}
                                             </Row>
                                         </div>
                                     }
@@ -1535,8 +1537,7 @@ function Scheduling(props: any) {
                                                                     }}
                                                                 >
                                                                     Driver
-                                                                    Salary +
-                                                                    Allowance
+                                                                    Salary
                                                                 </Typography.Text>
                                                             </td>
                                                             <td
@@ -1555,10 +1556,7 @@ function Scheduling(props: any) {
                                                                     ₱
                                                                     {selectedTrip
                                                                         .driver
-                                                                        .salary +
-                                                                        selectedTrip
-                                                                            .driver
-                                                                            .dailyAllowance ||
+                                                                        .salary ||
                                                                         '---'}
                                                                 </Typography.Text>
                                                             </td>
@@ -1572,8 +1570,7 @@ function Scheduling(props: any) {
                                                                     }}
                                                                 >
                                                                     Conductor
-                                                                    Salary +
-                                                                    Allowance
+                                                                    Salary
                                                                 </Typography.Text>
                                                             </td>
                                                             <td
@@ -1592,10 +1589,7 @@ function Scheduling(props: any) {
                                                                     ₱
                                                                     {selectedTrip
                                                                         .assistant
-                                                                        .salary +
-                                                                        selectedTrip
-                                                                            .assistant
-                                                                            .dailyAllowance ||
+                                                                        .salary ||
                                                                         '---'}
                                                                 </Typography.Text>
                                                             </td>
@@ -1935,14 +1929,14 @@ function Scheduling(props: any) {
                                                     / Daily
                                                 </Typography.Text>
                                                 <br />
-                                                <Typography.Text type="secondary">
+                                                {/* <Typography.Text type="secondary">
                                                     ₱
                                                     {
                                                         selectedTrip.driver
                                                             .dailyAllowance
                                                     }{' '}
                                                     Allowance
-                                                </Typography.Text>
+                                                </Typography.Text> */}
                                             </Row>
                                         </div>
                                     }
@@ -2065,14 +2059,14 @@ function Scheduling(props: any) {
                                                     / Daily
                                                 </Typography.Text>
                                                 <br />
-                                                <Typography.Text type="secondary">
+                                                {/* <Typography.Text type="secondary">
                                                     ₱
                                                     {
                                                         selectedTrip.driver
                                                             .dailyAllowance
                                                     }{' '}
                                                     Allowance
-                                                </Typography.Text>
+                                                </Typography.Text> */}
                                             </Row>
                                         </div>
                                     }

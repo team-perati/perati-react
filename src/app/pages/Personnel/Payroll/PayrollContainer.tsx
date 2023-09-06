@@ -162,10 +162,6 @@ function PayrollContainer({
         }
         const main = async () => {
             const ref = collection(db, 'trips')
-// eslint-disable-next-line no-console
-console.log(startOfDay,
-    endOfDay,
-    activeTeam);
 
             const q = query(
                 ref,
