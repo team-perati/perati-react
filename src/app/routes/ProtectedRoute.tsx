@@ -397,6 +397,9 @@ function ProtectedRoute(props: any) {
         setCurrentKey(path)
         setCurrentPage(path)
     }, [])
+    // eslint-disable-next-line no-console
+    // console.log(activeTeam);
+    
     return (
         <div
             style={{
@@ -505,7 +508,7 @@ function ProtectedRoute(props: any) {
                     submenuProps: any
                 ) => {
                     // eslint-disable-next-line no-console
-                    console.log(submenuProps, item)
+                    // console.log(submenuProps, item)
 
                     return (
                         <Row>

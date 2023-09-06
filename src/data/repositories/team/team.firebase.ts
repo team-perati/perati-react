@@ -13,6 +13,7 @@ import {
     increment,
     onSnapshot,
     addDoc,
+    arrayUnion,
 } from 'firebase/firestore'
 import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
@@ -34,6 +35,13 @@ export class TeamFirebaseImplementation implements TeamRepository {
         }
 
         await setDoc(ref, payload)
+        if(payload.ownerUid){
+            const ownerRef = doc(db, PERSONNEL_REPOSITORY, payload.ownerUid)
+            await updateDoc(ownerRef, {
+                myTeams: arrayUnion(payload.partnerCode as string)
+            })
+
+        }
         return true
     }
     async getMyTeams(payload: string[]): Promise<Team[]> {

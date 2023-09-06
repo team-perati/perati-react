@@ -41,6 +41,7 @@ export interface Team extends TeamSettings {
     backgroundUrl: string
     cardPercentage: number
     totalMembers: number
+    ownerUid: string
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole

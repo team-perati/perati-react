@@ -25,8 +25,8 @@ import { useEffect } from 'react'
 import { TitleProps } from 'antd/lib/typography/Title'
 import {
     getMyTeam,
-    getMyTeams,
-    getTeamMemberPermission,
+    // getMyTeams,
+    // getTeamMemberPermission,
 } from '../../redux/team/team.action'
 import { getRouteName } from '../../pages/Reports/MembersReceivableReport/helper'
 
@@ -78,7 +78,7 @@ export const TeamHeader = ({
         myTeams,
         // loggedIn,
         // id,
-        userMyTeams,
+        // userMyTeams,
         partnerCode,
     } = useAppSelector(
         (state) => ({
@@ -130,36 +130,36 @@ export const TeamHeader = ({
     useEffect(() => {
         if (!activeTeam || !userId) return
 
-        const resp = getTeamMemberPermission(
-            {
-                partnerCode: activeTeam,
-                memberId: userId as string,
-            },
-            async (data) => {
-                if (data.isRemoved) {
-                    const teamIdx = userMyTeams.findIndex(
-                        (str) => str === activeTeam
-                    )
-                    const newTeams = [...userMyTeams]
-                    newTeams.splice(teamIdx, 1)
+        // const resp = getTeamMemberPermission(
+        //     {
+        //         partnerCode: activeTeam,
+        //         memberId: userId as string,
+        //     },
+        //     async (data) => {
+        //         if (data.isRemoved) {
+        //             const teamIdx = userMyTeams.findIndex(
+        //                 (str) => str === activeTeam
+        //             )
+        //             const newTeams = [...userMyTeams]
+        //             newTeams.splice(teamIdx, 1)
 
-                    dispatch(
-                        updateUser({
-                            myTeams: newTeams,
-                            id: userId,
-                        })
-                    )
-                    await handleSelectTeam(newTeams[newTeams.length - 1])
-                    return
-                }
-                // dispatch(
-                //     updateTeamState({
-                //         currentTeamPermission: data,
-                //     })
-                // )
-            }
-        )
-        dispatch(getMyTeams(userMyTeams))
+        //             // dispatch(
+        //             //     updateUser({
+        //             //         myTeams: newTeams,
+        //             //         id: userId,
+        //             //     })
+        //             // )
+        //             await handleSelectTeam(newTeams[newTeams.length - 1])
+        //             return
+        //         }
+        //         // dispatch(
+        //         //     updateTeamState({
+        //         //         currentTeamPermission: data,
+        //         //     })
+        //         // )
+        //     }
+        // )
+        // dispatch(getMyTeams(userMyTeams))
 
         const resp1 = getMyTeam(activeTeam, (data) => {
             dispatch(
@@ -169,12 +169,12 @@ export const TeamHeader = ({
             )
         })
         return () => {
-            resp()
+            // resp()
             resp1()
         }
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam, userId, userMyTeams])
+    }, [activeTeam, ])
     return (
         <Row align="middle" wrap={false} style={{ padding: '0 8px' }}>
             <Col span={24}>

@@ -1,17 +1,17 @@
-import { addTeamMember, createTeam } from '../../../redux/team/team.action'
+import { createTeam } from '../../../redux/team/team.action'
 import { Button, Col, Input, message, Row, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { updateTeamState } from '../../../redux/team/team.slice'
 import { useAppDispatch, useAppSelector } from '../../../store'
-import { updateUser } from '../../../../app/redux/auth/auth.slice'
+// import { updateUser } from '../../../../app/redux/auth/auth.slice'
 import { rainbowColors } from '../../Reports/MembersReceivableReport/helper'
-import { useNavigate, useParams } from 'react-router-dom'
-import moment from 'moment'
+// import { useNavigate } from 'react-router-dom'
+// import moment from 'moment'
 import {
     Team,
     teamInitialState,
-    teamMemberInitialState,
+    // teamMemberInitialState,
 } from '../../../../domain/entities/Team'
 
 interface CreateTeamModalProps {
@@ -29,8 +29,8 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
     const [name, setName] = useState('')
     const [isValid, setIsValid] = useState(false)
     const dispatch = useAppDispatch()
-    const navigate = useNavigate()
-    const params = useParams()
+    // const navigate = useNavigate()
+    // const params = useParams()
     const closeTeamModal = (e?: any) => {
         if (onBoard && !e) return
         dispatch(
@@ -82,6 +82,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             name,
             partnerCode: sluggifiedName,
             owner: user.email,
+            ownerUid: user.id as string,
             avatar: rainbowColors[randomIdx],
             cardPercentage: 0,
             totalMembers: 0,
@@ -92,46 +93,46 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             setLoading(false)
             return
         }
-        const myTeams = user.myTeams || []
+        // const myTeams = user.myTeams || []
 
-        await addTeamMember(
-            {
-                ...teamMemberInitialState,
-                // status: 'accepted',
-                role: 'regular_member',
-                // dateAccepted: moment().unix(),
-                // memberId: params?.userId || (user.id as string),
-                isRemoved: false,
-                creation: moment().unix(),
-                modified: moment().unix(),
-                modifiedBy: user.email,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                name: user.displayName,
-                tags: [],
-                accountNumber: `${moment().format('YYYY')}C00001`,
-                partnerCode: teamPayload.partnerCode,
-            },
-            teamPayload.partnerCode
-        )
+        // await addTeamMember(
+        //     {
+        //         ...teamMemberInitialState,
+        //         // status: 'accepted',
+        //         role: 'regular_member',
+        //         // dateAccepted: moment().unix(),
+        //         // memberId: params?.userId || (user.id as string),
+        //         isRemoved: false,
+        //         creation: moment().unix(),
+        //         modified: moment().unix(),
+        //         modifiedBy: user.email,
+        //         firstName: user.firstName,
+        //         lastName: user.lastName,
+        //         name: user.displayName,
+        //         tags: [],
+        //         accountNumber: `${moment().format('YYYY')}C00001`,
+        //         partnerCode: teamPayload.partnerCode,
+        //     },
+        //     teamPayload.partnerCode
+        // )
 
-        await dispatch(
-            updateUser({
-                myTeams: [...myTeams, teamPayload.partnerCode],
-                id: params?.userId || (user.id as string),
-                activeTeam: teamPayload.partnerCode,
-            })
-        )
+        // await dispatch(
+        //     updateUser({
+        //         myTeams: [...myTeams, teamPayload.partnerCode],
+        //         id: params?.userId || (user.id as string),
+        //         activeTeam: teamPayload.partnerCode,
+        //     })
+        // )
 
         // dispatch(updateUs)
         message.success('Successfully created team. Switching...')
-        setLoading(false)
-        navigate(
-            `/teams/${teamPayload.partnerCode}?onBoard=${onBoard || false}`,
-            {
-                replace: true,
-            }
-        )
+        // setLoading(false)
+        // navigate(
+        //     `/teams/${teamPayload.partnerCode}?onBoard=${onBoard || false}`,
+        //     {
+        //         replace: true,
+        //     }
+        // )
         dispatch(
             updateTeamState({
                 showCreateModal: false,
