@@ -25,7 +25,7 @@ import { useEffect } from 'react'
 import { TitleProps } from 'antd/lib/typography/Title'
 import {
     getMyTeam,
-    // getMyTeams,
+    getMyTeams,
     // getTeamMemberPermission,
 } from '../../redux/team/team.action'
 import { getRouteName } from '../../pages/Reports/MembersReceivableReport/helper'
@@ -78,7 +78,7 @@ export const TeamHeader = ({
         myTeams,
         // loggedIn,
         // id,
-        // userMyTeams,
+        userMyTeams,
         partnerCode,
     } = useAppSelector(
         (state) => ({
@@ -159,7 +159,7 @@ export const TeamHeader = ({
         //         // )
         //     }
         // )
-        // dispatch(getMyTeams(userMyTeams))
+        dispatch(getMyTeams(userMyTeams))
 
         const resp1 = getMyTeam(activeTeam, (data) => {
             dispatch(
@@ -174,7 +174,7 @@ export const TeamHeader = ({
         }
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam, ])
+    }, [activeTeam, userId, userMyTeams])
     return (
         <Row align="middle" wrap={false} style={{ padding: '0 8px' }}>
             <Col span={24}>
