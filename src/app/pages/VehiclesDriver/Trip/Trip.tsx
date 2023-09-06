@@ -93,7 +93,7 @@ function TripContainer() {
             shiftStartTime,
             hours,
             totalCashReceived,
-            overtimeHours
+            overtimeHours,
         } = datum
         const dt = moment(date)
         const strt = moment(shiftStartTime, 'h:mmA')
@@ -143,7 +143,7 @@ function TripContainer() {
             assistantAllowance: 0,
             shiftHistory: [],
             totalCashReceived: totalCashReceived || 0,
-            overtimeHours: overtimeHours || 0
+            overtimeHours: overtimeHours || 0,
         }
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {

@@ -227,8 +227,7 @@ function Scheduling(props: any) {
         // )
 
         return (
-            driverSalary +
-            assistantSalary 
+            driverSalary + assistantSalary
             // driverAllowance +
             // assistantAllowance
         )
@@ -380,7 +379,7 @@ function Scheduling(props: any) {
                 title: `${vehicle?.title} - ${vehicle?.routeName}`,
                 driverAllowance: 0,
                 assistantAllowance: 0,
-                overtimeHours
+                overtimeHours,
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
@@ -1411,7 +1410,7 @@ function Scheduling(props: any) {
                             />
                         </Col>
                     </Row>
-                    
+
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit

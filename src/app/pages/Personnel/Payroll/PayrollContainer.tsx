@@ -1,9 +1,16 @@
 /* eslint-disable no-unused-vars */
 import { db } from '../../../../app/boot'
 import { Col, Modal, Row, Statistic, Table, Typography } from 'antd'
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
+import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    where,
+} from 'firebase/firestore'
 import React, { useEffect, useRef, useState } from 'react'
-import {  Personnel, Trip } from '@/domain/entities/Transport'
+import { Personnel, Trip } from '@/domain/entities/Transport'
 // import moment from 'moment'
 import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../../app/store'
@@ -66,7 +73,7 @@ const payrollColumns: any = [
     {
         title: 'Gross Pay',
         dataIndex: 'salary',
-        width: 100,
+        width: 200,
         render(value: any) {
             return (
                 <Statistic
@@ -161,17 +168,16 @@ function PayrollContainer({
     // }
 
     const [payslips, setPayslips] = useState<any>([])
+    const [totalSalaries, setTotalSalaries] = useState(0)
     useEffect(() => {
-        let startOfDay = moment.isMoment(dates[0])
-            ? dates[0].unix()
-            : dates[0]
+        let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
         let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
-        
+
         if (!startOfDay || !endOfDay) return
-        if(typeof startOfDay === 'number'){
+        if (typeof startOfDay === 'number') {
             startOfDay = moment.unix(startOfDay)
         }
-        if(typeof endOfDay === 'number'){
+        if (typeof endOfDay === 'number') {
             endOfDay = moment.unix(endOfDay)
         }
         const main = async () => {
@@ -194,21 +200,27 @@ function PayrollContainer({
             const data: any = []
             const resp = snapshot.docs.map(async (dc) => {
                 const trip = dc.data() as Trip
-                if(trip.driverId && trip.assistantId){
+                if (trip.driverId && trip.assistantId) {
                     const ref = doc(db, PERSONNEL_REPOSITORY, trip.driverId)
-                    const assistantRef = doc(db, PERSONNEL_REPOSITORY, trip.assistantId)
-                    
+                    const assistantRef = doc(
+                        db,
+                        PERSONNEL_REPOSITORY,
+                        trip.assistantId
+                    )
+
                     const driverData = (await getDoc(ref)).data() as Personnel
-                    
-                    const assistantData: any = (await getDoc(assistantRef)).data()
-                    if(!assistantData) return
-                    if(!driverData) return
-                    
+
+                    const assistantData: any = (
+                        await getDoc(assistantRef)
+                    ).data()
+                    if (!assistantData) return
+                    if (!driverData) return
+
                     const driverSalary = driverData.salary || 0
                     const assistantSalary = assistantData.salary || 0
 
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
-                    const assistantName =  `${assistantData.lastName}, ${assistantData.firstName}`
+                    const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
                     if (driverSalary) {
                         driverSalaries += driverSalary
                     }
@@ -217,7 +229,7 @@ function PayrollContainer({
                     }
                     const driverId = trip.driverId
                     const assistantId = trip.assistantId
-                    if(!employeeObj[assistantId]) {
+                    if (!employeeObj[assistantId]) {
                         employeeObj[assistantId] = []
                     }
                     employeeObj[assistantId].push({
@@ -228,16 +240,17 @@ function PayrollContainer({
                         title: trip?.title || '',
                         date: trip.date,
                         driver: false,
-                        shareDeduction: assistantData.monthlyShareCapitalDeductions || 0,
-                        accidentBond: assistantData.bondFundAgainstAccident || 0,
+                        shareDeduction:
+                            assistantData.monthlyShareCapitalDeductions || 0,
+                        accidentBond:
+                            assistantData.bondFundAgainstAccident || 0,
                         url: assistantData.idUrl,
-                        overtime: trip?.overtimeHours || 0
-
+                        overtime: trip?.overtimeHours || 0,
                     })
-                    if(!employeeObj[driverId]) {
+                    if (!employeeObj[driverId]) {
                         employeeObj[driverId] = []
                     }
-                    
+
                     employeeObj[driverId].push({
                         name: driverName,
                         salary: driverSalary,
@@ -246,21 +259,21 @@ function PayrollContainer({
                         title: trip?.title || '',
                         date: trip.date,
                         driver: true,
-                        shareDeduction: driverData.monthlyShareCapitalDeductions || 0,
+                        shareDeduction:
+                            driverData.monthlyShareCapitalDeductions || 0,
                         accidentBond: driverData.bondFundAgainstAccident || 0,
                         url: driverData.idUrl,
-                        overtime: trip?.overtimeHours || 0
+                        overtime: trip?.overtimeHours || 0,
                     })
 
-    
                     return true
                 }
-                
             })
 
             await Promise.all(resp)
             const drivers: any = []
             const assistants: any = []
+            let totalSalaries = 0
             const employees = Object.keys(employeeObj).map((key) => {
                 let total = 0
                 const data = employeeObj[key]
@@ -273,8 +286,8 @@ function PayrollContainer({
                 let accidentBond = 0
                 let overtime = 0
                 data.forEach((datum: any) => {
-                    total+= datum.salary
-                    if(!name){
+                    total += datum.salary
+                    if (!name) {
                         name = datum.name
                     }
                     rate = datum.rate
@@ -301,6 +314,7 @@ function PayrollContainer({
                 //         rate
                 //     })
                 // }
+                totalSalaries += total
                 return {
                     salary: total,
                     days,
@@ -310,10 +324,10 @@ function PayrollContainer({
                     shareDeduction,
                     netPay: total - accidentBond - shareDeduction,
                     url,
-                    overtime: overtimePay
+                    overtime: overtimePay,
                 }
-
             })
+            setTotalSalaries(totalSalaries)
             // const assistants = Object.keys(assistantsObj).map((key) => {
             //     return assistantsObj[key]
             // })
@@ -321,7 +335,9 @@ function PayrollContainer({
             // console.log(employees)
             // eslint-disable-next-line no-console
             // console.log(assistants, drivers)
-            setPayslips(employees.sort((a: any, b: any) => a.name.localeCompare(b.name)))
+            setPayslips(
+                employees.sort((a: any, b: any) => a.name.localeCompare(b.name))
+            )
             // setAssistantPayslip({
             //     total: assistantSalaries,
             //     data: assistants,
@@ -345,7 +361,7 @@ function PayrollContainer({
             width={'900px'}
             title={
                 <Typography.Title level={4} style={{ marginBottom: 0 }}>
-                    Run Payroll
+                    Bus Personnel Payroll
                 </Typography.Title>
             }
         >
@@ -394,21 +410,100 @@ function PayrollContainer({
                     </Row>
                 </Col>
             </Row>
-            <Typography.Title level={3}>Bus Personnel</Typography.Title>
             <Row>
-                <Col>
+                <Col span={24}>
                     <Table
                         bordered
                         scroll={{ x: 800 }}
                         pagination={false}
                         dataSource={payslips}
                         columns={payrollColumns}
+                        summary={(pageData) => {
+                            let totalShare = 0;
+                            let totalRate = 0
+                            let totalGross = 0
+                            let totalOvertimePay = 0
+                            let totalNet = 0;
+                            let totalBond = 0
+
+                            pageData.forEach(({ salary, rate, overtime, netPay, shareDeduction, accidentBond }) => {
+                                totalGross += salary
+                                totalRate += rate
+                                totalOvertimePay += overtime
+                                totalNet += netPay
+                                totalShare += shareDeduction
+                                totalBond += accidentBond
+                            })
+
+                            return (
+                                <>
+                                    <Table.Summary.Row>
+                                        <Table.Summary.Cell index={0}>
+                                            Total
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell
+                                            index={1}
+                                        ></Table.Summary.Cell>
+                                        <Table.Summary.Cell
+                                            index={2}
+                                        ></Table.Summary.Cell>
+                                        <Table.Summary.Cell index={3}>
+                                            <Statistic
+                                                value={totalOvertimePay}
+                                                precision={2}
+                                                prefix="₱"
+                                                prefixCls='₱'
+                                            />
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={4}>
+                                            <Typography.Text >
+                                                <Statistic 
+                                                    value={totalGross}
+                                                    precision={2} 
+                                                    prefix="₱"
+                                                prefixCls='₱'
+                                                />
+                                            </Typography.Text>
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={2}>
+                                            <Statistic 
+                                                value={totalBond}
+                                                precision={2} 
+                                                prefix="₱"
+                                                prefixCls='₱'
+                                            />
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={3}>
+                                            <Statistic 
+                                                value={totalShare}
+                                                precision={2} 
+                                                prefix="₱"
+                                                prefixCls='₱'
+                                            />
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={4}>
+                                                <Statistic 
+                                                    value={totalNet}
+                                                    precision={2} 
+                                                    prefix="₱"
+                                                    prefixCls='₱'
+                                                />
+                                        </Table.Summary.Cell>
+                                    </Table.Summary.Row>
+                                    {/* <Table.Summary.Row>
+                                  <Table.Summary.Cell index={0}>Balance</Table.Summary.Cell>
+                                  <Table.Summary.Cell index={1} colSpan={2}>
+                                    <Typography.Text type="danger">{totalBorrow - totalRepayment}</Typography.Text>
+                                  </Table.Summary.Cell>
+                                </Table.Summary.Row> */}
+                                </>
+                            )
+                        }}
                     />
                 </Col>
             </Row>
             <br />
             <br />
-            
         </Modal>
     )
 }

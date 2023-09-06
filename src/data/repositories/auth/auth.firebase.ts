@@ -176,8 +176,8 @@ export class AuthFirebaseImplementation implements AuthRepository {
     async updateUser(payload: Partial<User>, uid: string): Promise<boolean> {
         try {
             // eslint-disable-next-line no-console
-            console.trace(payload);
-            
+            console.trace(payload)
+
             await updateDoc(doc(db, USERS_REPOSITORY, uid), payload)
             return true
         } catch (err) {

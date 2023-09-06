@@ -135,15 +135,15 @@ const DriverContainer = () => {
                 isRemoved: false,
             }
             // eslint-disable-next-line no-console
-            console.log(addPayload);
+            console.log(addPayload)
             const respData = await addDoc(
                 collection(db, PERSONNEL_REPOSITORY),
                 addPayload
             )
-            
+
             addPayload.memberId = respData.id
             addPayload.id = respData.id
-            
+
             // await setDoc(
             //     doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
             //     addPayload

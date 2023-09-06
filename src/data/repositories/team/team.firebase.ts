@@ -35,12 +35,11 @@ export class TeamFirebaseImplementation implements TeamRepository {
         }
 
         await setDoc(ref, payload)
-        if(payload.ownerUid){
+        if (payload.ownerUid) {
             const ownerRef = doc(db, PERSONNEL_REPOSITORY, payload.ownerUid)
             await updateDoc(ownerRef, {
-                myTeams: arrayUnion(payload.partnerCode as string)
+                myTeams: arrayUnion(payload.partnerCode as string),
             })
-
         }
         return true
     }

@@ -18,7 +18,10 @@ import {
 } from 'victory'
 
 import { Col, Divider, Grid, Row, Typography } from 'antd'
-import { ProFormDateRangePicker, ProFormSelect } from '@ant-design/pro-components'
+import {
+    ProFormDateRangePicker,
+    ProFormSelect,
+} from '@ant-design/pro-components'
 import moment from 'moment'
 import {
     collection,
@@ -441,7 +444,7 @@ const DashboardLayout = () => {
                     />
                 </Col>
             </Row>
-            
+
             <Row>
                 <Col>
                     <ProFormDateRangePicker
@@ -457,7 +460,10 @@ const DashboardLayout = () => {
                                     setDates([])
                                     return
                                 }
-                                setDates([vals[0]?.startOf('day').unix() || 0, vals[1]?.endOf('day').unix() || 0])
+                                setDates([
+                                    vals[0]?.startOf('day').unix() || 0,
+                                    vals[1]?.endOf('day').unix() || 0,
+                                ])
                                 // setReports({
                                 //     ...reports,
                                 //     start: vals[0]?.startOf('day').unix() || 0,

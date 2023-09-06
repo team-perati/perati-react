@@ -320,7 +320,7 @@ const ActiveTrip = () => {
             assistantAllowance,
             shiftHistory: data?.temporaryShiftDetails?.history || [],
             totalCashReceived,
-            overtimeHours
+            overtimeHours,
         }
         // eslint-disable-next-line no-console
         // console.log(payload)

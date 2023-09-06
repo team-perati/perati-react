@@ -399,7 +399,7 @@ function ProtectedRoute(props: any) {
     }, [])
     // eslint-disable-next-line no-console
     // console.log(activeTeam);
-    
+
     return (
         <div
             style={{
