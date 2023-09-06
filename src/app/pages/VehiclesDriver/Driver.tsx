@@ -27,14 +27,14 @@ import {
     Upload,
     // UploadProps,
 } from 'antd'
-import { addDoc, collection, doc, setDoc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
     PERSONNEL_REPOSITORY,
-    TEAM_REPOSITORY,
+    // TEAM_REPOSITORY,
     civilStatuses,
     employmentStatusOptions,
     positions,
@@ -126,23 +126,28 @@ const DriverContainer = () => {
         if (!isEdit) {
             const addPayload = {
                 ...memberStateInitialValues,
+                ...payload,
                 myTeams: [activeTeam],
                 type: 'admin',
                 creation: moment().unix(),
-                ...payload,
+                partnerCode: activeTeam,
+                activeTeam,
                 isRemoved: false,
             }
+            // eslint-disable-next-line no-console
+            console.log(addPayload);
             const respData = await addDoc(
                 collection(db, PERSONNEL_REPOSITORY),
-                payload
-            )
-
-            addPayload.memberId = respData.id
-            addPayload.id = respData.id
-            await setDoc(
-                doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
                 addPayload
             )
+            
+            addPayload.memberId = respData.id
+            addPayload.id = respData.id
+            
+            // await setDoc(
+            //     doc(db, TEAM_REPOSITORY, activeTeam, 'members', respData.id),
+            //     addPayload
+            // )
             // const res = await addTeamMember(payload, activeTeam)
             // message.success('successfully added member')
             setLoading(false)
