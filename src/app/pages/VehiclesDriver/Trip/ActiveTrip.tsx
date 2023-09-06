@@ -251,6 +251,7 @@ const ActiveTrip = () => {
         //                   driverSalary
         // assistantSalary
         const cash = parseFloat(values?.cashCollected || '0')
+        const overtimeHours = parseFloat(values?.overtimeHours || '0')
         const card = parseFloat(values?.cardRevenue || '0')
         const gasCost = parseFloat(values?.totalGasCost || '0')
         const totalCashReceived = parseFloat(values?.totalCashReceived || '0')
@@ -319,6 +320,7 @@ const ActiveTrip = () => {
             assistantAllowance,
             shiftHistory: data?.temporaryShiftDetails?.history || [],
             totalCashReceived,
+            overtimeHours
         }
         // eslint-disable-next-line no-console
         // console.log(payload)

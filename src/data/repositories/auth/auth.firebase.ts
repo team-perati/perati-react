@@ -94,8 +94,6 @@ export class AuthFirebaseImplementation implements AuthRepository {
                             doc(db, USERS_REPOSITORY, authuser.uid)
                         )
                         const docData = docSnap.data()
-                        // eslint-disable-next-line no-console
-                        console.log(docData, uid, authuser.uid, docSnap.id)
 
                         if (!docData) return
                         const payload: any = {

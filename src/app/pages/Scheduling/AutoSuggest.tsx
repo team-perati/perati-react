@@ -168,6 +168,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
         //           }
         //                   driverSalary
         // assistantSalary
+        const overtimeHours = parseFloat(values?.overtimeHours || '0')
         const cash = parseFloat(values?.cashCollected || '0')
         const card = parseFloat(values?.cardRevenue || '0')
         const gasCost = parseFloat(values?.totalGasCost || '0')
@@ -237,6 +238,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             assistantAllowance,
             shiftHistory: [],
             totalCashReceived,
+            overtimeHours
         }
         // eslint-disable-next-line no-console
         // console.log(payload)

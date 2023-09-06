@@ -263,6 +263,7 @@ function Scheduling(props: any) {
             const miscellaneousExpenses = parseFloat(
                 values?.miscellaneousExpenses || '0'
             )
+            const overtimeHours = parseFloat(values?.overtimeHours || '0')
             const cash = parseFloat(values?.cashCollected || '0')
             const card = parseFloat(values?.cardRevenue || '0')
             const gasCost = parseFloat(values?.totalGasCost || '0')
@@ -378,7 +379,8 @@ function Scheduling(props: any) {
                 totalCashReceived: totalCashReceived + pendingTotalCashReceived,
                 title: `${vehicle?.title} - ${vehicle?.routeName}`,
                 driverAllowance: 0,
-                assistantAllowance: 0
+                assistantAllowance: 0,
+                overtimeHours
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
@@ -1030,37 +1032,6 @@ function Scheduling(props: any) {
                                 dispatchingCost -
                                 pendingShort
                         )
-                        // eslint-disable-next-line no-console
-                        // console.log( Object.hasOwnProperty.call(vals, 'totalGasCost') &&
-                        // Object.hasOwnProperty.call(
-                        //     vals,
-                        //     'dispatchingCost'
-                        // ) &&
-                        // Object.hasOwnProperty.call(
-                        //     vals,
-                        //     'dailyQuotaIncentives'
-                        // ) &&
-                        // Object.hasOwnProperty.call(
-                        //     vals,
-                        //     'miscellaneousExpenses'
-                        // ), vals);
-
-                        // if (
-                        //     Object.hasOwnProperty.call(vals, 'totalGasCost') &&
-                        //     Object.hasOwnProperty.call(
-                        //         vals,
-                        //         'dispatchingCost'
-                        //     ) &&
-                        //     Object.hasOwnProperty.call(
-                        //         vals,
-                        //         'dailyQuotaIncentives'
-                        //     ) &&
-                        //     Object.hasOwnProperty.call(
-                        //         vals,
-                        //         'miscellaneousExpenses'
-                        //     )
-                        // ) {
-                        // }
                     }}
                 >
                     {selectedTrip && selectedTrip.driver && (
@@ -1436,6 +1407,17 @@ function Scheduling(props: any) {
                                 // addonBefore={<div>₱</div>}
                                 name="miscellaneousExpenses"
                                 label="Miscellaneous Expenses"
+                                // addonAfter={'each'}
+                            />
+                        </Col>
+                    </Row>
+                    
+                    <Row gutter={[12, 0]}>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                // addonBefore={<div>₱</div>}
+                                name="overtimeHours"
+                                label="Overtime Hours"
                                 // addonAfter={'each'}
                             />
                         </Col>

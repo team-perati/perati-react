@@ -186,6 +186,7 @@ export interface Trip extends Actions {
     totalCashReceived?: number
     signatureUrl?: string
     title?: string
+    overtimeHours: number
 }
 
 export interface Reservation {

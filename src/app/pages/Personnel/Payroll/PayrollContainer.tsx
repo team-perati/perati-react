@@ -1,19 +1,21 @@
+/* eslint-disable no-unused-vars */
 import { db } from '../../../../app/boot'
 import { Col, Modal, Row, Statistic, Table, Typography } from 'antd'
-import { collection, getDocs, query, where } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
 import React, { useEffect, useRef, useState } from 'react'
-import { Trip } from '@/domain/entities/Transport'
+import {  Personnel, Trip } from '@/domain/entities/Transport'
 // import moment from 'moment'
 import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
+import { PERSONNEL_REPOSITORY } from '../../../../data/repositories/constants'
 
 const payrollColumns: any = [
     {
         title: 'Name',
         width: 350,
-        dataIndex: 'title',
+        dataIndex: 'name',
         render(value: any, record: any, index: any) {
             return (
                 <Typography.Text
@@ -47,6 +49,21 @@ const payrollColumns: any = [
         dataIndex: 'days',
     },
     {
+        title: 'Overtime Pay',
+        width: 100,
+        dataIndex: 'overtime',
+        render(value: any) {
+            return (
+                <Statistic
+                    prefix={'₱'}
+                    value={value}
+                    precision={2}
+                    prefixCls="₱"
+                />
+            )
+        },
+    },
+    {
         title: 'Gross Pay',
         dataIndex: 'salary',
         width: 100,
@@ -63,7 +80,7 @@ const payrollColumns: any = [
     },
     {
         title: 'Bond Fund Against Accident',
-        dataIndex: 'bondFundAgainstAccident',
+        dataIndex: 'accidentBond',
         width: 250,
         render(value: any) {
             return (
@@ -78,7 +95,7 @@ const payrollColumns: any = [
     },
     {
         title: 'Share Capital',
-        dataIndex: 'monthlyShareDeductions',
+        dataIndex: 'shareDeduction',
         width: 100,
         render(value: any) {
             return (
@@ -96,15 +113,10 @@ const payrollColumns: any = [
         dataIndex: 'netPay',
         width: 100,
         render(value: any, record: any, index: any) {
-            const net =
-                record.salary -
-                record.monthlyShareDeductions -
-                record.bondFundAgainstAccident
-
             return (
                 <Statistic
                     prefix={'₱'}
-                    value={net}
+                    value={value}
                     precision={2}
                     prefixCls="₱"
                 />
@@ -147,6 +159,8 @@ function PayrollContainer({
     //     const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
     //     return startDate.unix()
     // }
+
+    const [payslips, setPayslips] = useState<any>([])
     useEffect(() => {
         let startOfDay = moment.isMoment(dates[0])
             ? dates[0].unix()
@@ -174,129 +188,148 @@ function PayrollContainer({
             )
             const snapshot = await getDocs(q)
 
-            // eslint-disable-next-line no-console
-            // console.log(snapshot.size, startOfDay)
-            // const drivers: any = []
-            // const assistants: any = []
-            // const cardsExpense: any = []
-            const driversObj: any = {}
-            const assistantsObj: any = {}
+            let employeeObj: any = {}
             let driverSalaries = 0
             let assistantSalaries = 0
+            const data: any = []
             const resp = snapshot.docs.map(async (dc) => {
                 const trip = dc.data() as Trip
-                const driverSalary = trip.driverSalary || 0
-                const driverAllowance = trip?.driverAllowance || 0
-                const driverName =
-                    trip?.driver?.displayName || trip?.driver?.firstName || ''
+                if(trip.driverId && trip.assistantId){
+                    const ref = doc(db, PERSONNEL_REPOSITORY, trip.driverId)
+                    const assistantRef = doc(db, PERSONNEL_REPOSITORY, trip.assistantId)
+                    
+                    const driverData = (await getDoc(ref)).data() as Personnel
+                    
+                    const assistantData: any = (await getDoc(assistantRef)).data()
+                    if(!assistantData) return
+                    if(!driverData) return
+                    
+                    const driverSalary = driverData.salary || 0
+                    const assistantSalary = assistantData.salary || 0
 
-                const assistantSalary = trip.assistantSalary || 0
-                const assistantAllowance = trip?.assistantAllowance || 0
-                const assistantName =
-                    trip?.assistant?.displayName ||
-                    trip?.assistant?.firstName ||
-                    ''
-
-                // cashRevenue += trip.cashCollected
-                let incentives = (trip?.dailyQuotaIncentives || 0) / 2
-
-                // totalCashReceived += trip?.totalCashReceived || 0
-
-                // eslint-disable-next-line no-console
-                // console.log(trip.totalCashReceived)
-                if (!driversObj[trip?.driver?.id as string]) {
-                    driversObj[trip?.driver?.id as string] = {
-                        title: driverName,
-                        // total: 0,
-                        allowance: 0,
-                        incentives: 0,
-                        salary: 0,
-                        data: [],
-                        days: 0,
-                        monthlyShareDeductions:
-                            trip.driver?.monthlyShareCapitalDeductions || 0,
-                        bondFundAgainstAccident:
-                            trip.assistant?.bondFundAgainstAccident || 0,
-                        rate: trip.driver?.salary || 0,
+                    const driverName = `${driverData.lastName}, ${driverData.firstName}`
+                    const assistantName =  `${assistantData.lastName}, ${assistantData.firstName}`
+                    if (driverSalary) {
+                        driverSalaries += driverSalary
                     }
-                }
-
-                driversObj[trip?.driver?.id as string]['days'] += 1
-                driversObj[trip?.driver?.id as string]['salary'] += driverSalary
-                driversObj[trip?.driver?.id as string]['allowance'] +=
-                    driverAllowance
-                driversObj[trip?.driver?.id as string]['incentives'] +=
-                    incentives
-                driversObj[trip?.driver?.id as string]['data'].push({
-                    salary: driverSalary,
-                    title: driverName,
-                    allowance: driverAllowance,
-                    incentives,
-                })
-                // -----------------------
-
-                if (!assistantsObj[trip.assistant?.id as string]) {
-                    assistantsObj[trip.assistant?.id as string] = {
-                        title: assistantName,
-                        allowance: 0,
-                        incentives: 0,
-                        salary: 0,
-                        data: [],
-                        days: 0,
-                        monthlyShareDeductions:
-                            trip.assistant?.monthlyShareCapitalDeductions || 0,
-                        bondFundAgainstAccident:
-                            trip.assistant?.bondFundAgainstAccident || 0,
-                        rate: trip.assistant?.salary,
+                    if (assistantSalary) {
+                        assistantSalaries += assistantSalary
                     }
-                }
-                assistantsObj[trip.assistant?.id as string]['days'] += 1
-                assistantsObj[trip.assistant?.id as string]['salary'] +=
-                    assistantSalary
-                assistantsObj[trip.assistant?.id as string]['allowance'] +=
-                    assistantAllowance
-                assistantsObj[trip.assistant?.id as string]['incentives'] +=
-                    incentives
-                assistantsObj[trip.assistant?.id as string]['data'].push({
-                    salary: assistantSalary,
-                    title: assistantName,
-                    allowance: assistantAllowance,
-                    incentives,
-                })
+                    const driverId = trip.driverId
+                    const assistantId = trip.assistantId
+                    if(!employeeObj[assistantId]) {
+                        employeeObj[assistantId] = []
+                    }
+                    employeeObj[assistantId].push({
+                        name: assistantName,
+                        salary: assistantSalary,
+                        rate: assistantData.salary,
+                        id: assistantId,
+                        title: trip?.title || '',
+                        date: trip.date,
+                        driver: false,
+                        shareDeduction: assistantData.monthlyShareCapitalDeductions || 0,
+                        accidentBond: assistantData.bondFundAgainstAccident || 0,
+                        url: assistantData.idUrl,
+                        overtime: trip?.overtimeHours || 0
 
-                if (driverSalary) {
-                    driverSalaries += driverSalary
-                }
-                if (assistantSalary) {
-                    assistantSalaries += assistantSalary
-                }
+                    })
+                    if(!employeeObj[driverId]) {
+                        employeeObj[driverId] = []
+                    }
+                    
+                    employeeObj[driverId].push({
+                        name: driverName,
+                        salary: driverSalary,
+                        rate: driverData.salary,
+                        id: driverId,
+                        title: trip?.title || '',
+                        date: trip.date,
+                        driver: true,
+                        shareDeduction: driverData.monthlyShareCapitalDeductions || 0,
+                        accidentBond: driverData.bondFundAgainstAccident || 0,
+                        url: driverData.idUrl,
+                        overtime: trip?.overtimeHours || 0
+                    })
 
-                // if (trip.totalGasCost) {
-                //     totalGastCost += trip.totalGasCost
-                // }
-
-                return true
+    
+                    return true
+                }
+                
             })
 
             await Promise.all(resp)
-            const drivers = Object.keys(driversObj).map((key) => {
-                return driversObj[key]
+            const drivers: any = []
+            const assistants: any = []
+            const employees = Object.keys(employeeObj).map((key) => {
+                let total = 0
+                const data = employeeObj[key]
+                let days = data ? data.length : 0
+                let name = ''
+                let url = ''
+                // let isDriver = false
+                let rate = 0
+                let shareDeduction = 0
+                let accidentBond = 0
+                let overtime = 0
+                data.forEach((datum: any) => {
+                    total+= datum.salary
+                    if(!name){
+                        name = datum.name
+                    }
+                    rate = datum.rate
+                    shareDeduction = datum.shareDeduction
+                    accidentBond = datum.accidentBond
+                    url = datum.url
+                    overtime = datum.overtime
+                    // isDriver = datum.driver
+                })
+
+                const overtimePay = rate * 0.15555555 * overtime
+                // if(isDriver){
+                //     drivers.push({
+                //         salary: total,
+                //         days,
+                //         name,
+                //         rate
+                //     })
+                // }else {
+                //     assistants.push({
+                //         salary: total,
+                //         days,
+                //         name,
+                //         rate
+                //     })
+                // }
+                return {
+                    salary: total,
+                    days,
+                    name,
+                    rate,
+                    accidentBond,
+                    shareDeduction,
+                    netPay: total - accidentBond - shareDeduction,
+                    url,
+                    overtime: overtimePay
+                }
+
             })
-            const assistants = Object.keys(assistantsObj).map((key) => {
-                return assistantsObj[key]
-            })
+            // const assistants = Object.keys(assistantsObj).map((key) => {
+            //     return assistantsObj[key]
+            // })
             // eslint-disable-next-line no-console
-            console.log(drivers, driverSalaries)
+            // console.log(employees)
             // eslint-disable-next-line no-console
-            console.log(assistants, assistantSalaries)
-            setAssistantPayslip({
-                total: assistantSalaries,
-                data: assistants,
-            })
-            setDriverPayslip({
-                total: driverSalaries,
-                data: drivers,
-            })
+            // console.log(assistants, drivers)
+            setPayslips(employees.sort((a: any, b: any) => a.name.localeCompare(b.name)))
+            // setAssistantPayslip({
+            //     total: assistantSalaries,
+            //     data: assistants,
+            // })
+            // setDriverPayslip({
+            //     total: driverSalaries,
+            //     data: drivers,
+            // })
         }
         main()
     }, [dates, activeTeam])
@@ -361,60 +394,21 @@ function PayrollContainer({
                     </Row>
                 </Col>
             </Row>
-            <Typography.Title level={3}>Bus Drivers</Typography.Title>
+            <Typography.Title level={3}>Bus Personnel</Typography.Title>
             <Row>
                 <Col>
                     <Table
                         bordered
                         scroll={{ x: 800 }}
                         pagination={false}
-                        dataSource={driverPayslip.data}
-                        // rowSelection={{
-                        //     type: 'checkbox',
-                        //     onChange: (
-                        //         selectedRowKeys: React.Key[],
-                        //         selectedRows: any[]
-                        //     ) => {
-                        //         // eslint-disable-next-line no-console
-                        //         console.log(
-                        //             `selectedRowKeys: ${selectedRowKeys}`,
-                        //             'selectedRows: ',
-                        //             selectedRows
-                        //         )
-                        //     },
-                        // }}
+                        dataSource={payslips}
                         columns={payrollColumns}
                     />
                 </Col>
             </Row>
             <br />
             <br />
-            <Typography.Title level={3}>Bus Conductors</Typography.Title>
-            <Row>
-                <Col>
-                    <Table
-                        bordered
-                        scroll={{ x: 800 }}
-                        pagination={false}
-                        dataSource={assistantPayslip.data}
-                        // rowSelection={{
-                        //     type: 'checkbox',
-                        //     onChange: (
-                        //         selectedRowKeys: React.Key[],
-                        //         selectedRows: any[]
-                        //     ) => {
-                        //         // eslint-disable-next-line no-console
-                        //         console.log(
-                        //             `selectedRowKeys: ${selectedRowKeys}`,
-                        //             'selectedRows: ',
-                        //             selectedRows
-                        //         )
-                        //     },
-                        // }}
-                        columns={payrollColumns}
-                    />
-                </Col>
-            </Row>
+            
         </Modal>
     )
 }
