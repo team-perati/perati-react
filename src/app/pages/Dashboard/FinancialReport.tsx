@@ -551,12 +551,12 @@ function FinancialReport() {
                             cardRevenueExpense
                 )
                 // eslint-disable-next-line no-console
-                console.log(
-                    reports.totalCollection,
-                    cardRevenue,
-                    cashRevenue,
-                    drivers
-                )
+                // console.log(
+                //     reports.totalCollection,
+                //     cardRevenue,
+                //     cashRevenue,
+                //     drivers
+                // )
 
                 setOverallCollection(
                     reports.totalCollection + cardRevenue + cashRevenue

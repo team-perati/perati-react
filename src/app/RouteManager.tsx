@@ -108,11 +108,10 @@ const initialRoutes = init.map((path) => {
 })
 const RouteManager = () => {
     const [routes, setRoutes] = useState(initialRoutes)
-    const { userRole, user, isLoggedInUser } = useAppSelector(
+    const { userRole, isLoggedInUser } = useAppSelector(
         (state) => ({
             // @ts-ignore
             userRole: state.auth?.user?.role || '',
-            user: state.auth?.user,
             isLoggedInUser: state?.auth?.isLoggedIn,
             // activeTeam: state.auth.user.activeTeam,
             // selectedTeamData: state.team.selectedTeamData,
@@ -131,7 +130,7 @@ const RouteManager = () => {
             dispatch(
                 isLoggedIn((callback) => {
                     // eslint-disable-next-line no-console
-                    console.log(callback)
+                    // console.log(callback)
 
                     dispatch(
                         setAuthState({
@@ -231,7 +230,7 @@ const RouteManager = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLoggedInUser, userRole])
     // eslint-disable-next-line no-console
-    console.log(userRole, user)
+    // console.log(userRole, user)
 
     // @ts-ignore
     // eslint-disable-next-line no-console
