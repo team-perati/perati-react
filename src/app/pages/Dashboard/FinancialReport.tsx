@@ -372,21 +372,21 @@ function FinancialReport() {
                 const resp = snapshot.docs.map(async (dc) => {
                     const trip = dc.data() as Trip
                     const driverSalary = trip.driverSalary || 0
-                    const driverAllowance = trip?.driverAllowance || 0
+                    // const driverAllowance = trip?.driverAllowance || 0
                     const driverName =
                         trip?.driver?.displayName ||
                         trip?.driver?.firstName ||
                         ''
 
                     const assistantSalary = trip.assistantSalary || 0
-                    const assistantAllowance = trip?.assistantAllowance || 0
+                    // const assistantAllowance = trip?.assistantAllowance || 0
                     const assistantName =
                         trip?.assistant?.displayName ||
                         trip?.assistant?.firstName ||
                         ''
 
                     cashRevenue += trip.cashCollected
-                    let incentives = (trip?.dailyQuotaIncentives || 0) / 2
+                    // let incentives = (trip?.dailyQuotaIncentives || 0) / 2
 
                     totalCashReceived += trip?.totalCashReceived || 0
 
@@ -396,46 +396,46 @@ function FinancialReport() {
                         driversObj[trip?.driver?.id as string] = {
                             title: driverName,
                             // total: 0,
-                            allowance: 0,
-                            incentives: 0,
+                            // allowance: 0,
+                            // incentives: 0,
                             salary: 0,
                             data: [],
                         }
                     }
                     driversObj[trip?.driver?.id as string]['salary'] +=
                         driverSalary
-                    driversObj[trip?.driver?.id as string]['allowance'] +=
-                        driverAllowance
-                    driversObj[trip?.driver?.id as string]['incentives'] +=
-                        incentives
+                    // driversObj[trip?.driver?.id as string]['allowance'] +=
+                    //     driverAllowance
+                    // driversObj[trip?.driver?.id as string]['incentives'] +=
+                    //     incentives
                     driversObj[trip?.driver?.id as string]['data'].push({
                         salary: driverSalary,
                         title: driverName,
-                        allowance: driverAllowance,
-                        incentives,
+                        // allowance: driverAllowance,
+                        // incentives,
                     })
                     // -----------------------
 
                     if (!assistantsObj[trip.assistant?.id as string]) {
                         assistantsObj[trip.assistant?.id as string] = {
                             title: assistantName,
-                            allowance: 0,
-                            incentives: 0,
+                            // allowance: 0,
+                            // incentives: 0,
                             salary: 0,
                             data: [],
                         }
                     }
                     assistantsObj[trip.assistant?.id as string]['salary'] +=
                         assistantSalary
-                    assistantsObj[trip.assistant?.id as string]['allowance'] +=
-                        assistantAllowance
-                    assistantsObj[trip.assistant?.id as string]['incentives'] +=
-                        incentives
+                    // assistantsObj[trip.assistant?.id as string]['allowance'] +=
+                    //     assistantAllowance
+                    // assistantsObj[trip.assistant?.id as string]['incentives'] +=
+                    //     incentives
                     assistantsObj[trip.assistant?.id as string]['data'].push({
                         salary: assistantSalary,
                         title: assistantName,
-                        allowance: assistantAllowance,
-                        incentives,
+                        // allowance: assistantAllowance,
+                        // incentives,
                     })
 
                     // drivers.push({
@@ -463,12 +463,10 @@ function FinancialReport() {
                     // })
 
                     if (driverSalary) {
-                        driverSalaries +=
-                            driverSalary + incentives + driverAllowance
+                        driverSalaries += driverSalary
                     }
                     if (assistantSalary) {
-                        assistantSalaries +=
-                            assistantSalary + incentives + assistantAllowance
+                        assistantSalaries += assistantSalary 
                     }
 
                     if (trip.totalGasCost) {
@@ -1015,12 +1013,12 @@ function FinancialReport() {
                             <th style={{ textAlign: 'center', width: 100 }}>
                                 Salary
                             </th>
-                            <th style={{ textAlign: 'center', width: 100 }}>
+                            {/* <th style={{ textAlign: 'center', width: 100 }}>
                                 Allowance
-                            </th>
-                            <th style={{ textAlign: 'center', width: 100 }}>
+                            </th> */}
+                            {/* <th style={{ textAlign: 'center', width: 100 }}>
                                 Incentives
-                            </th>
+                            </th> */}
                             <th style={{ textAlign: 'right', width: 100 }}>
                                 Total
                             </th>
@@ -1046,7 +1044,7 @@ function FinancialReport() {
                                                 emp.salary.toFixed(2)
                                             )}
                                         </td>
-                                        <td
+                                        {/* <td
                                             style={{
                                                 textAlign: 'center',
                                             }}
@@ -1059,8 +1057,8 @@ function FinancialReport() {
                                                     emp.allowance.toFixed(2)
                                                 )}
                                             </Typography.Text>
-                                        </td>
-                                        <td
+                                        </td> */}
+                                        {/* <td
                                             style={{
                                                 textAlign: 'center',
                                                 padding: 6,
@@ -1069,7 +1067,7 @@ function FinancialReport() {
                                             {formatNumberWithCommas(
                                                 emp.incentives.toFixed(2)
                                             )}
-                                        </td>
+                                        </td> */}
                                         <td
                                             style={{
                                                 textAlign: 'right',
@@ -1078,8 +1076,8 @@ function FinancialReport() {
                                         >
                                             {formatNumberWithCommas(
                                                 (
-                                                    emp.incentives +
-                                                    emp.allowance +
+                                                    // emp.incentives +
+                                                    // emp.allowance +
                                                     emp.salary
                                                 ).toFixed(2)
                                             )}
@@ -1090,8 +1088,8 @@ function FinancialReport() {
                         )}
                         <tr>
                             <th style={{ textAlign: 'left' }}></th>
-                            <th></th>
-                            <th></th>
+                            {/* <th></th> */}
+                            {/* <th></th> */}
                             <th></th>
 
                             <th style={{ textAlign: 'right' }}>
@@ -1100,8 +1098,8 @@ function FinancialReport() {
                         </tr>
                         <tr>
                             <th style={{ textAlign: 'left' }}>Total</th>
-                            <th></th>
-                            <th></th>
+                            {/* <th></th> */}
+                            {/* <th></th> */}
                             <th></th>
                             <th style={{ textAlign: 'right' }}>
                                 ₱

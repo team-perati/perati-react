@@ -186,7 +186,7 @@ const MyPersonnel = () => {
             defaultSortOrder: 'ascend',
             render: (text: string, row: Personnel) => {
                 // eslint-disable-next-line no-console
-                console.log(row.idUrl)
+                // console.log(row.idUrl)
 
                 return (
                     <Row align="middle" gutter={[12, 0]}>
