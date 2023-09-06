@@ -141,25 +141,36 @@ function PayrollContainer({
     })
     const [dates, setDates] = useState<any[]>([
         moment().startOf('month'),
-        moment(),
+        moment().endOf('day'),
     ])
     // function getStartOfMonthUnix(formattedDate: string) {
     //     const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
     //     return startDate.unix()
     // }
     useEffect(() => {
-        const startOfDay = moment.isMoment(dates[0])
+        let startOfDay = moment.isMoment(dates[0])
             ? dates[0].unix()
             : dates[0]
-        const endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
+        let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
+        
         if (!startOfDay || !endOfDay) return
+        if(typeof startOfDay === 'number'){
+            startOfDay = moment.unix(startOfDay)
+        }
+        if(typeof endOfDay === 'number'){
+            endOfDay = moment.unix(endOfDay)
+        }
         const main = async () => {
             const ref = collection(db, 'trips')
+// eslint-disable-next-line no-console
+console.log(startOfDay,
+    endOfDay,
+    activeTeam);
 
             const q = query(
                 ref,
-                where('shiftStartTime', '>=', startOfDay),
-                where('shiftStartTime', '<=', endOfDay),
+                where('shiftStartTime', '>=', startOfDay.startOf('day').unix()),
+                where('shiftStartTime', '<=', endOfDay.endOf('day').unix()),
                 where('partnerCode', '==', activeTeam),
                 // where('tallied', '==', true),
                 where('status', '==', 'done'),
@@ -332,6 +343,7 @@ function PayrollContainer({
                                         // eslint-disable-next-line no-console
                                         // console.log(vals, format, ref.current)
                                         if (!vals) {
+                                            setDates([])
                                             return
                                         }
                                         // setReports({

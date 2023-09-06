@@ -648,7 +648,7 @@ function VehiclesDriversContainer() {
                     </Col>
                 </Row>
                     <br />
-                <Row justify={'center'}>
+                <Row justify={'center'} style={{overflow: xs ? 'scroll' : undefined}}>
                     <Col>
                         <div
                             id="divToPrint"
