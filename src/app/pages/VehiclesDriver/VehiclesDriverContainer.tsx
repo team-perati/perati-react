@@ -861,7 +861,7 @@ function VehiclesDriversContainer() {
                                     )}
                                 </Row>
                                     <Typography.Paragraph style={{fontSize: 24}}>
-                                        Prepared By:
+                                        Prepared by:
                                     </Typography.Paragraph>
                                 <Row>
                                     <Col style={{width: 250}}>
