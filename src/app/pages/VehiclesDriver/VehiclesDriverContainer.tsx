@@ -686,6 +686,7 @@ function VehiclesDriversContainer() {
                                                   backgroundColor: '#fff',
                                                   width: '297mm',
                                                   minHeight: '210mm',
+                                                  overflow:'hidden'
                                               }
                                     }
                                 >
