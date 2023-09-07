@@ -317,21 +317,36 @@ function VehiclesDriversContainer() {
         let currentDate = moment(startDate).startOf('day')
         const endMoment = moment(endDate).endOf('day')
         const categorizedDates = []
+        const doneDates: any = []
         while (
             currentDate.isBefore(endMoment) ||
             currentDate.isSame(endMoment)
         ) {
+            // eslint-disable-next-line no-console
+            
             const nextDate = moment(currentDate).add(1, 'days')
             datePairs.push({
-                start: currentDate.unix(),
-                end: nextDate.isBefore(endMoment)
-                    ? nextDate.endOf('day').unix() - 1
-                    : currentDate.endOf('day').unix(),
-            })
+                start: currentDate.startOf('day').unix(),
+                end: currentDate.endOf('day').unix() - 1,
+            });
+            
             if (datePairs.length === 2) {
                 categorizedDates.push(datePairs)
                 datePairs = []
             }
+            // eslint-disable-next-line no-console
+            console.log(doneDates, doneDates.includes(nextDate.format("MM-DD-YYYY")));
+            // eslint-disable-next-line no-console
+            console.log(currentDate.format(),nextDate.format(), endMoment.format(), datePairs.length);
+        
+            if(currentDate.isSame(endMoment) && datePairs.length === 1) {
+                // datePairs.push({
+                //     start: currentDate.startOf('day').unix(),
+                //     end: currentDate.endOf('day').unix() - 1,
+                // });
+                categorizedDates.push(datePairs)
+            }
+            doneDates.push(currentDate.format("MM-DD-YYYY"))
             currentDate = nextDate
         }
 
@@ -348,7 +363,9 @@ function VehiclesDriversContainer() {
         const start = moment.unix(startUnix).format('YYYY-MM-DD')
         const end = moment.unix(endUnix).format('YYYY-MM-DD')
         // const dateObjs: any = {}
-
+        // eslint-disable-next-line no-console
+        console.log(moment.unix(startUnix).format('YYYY-MM-DD hh:mmA'), moment.unix(endUnix).format('YYYY-MM-DD hh:mmA'));
+        
         vehicles &&
             vehicles.forEach((vehicle) => {
                 const { reservations } = vehicle
@@ -429,27 +446,17 @@ function VehiclesDriversContainer() {
             const obj: any = {}
             newDates.forEach((date) => {
                 if(!date[0]) return
-                if(!date[1]) return
                 const left = date[0]
-                const right = date[1]
                 const leftReservations = findReservationsInRange(
                     vehicles,
                     left.start,
                     left.end
                 )
-                const rightReservations = findReservationsInRange(
-                    vehicles,
-                    right.start,
-                    right.end
-                )
+                
 
                 const leftPayload = {
                     data: leftReservations,
                     title: moment.unix(left.start).format('dddd (MMM. DD)'),
-                }
-                const rightPayload = {
-                    data: rightReservations,
-                    title: moment.unix(right.start).format('dddd (MMM. DD)'),
                 }
                 if (!obj[leftPayload.title]) {
                     obj[leftPayload.title] = []
@@ -479,40 +486,54 @@ function VehiclesDriversContainer() {
                     // return data
                 })
 
-                if (!obj[rightPayload.title]) {
-                    obj[rightPayload.title] = []
-                }
-                // obj[rightPayload.title] = rightReservations
-
-                let rightNewObj: any = {}
-                rightReservations.forEach((hitRight) => {
-                    if (!rightNewObj[hitRight.route]) {
-                        rightNewObj[hitRight.route] = []
+                const right = date[1]
+                if(right) {
+                        
+                    const rightReservations = findReservationsInRange(
+                        vehicles,
+                        right.start,
+                        right.end
+                    )
+                    const rightPayload = {
+                        data: rightReservations,
+                        title: moment.unix(right.start).format('dddd (MMM. DD)'),
                     }
-                    rightNewObj[hitRight.route].push({
-                        ...hitRight,
-                    })
-                })
 
-                // eslint-disable-next-line no-console
-                // console.log(rightNewObj)
-                Object.keys(rightNewObj).forEach((routeKey) => {
                     if (!obj[rightPayload.title]) {
                         obj[rightPayload.title] = []
                     }
-                    obj[rightPayload.title].push({
-                        data: rightNewObj[routeKey],
-                        name: routeKey,
+                    // obj[rightPayload.title] = rightReservations
+
+                    let rightNewObj: any = {}
+                    rightReservations.forEach((hitRight) => {
+                        if (!rightNewObj[hitRight.route]) {
+                            rightNewObj[hitRight.route] = []
+                        }
+                        rightNewObj[hitRight.route].push({
+                            ...hitRight,
+                        })
                     })
-                    // return data
-                })
+
+                    // eslint-disable-next-line no-console
+                    // console.log(rightNewObj)
+                    Object.keys(rightNewObj).forEach((routeKey) => {
+                        if (!obj[rightPayload.title]) {
+                            obj[rightPayload.title] = []
+                        }
+                        obj[rightPayload.title].push({
+                            data: rightNewObj[routeKey],
+                            name: routeKey,
+                        })
+                        // return data
+                    })
+                }
                 // eslint-disable-next-line no-console
                 // console.log(rightNewObj)
                 // eslint-disable-next-line no-console
 
                 // eslint-disable-next-line no-console
                 // console.log(obj)
-                pairs.push({ yesterday: leftPayload, tomorrow: rightPayload })
+                // pairs.push({ yesterday: leftPayload, tomorrow: rightPayload })
                 // newpairs.push(obj)
             })
 
