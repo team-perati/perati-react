@@ -355,6 +355,7 @@ function FinancialReport() {
                     where('shiftStartTime', '<=', endOfDay),
                     where('partnerCode', '==', activeTeam),
                     // where('tallied', '==', true),
+                    where('isRemoved', '==', true),
                     where('status', '==', 'done'),
                     where('paymentStatus', '==', 'pending')
                 )

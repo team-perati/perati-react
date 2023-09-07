@@ -1,4 +1,4 @@
-import { DownOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
+import { DeleteFilled, DownOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
 import { ProList } from '@ant-design/pro-components'
 import {
     Card,
@@ -67,7 +67,8 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                 ref,
                 where('vehicleId', '==', data.id),
                 where('status', '==', status),
-                orderBy('modified', 'desc')
+                where('isRemoved', '==', false),
+                orderBy('modified', 'desc'),
             )
 
             const doc = await getDocs(q)
@@ -932,6 +933,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                         actions: {
                             render: (text, row, index, action) => [
                                 <div
+                                key='view-more'
                                     style={{
                                         position: 'absolute',
                                         top: -8,
@@ -944,6 +946,22 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                         onClick={() => showEndTripVehicle(row)}
                                     >
                                         View More
+                                    </Button>
+                                </div>,
+                                <div
+                                key='delete'
+                                    style={{
+                                        position: 'absolute',
+                                        top: -8,
+                                        left: -64,
+                                    }}
+                                >
+                                    <Button
+                                        type="link"
+                                        size="large"
+                                        onClick={() => showEndTripVehicle(row)}
+                                    >
+                                        <DeleteFilled style={{color: 'red'}} />
                                     </Button>
                                 </div>,
                             ],

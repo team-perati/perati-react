@@ -175,7 +175,6 @@ function NewExpense() {
         setExpenseCategories(categories)
     }, [categories])
 
-    // const [categoryOpen, setCategoryOpen] = useState(false)
     return (
         <div>
             <ModalForm<Expense>

@@ -539,7 +539,7 @@ function VehiclesDriversContainer() {
         main()
     }, [dates, vehicles])
     const [loading, setLoading] = useState(false)
-    const handlePrint = async () => {
+    const handlePrint = async (width: number, height: number) => {
         if (!dates[0] || !dates[1]) {
             message.error('Dates missing. Try again')
             return
@@ -548,10 +548,17 @@ function VehiclesDriversContainer() {
         const input = document.getElementById('divToPrint')
         if (!input) return
         setLoading(true)
+        input.style.transform = "rotate(90)"
         const canvas = await html2canvas(input)
         const imgData = canvas.toDataURL('image/png')
-        const pdf = new jsPDF()
-        pdf.addImage(imgData, 'JPEG', 0, 0, 0, 0)
+        const pdf = new jsPDF({orientation: "landscape"})
+        pdf.addImage({
+            imageData: imgData,
+            x: 0,
+            y: 0,
+            width,
+            height,
+        })
         // pdf.output('dataurlnewwindow');
         pdf.save(
             `${teamData.name}-dispatch schedule for ${moment(dates[0]).format(
@@ -567,11 +574,11 @@ function VehiclesDriversContainer() {
             <Modal
                 open={showPrint}
                 onCancel={handlePrintCancel}
-                width={dates[0] ? 900 : undefined}
                 footer={false}
                 bodyStyle={{
                     padding: 24,
                 }}
+                width={'324mm'}
                 closeIcon={null}
                 title="Select dates to print"
             >
@@ -638,7 +645,7 @@ function VehiclesDriversContainer() {
                         <Row justify={'end'}>
                             <Col>
                                 <Button
-                                    onClick={handlePrint}
+                                    onClick={() => handlePrint(297, 210)}
                                     icon={
                                         <FaPrint style={{ marginRight: 5 }} />
                                     }
@@ -684,9 +691,8 @@ function VehiclesDriversContainer() {
                                             ? {}
                                             : {
                                                   backgroundColor: '#fff',
-                                                  width: '210mm',
-                                                  minHeight: '297mm',
-                                                  padding: '45px',
+                                                  width: '297mm',
+                                                  minHeight: '210mm',
                                               }
                                     }
                                 >
@@ -773,11 +779,10 @@ function VehiclesDriversContainer() {
                                             }) => {
                                                 return (
                                                     <Col
-                                                        span={12}
+                                                        span={8}
                                                         key={sched.date}
                                                         style={{
                                                             border: '1px solid #dfdfdf',
-                                                            padding: '12px',
                                                         }}
                                                     >
                                                         <Typography.Title
@@ -794,32 +799,6 @@ function VehiclesDriversContainer() {
                                                         >
                                                             {sched.date}
                                                         </Typography.Title>
-                                                        {/* <Typography.Title level={2} style={{color: "white", backgroundColor: styles.primary, textAlign: 'center'}}>
-                                                            {sched.yesterday.route}
-                                                        </Typography.Title> */}
-                                                        {/* <Row>
-                                                            <Col span={8}>
-                                                                <Typography.Title
-                                                                    level={4}
-                                                                >
-                                                                    Unit
-                                                                </Typography.Title>
-                                                            </Col>
-                                                            <Col span={8}>
-                                                                <Typography.Title
-                                                                    level={4}
-                                                                >
-                                                                    Driver
-                                                                </Typography.Title>
-                                                            </Col>
-                                                            <Col span={8}>
-                                                                <Typography.Title
-                                                                    level={4}
-                                                                >
-                                                                    Assistant
-                                                                </Typography.Title>
-                                                            </Col>
-                                                        </Row> */}
                                                         <Row
                                                             style={
                                                                 {
@@ -860,7 +839,7 @@ function VehiclesDriversContainer() {
                                                                             <Row>
                                                                                 <Col
                                                                                     span={
-                                                                                        8
+                                                                                        4
                                                                                     }
                                                                                 >
                                                                                     <Typography.Paragraph
@@ -874,7 +853,7 @@ function VehiclesDriversContainer() {
                                                                                 </Col>
                                                                                 <Col
                                                                                     span={
-                                                                                        8
+                                                                                        10
                                                                                     }
                                                                                 >
                                                                                     <Typography.Paragraph
@@ -888,7 +867,7 @@ function VehiclesDriversContainer() {
                                                                                 </Col>
                                                                                 <Col
                                                                                     span={
-                                                                                        8
+                                                                                        10
                                                                                     }
                                                                                 >
                                                                                     <Typography.Paragraph
@@ -913,7 +892,7 @@ function VehiclesDriversContainer() {
                                                                                         >
                                                                                             <Col
                                                                                                 span={
-                                                                                                    8
+                                                                                                    4
                                                                                                 }
                                                                                             >
                                                                                                 <Typography.Paragraph
@@ -922,6 +901,7 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
+                                                                                                            fontSize: 24
                                                                                                     }}
                                                                                                 >
                                                                                                     {
@@ -931,7 +911,7 @@ function VehiclesDriversContainer() {
                                                                                             </Col>
                                                                                             <Col
                                                                                                 span={
-                                                                                                    8
+                                                                                                    10
                                                                                                 }
                                                                                             >
                                                                                                 <Typography.Paragraph
@@ -940,6 +920,7 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
+                                                                                                            fontSize: 24
                                                                                                     }}
                                                                                                 >
                                                                                                     {
@@ -949,7 +930,7 @@ function VehiclesDriversContainer() {
                                                                                             </Col>
                                                                                             <Col
                                                                                                 span={
-                                                                                                    8
+                                                                                                    10
                                                                                                 }
                                                                                             >
                                                                                                 <Typography.Paragraph
@@ -958,6 +939,7 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
+                                                                                                            fontSize: 24
                                                                                                     }}
                                                                                                 >
                                                                                                     {

@@ -68,6 +68,7 @@ const ViewEndTripDetails = ({
         setShort(0)
     }
 
+
     const getDriverAssistantTripExpense = () => {
         const driverSalary = vehicle?.driver?.salary || 0
         const assistantSalary = vehicle?.assistant?.salary || 0

@@ -3,8 +3,20 @@ import { TeamService } from '../../../domain/usecases/team.usecase'
 import { Team, TeamMember, TeamPermission } from '../../../domain/entities/Team'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { Member } from '../../../domain/entities/Member'
+import { TRIPS_REPOSITORY } from '../../../data/repositories/constants'
+import { message } from 'antd'
+import { doc, updateDoc } from 'firebase/firestore'
+import { db } from '../../../app/boot'
 const localImpl = new TeamFirebaseImplementation()
 
+export const deleteTrip = async (id: string) => {
+    if(!id) return
+    const ref = doc(db, TRIPS_REPOSITORY, id)
+    await updateDoc(ref, {
+        isRemoved: true
+    })
+    message.success("Successfully deleted trip")
+}
 export const createTeam = async (payload: Team) => {
     const teamService = new TeamService(localImpl)
     return await teamService.createTeam(payload)

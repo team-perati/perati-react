@@ -187,7 +187,9 @@ const DashboardLayout = () => {
             where('shiftStartTime', '>=', startOfDay),
             where('shiftStartTime', '<=', endOfDay),
             where('status', '==', 'done'),
-            where('partnerCode', '==', activeTeam)
+            where('partnerCode', '==', activeTeam),
+            where('isRemoved', '==', true),
+
         )
         // setDates([startOfDay, endOfDay])
         // const query = db.collection("yourCollection")
