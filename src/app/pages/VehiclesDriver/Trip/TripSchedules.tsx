@@ -16,6 +16,7 @@ import {
     Empty,
     Button,
     message,
+    Popconfirm,
 } from 'antd'
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
@@ -34,6 +35,7 @@ import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import ViewEndTripDetails from './ViewEndTripDetails'
+import { deleteTrip } from '../../../../app/redux/team/team.action'
 
 interface TripSchedulesProps {
     status: Trip['status']
@@ -44,9 +46,9 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     const [expandedRowKeys, setExpandedRowKeys] = useState<readonly any[]>([])
     const [loading, setLoading] = useState(false)
 
-    const { currentVehicleId, data } = useAppSelector(
+    const { currentVehicleId, data, user } = useAppSelector(
         (state) => ({
-            email: state.auth.user.email,
+            user: state.auth.user,
             data: state.vehicle.selectedVehicleId
                 ? state.vehicle.vehicles.entities[
                       state.vehicle.selectedVehicleId
@@ -949,20 +951,25 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                     </Button>
                                 </div>,
                                 <div
-                                key='delete'
+                                    key='delete'
                                     style={{
                                         position: 'absolute',
                                         top: -8,
-                                        left: -64,
+                                        left: 20,
+                                        // @ts-ignore
+                                        opacity: user.partnerCode === 'perati' ? 1 : 0
                                     }}
                                 >
-                                    <Button
-                                        type="link"
-                                        size="large"
-                                        onClick={() => showEndTripVehicle(row)}
-                                    >
-                                        <DeleteFilled style={{color: 'red'}} />
-                                    </Button>
+                                    
+                                    <Popconfirm title={"Are you sure to delete?"} onConfirm={() => deleteTrip(row.id as string)}>
+                                        <Button
+                                            type="link"
+                                            size="large"
+                                            
+                                        >
+                                            <DeleteFilled style={{color: 'red'}} />
+                                        </Button>
+                                    </Popconfirm>
                                 </div>,
                             ],
                         },

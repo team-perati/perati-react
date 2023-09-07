@@ -245,7 +245,6 @@ function VehiclesDriversContainer() {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
-                    where('isRemoved', '==', false),
                     where('role', '==', 'driver')
                 )
             )
@@ -329,7 +328,7 @@ function VehiclesDriversContainer() {
                     ? nextDate.unix() - 1
                     : currentDate.endOf('day').unix(),
             })
-            if (datePairs.length === 2) {
+            if (datePairs.length) {
                 categorizedDates.push(datePairs)
                 datePairs = []
             }
@@ -428,9 +427,11 @@ function VehiclesDriversContainer() {
             const pairs: any = []
             const newpairs: any = []
             const obj: any = {}
-            newDates.forEach((dates) => {
-                const left = dates[0]
-                const right = dates[1]
+            newDates.forEach((date) => {
+                if(!date[0]) return
+                if(!date[1]) return
+                const left = date[0]
+                const right = date[1]
                 const leftReservations = findReservationsInRange(
                     vehicles,
                     left.start,
@@ -561,14 +562,14 @@ function VehiclesDriversContainer() {
         })
         // pdf.output('dataurlnewwindow');
         pdf.save(
-            `${teamData.name}-dispatch schedule for ${moment(dates[0]).format(
+            `${teamData.name}-dispatch schedule for ${dates[0].format(
                 'MM-DD-YYYY'
-            )} to ${moment(dates[1]).format('MM-DD-YYYY')}.pdf`
+            )} to ${dates[1].format('MM-DD-YYYY')}.pdf`
         )
         setLoading(false)
     }
     // eslint-disable-next-line no-console
-    // console.log(dates,printingScheds)
+    console.log(dates,printingSchedsV2)
     return (
         <div className="page-layout">
             <Modal
@@ -578,7 +579,7 @@ function VehiclesDriversContainer() {
                 bodyStyle={{
                     padding: 24,
                 }}
-                width={'324mm'}
+                width={"100vw"}
                 closeIcon={null}
                 title="Select dates to print"
             >
@@ -686,10 +687,7 @@ function VehiclesDriversContainer() {
                             <Col>
                                 <div
                                     id="divToPrint"
-                                    style={
-                                        xs
-                                            ? {}
-                                            : {
+                                    style={{
                                                   backgroundColor: '#fff',
                                                   width: '297mm',
                                                   minHeight: '210mm',
@@ -716,7 +714,7 @@ function VehiclesDriversContainer() {
                                                 marginBottom: 0,
                                             }}
                                         >
-                                            {teamData.name}
+                                            Bus Personnel Schedule
                                         </Typography.Paragraph>
                                     ) : (
                                         <Typography.Title
@@ -725,7 +723,7 @@ function VehiclesDriversContainer() {
                                                 marginBottom: 0,
                                             }}
                                         >
-                                            {teamData.name}
+                                            Bus Personnel Schedule
                                         </Typography.Title>
                                     )}
                                     <Typography.Paragraph
@@ -739,12 +737,12 @@ function VehiclesDriversContainer() {
                                             style={{ fontWeight: 'bold' }}
                                         >
                                             {dates[0]
-                                                ? moment(dates[0]).format(
+                                                ? dates[0].format(
                                                       'MMMM DD,'
                                                   )
                                                 : null}
                                             {dates[0]
-                                                ? moment(dates[0]).format(
+                                                ? dates[0].format(
                                                       ' YYYY'
                                                   )
                                                 : null}
@@ -754,12 +752,12 @@ function VehiclesDriversContainer() {
                                             style={{ fontWeight: 'bold', marginBottom: 0 }}
                                         >
                                             {dates[1]
-                                                ? moment(dates[1]).format(
+                                                ? dates[1].format(
                                                       'MMMM DD, '
                                                   )
                                                 : null}
                                             {dates[1]
-                                                ? moment(dates[1]).format(
+                                                ? dates[1].format(
                                                       'YYYY'
                                                   )
                                                 : null}
@@ -788,7 +786,7 @@ function VehiclesDriversContainer() {
                                             }) => {
                                                 return (
                                                     <Col
-                                                        span={8}
+                                                        span={printingSchedsV2.length === 1 ? 24 : printingSchedsV2.length === 2 ? 12 : 8}
                                                         key={sched.date}
                                                         style={{
                                                             border: '1px solid #dfdfdf',
