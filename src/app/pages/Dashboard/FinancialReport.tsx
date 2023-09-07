@@ -8,6 +8,8 @@ import {
     Image,
     Grid,
     Button,
+    Table as AntTable,
+    Statistic,
 } from 'antd'
 import { db } from '../../../app/boot'
 import { updateExpenseState } from '../../../app/redux/expense/expense.slice'
@@ -31,13 +33,13 @@ import {
 import React, { useEffect, useRef, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import { Expense } from '../../../domain/entities/SystemSettings'
 import { formatNumberWithCommas } from '../../../app/components/utils'
-import { Trip, Vehicle } from '@/domain/entities/Transport'
+import { Trip, Vehicle } from '../../../domain/entities/Transport'
 import { capitalize } from '../utils'
 import jsPDF from 'jspdf'
 import { ProFormDateRangePicker, WaterMark } from '@ant-design/pro-components'
 import { FaPrint } from 'react-icons/fa'
+import Table from '../../../app/components/Table'
 function calculateDates(monthsBehind: number) {
     const currentDate = moment()
     const targetDate = moment(currentDate).subtract(monthsBehind, 'months')
@@ -368,6 +370,7 @@ function FinancialReport() {
                 const cards: any = []
                 const cardsExpense: any = []
                 const cashCollections: any = []
+                const cashDones: any = []
                 const driversObj: any = {}
                 const assistantsObj: any = {}
                 const resp = snapshot.docs.map(async (dc) => {
@@ -513,16 +516,20 @@ function FinancialReport() {
                         //     signatureUrl: trip?.signatureUrl || '',
                         //     total: 0,
                         // })
-                        cashCollections.push({
-                            date: trip.shiftStartTime,
-                            requestDate: trip.shiftStartTime,
-                            title: `${vehicle.title}-${vehicle.routeName}`,
-                            amount: trip.cashCollected,
-                            category: 'Cash Revenue',
-                            purpose: `Cash remittance: ${trip.driver?.displayName} - ${trip.assistant?.displayName}`,
-                            signatureUrl: trip?.signatureUrl || '',
-                            total: 0,
-                        })
+                        const id = `${trip.vehicleId}-${moment.unix(trip.shiftStartTime).format("MM-DD-YYYY")}`
+                        if(!cashDones.includes(id)){
+                            cashCollections.push({
+                                date: trip.shiftStartTime,
+                                requestDate: trip.shiftStartTime,
+                                title: `${vehicle.title}-${vehicle.routeName}`,
+                                amount: trip.cashCollected,
+                                category: 'Cash Revenue',
+                                purpose: `Cash remittance: ${trip.driver?.displayName} - ${trip.assistant?.displayName}`,
+                                signatureUrl: trip?.signatureUrl || '',
+                                total: 0,
+                            })
+                            cashDones.push(id)
+                        }
                         // cardRevenueExpense += less
                         // const newAmount = trip.cardRevenue - less
                         cardRevenue += trip.cardRevenue
@@ -856,7 +863,6 @@ function FinancialReport() {
             </Row>
             <Modal
                 centered
-                width={'100vw'}
                 footer={false}
                 title={
                     <Typography.Title
@@ -868,121 +874,86 @@ function FinancialReport() {
                 }
                 open={openBreakdown.open}
                 onCancel={handleCancelBreakdown}
-                bodyStyle={{
-                    width: '100%',
-                }}
+                width={845}
             >
                 <div
                     style={{
                         overflowX: xs ? 'scroll' : undefined,
-                        width: '100%',
                     }}
                 >
-                    <table style={{ width: '100%', minWidth: 900 }}>
-                        <tr>
-                            <th
-                                style={{
-                                    textAlign: 'center',
-                                    textTransform: 'capitalize',
-                                }}
-                            >
-                                Date
-                            </th>
-                            <th style={{ textAlign: 'center' }}>
-                                {openBreakdown.type === 'expense'
-                                    ? 'Vendor'
-                                    : 'Name'}
-                            </th>
-                            <th style={{ textAlign: 'center' }}>Amount</th>
-                            <th style={{ textAlign: 'center', width: 250 }}>
-                                Purpose
-                            </th>
-                            <th style={{ textAlign: 'center', width: 100 }}>
-                                Signature
-                            </th>
-                        </tr>
-                        {openBreakdown.data.map((expense: Expense) => {
-                            return (
-                                <tr>
-                                    <td
-                                        style={{
-                                            textAlign: 'center',
-                                            textTransform: 'capitalize',
-                                            width: 70,
-                                        }}
-                                    >
-                                        {moment
-                                            .unix(expense.requestDate)
-                                            .format('MMM DD')}
-                                    </td>
-                                    <td
-                                        style={{
-                                            textAlign: 'center',
-                                            width: 150,
-                                        }}
-                                    >
-                                        {expense.title}
-                                    </td>
-                                    <td
-                                        style={{
-                                            textAlign: 'right',
-                                            width: 100,
-                                        }}
-                                    >
-                                        <Typography.Text
-                                            style={{ fontWeight: 'normal' }}
-                                        >
-                                            {' '}
-                                            {formatNumberWithCommas(
-                                                expense.amount.toFixed(2)
-                                            )}
-                                        </Typography.Text>
-                                    </td>
-                                    <td
-                                        style={{
-                                            textAlign: 'center',
-                                            padding: 6,
-                                        }}
-                                    >
-                                        {expense.purpose}
-                                    </td>
-                                    <td
-                                        style={{
-                                            textAlign: 'center',
-                                            padding: 6,
-                                        }}
-                                    >
-                                        {/* @ts-ignore */}
-                                        {expense.signatureUrl && (
+                    <Table 
+                        dataSource={openBreakdown.data}
+                        scroll={{ x: 800}}
+                        columns={[{
+                            title: 'Date',
+                            dataIndex: 'requestDate',
+                            render: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                const date = moment.unix(text)
+                                return `${date.format('MMMM DD')}`
+                            },
+                        },{
+                            title: 'Title',
+                            dataIndex: 'title'
+                        },{
+                            title: 'Amount',
+                            dataIndex: 'amount'
+                        },{
+                            title: 'Purpose',
+                            dataIndex: 'purpose'
+                        },{
+                            title: 'Signature',
+                            dataIndex: 'signatureUrl',
+                            render: (text: any, data)=> {
+                                return (
+                                    <div>
+                                        {data.signatureUrl ? (
                                             <Image
-                                                // @ts-ignore
-                                                src={expense.signatureUrl}
+                                                src={data.signatureUrl}
                                                 width={100}
                                             />
+                                        ) : (
+                                            null
                                         )}
-                                    </td>
-                                </tr>
+                                    </div>
+                                )   
+                            }
+                        },]}
+                        summary={() => {
+                            return (
+                                <>
+                                    <AntTable.Summary.Row>
+                                        <AntTable.Summary.Cell index={0}>
+                                            Total
+                                        </AntTable.Summary.Cell>
+                                        <AntTable.Summary.Cell
+                                            index={1}
+                                        ></AntTable.Summary.Cell>
+                                        <AntTable.Summary.Cell
+                                            index={2}
+                                        >
+                                            <Statistic 
+                                                value={openBreakdown.total}
+                                                precision={2} 
+                                                prefix="₱"
+                                            prefixCls='₱'
+                                            />
+                                        </AntTable.Summary.Cell>
+                                    </AntTable.Summary.Row>
+                                    {/* <Table.Summary.Row>
+                                  <Table.Summary.Cell index={0}>Balance</Table.Summary.Cell>
+                                  <Table.Summary.Cell index={1} colSpan={2}>
+                                    <Typography.Text type="danger">{totalBorrow - totalRepayment}</Typography.Text>
+                                  </Table.Summary.Cell>
+                                </Table.Summary.Row> */}
+                                </>
                             )
-                        })}
-                        <tr>
-                            <th style={{ textAlign: 'center' }}></th>
-                            <th></th>
-
-                            <th style={{ textAlign: 'center' }}>
-                                <hr />
-                            </th>
-                        </tr>
-                        <tr>
-                            <th style={{ textAlign: 'left' }}>Total</th>
-                            <th></th>
-                            <th style={{ textAlign: 'right' }}>
-                                ₱
-                                {formatNumberWithCommas(
-                                    (openBreakdown.total || 0).toFixed(2)
-                                )}{' '}
-                            </th>
-                        </tr>
-                    </table>
+                        }}
+                    />
                 </div>
             </Modal>
             <Modal
