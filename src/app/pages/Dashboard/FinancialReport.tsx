@@ -929,7 +929,9 @@ function FinancialReport() {
                                 <>
                                     <AntTable.Summary.Row>
                                         <AntTable.Summary.Cell index={0}>
-                                            Total
+                                            <Typography.Text style={{fontWeight: 'bolder'}}>
+                                                Total
+                                            </Typography.Text>
                                         </AntTable.Summary.Cell>
                                         <AntTable.Summary.Cell
                                             index={1}
@@ -941,6 +943,9 @@ function FinancialReport() {
                                                 value={openBreakdown.total}
                                                 precision={2} 
                                                 prefix="₱"
+                                                valueStyle={{
+                                                    fontWeight: 'bolder'
+                                                }}
                                             prefixCls='₱'
                                             />
                                         </AntTable.Summary.Cell>
