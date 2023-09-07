@@ -4,6 +4,7 @@ import { shallowEqual } from 'react-redux'
 import {
     ProCard,
     ProFormDateRangePicker,
+    WaterMark,
     // WaterMark,
 } from '@ant-design/pro-components'
 import {
@@ -695,17 +696,18 @@ function VehiclesDriversContainer() {
                                               }
                                     }
                                 >
-                                    {/* <WaterMark
-                                image="/logo192.png"
-                                markStyle={{
-                                    opacity: 0.1,
-                                }}
-                                content={[
-                                    `${teamData.name.toUpperCase()}`,
-                                    `${teamData.name.toUpperCase()}-2023`,
-                                ]}
-                                style={{ height: '297mm' }}
-                            > */}
+                                <WaterMark
+                                
+                            image="/logo192.png"
+                            markStyle={{
+                                opacity: 0.05,
+                            }}
+                            content={[
+                                `${teamData.name.toUpperCase()}`,
+                                `${teamData.name.toUpperCase()} ${moment().format("MM-DD-YYYY")}`,
+                            ]}
+                            style={{ height: '210mm' }}
+                        >
                                     {xs ? (
                                         <Typography.Paragraph
                                             style={{
@@ -749,7 +751,7 @@ function VehiclesDriversContainer() {
                                         </Typography.Text>{' '}
                                         to{' '}
                                         <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
+                                            style={{ fontWeight: 'bold', marginBottom: 0 }}
                                         >
                                             {dates[1]
                                                 ? moment(dates[1]).format(
@@ -762,6 +764,14 @@ function VehiclesDriversContainer() {
                                                   )
                                                 : null}
                                         </Typography.Text>
+                                    </Typography.Paragraph>
+                                    
+                                    <Typography.Paragraph
+                                        style={{
+                                            textAlign: 'center',
+                                        }}
+                                    >
+                                        {moment().format("h:mmA • MM/DD/YYYY")}
                                     </Typography.Paragraph>
                                     <br />
                                     <Row
@@ -985,7 +995,7 @@ function VehiclesDriversContainer() {
                                             </Typography.Paragraph>
                                         </Col>
                                     </Row>
-                                    {/* </WaterMark> */}
+                                    </WaterMark>
                                 </div>
                             </Col>
                         </Row>
