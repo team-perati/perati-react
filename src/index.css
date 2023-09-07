@@ -57,3 +57,7 @@ html {
     width: unset !important;
     overflow: hidden !important;
 }
+
+.hoverRow:hover {
+    cursor: pointer
+}

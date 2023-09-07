@@ -450,6 +450,32 @@ function PayrollContainer({
                             },
                             selectedRowKeys: selectedKeys
                         }}
+                        onRow={(row: any) => {
+                            
+                            return {
+                                onClick: (event) => {
+                                    const newKeys = [...selectedKeys]
+                                    if(newKeys.includes(row.id)){
+                                        
+                                        let idx = newKeys.findIndex(id => id === row.id)
+                                        
+                                        const newRows = [...selectedRows]
+                                        let rowIdx = newRows.findIndex(rw => rw.id === row.id)
+                                        newKeys.splice(idx, 1)
+                                        newRows.splice(rowIdx, 1)
+                                        setSelectedKeys(newKeys)
+                                        setSelectedRows(newRows)
+                                        return
+                                    }   else {
+
+                                        setSelectedKeys([...selectedKeys, row.id])
+                                        setSelectedRows([...selectedRows, row])
+                                    }
+                                }, // click row
+                                
+                              };
+                        }}
+                        rowClassName={'hoverRow'}
                         rowKey={'id'}
                         bordered
                         scroll={{ x: 800 }}
