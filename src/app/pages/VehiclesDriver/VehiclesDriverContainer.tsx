@@ -56,7 +56,7 @@ import {
 } from '../../../app/redux/vehicle/vehicle.slice'
 import { MdEventAvailable } from 'react-icons/md'
 import moment from 'moment'
-import { FaDotCircle, FaPrint } from 'react-icons/fa'
+import {  FaPrint } from 'react-icons/fa'
 import jsPDF from 'jspdf'
 // import moment from 'moment'
 // import Scheduling from '../Scheduling/Scheduling'
@@ -325,7 +325,7 @@ function VehiclesDriversContainer() {
             datePairs.push({
                 start: currentDate.unix(),
                 end: nextDate.isBefore(endMoment)
-                    ? nextDate.unix() - 1
+                    ? nextDate.endOf('day').unix() - 1
                     : currentDate.endOf('day').unix(),
             })
             if (datePairs.length === 2) {
@@ -422,7 +422,7 @@ function VehiclesDriversContainer() {
     useEffect(() => {
         const newDates = generateDatePairs(dates[0], dates[1])
         // eslint-disable-next-line no-console
-        // console.log(newDates, vehicles)
+        console.log(newDates)
         const main = async () => {
             const pairs: any = []
             const newpairs: any = []
@@ -581,9 +581,82 @@ function VehiclesDriversContainer() {
                 }}
                 width={"310mm"}
                 closeIcon={null}
-                title="Select dates to print"
+                title={
+                    (
+                        <div style={{marginTop: 24}}>
+                            <Row justify={'space-around'} align={'middle'}>
+                                <Col>
+                                    <Row gutter={[12, 12]} align={'middle'}>
+                                        <Col>
+                                            
+                                            Select dates to print
+                                        </Col>
+                                        <Col>
+                                            <ProFormDateRangePicker
+                                                proFieldProps={{
+                                                }}
+                                                formItemProps={{
+                                                    style: {
+                                                        marginBottom: 0
+                                                    }
+                                                }}
+                                                fieldProps={{
+                                                    ref: dateRef,
+                                                    open: open,
+                                                    value: dates as any,
+                                                    style: {
+                                                        marginBottom: 0,
+                                                    },
+                                                    format: 'MMM DD, YYYY',
+                                                    onOpenChange: (val) => setOpen(val),
+                                                    allowClear: true,
+                                                    onChange: (vals, format) => {
+                                                        // eslint-disable-next-line no-console
+                                                        // console.log(vals, format)
+                                                        if (!vals) {
+                                                            setDates([])
+                                                            return
+                                                        }
+                                                        // setReports({
+                                                        //     ...reports,
+                                                        //     start: vals[0]?.startOf('day').unix() || 0,
+                                                        //     end: vals[1]?.endOf('day').unix() || 0,
+                                                        // })
+                                                        setDates(vals)
+                                                        // setCurrentFilter('')
+                                                        setOpen(false)
+                                                        if (dateRef.current) {
+                                                            // @ts-ignore
+                                                            dateRef.current.blur()
+                                                        }
+                                                    },
+                                                }}
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
+                                <Col>
+                                    <Button
+                                        onClick={() => handlePrint(297, 210)}
+                                        icon={
+                                            <FaPrint style={{ marginRight: 5 }} />
+                                        }
+                                        type="primary"
+                                        size="large"
+                                        shape="round"
+                                        style={{ zIndex: 999 }}
+                                        loading={loading}
+                                    >
+                                        Download as PDF
+                                    </Button>
+                                
+                                </Col>
+                            </Row>
+                        </div>
+                    )
+                }
             >
-                <Row
+                {/* <Row
                     justify={'center'}
                     style={
                         dates[0]
@@ -597,89 +670,11 @@ function VehiclesDriversContainer() {
                     }
                 >
                     <Col>
-                        <Row>
-                            <Col span={24}>
-                                <Row>
-                                    <Col span={12}>From</Col>
-                                    <Col span={12}>To</Col>
-                                </Row>
-                                <ProFormDateRangePicker
-                                    proFieldProps={{}}
-                                    fieldProps={{
-                                        ref: dateRef,
-                                        open: open,
-                                        value: dates as any,
-                                        style: {
-                                            marginBottom: 0,
-                                        },
-                                        format: 'MMM DD, YYYY',
-                                        onOpenChange: (val) => setOpen(val),
-                                        allowClear: true,
-                                        onChange: (vals, format) => {
-                                            // eslint-disable-next-line no-console
-                                            // console.log(vals, format)
-                                            if (!vals) {
-                                                setDates([])
-                                                return
-                                            }
-                                            // setReports({
-                                            //     ...reports,
-                                            //     start: vals[0]?.startOf('day').unix() || 0,
-                                            //     end: vals[1]?.endOf('day').unix() || 0,
-                                            // })
-                                            setDates(vals)
-                                            // setCurrentFilter('')
-                                            setOpen(false)
-                                            if (dateRef.current) {
-                                                // @ts-ignore
-                                                dateRef.current.blur()
-                                            }
-                                        },
-                                    }}
-                                />
-                            </Col>
-                        </Row>
+                        
                     </Col>
-                </Row>
+                </Row> */}
                 {dates[0] && dates[1] ? (
                     <>
-                        <Row justify={'end'}>
-                            <Col>
-                                <Button
-                                    onClick={() => handlePrint(297, 210)}
-                                    icon={
-                                        <FaPrint style={{ marginRight: 5 }} />
-                                    }
-                                    type="primary"
-                                    size="large"
-                                    shape="round"
-                                    style={{ zIndex: 999 }}
-                                    loading={loading}
-                                >
-                                    Download as PDF
-                                </Button>
-                            </Col>
-                        </Row>
-                        <br />
-                        <Row justify={'center'} style={{}}>
-                            <Col>
-                                <FaDotCircle
-                                    style={
-                                        dates[0]
-                                            ? {
-                                                  zIndex: 99,
-                                                  backgroundColor: '#a4a4a4',
-                                                  borderRadius: '50%',
-                                                  left: '50%',
-                                                  top: 15,
-                                                  position: 'absolute',
-                                              }
-                                            : undefined
-                                    }
-                                />
-                            </Col>
-                        </Row>
-                        <br />
                         <Row
                             justify={'center'}
                             style={{ overflow: xs ? 'scroll' : undefined }}
@@ -711,7 +706,6 @@ function VehiclesDriversContainer() {
                                             style={{
                                                 textAlign: 'center',
                                                 fontSize: 22,
-                                                marginBottom: 0,
                                             }}
                                         >
                                             Bus Personnel Schedule
@@ -720,13 +714,12 @@ function VehiclesDriversContainer() {
                                         <Typography.Title
                                             style={{
                                                 textAlign: 'center',
-                                                marginBottom: 0,
                                             }}
                                         >
                                             Bus Personnel Schedule
                                         </Typography.Title>
                                     )}
-                                    <Typography.Paragraph
+                                    {/* <Typography.Paragraph
                                         style={{
                                             textAlign: 'center',
                                             fontSize: 'larger',
@@ -771,8 +764,7 @@ function VehiclesDriversContainer() {
                                         }}
                                     >
                                         {moment().format("h:mmA • MM/DD/YYYY")}
-                                    </Typography.Paragraph>
-                                    <br />
+                                    </Typography.Paragraph> */}
                                     <Row
                                         // key={idx}
                                         style={{ marginBottom: 20 }}
@@ -834,7 +826,7 @@ function VehiclesDriversContainer() {
                                                                                         '#D85618',
                                                                                     color: 'white',
                                                                                     padding:
-                                                                                        '3px 0',
+                                                                                        0,
                                                                                         marginBottom: 0
                                                                                 }}
                                                                             >
@@ -857,7 +849,6 @@ function VehiclesDriversContainer() {
                                                                                             textAlign:
                                                                                                 'center',
                                                                                                 marginBottom: 0,
-                                                                                                marginTop: 5
                                                                                         }}
                                                                                     >
                                                                                         Unit
@@ -873,7 +864,6 @@ function VehiclesDriversContainer() {
                                                                                             textAlign:
                                                                                                 'center',
                                                                                                 marginBottom: 0,
-                                                                                                marginTop: 5
                                                                                         }}
                                                                                     >
                                                                                         Driver
@@ -889,7 +879,6 @@ function VehiclesDriversContainer() {
                                                                                             textAlign:
                                                                                                 'center',
                                                                                                 marginBottom: 0,
-                                                                                                marginTop: 5
                                                                                         }}
                                                                                     >
                                                                                         Assistant
@@ -917,7 +906,7 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
-                                                                                                            fontSize: 22,
+                                                                                                            fontSize: 20,
                                                                                                             marginBottom: 0
                                                                                                     }}
                                                                                                 >
@@ -937,7 +926,7 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
-                                                                                                            fontSize: 22,
+                                                                                                            fontSize: 20,
                                                                                                             marginBottom: 0
                                                                                                     }}
                                                                                                 >
@@ -957,7 +946,7 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
-                                                                                                            fontSize: 22,
+                                                                                                            fontSize: 20,
                                                                                                             marginBottom: 0
                                                                                                     }}
                                                                                                 >
