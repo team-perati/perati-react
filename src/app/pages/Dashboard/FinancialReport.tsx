@@ -874,7 +874,7 @@ function FinancialReport() {
                 }
                 open={openBreakdown.open}
                 onCancel={handleCancelBreakdown}
-                width={845}
+                width={850}
             >
                 <div
                     style={{
@@ -882,6 +882,7 @@ function FinancialReport() {
                     }}
                 >
                     <Table 
+                        toolBarRender={false}
                         dataSource={openBreakdown.data}
                         scroll={{ x: 800}}
                         columns={[{
@@ -1386,7 +1387,11 @@ function FinancialReport() {
                                                         <td
                                                             onClick={() =>
                                                                 handleShowBreakdown(
-                                                                    'Fare Revenue',
+                                                                    `Fare Revenue(cash): ${moment
+                                                                        .unix(reports.start)
+                                                                        .format('MMMM DD')} to ${moment
+                                                                            .unix(reports.end)
+                                                                            .format('MMMM DD, YYYY')}`,
                                                                     'revenue',
                                                                     costOfSales.cashCollections,
                                                                     costOfSales.cashRevenue
@@ -1421,7 +1426,11 @@ function FinancialReport() {
                                                         <td
                                                             onClick={() =>
                                                                 handleShowBreakdown(
-                                                                    'Fare Revenue',
+                                                                    `Fare Revenue(card): ${moment
+                                                                        .unix(reports.start)
+                                                                        .format('MMMM DD')} to ${moment
+                                                                            .unix(reports.end)
+                                                                            .format('MMMM DD, YYYY')}`,
                                                                     'revenue',
                                                                     costOfSales.cards,
                                                                     costOfSales.cardRevenue
