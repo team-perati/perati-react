@@ -281,7 +281,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             const q = query(
                 ref,
                 where('shiftStartTime', '>=', startOfDay),
-                where('isRemoved', '==', true),
+                where('isRemoved', '==', false),
                 where('shiftStartTime', '<=', endOfDay),
                 where('status', '==', 'done'),
                 where('partnerCode', '==', activeTeam)

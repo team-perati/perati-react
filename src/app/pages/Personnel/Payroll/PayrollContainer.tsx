@@ -187,7 +187,7 @@ function PayrollContainer({
                 ref,
                 where('shiftStartTime', '>=', startOfDay.startOf('day').unix()),
                 where('shiftStartTime', '<=', endOfDay.endOf('day').unix()),
-                where('isRemoved', '==', true),
+                where('isRemoved', '==', false),
                 where('partnerCode', '==', activeTeam),
                 // where('tallied', '==', true),
                 where('status', '==', 'done'),

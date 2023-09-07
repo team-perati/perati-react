@@ -355,7 +355,7 @@ function FinancialReport() {
                     where('shiftStartTime', '<=', endOfDay),
                     where('partnerCode', '==', activeTeam),
                     // where('tallied', '==', true),
-                    where('isRemoved', '==', true),
+                    where('isRemoved', '==', false),
                     where('status', '==', 'done'),
                     where('paymentStatus', '==', 'pending')
                 )
@@ -1423,7 +1423,7 @@ function FinancialReport() {
                                                             }
                                                         >
                                                             <Typography.Link>
-                                                                Cash Revenue
+                                                                Fare Revenue(cash)
                                                             </Typography.Link>
                                                         </td>
                                                         <td
@@ -1458,7 +1458,7 @@ function FinancialReport() {
                                                             }
                                                         >
                                                             <Typography.Link>
-                                                                Card Revenue
+                                                                Fare Revenue(card)
                                                             </Typography.Link>
                                                         </td>
                                                         <td

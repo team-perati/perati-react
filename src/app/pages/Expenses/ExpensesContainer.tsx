@@ -238,21 +238,24 @@ function ExpensesContainer() {
         let timeout: any
         if (toSearch) {
             timeout = setTimeout(() => {
-                const filtered = [...expenses].filter((teamMember: Expense) => {
-                    const splittedTitle = (teamMember.title as string)
+                const filtered = [...expenses].filter((expense: Expense) => {
+                    const splittedTitle = (expense.title as string)
                         .toLowerCase()
                         .replace(/ /g, '')
-                    const splittedEmail = (teamMember.purpose as string)
+                    const splittedEmail = (expense.purpose as string)
                         .toLowerCase()
                         .replace(/ /g, '')
                     const clearedAmount =
-                        typeof teamMember.amount === 'number'
-                            ? teamMember.amount.toFixed(2)
-                            : ''
+                        (typeof expense.amount === 'number'
+                            ? expense.amount.toFixed(2)
+                            : '').toLowerCase()
+                    const clearedReference = (expense?.referenceNumber || '').toLowerCase()
+                    const search = (toSearch || '').toLowerCase().replace(/ /g, '')
                     return (
-                        splittedTitle.includes(toSearch.toLowerCase()) ||
-                        splittedEmail.includes(toSearch.toLowerCase()) ||
-                        clearedAmount.includes(toSearch.toLowerCase())
+                        splittedTitle.includes(search) ||
+                        splittedEmail.includes(search) ||
+                        clearedAmount.includes(search) ||
+                        clearedReference.includes(search)
                     )
                 })
                 setFilteredExpenses(filtered)
@@ -266,53 +269,6 @@ function ExpensesContainer() {
     }, [expenses, toSearch, activeTeam])
     return (
         <div className="page-layout">
-            {/* <Row>
-                <Col span={18}>
-                    <VictoryContainer height={400} width={400}>
-                        <VictoryPie
-                            colorScale={'qualitative'}
-                            data={data}
-                            standalone={false}
-                            style={{
-                                labels: {  fontWeight: 'bold', fontSize: 8 },
-                            }}
-                            innerRadius={68}
-                            labelRadius={100}
-                        />
-
-                        <VictoryLegend
-                            standalone={false} // Important to work in the same container
-                            y={0}
-                            x={0}
-                            orientation="horizontal"
-                            style={{ labels: { fontSize: 8 } }}
-                            colorScale={'qualitative'}
-                            itemsPerRow={3}
-                            data={data.map((expense: any) => ({
-                                name: expense.x,
-                            }))}
-                        />
-                        <VictoryLegend
-                            standalone={false} // Important to work in the same container
-                            y={12}
-                            x={0}
-                            orientation="horizontal"
-                            style={{ labels: { fontSize: 12 } }}
-                            colorScale={'qualitative'}
-                            data={secondHalf.map((expense: any) => ({
-                                name: expense.x,
-                            }))}
-                        />
-                        <VictoryLabel
-                            textAnchor="middle"
-                            style={{ fontSize: 20 }}
-                            x={200}
-                            y={200}
-                            text={`₱${totalExpenses || 0}`}
-                        />
-                    </VictoryContainer>
-                </Col>
-            </Row> */}
             <NewExpenseCategory />
             <NewExpense />
             {showCollection.show && (
@@ -326,7 +282,7 @@ function ExpensesContainer() {
             )}
             <YearSelection />
             {xs && <br />}
-            <Row>
+            <Row gutter={[12, 12]}>
                 <Col lg={6} xs={12}>
                     <ProCard
                         hoverable
@@ -455,7 +411,7 @@ function ExpensesContainer() {
                     </Row>
                 </ProCard> */}
                 <Col lg={6} xs={12}>
-                    <ProCard
+                    {/* <ProCard
                         colSpan={xs ? 100 : '200px'}
                         bordered
                         style={{
@@ -477,10 +433,10 @@ function ExpensesContainer() {
                                 fontSize: xs ? 16 : undefined,
                             }}
                         />
-                    </ProCard>
+                    </ProCard> */}
                 </Col>
                 <Col lg={6} xs={12}>
-                    <ProCard
+                    {/* <ProCard
                         colSpan={xs ? 100 : '200px'}
                         bordered
                         style={{
@@ -502,7 +458,7 @@ function ExpensesContainer() {
                                 fontSize: xs ? 16 : undefined,
                             }}
                         />
-                    </ProCard>
+                    </ProCard> */}
                 </Col>
             </Row>
             <div style={{ height: '20px' }} />
@@ -514,7 +470,7 @@ function ExpensesContainer() {
                         value={toSearch}
                         onChange={(e) => handleSearch(e.target.value)}
                         allowClear
-                        placeholder={'Search name'}
+                        placeholder={'Search title/category'}
                         suffix={
                             <Button icon={<SearchOutlined />} type="link" />
                         }

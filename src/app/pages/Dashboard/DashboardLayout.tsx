@@ -188,7 +188,7 @@ const DashboardLayout = () => {
             where('shiftStartTime', '<=', endOfDay),
             where('status', '==', 'done'),
             where('partnerCode', '==', activeTeam),
-            where('isRemoved', '==', true),
+            where('isRemoved', '==', false),
 
         )
         // setDates([startOfDay, endOfDay])
