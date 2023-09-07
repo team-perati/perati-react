@@ -1,4 +1,4 @@
-import { collection, getDocs, limit, query, where } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../boot'
 import { EXPENSE_REPOSITORY } from '../../data/repositories/constants'
 import { capitalize } from '../pages/utils'
@@ -25,7 +25,6 @@ export const expenseScript = async (
         where('requestDate', '<=', end),
         where('partnerCode', '==', partnerCode),
         where('isRemoved', '==', false),
-        limit(50)
     )
     const snapshots = await getDocs(q)
     // const yearlyExpense: any = {}
