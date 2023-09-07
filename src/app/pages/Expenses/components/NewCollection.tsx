@@ -177,7 +177,7 @@ function NewCollection({ onClose }: NewCollectionProps) {
                 form={form}
                 title={
                     <Typography.Title level={3}>
-                        Accounts Receivable
+                        New Revenue/Income Entry
                     </Typography.Title>
                 }
                 open
@@ -258,7 +258,7 @@ function NewCollection({ onClose }: NewCollectionProps) {
                     <Col span={12}>
                         <ProFormSelect
                             placeholder={'Select account'}
-                            label={'Collection Account'}
+                            label={'Collection Category'}
                             rules={[
                                 {
                                     required: true,

@@ -262,6 +262,7 @@ function Scheduling(props: any) {
             const miscellaneousExpenses = parseFloat(
                 values?.miscellaneousExpenses || '0'
             )
+            const totalRoundTrips = parseFloat(values?.totalRoundTrips || '0')
             const overtimeHours = parseFloat(values?.overtimeHours || '0')
             const cash = parseFloat(values?.cashCollected || '0')
             const card = parseFloat(values?.cardRevenue || '0')
@@ -337,7 +338,7 @@ function Scheduling(props: any) {
                 timeOut: '',
                 startOvertime: '',
                 endOvertime: '',
-                totalRoundTrips: 0,
+                totalRoundTrips,
                 paymentStatus: 'pending',
                 status: 'done',
                 amountCollected: 0,
@@ -1417,6 +1418,14 @@ function Scheduling(props: any) {
                                 // addonBefore={<div>₱</div>}
                                 name="overtimeHours"
                                 label="Overtime Hours"
+                                // addonAfter={'each'}
+                            />
+                        </Col>
+                        <Col xs={24} md={12}>
+                            <ProFormDigit
+                                // addonBefore={<div>₱</div>}
+                                name="totalRoundTrips"
+                                label="Total Round Trips"
                                 // addonAfter={'each'}
                             />
                         </Col>

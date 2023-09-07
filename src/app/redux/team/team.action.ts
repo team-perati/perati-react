@@ -10,12 +10,12 @@ import { db } from '../../../app/boot'
 const localImpl = new TeamFirebaseImplementation()
 
 export const deleteTrip = async (id: string) => {
-    if(!id) return
+    if (!id) return
     const ref = doc(db, TRIPS_REPOSITORY, id)
     await updateDoc(ref, {
-        isRemoved: true
+        isRemoved: true,
     })
-    message.success("Successfully deleted trip")
+    message.success('Successfully deleted trip')
 }
 export const createTeam = async (payload: Team) => {
     const teamService = new TeamService(localImpl)

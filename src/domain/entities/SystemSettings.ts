@@ -30,6 +30,7 @@ export interface SystemSettings {
     loanCategories: string[]
     expenseCategories: string[]
     collectionCategories: string[]
+    capExCategories: string[]
     routeNames: string[]
     currentYear: string
     expenses: Expense[]
@@ -138,6 +139,7 @@ export interface Expense extends Actions {
     referenceNumber: string
     type: 'payable'
     chequeNumber: string
+    isCapEx?: boolean
 }
 
 export interface Collection extends Actions {

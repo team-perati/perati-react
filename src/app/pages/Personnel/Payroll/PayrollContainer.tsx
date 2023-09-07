@@ -1,6 +1,15 @@
 /* eslint-disable no-unused-vars */
 import { db } from '../../../../app/boot'
-import { Button, Card, Col, Modal, Row, Statistic, Table, Typography } from 'antd'
+import {
+    Button,
+    Card,
+    Col,
+    Modal,
+    Row,
+    Statistic,
+    Table,
+    Typography,
+} from 'antd'
 import {
     collection,
     doc,
@@ -358,15 +367,15 @@ function PayrollContainer({
     const [selectedKeys, setSelectedKeys] = useState<any[]>([])
     const [totals, setTotals] = useState<any>([0, 0])
     // eslint-disable-next-line no-console
-    console.log(selectedKeys);
+    console.log(selectedKeys)
     const handleClearSelection = () => {
         setTotals([0, 0])
         setSelectedKeys([])
         setSelectedRows([])
     }
     useEffect(() => {
-        if(!selectedRows.length) {
-            setTotals([0,0])
+        if (!selectedRows.length) {
+            setTotals([0, 0])
             return
         }
 
@@ -439,41 +448,42 @@ function PayrollContainer({
             <Row>
                 <Col span={24}>
                     <Table
-
-                    
                         rowSelection={{
                             onChange(selectedRowKeys, rows, info) {
                                 // eslint-disable-next-line no-console
-                                console.log(selectedRowKeys);
+                                console.log(selectedRowKeys)
                                 setSelectedRows(rows)
                                 setSelectedKeys(selectedRowKeys)
                             },
-                            selectedRowKeys: selectedKeys
+                            selectedRowKeys: selectedKeys,
                         }}
                         onRow={(row: any) => {
-                            
                             return {
                                 onClick: (event) => {
                                     const newKeys = [...selectedKeys]
-                                    if(newKeys.includes(row.id)){
-                                        
-                                        let idx = newKeys.findIndex(id => id === row.id)
-                                        
+                                    if (newKeys.includes(row.id)) {
+                                        let idx = newKeys.findIndex(
+                                            (id) => id === row.id
+                                        )
+
                                         const newRows = [...selectedRows]
-                                        let rowIdx = newRows.findIndex(rw => rw.id === row.id)
+                                        let rowIdx = newRows.findIndex(
+                                            (rw) => rw.id === row.id
+                                        )
                                         newKeys.splice(idx, 1)
                                         newRows.splice(rowIdx, 1)
                                         setSelectedKeys(newKeys)
                                         setSelectedRows(newRows)
                                         return
-                                    }   else {
-
-                                        setSelectedKeys([...selectedKeys, row.id])
+                                    } else {
+                                        setSelectedKeys([
+                                            ...selectedKeys,
+                                            row.id,
+                                        ])
                                         setSelectedRows([...selectedRows, row])
                                     }
                                 }, // click row
-                                
-                              };
+                            }
                         }}
                         rowClassName={'hoverRow'}
                         rowKey={'id'}
@@ -483,83 +493,92 @@ function PayrollContainer({
                         dataSource={payslips}
                         columns={payrollColumns}
                         summary={(pageData) => {
-                            let totalShare = 0;
+                            let totalShare = 0
                             let totalRate = 0
                             let totalGross = 0
                             let totalOvertimePay = 0
-                            let totalNet = 0;
+                            let totalNet = 0
                             let totalBond = 0
 
-                            pageData.forEach(({ salary, rate, overtime, netPay, shareDeduction, accidentBond }) => {
-                                totalGross += salary
-                                totalRate += rate
-                                totalOvertimePay += overtime
-                                totalNet += netPay
-                                totalShare += shareDeduction
-                                totalBond += accidentBond
-                            })
+                            pageData.forEach(
+                                ({
+                                    salary,
+                                    rate,
+                                    overtime,
+                                    netPay,
+                                    shareDeduction,
+                                    accidentBond,
+                                }) => {
+                                    totalGross += salary
+                                    totalRate += rate
+                                    totalOvertimePay += overtime
+                                    totalNet += netPay
+                                    totalShare += shareDeduction
+                                    totalBond += accidentBond
+                                }
+                            )
 
                             return (
                                 <>
-                                <Table.Summary.Row>
-                                    <Table.Summary.Cell index={0}>
-                                        Total
-                                    </Table.Summary.Cell>
-                                    <Table.Summary.Cell
-                                        index={1}
-                                    ></Table.Summary.Cell>
-                                    <Table.Summary.Cell
-                                        index={1}
-                                    ></Table.Summary.Cell>
-                                    <Table.Summary.Cell
-                                        index={2}
-                                    ></Table.Summary.Cell>
-                                    <Table.Summary.Cell index={3}>
-                                        <Statistic
-                                            value={totalOvertimePay}
-                                            precision={2}
-                                            prefix="₱"
-                                            prefixCls='₱'
-                                        />
-                                    </Table.Summary.Cell>
-                                    <Table.Summary.Cell index={4}>
-                                        <Typography.Text >
-                                            <Statistic 
-                                                value={totalGross}
-                                                precision={2} 
+                                    <Table.Summary.Row>
+                                        <Table.Summary.Cell index={0}>
+                                            Total
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell
+                                            index={1}
+                                        ></Table.Summary.Cell>
+                                        <Table.Summary.Cell
+                                            index={1}
+                                        ></Table.Summary.Cell>
+                                        <Table.Summary.Cell
+                                            index={2}
+                                        ></Table.Summary.Cell>
+                                        <Table.Summary.Cell index={3}>
+                                            <Statistic
+                                                value={totalOvertimePay}
+                                                precision={2}
                                                 prefix="₱"
-                                            prefixCls='₱'
+                                                prefixCls="₱"
                                             />
-                                        </Typography.Text>
-                                    </Table.Summary.Cell>
-                                    <Table.Summary.Cell index={2}>
-                                        <Statistic 
-                                            value={totalBond}
-                                            precision={2} 
-                                            prefix="₱"
-                                            prefixCls='₱'
-                                        />
-                                    </Table.Summary.Cell>
-                                    <Table.Summary.Cell index={3}>
-                                        <Statistic 
-                                            value={totalShare}
-                                            precision={2} 
-                                            prefix="₱"
-                                            prefixCls='₱'
-                                        />
-                                    </Table.Summary.Cell>
-                                    <Table.Summary.Cell index={4}>
-                                            <Statistic 
-                                                value={totalNet}
-                                                precision={2} 
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={4}>
+                                            <Typography.Text>
+                                                <Statistic
+                                                    value={totalGross}
+                                                    precision={2}
+                                                    prefix="₱"
+                                                    prefixCls="₱"
+                                                />
+                                            </Typography.Text>
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={2}>
+                                            <Statistic
+                                                value={totalBond}
+                                                precision={2}
                                                 prefix="₱"
-                                                prefixCls='₱'
+                                                prefixCls="₱"
+                                            />
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={3}>
+                                            <Statistic
+                                                value={totalShare}
+                                                precision={2}
+                                                prefix="₱"
+                                                prefixCls="₱"
+                                            />
+                                        </Table.Summary.Cell>
+                                        <Table.Summary.Cell index={4}>
+                                            <Statistic
+                                                value={totalNet}
+                                                precision={2}
+                                                prefix="₱"
+                                                prefixCls="₱"
                                                 style={{
-                                                    fontWeight:'bold'
+                                                    fontWeight: 'bold',
                                                 }}
                                             />
-                                    </Table.Summary.Cell>
-                                </Table.Summary.Row>
+                                        </Table.Summary.Cell>
+                                    </Table.Summary.Row>
                                 </>
                             )
                         }}
@@ -569,40 +588,40 @@ function PayrollContainer({
             {selectedRows.length > 0 ? (
                 <Row justify={'end'}>
                     <Col>
-                    <br />
-                    <Card>
-                    <Row gutter={[12, 12]}>
-                        <Col>
-                        <Statistic
-                        title="Total selected employee"
-                        value={selectedRows.length}
-                        
-                    />
-                        </Col>
-                        <Col>
-                        
-                    <Statistic
-                        title="Total Gross"
-                        value={totals[0]}
-                        prefix="₱"
-                        
-                    />
-                    </Col>
-                        <Col>
-                        
-                    <Statistic
-                        title="Total Net"
-                        value={totals[1]}
-                        prefix="₱"
-                        
-                    />
-                    </Col>
-                    </Row>
-                    </Card>
-                    <br />
+                        <br />
+                        <Card>
+                            <Row gutter={[12, 12]}>
+                                <Col>
+                                    <Statistic
+                                        title="Total selected employee"
+                                        value={selectedRows.length}
+                                    />
+                                </Col>
+                                <Col>
+                                    <Statistic
+                                        title="Total Gross"
+                                        value={totals[0]}
+                                        prefix="₱"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Statistic
+                                        title="Total Net"
+                                        value={totals[1]}
+                                        prefix="₱"
+                                    />
+                                </Col>
+                            </Row>
+                        </Card>
+                        <br />
                         <Row gutter={[12, 12]}>
                             <Col span={12}>
-                                <Button  shape='round' size='large' block onClick={handleClearSelection}>
+                                <Button
+                                    shape="round"
+                                    size="large"
+                                    block
+                                    onClick={handleClearSelection}
+                                >
                                     Clear
                                 </Button>
                             </Col>

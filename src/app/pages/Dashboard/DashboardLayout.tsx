@@ -17,10 +17,10 @@ import {
     VictoryVoronoiContainer,
 } from 'victory'
 
-import { Col, Divider, Grid, Row, Typography } from 'antd'
+import { Col, Divider, Grid, Row, Statistic, Typography } from 'antd'
 import {
     ProFormDateRangePicker,
-    ProFormSelect,
+    // ProFormSelect,
 } from '@ant-design/pro-components'
 import moment from 'moment'
 import {
@@ -43,6 +43,10 @@ import {
     checkForDuplicates,
     createPeerMentorPairs,
 } from '../Scheduling/suggestUtil'
+import ExpenseChart from '../../../app/components/ExpenseChart'
+import { ExpenseCharting, expenseScript } from '../../../app/components/script'
+import Table from '../../../app/components/Table'
+import { Expense } from '@/domain/entities/SystemSettings'
 // import { PhoneInput } from 'react-international-phone'
 
 // Get an instance of PhoneNumberUtil
@@ -188,8 +192,7 @@ const DashboardLayout = () => {
             where('shiftStartTime', '<=', endOfDay),
             where('status', '==', 'done'),
             where('partnerCode', '==', activeTeam),
-            where('isRemoved', '==', false),
-
+            where('isRemoved', '==', false)
         )
         // setDates([startOfDay, endOfDay])
         // const query = db.collection("yourCollection")
@@ -417,36 +420,31 @@ const DashboardLayout = () => {
         moment().startOf('month'),
         moment().endOf('day'),
     ])
+
+    const [expenses, setExpenses] = useState<Expense[]>([])
+    const [chartExpense, setChartExpense] = useState<ExpenseCharting['chart']>(
+        []
+    )
+
+    useEffect(() => {
+        if (!dates[0]) return
+        const main = async () => {
+            // eslint-disable-next-line no-console
+            // console.log(dates[0].unix(), dates[1].unix());
+            const resp = await expenseScript(
+                activeTeam,
+                dates[0].unix(),
+                dates[1].unix()
+            )
+            setExpenses(resp.data)
+            setChartExpense(resp.chart)
+            // eslint-disable-next-line no-console
+            // console.log(resp, dates[0].unix());
+        }
+        main()
+    }, [activeTeam, dates])
     return (
         <div className="page-layout">
-            <Row>
-                <Col>
-                    <ProFormSelect
-                        fieldProps={{
-                            onSelect: onSelect,
-                            value: currentFilter,
-                            allowClear: false,
-                        }}
-                        label={'Time Range'}
-                        name="gender"
-                        options={[
-                            {
-                                value: 'today',
-                                label: 'Today',
-                            },
-                            {
-                                value: 'week',
-                                label: 'Last 7 days',
-                            },
-                            {
-                                value: 'month',
-                                label: 'Last 30 days',
-                            },
-                        ]}
-                    />
-                </Col>
-            </Row>
-
             <Row>
                 <Col>
                     <ProFormDateRangePicker
@@ -463,8 +461,8 @@ const DashboardLayout = () => {
                                     return
                                 }
                                 setDates([
-                                    vals[0]?.startOf('day').unix() || 0,
-                                    vals[1]?.endOf('day').unix() || 0,
+                                    vals[0]?.startOf('day'),
+                                    vals[1]?.endOf('day'),
                                 ])
                                 // setReports({
                                 //     ...reports,
@@ -482,121 +480,102 @@ const DashboardLayout = () => {
                     />
                 </Col>
             </Row>
-            {/* <Typography.Title style={{textAlign: 'center'}}>
-                Vehicle-Driver-Conductor Scheduling
-            </Typography.Title>
-            <Row gutter={[24, 46]}>
-                {schedule.map((sched: any) => {
-                    const driverPhoneNumber = phoneUtil.parse(sched.driver.phone, 'PH');
-                    const driverPhone = phoneUtil.format(driverPhoneNumber, PhoneNumberFormat.INTERNATIONAL);
-                    const assistantPhoneNumber = phoneUtil.parse(sched.assistant.phone, 'PH');
-                    const assistantPhone = phoneUtil.format(assistantPhoneNumber, PhoneNumberFormat.INTERNATIONAL);
 
-                    return (
-                        <Col span={12} key={sched.id}>
-                            <Card
-                            extra={
-                                <Dropdown trigger={['click']} overlay={(
-                                    <Menu>
-                                        <Menu.Item>
-                                            Change Driver/Conductor
-                                        </Menu.Item>
-                                    </Menu>
-                                )}>
-                                    <Button  style={{padding: 0, marginLeft: 6, border: "1px solid #d3d3d3"}} type="link" size='large'>
-                                        <EllipsisOutlined style={{fontSize: 32}} rotate={90} />
-                                    </Button>
-                                </Dropdown>
-                            }
-                            bodyStyle={{
-                                padding: "24px 12px",
-                            }}
-                            title={(
-                                <Row justify='space-between' >
-                                    <Col >
-                                        {sched.title} 
-                                    </Col>
-                                    <Col >
-                                        <Tooltip title={dates.length ? `${moment.unix(dates[0]).format("MMM DD")}-${moment.unix(dates[1]).format("MMM DD, YYYY")}` : null}>
-                                            <Statistic value={sched.totalEarnings}  prefix={'₱'} valueStyle={{color: 'green', fontSize: 18}} precision={2}/>
-                                        </Tooltip>
-                                    </Col>
-                                </Row>
-                            )} headStyle={{
-                                textAlign: 'center',
-                                fontSize: 24,
-                                fontWeight: 'bold'
-                            }}>
-                                <Row>
-                                    <Col span={12}>
-                                        <Card.Meta
-                                            avatar={
-                                                <div style={{position: 'relative'}}>
-                                                    {sched.driver.idUrl ? <Avatar src={sched.driver.idUrl} style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} /> : (
-                                                        <Avatar  style={{ width: 64, height: 64, backgroundColor: "#1890ff"}} />
-                                                    )}
-                                                    {sched.driver.rank <= 3 ? (
-                                                        <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
-                                                            <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.driver.rank === 1 ? '#FFD700' : sched.driver.rank === 2 ? 'silver' : sched.driver.rank === 3 ? '#cd7f32' :''}} />
-                                                        </div>
-                                                    ): null}
-                                                </div>
-                                            }
-                                            title={
-                                                <Typography.Link
-                                                    style={{ fontSize: 18 }}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/teams/${activeTeam}/personnel/${sched.driver.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {sched.driver.firstName[0]}. {sched.driver.lastName}
-                                                </Typography.Link>}
-                                            description={<Typography.Text>{driverPhone}
-                                            
-                                            </Typography.Text>}
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <Card.Meta
-                                            avatar={(
-                                            
-                                                <div style={{position: 'relative'}}>
-                                                    {sched.assistant.idUrl ? <Avatar src={sched.assistant.idUrl} style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} /> : (
-                                                        <Avatar  style={{ width: 64, height: 64, backgroundColor: "#CAC601"}} />
-                                                    )}
-                                                    {sched.assistant.rank <= 3 ? (
-                                                        <div style={{position: 'absolute', bottom: -32, left: 6,  padding: 8, }}>
-                                                            <FaMedal style={{fontSize: 36, padding:2, borderRadius: 24,  backgroundColor: "rgba(255, 255, 255, 1)", color: sched.assistant.rank === 1 ? '#FFD700' : sched.assistant.rank === 2 ? 'silver' : sched.assistant.rank === 3 ? '#cd7f32' :''}} />
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                                )}
-                                            title={
-                                                <Typography.Link
-                                                    style={{ fontSize: 18 }}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/teams/${activeTeam}/personnel/${sched.assistant.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {sched.assistant.firstName[0]}. {sched.assistant.lastName}
-                                                </Typography.Link>}
-                                           
-                                            description={<Typography.Text>{assistantPhone}</Typography.Text>}
-                                            
-                                        />
-                                        
-                                    </Col>
-                                </Row>
-                            </Card>
-                        </Col>
-                    )
-                })}
-            </Row> */}
-
+            <Row justify={'center'}>
+                <Col>
+                    <Typography.Title level={3} style={{}}>
+                        Expenditures
+                    </Typography.Title>
+                </Col>
+            </Row>
+            {expenses.length > 0 ? <ExpenseChart data={chartExpense} /> : null}
+            <Table
+                toolBarRender={false}
+                dataSource={expenses}
+                columns={[
+                    {
+                        title: 'Date',
+                        dataIndex: 'requestDate',
+                        width: 100,
+                        sorter: (a, b) => b.requestDate - a.requestDate,
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return `${moment.unix(text).format('MMM DD, YYYY')}`
+                        },
+                    },
+                    {
+                        title: 'Category',
+                        dataIndex: 'category',
+                        order: 2,
+                        width: 150,
+                        // onFilter: (value: string, record: any) =>
+                        //     record.role.indexOf(value) === 0,
+                        sorter: (a: Expense, b: Expense) =>
+                            a.category.localeCompare(b.category),
+                        // specify the condition of filtering result
+                        // here is that finding the name started with `value`
+                        // render: (text: string) => {
+                        //     return <div>{text}</div>
+                        // },
+                    },
+                    {
+                        title: 'Title',
+                        dataIndex: 'title',
+                        width: 150,
+                    },
+                    {
+                        title: 'Amount',
+                        dataIndex: 'amount',
+                        sorter: (a, b) => b.amount - a.amount,
+                        renderText: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Statistic
+                                    value={text}
+                                    prefix={
+                                        <Typography.Text>₱</Typography.Text>
+                                    }
+                                    prefixCls={'₱'}
+                                    precision={2}
+                                />
+                            )
+                        },
+                    },
+                    {
+                        title: 'Reference No.',
+                        dataIndex: 'referenceNumber',
+                        // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
+                        // defaultSortOrder: "descend"
+                    },
+                    {
+                        title: 'Purpose',
+                        dataIndex: 'purpose',
+                        width: 200,
+                        render(text) {
+                            return (
+                                <Typography.Paragraph
+                                    ellipsis={{
+                                        rows: 1,
+                                        expandable: true,
+                                        symbol: 'More',
+                                    }}
+                                    style={{ maxWidth: 200 }}
+                                >
+                                    {text}
+                                </Typography.Paragraph>
+                            )
+                        },
+                    },
+                ]}
+            />
             <Row>
                 <Col span={24}>
                     <Row justify={'center'}>

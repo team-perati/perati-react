@@ -664,7 +664,7 @@ export const gmRoutes: Array<MenuDataItem> = [
         icon: <FaCashRegister style={iconStyle} />,
         key: 'products',
         path: 'products',
-        element: <ProductsContainer />
+        element: <ProductsContainer />,
     },
     {
         key: 'new-personnel',

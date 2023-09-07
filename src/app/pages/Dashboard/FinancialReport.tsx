@@ -470,7 +470,7 @@ function FinancialReport() {
                         driverSalaries += driverSalary
                     }
                     if (assistantSalary) {
-                        assistantSalaries += assistantSalary 
+                        assistantSalaries += assistantSalary
                     }
 
                     if (trip.totalGasCost) {
@@ -516,8 +516,10 @@ function FinancialReport() {
                         //     signatureUrl: trip?.signatureUrl || '',
                         //     total: 0,
                         // })
-                        const id = `${trip.vehicleId}-${moment.unix(trip.shiftStartTime).format("MM-DD-YYYY")}`
-                        if(!cashDones.includes(id)){
+                        const id = `${trip.vehicleId}-${moment
+                            .unix(trip.shiftStartTime)
+                            .format('MM-DD-YYYY')}`
+                        if (!cashDones.includes(id)) {
                             cashCollections.push({
                                 date: trip.shiftStartTime,
                                 requestDate: trip.shiftStartTime,
@@ -788,33 +790,6 @@ function FinancialReport() {
             </Row>
             <Row>
                 <Col xs={24} lg={12}>
-                    {/* <ProFormSelect
-                        fieldProps={{
-                            onSelect: onSelect,
-                            value: currentFilter,
-                            allowClear: false,
-                        }}
-                        label={'Time Range'}
-                        name="gender"
-                        options={[
-                            {
-                                value: 'daily',
-                                label: 'Daily',
-                            },
-                            {
-                                value: 'week',
-                                label: 'Last 7 days',
-                            },
-                            {
-                                value: 'month',
-                                label: 'Current Month',
-                            },
-                            {
-                                value: 'thirtyDays',
-                                label: 'Last 30 days',
-                            },
-                        ]}
-                    /> */}
                     <div style={{ overflow: xs ? 'scroll' : undefined }}>
                         <Segmented
                             value={currentFilter}
@@ -881,72 +856,76 @@ function FinancialReport() {
                         overflowX: xs ? 'scroll' : undefined,
                     }}
                 >
-                    <Table 
+                    <Table
                         toolBarRender={false}
                         dataSource={openBreakdown.data}
-                        scroll={{ x: 800}}
-                        columns={[{
-                            title: 'Date',
-                            dataIndex: 'requestDate',
-                            render: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                const date = moment.unix(text)
-                                return `${date.format('MMMM DD')}`
+                        scroll={{ x: 800 }}
+                        columns={[
+                            {
+                                title: 'Date',
+                                dataIndex: 'requestDate',
+                                render: (
+                                    text: any
+                                    // record: MemberReceivable,
+                                    // index: number,
+                                    // action: ProCoreActionType
+                                ) => {
+                                    const date = moment.unix(text)
+                                    return `${date.format('MMMM DD')}`
+                                },
                             },
-                        },{
-                            title: 'Title',
-                            dataIndex: 'title'
-                        },{
-                            title: 'Amount',
-                            dataIndex: 'amount'
-                        },{
-                            title: 'Purpose',
-                            dataIndex: 'purpose'
-                        },{
-                            title: 'Signature',
-                            dataIndex: 'signatureUrl',
-                            render: (text: any, data)=> {
-                                return (
-                                    <div>
-                                        {data.signatureUrl ? (
-                                            <Image
-                                                src={data.signatureUrl}
-                                                width={100}
-                                            />
-                                        ) : (
-                                            null
-                                        )}
-                                    </div>
-                                )   
-                            }
-                        },]}
+                            {
+                                title: 'Title',
+                                dataIndex: 'title',
+                            },
+                            {
+                                title: 'Amount',
+                                dataIndex: 'amount',
+                            },
+                            {
+                                title: 'Purpose',
+                                dataIndex: 'purpose',
+                            },
+                            {
+                                title: 'Signature',
+                                dataIndex: 'signatureUrl',
+                                render: (text: any, data) => {
+                                    return (
+                                        <div>
+                                            {data.signatureUrl ? (
+                                                <Image
+                                                    src={data.signatureUrl}
+                                                    width={100}
+                                                />
+                                            ) : null}
+                                        </div>
+                                    )
+                                },
+                            },
+                        ]}
                         summary={() => {
                             return (
                                 <>
                                     <AntTable.Summary.Row>
                                         <AntTable.Summary.Cell index={0}>
-                                            <Typography.Text style={{fontWeight: 'bolder'}}>
+                                            <Typography.Text
+                                                style={{ fontWeight: 'bolder' }}
+                                            >
                                                 Total
                                             </Typography.Text>
                                         </AntTable.Summary.Cell>
                                         <AntTable.Summary.Cell
                                             index={1}
                                         ></AntTable.Summary.Cell>
-                                        <AntTable.Summary.Cell
-                                            index={2}
-                                        >
-                                            <Statistic 
+                                        <AntTable.Summary.Cell index={2}>
+                                            <Statistic
                                                 value={openBreakdown.total}
-                                                precision={2} 
+                                                precision={2}
                                                 prefix="₱"
                                                 valueStyle={{
-                                                    fontWeight: 'bolder'
+                                                    fontWeight: 'bolder',
                                                 }}
-                                            prefixCls='₱'
+                                                prefixCls="₱"
                                             />
                                         </AntTable.Summary.Cell>
                                     </AntTable.Summary.Row>
@@ -1053,11 +1032,9 @@ function FinancialReport() {
                                             }}
                                         >
                                             {formatNumberWithCommas(
-                                                (
-                                                    // emp.incentives +
-                                                    // emp.allowance +
-                                                    emp.salary
-                                                ).toFixed(2)
+                                                emp// emp.allowance + // emp.incentives +
+                                                .salary
+                                                    .toFixed(2)
                                             )}
                                         </td>
                                     </tr>
@@ -1393,10 +1370,18 @@ function FinancialReport() {
                                                             onClick={() =>
                                                                 handleShowBreakdown(
                                                                     `Fare Revenue(cash): ${moment
-                                                                        .unix(reports.start)
-                                                                        .format('MMMM DD')} to ${moment
-                                                                            .unix(reports.end)
-                                                                            .format('MMMM DD, YYYY')}`,
+                                                                        .unix(
+                                                                            reports.start
+                                                                        )
+                                                                        .format(
+                                                                            'MMMM DD'
+                                                                        )} to ${moment
+                                                                        .unix(
+                                                                            reports.end
+                                                                        )
+                                                                        .format(
+                                                                            'MMMM DD, YYYY'
+                                                                        )}`,
                                                                     'revenue',
                                                                     costOfSales.cashCollections,
                                                                     costOfSales.cashRevenue
@@ -1404,7 +1389,8 @@ function FinancialReport() {
                                                             }
                                                         >
                                                             <Typography.Link>
-                                                                Fare Revenue(cash)
+                                                                Fare
+                                                                Revenue(cash)
                                                             </Typography.Link>
                                                         </td>
                                                         <td
@@ -1432,10 +1418,18 @@ function FinancialReport() {
                                                             onClick={() =>
                                                                 handleShowBreakdown(
                                                                     `Fare Revenue(card): ${moment
-                                                                        .unix(reports.start)
-                                                                        .format('MMMM DD')} to ${moment
-                                                                            .unix(reports.end)
-                                                                            .format('MMMM DD, YYYY')}`,
+                                                                        .unix(
+                                                                            reports.start
+                                                                        )
+                                                                        .format(
+                                                                            'MMMM DD'
+                                                                        )} to ${moment
+                                                                        .unix(
+                                                                            reports.end
+                                                                        )
+                                                                        .format(
+                                                                            'MMMM DD, YYYY'
+                                                                        )}`,
                                                                     'revenue',
                                                                     costOfSales.cards,
                                                                     costOfSales.cardRevenue
@@ -1443,7 +1437,8 @@ function FinancialReport() {
                                                             }
                                                         >
                                                             <Typography.Link>
-                                                                Fare Revenue(card)
+                                                                Fare
+                                                                Revenue(card)
                                                             </Typography.Link>
                                                         </td>
                                                         <td

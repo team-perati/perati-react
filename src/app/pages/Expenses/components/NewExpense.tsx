@@ -181,7 +181,7 @@ function NewExpense() {
                 form={form}
                 title={
                     <Typography.Title level={3}>
-                        Accounts Payable
+                        Operating Expenditures
                     </Typography.Title>
                 }
                 open={showNewExpense}
@@ -260,8 +260,8 @@ function NewExpense() {
                     </Col>
                     <Col span={12}>
                         <ProFormSelect
-                            placeholder={'Select account'}
-                            label={'Expense Account'}
+                            placeholder={'Select category'}
+                            label={'Operating Expenditure Category'}
                             rules={[
                                 {
                                     required: true,

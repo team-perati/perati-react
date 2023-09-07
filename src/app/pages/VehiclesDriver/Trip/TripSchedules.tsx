@@ -1,4 +1,9 @@
-import { DeleteFilled, DownOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
+import {
+    DeleteFilled,
+    DownOutlined,
+    RightOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
 import { ProList } from '@ant-design/pro-components'
 import {
     Card,
@@ -70,7 +75,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                 where('vehicleId', '==', data.id),
                 where('status', '==', status),
                 where('isRemoved', '==', false),
-                orderBy('modified', 'desc'),
+                orderBy('modified', 'desc')
             )
 
             const doc = await getDocs(q)
@@ -935,7 +940,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                         actions: {
                             render: (text, row, index, action) => [
                                 <div
-                                key='view-more'
+                                    key="view-more"
                                     style={{
                                         position: 'absolute',
                                         top: -8,
@@ -951,23 +956,30 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                     </Button>
                                 </div>,
                                 <div
-                                    key='delete'
+                                    key="delete"
                                     style={{
                                         position: 'absolute',
                                         top: -8,
                                         left: 20,
                                         // @ts-ignore
-                                        opacity: user.partnerCode === 'perati'  || user.role === 'chairman' || user.role === 'general_manager' ? 1 : 0
+                                        opacity:
+                                            user.partnerCode === 'perati' ||
+                                            user.role === 'chairman' ||
+                                            user.role === 'general_manager'
+                                                ? 1
+                                                : 0,
                                     }}
                                 >
-                                    
-                                    <Popconfirm title={"Are you sure to delete?"} onConfirm={() => deleteTrip(row.id as string)}>
-                                        <Button
-                                            type="link"
-                                            size="large"
-                                            
-                                        >
-                                            <DeleteFilled style={{color: 'red'}} />
+                                    <Popconfirm
+                                        title={'Are you sure to delete?'}
+                                        onConfirm={() =>
+                                            deleteTrip(row.id as string)
+                                        }
+                                    >
+                                        <Button type="link" size="large">
+                                            <DeleteFilled
+                                                style={{ color: 'red' }}
+                                            />
                                         </Button>
                                     </Popconfirm>
                                 </div>,

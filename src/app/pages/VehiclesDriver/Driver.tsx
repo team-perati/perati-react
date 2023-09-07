@@ -135,7 +135,7 @@ const DriverContainer = () => {
                 isRemoved: false,
             }
             // eslint-disable-next-line no-console
-            console.log(addPayload)
+            // console.log(addPayload)
             const respData = await addDoc(
                 collection(db, PERSONNEL_REPOSITORY),
                 addPayload
@@ -206,7 +206,7 @@ const DriverContainer = () => {
     }, [params, location])
     const [imageUrl, setImageUrl] = useState<string>()
     // eslint-disable-next-line no-console
-    console.log(imageUrl)
+    // console.log(imageUrl)
 
     // const getBase64 = (img: any, callback: (url: string) => void) => {
     //     const reader = new FileReader()
@@ -228,7 +228,7 @@ const DriverContainer = () => {
     }
     const handleUploadChange = async (files: any) => {
         // eslint-disable-next-line no-console
-        console.log(files)
+        // console.log(files)
 
         setLoading(true)
         const logoRef = ref(
@@ -364,7 +364,7 @@ const DriverContainer = () => {
                                             cropShape="round"
                                             onModalOk={(val: any) => {
                                                 // eslint-disable-next-line no-console
-                                                console.log(val)
+                                                // console.log(val)
                                                 handleUploadChange({
                                                     file: {
                                                         name: val.name,

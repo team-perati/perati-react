@@ -15,6 +15,7 @@ import {
     Statistic,
     Tooltip,
     Typography,
+    Table as AntTable,
 } from 'antd'
 import {
     DeleteOutlined,
@@ -55,16 +56,19 @@ import {
     VictoryLegend,
 } from 'victory'
 import moment from 'moment'
+import NewCapEx from './components/NewCapEx'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
 
 function ExpensesContainer() {
     const {
         styles,
         expenses,
-        categories,
         totalExpenses,
         totalCollection,
         activeTeam,
+        expenseCategories,
+        collectionCategories,
+        capExCategories,
     } = useAppSelector(
         (state) => ({
             styles: state.styles,
@@ -75,9 +79,20 @@ function ExpensesContainer() {
                     ?.totalCollection || 0,
             expenses: state.expense.expenses,
             activeTeam: state.team.selectedTeamData.partnerCode,
-            categories: state.team.selectedTeamData.expenseCategories,
+            expenseCategories: state.team.selectedTeamData.expenseCategories,
+            collectionCategories:
+                state.team.selectedTeamData?.collectionCategories || [],
+            capExCategories: state.team.selectedTeamData?.capExCategories || [],
         }),
         shallowEqual
+    )
+
+    const [categories] = useState(
+        [
+            ...expenseCategories,
+            ...collectionCategories,
+            ...capExCategories,
+        ].sort((a, b) => a.localeCompare(b))
     )
     const [updateExpenseData, setUpdateExpenseData] = useState<any>({
         show: false,
@@ -177,6 +192,11 @@ function ExpensesContainer() {
         data: undefined,
     })
 
+    const [showCapEx, setShowCapEx] = useState({
+        show: false,
+        data: undefined,
+    })
+
     const handleShowNewCollection = () => {
         setShowCollection({
             ...showCollection,
@@ -186,6 +206,19 @@ function ExpensesContainer() {
     const handleCloseNewCollection = () => {
         setShowCollection({
             ...showCollection,
+            show: false,
+        })
+    }
+
+    const handleShowNewCapEx = () => {
+        setShowCapEx({
+            ...showCapEx,
+            show: true,
+        })
+    }
+    const handleCloseNewCapEx = () => {
+        setShowCapEx({
+            ...showCapEx,
             show: false,
         })
     }
@@ -245,12 +278,17 @@ function ExpensesContainer() {
                     const splittedEmail = (expense.purpose as string)
                         .toLowerCase()
                         .replace(/ /g, '')
-                    const clearedAmount =
-                        (typeof expense.amount === 'number'
+                    const clearedAmount = (
+                        typeof expense.amount === 'number'
                             ? expense.amount.toFixed(2)
-                            : '').toLowerCase()
-                    const clearedReference = (expense?.referenceNumber || '').toLowerCase()
-                    const search = (toSearch || '').toLowerCase().replace(/ /g, '')
+                            : ''
+                    ).toLowerCase()
+                    const clearedReference = (
+                        expense?.referenceNumber || ''
+                    ).toLowerCase()
+                    const search = (toSearch || '')
+                        .toLowerCase()
+                        .replace(/ /g, '')
                     return (
                         splittedTitle.includes(search) ||
                         splittedEmail.includes(search) ||
@@ -267,6 +305,15 @@ function ExpensesContainer() {
             timeout && clearTimeout(timeout)
         }
     }, [expenses, toSearch, activeTeam])
+    const cachedFilters = localStorage.getItem('expenseFilters')
+    // console.log(cachedFilters);
+
+    const filters =
+        typeof cachedFilters === 'string' && cachedFilters !== 'undefined'
+            ? JSON.parse(cachedFilters)
+            : []
+    const [currentFilters, setCurrentFilters] = useState(filters)
+
     return (
         <div className="page-layout">
             <NewExpenseCategory />
@@ -274,6 +321,7 @@ function ExpensesContainer() {
             {showCollection.show && (
                 <NewCollection onClose={handleCloseNewCollection} />
             )}
+            {showCapEx.show && <NewCapEx onClose={handleCloseNewCapEx} />}
             {updateExpenseData.show && (
                 <UpdateExpense
                     data={updateExpenseData}
@@ -312,15 +360,58 @@ function ExpensesContainer() {
                                 <Button
                                     style={{
                                         color: styles.primary,
-                                        fontSize: xs ? 16 : 20,
+                                        fontSize: xs ? 16 : 16,
                                         padding: 0,
                                     }}
                                     type={'text'}
                                     onClick={handleNewExpense}
                                 >
-                                    Accounts
+                                    Operating
                                     {xs ? <br /> : ' '}
-                                    Payable
+                                    Expenditures
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
+                <Col lg={6} xs={12}>
+                    <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            padding: 16,
+                        }}
+                        onClick={handleShowNewCapEx}
+                        colSpan={xs ? 100 : '150px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <GiExpense
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 16,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleShowNewCapEx}
+                                >
+                                    Capital
+                                    {xs ? <br /> : ' '}
+                                    Expenditures
                                 </Button>
                             </Col>
                         </Row>
@@ -356,15 +447,13 @@ function ExpensesContainer() {
                                 <Button
                                     style={{
                                         color: styles.primary,
-                                        fontSize: xs ? 16 : 20,
+                                        fontSize: 16,
                                         padding: 0,
                                     }}
                                     type={'text'}
                                     onClick={handleShowNewCollection}
                                 >
-                                    Accounts
-                                    {xs ? <br /> : ' '}
-                                    Receivable
+                                    Operating Revenue
                                 </Button>
                             </Col>
                         </Row>
@@ -470,7 +559,7 @@ function ExpensesContainer() {
                         value={toSearch}
                         onChange={(e) => handleSearch(e.target.value)}
                         allowClear
-                        placeholder={'Search title/category'}
+                        placeholder={'Search title/category/amount/purpose'}
                         suffix={
                             <Button icon={<SearchOutlined />} type="link" />
                         }
@@ -481,10 +570,20 @@ function ExpensesContainer() {
             <Table
                 scroll={{ x: 800 }}
                 dataSource={filteredExpenses}
+                onChange={(pagination: any, filters: any) => {
+                    // eslint-disable-next-line no-console
+                    // console.log(filters);
+                    localStorage.setItem(
+                        'expenseFilters',
+                        JSON.stringify(filters['category'])
+                    )
+                    setCurrentFilters(filters['category'])
+                }}
                 columns={[
                     {
                         title: 'Date',
                         dataIndex: 'requestDate',
+                        width: 100,
                         sorter: (a, b) => b.requestDate - a.requestDate,
                         renderText: (
                             text: any
@@ -504,6 +603,8 @@ function ExpensesContainer() {
                             text: pos,
                             value: pos,
                         })),
+                        onFilter: (value, record: any) =>
+                            record.category.indexOf(value) === 0,
                         width: 150,
                         // onFilter: (value: string, record: any) =>
                         //     record.role.indexOf(value) === 0,
@@ -514,6 +615,7 @@ function ExpensesContainer() {
                         // render: (text: string) => {
                         //     return <div>{text}</div>
                         // },
+                        filteredValue: currentFilters,
                     },
                     {
                         title: 'Reference No.',
@@ -524,7 +626,7 @@ function ExpensesContainer() {
                     {
                         title: 'Title',
                         dataIndex: 'title',
-                        width: 200,
+                        width: 150,
                     },
                     {
                         title: 'Amount',
@@ -552,6 +654,19 @@ function ExpensesContainer() {
                         title: 'Purpose',
                         dataIndex: 'purpose',
                         width: 200,
+                        render(text) {
+                            return (
+                                <Typography.Paragraph
+                                    ellipsis={{
+                                        rows: 3,
+                                        expandable: true,
+                                        symbol: 'More',
+                                    }}
+                                >
+                                    {text}
+                                </Typography.Paragraph>
+                            )
+                        },
                     },
 
                     {
@@ -598,6 +713,51 @@ function ExpensesContainer() {
                     },
                 ]}
                 toolBarRender={false}
+                summary={(pageData) => {
+                    let total = 0
+                    pageData.forEach(({ amount }) => {
+                        total += amount
+                    })
+                    return (
+                        <>
+                            <AntTable.Summary.Row>
+                                <AntTable.Summary.Cell index={0}>
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bolder' }}
+                                    >
+                                        Total
+                                    </Typography.Text>
+                                </AntTable.Summary.Cell>
+                                <AntTable.Summary.Cell
+                                    index={1}
+                                ></AntTable.Summary.Cell>
+                                <AntTable.Summary.Cell
+                                    index={2}
+                                ></AntTable.Summary.Cell>
+                                <AntTable.Summary.Cell
+                                    index={3}
+                                ></AntTable.Summary.Cell>
+                                <AntTable.Summary.Cell index={4}>
+                                    <Statistic
+                                        value={total}
+                                        precision={2}
+                                        prefix="₱"
+                                        valueStyle={{
+                                            fontWeight: 'bolder',
+                                        }}
+                                        prefixCls="₱"
+                                    />
+                                </AntTable.Summary.Cell>
+                            </AntTable.Summary.Row>
+                            {/* <Table.Summary.Row>
+                          <Table.Summary.Cell index={0}>Balance</Table.Summary.Cell>
+                          <Table.Summary.Cell index={1} colSpan={2}>
+                            <Typography.Text type="danger">{totalBorrow - totalRepayment}</Typography.Text>
+                          </Table.Summary.Cell>
+                        </Table.Summary.Row> */}
+                        </>
+                    )
+                }}
             />
             {/* </div> */}
         </div>

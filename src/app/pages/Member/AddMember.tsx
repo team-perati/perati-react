@@ -92,7 +92,7 @@ function AddMember() {
             dateOfBirth: moment(values.birthdate, 'MMM DD, YYYY').unix(),
         }
         // eslint-disable-next-line no-console
-        console.log(payload, String(1).padStart(5, '0'))
+        // console.log(payload, String(1).padStart(5, '0'))
 
         const res = await addTeamMember(payload, activeTeam)
         message.success('successfully added member')
