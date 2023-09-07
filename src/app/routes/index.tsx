@@ -49,6 +49,7 @@ import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import AddMember from '../pages/Member/AddMember'
 import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 import Payroll from '../pages/Accounting/Payroll'
+import ProductsContainer from '../pages/Products/ProductsContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -96,14 +97,19 @@ export const hrRoutes: Array<MenuDataItem> = [
         element: <Payroll />,
     },
     {
-        name: 'Vehicle Scheduling',
+        name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
-        element: <Scheduling />,
-        // children: [
-        // ]
+        element: <VehiclesDriversContainer />,
     },
+    // {
+    //     name: 'Vehicle Scheduling',
+    //     icon: <FaBus style={iconStyle} />,
+    //     key: 'transport',
+    //     path: 'transport',
+    //     element: <Scheduling />,
+    // },
     // {
     //     path: 'transport/new-vehicle',
     //     key: 'transport-new-vehicle',
@@ -653,13 +659,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'hr',
         element: <PersonnelContainer />,
     },
-    // {
-    //     name: 'Products',
-    //     icon: <FaCashRegister style={iconStyle} />,
-    //     key: 'products',
-    //     path: 'products',
-    //     element: <ProductsContainer />
-    // },
+    {
+        name: 'Products',
+        icon: <FaCashRegister style={iconStyle} />,
+        key: 'products',
+        path: 'products',
+        element: <ProductsContainer />
+    },
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',

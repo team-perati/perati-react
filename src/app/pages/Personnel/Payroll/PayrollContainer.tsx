@@ -487,6 +487,9 @@ function PayrollContainer({
                                                     precision={2} 
                                                     prefix="₱"
                                                     prefixCls='₱'
+                                                    style={{
+                                                        fontWeight:'bold'
+                                                    }}
                                                 />
                                         </Table.Summary.Cell>
                                     </Table.Summary.Row>

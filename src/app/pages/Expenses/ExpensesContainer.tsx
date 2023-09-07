@@ -573,7 +573,7 @@ function ExpensesContainer() {
                     {
                         title: 'Amount',
                         dataIndex: 'amount',
-                        sorter: true,
+                        sorter: (a, b) => b.amount - a.amount,
                         renderText: (
                             text: any
                             // record: MemberReceivable,
