@@ -328,7 +328,7 @@ function VehiclesDriversContainer() {
                     ? nextDate.unix() - 1
                     : currentDate.endOf('day').unix(),
             })
-            if (datePairs.length) {
+            if (datePairs.length === 2) {
                 categorizedDates.push(datePairs)
                 datePairs = []
             }
@@ -579,7 +579,7 @@ function VehiclesDriversContainer() {
                 bodyStyle={{
                     padding: 24,
                 }}
-                width={"100vw"}
+                width={"310mm"}
                 closeIcon={null}
                 title="Select dates to print"
             >
@@ -767,6 +767,7 @@ function VehiclesDriversContainer() {
                                     <Typography.Paragraph
                                         style={{
                                             textAlign: 'center',
+                                            marginBottom: 0
                                         }}
                                     >
                                         {moment().format("h:mmA • MM/DD/YYYY")}
@@ -802,6 +803,7 @@ function VehiclesDriversContainer() {
                                                                     'center',
                                                                 padding:
                                                                     '6px 0',
+                                            marginBottom: 0
                                                             }}
                                                         >
                                                             {sched.date}
@@ -833,6 +835,7 @@ function VehiclesDriversContainer() {
                                                                                     color: 'white',
                                                                                     padding:
                                                                                         '3px 0',
+                                                                                        marginBottom: 0
                                                                                 }}
                                                                             >
                                                                                 {
@@ -853,6 +856,8 @@ function VehiclesDriversContainer() {
                                                                                         style={{
                                                                                             textAlign:
                                                                                                 'center',
+                                                                                                marginBottom: 0,
+                                                                                                marginTop: 5
                                                                                         }}
                                                                                     >
                                                                                         Unit
@@ -867,6 +872,8 @@ function VehiclesDriversContainer() {
                                                                                         style={{
                                                                                             textAlign:
                                                                                                 'center',
+                                                                                                marginBottom: 0,
+                                                                                                marginTop: 5
                                                                                         }}
                                                                                     >
                                                                                         Driver
@@ -881,6 +888,8 @@ function VehiclesDriversContainer() {
                                                                                         style={{
                                                                                             textAlign:
                                                                                                 'center',
+                                                                                                marginBottom: 0,
+                                                                                                marginTop: 5
                                                                                         }}
                                                                                     >
                                                                                         Assistant
@@ -908,7 +917,8 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
-                                                                                                            fontSize: 24
+                                                                                                            fontSize: 22,
+                                                                                                            marginBottom: 0
                                                                                                     }}
                                                                                                 >
                                                                                                     {
@@ -927,7 +937,8 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
-                                                                                                            fontSize: 24
+                                                                                                            fontSize: 22,
+                                                                                                            marginBottom: 0
                                                                                                     }}
                                                                                                 >
                                                                                                     {
@@ -946,7 +957,8 @@ function VehiclesDriversContainer() {
                                                                                                             'bolder',
                                                                                                         textAlign:
                                                                                                             'center',
-                                                                                                            fontSize: 24
+                                                                                                            fontSize: 22,
+                                                                                                            marginBottom: 0
                                                                                                     }}
                                                                                                 >
                                                                                                     {
