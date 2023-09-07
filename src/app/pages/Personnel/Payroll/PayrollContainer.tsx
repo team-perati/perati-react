@@ -607,9 +607,9 @@ function PayrollContainer({
                                 </Button>
                             </Col>
                             <Col span={12}>
-                                <Button type='primary' shape='round' size='large' block>
+                                {/* <Button type='primary' shape='round' size='large' block>
                                     Draft Payroll
-                                </Button>
+                                </Button> */}
                             </Col>
                         </Row>
                     </Col>
