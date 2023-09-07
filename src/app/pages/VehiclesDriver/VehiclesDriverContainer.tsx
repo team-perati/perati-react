@@ -548,10 +548,9 @@ function VehiclesDriversContainer() {
         const input = document.getElementById('divToPrint')
         if (!input) return
         setLoading(true)
-        input.style.transform = "rotate(90)"
         const canvas = await html2canvas(input)
         const imgData = canvas.toDataURL('image/png')
-        const pdf = new jsPDF({orientation: "landscape"})
+        const pdf = new jsPDF({orientation: "landscape", unit: 'mm' })
         pdf.addImage({
             imageData: imgData,
             x: 0,
