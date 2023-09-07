@@ -957,7 +957,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                         top: -8,
                                         left: 20,
                                         // @ts-ignore
-                                        opacity: user.partnerCode === 'perati' ? 1 : 0
+                                        opacity: user.partnerCode === 'perati'  || user.role === 'chairman' || user.role === 'general_manager' ? 1 : 0
                                     }}
                                 >
                                     
