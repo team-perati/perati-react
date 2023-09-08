@@ -129,19 +129,30 @@ const calculateExpense = onDocumentCreated(
     async (event: any) => {
         // Grab the current value of what was written to Firestore.
         const data = event.data.data()
-        const monthly = moment.unix(data.requestDate).format('MMM-YYYY')
+        // const monthly = moment.unix(data.requestDate).format('MMM-YYYY')
         // const yearOfExpense = moment.unix(data.creation).format('YYYY')
-        const amount = data.amount
-        const name =
-            data.type === 'payable' ? 'totalExpense' : 'totalCollection'
-        return db
-            .collection('team')
-            .doc(data.partnerCode)
-            .update({
-                [`financialPerformance.${name}`]: FieldValue.increment(amount),
-                [`summary.${monthly}.${data.category}`]: FieldValue.increment(amount),
-                [`summary.${monthly}.${name}`]: FieldValue.increment(amount),
-            })
+        // const amount = data.amount
+        // const name =
+        //     data.type === 'payable' ? 'totalExpense' : 'totalCollection'
+        if(data.isCapEx){
+            return db
+                .collection('team')
+                .doc(data.partnerCode)
+                .update({
+                    [`product.${data.category}`] : FieldValue.arrayUnion({
+                        date: data.requestDate,
+                        total: data.quantity
+                    })
+                })
+        }
+        // return db
+        //     .collection('team')
+        //     .doc(data.partnerCode)
+        //     .update({
+        //         [`financialPerformance.${name}`]: FieldValue.increment(amount),
+        //         [`summary.${monthly}.${data.category}`]: FieldValue.increment(amount),
+        //         [`summary.${monthly}.${name}`]: FieldValue.increment(amount),
+        //     })
     }
 )
 export { calculateExpense as calculateexpense }

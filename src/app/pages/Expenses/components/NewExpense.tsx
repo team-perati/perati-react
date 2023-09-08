@@ -38,6 +38,7 @@ import {
     TEAM_REPOSITORY,
 } from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
+import { cleanString } from '../../../../app/components/script'
 
 function NewExpense() {
     const { showNewExpense, categories, email, styles, activeTeam } =
@@ -124,21 +125,25 @@ function NewExpense() {
         e.preventDefault()
         e.stopPropagation()
         if (!name) return
-        if (expenseCategories.includes(name)) {
+        const cleanName = cleanString(name)
+        if (expenseCategories.includes(cleanName)) {
             message.error(`${name} already exists in expense categories.`)
             return
         }
 
         await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-            expenseCategories: arrayUnion(name.toLowerCase()),
+            expenseCategories: arrayUnion(cleanName.toLowerCase()),
         })
-        const expenseCategoriesCopy = [...expenseCategories, name.toLowerCase()]
+        const expenseCategoriesCopy = [
+            ...expenseCategories,
+            cleanName.toLowerCase(),
+        ]
         dispatch(
             updateSystemConfig({
                 expenseCategories: expenseCategoriesCopy,
             })
         )
-        message.success(`Successfully added ${name}.`)
+        message.success(`Successfully added ${cleanName}.`)
 
         setExpenseCategories(expenseCategoriesCopy)
         setName('')

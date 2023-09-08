@@ -48,6 +48,7 @@ import { db } from '../../boot'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
 import { updateSystemConfig } from '../../../app/redux/system.slice'
+import { cleanString } from '../../../app/components/script'
 
 // interface VehicleContainerProps {
 //     data?: Vehicle
@@ -224,21 +225,22 @@ const VehicleContainer = () => {
         e.preventDefault()
         e.stopPropagation()
         if (!name) return
+        const cleanName = cleanString(name)
         let included = false
         routeNamesCategories.forEach((route) => {
-            if (route.toLowerCase() === name.toLowerCase()) {
+            if (route.toLowerCase() === cleanName.toLowerCase()) {
                 included = true
             }
         })
         if (included) {
-            message.error(`${name} already exists in expense categories.`)
+            message.error(`${cleanName} already exists in expense categories.`)
             return
         }
 
         await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-            routeNames: arrayUnion(name),
+            routeNames: arrayUnion(cleanName),
         })
-        const expenseCategoriesCopy = [...routeNames, name]
+        const expenseCategoriesCopy = [...routeNames, cleanName]
         dispatch(
             updateSystemConfig({
                 routeNames: expenseCategoriesCopy,

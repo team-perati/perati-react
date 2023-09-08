@@ -36,18 +36,19 @@ import {
     TEAM_REPOSITORY,
 } from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
+import { cleanString } from '../../../../app/components/script'
 
 interface NewCapExProps {
     onClose: () => void
 }
 function NewCapEx({ onClose }: NewCapExProps) {
-    const { categories, email, styles, activeTeam } = useAppSelector(
+    const { categories, email, styles, selectedTeamData } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
             // categories: state.systemConfig.expenseCategories,
             email: state.auth.user.email,
             styles: state.styles,
-            activeTeam: state.team.selectedTeamData.partnerCode,
+            selectedTeamData: state.team.selectedTeamData,
             categories: state.team.selectedTeamData?.capExCategories || [],
         }),
         shallowEqual
@@ -81,7 +82,14 @@ function NewCapEx({ onClose }: NewCapExProps) {
             chequeNumber,
             category,
             referenceNumber,
+            quantity,
         } = data
+
+        // let obj = selectedTeamData.product || {}
+        // let remaining = 0
+        // if(obj && obj[category]){
+        //     remaining = obj[category]
+        // }
         const payload: Expense = {
             amount,
             title,
@@ -94,12 +102,15 @@ function NewCapEx({ onClose }: NewCapExProps) {
             modified: moment().unix(),
             modifiedBy: email,
             isRemoved: false,
-            partnerCode: activeTeam,
+            partnerCode: selectedTeamData.partnerCode,
             status: 'draft',
             referenceNumber,
             type: 'payable',
             chequeNumber: chequeNumber || '',
             isCapEx: true,
+            quantity,
+            productHistory: [],
+            remainingQuantity: quantity,
         }
         await addDoc(collection(db, EXPENSE_REPOSITORY), payload)
         // await dispatch(addExpense(payload))
@@ -121,21 +132,28 @@ function NewCapEx({ onClose }: NewCapExProps) {
         e.preventDefault()
         e.stopPropagation()
         if (!name) return
-        if (expenseCategories.includes(name)) {
+        const cleanName = cleanString(name)
+        if (expenseCategories.includes(cleanName)) {
             message.error(`${name} already exists in expense categories.`)
             return
         }
 
-        await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-            capExCategories: arrayUnion(name.toLowerCase()),
-        })
-        const expenseCategoriesCopy = [...expenseCategories, name.toLowerCase()]
+        await updateDoc(
+            doc(db, TEAM_REPOSITORY, selectedTeamData.partnerCode),
+            {
+                capExCategories: arrayUnion(cleanName.toLowerCase()),
+            }
+        )
+        const expenseCategoriesCopy = [
+            ...expenseCategories,
+            cleanName.toLowerCase(),
+        ]
         // dispatch(
         //     updateSystemConfig({
         //         capExCategories: expenseCategoriesCopy,
         //     })
         // )
-        message.success(`Successfully added ${name}.`)
+        message.success(`Successfully added ${cleanName}.`)
 
         setExpenseCategories(expenseCategoriesCopy)
         setName('')
@@ -149,9 +167,12 @@ function NewCapEx({ onClose }: NewCapExProps) {
         if (keyIdx >= 0) {
             newExpenseCategories.splice(keyIdx, 1)
 
-            await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-                capExCategories: arrayRemove(name.toLowerCase()),
-            })
+            await updateDoc(
+                doc(db, TEAM_REPOSITORY, selectedTeamData.partnerCode),
+                {
+                    capExCategories: arrayRemove(name.toLowerCase()),
+                }
+            )
             // dispatch(
             //     updateSystemConfig({
             //         capExCategories: newExpenseCategories,

@@ -42,6 +42,12 @@ export interface Team extends TeamSettings {
     cardPercentage: number
     totalMembers: number
     ownerUid: string
+    product?: {
+        [key: string]: {
+            date: number
+            total: number
+        }[]
+    }
     // memberIds: string[]
     // members: {
     //     [key: string]: TeamRole

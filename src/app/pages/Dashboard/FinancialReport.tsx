@@ -1358,7 +1358,7 @@ function FinancialReport() {
                                                     )
                                                 }
                                             )}
-                                            {!reports.expenseBreakdown[
+                                            {/* {!reports.expenseBreakdown[
                                                 'fare revenue'
                                             ] &&
                                                 !reports.collectionReport[
@@ -1453,7 +1453,7 @@ function FinancialReport() {
                                                             )}{' '}
                                                         </td>
                                                     </tr>
-                                                )}
+                                                )} */}
                                             <tr>
                                                 <th
                                                     style={{

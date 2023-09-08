@@ -140,6 +140,13 @@ export interface Expense extends Actions {
     type: 'payable' | 'receivable'
     chequeNumber: string
     isCapEx?: boolean
+    quantity?: number
+    productHistory?: {
+        date: number
+        numberOfProductsReduced: number
+        notes: string
+    }[]
+    remainingQuantity?: number
 }
 
 export interface Collection extends Actions {

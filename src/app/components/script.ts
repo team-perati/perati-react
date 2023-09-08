@@ -1,6 +1,9 @@
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../boot'
-import { EXPENSE_REPOSITORY } from '../../data/repositories/constants'
+import {
+    EXPENSE_REPOSITORY,
+    PERSONNEL_REPOSITORY,
+} from '../../data/repositories/constants'
 import { capitalize } from '../pages/utils'
 import { Expense } from '../../domain/entities/SystemSettings'
 import moment, { Moment } from 'moment'
@@ -78,6 +81,27 @@ export function getQuarterDates(quarter: number): [Moment, Moment] {
 
     // Return the start and end dates as Unix timestamps
     return [startUnix, endUnix]
+}
+
+export const deleteExpenseScript = async (partnerCode: string) => {
+    const ref = collection(db, PERSONNEL_REPOSITORY)
+    const q = query(ref, where('partnerCode', '==', partnerCode))
+    const snapshots = await getDocs(q)
+    snapshots.docs.forEach(async (doc) => {
+        const data = doc.data()
+        if (data.partnerCode === 'gofetco') {
+            // eslint-disable-next-line no-console
+            // await deleteDoc(doc.ref)
+            // await updateDoc(doc.ref, {
+            //     salaryBalance: 0
+            // })
+            // eslint-disable-next-line no-console
+            console.log(doc.ref.path, 'update')
+        }
+    })
+}
+export function cleanString(inputString: string) {
+    return inputString.replace(/\./g, ' ')
 }
 export const expenseScript = async (
     partnerCode: string,

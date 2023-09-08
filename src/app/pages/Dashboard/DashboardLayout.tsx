@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
@@ -24,27 +23,35 @@ import {
     Col,
     Divider,
     Grid,
+    Modal,
     Row,
     Segmented,
     Statistic,
     Tag,
+    Tooltip,
     Typography,
+    message,
 } from 'antd'
 import // ProFormDateRangePicker,
 // ProFormSelect,
 '@ant-design/pro-components'
 import moment from 'moment'
 import {
+    arrayUnion,
     collection,
     doc,
     getDoc,
     getDocs,
+    increment,
     query,
+    updateDoc,
     where,
 } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 import {
+    EXPENSE_REPOSITORY,
     PERSONNEL_REPOSITORY,
+    TEAM_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
 // import { FaMedal } from 'react-icons/fa'
@@ -64,6 +71,14 @@ import {
 import Table from '../../../app/components/Table'
 import { Expense } from '../../../domain/entities/SystemSettings'
 import InventoryChart from '../../../app/components/InventoryChart'
+import { MinusOutlined } from '@ant-design/icons'
+import {
+    ProForm,
+    ProFormDatePicker,
+    ProFormDigit,
+    ProFormTextArea,
+} from '@ant-design/pro-components'
+import SalesChart from '../../../app/components/SalesChart'
 // import { PhoneInput } from 'react-international-phone'
 
 // Get an instance of PhoneNumberUtil
@@ -80,7 +95,6 @@ const DashboardLayout = () => {
     } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            // email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
             capExCategories: state.team.selectedTeamData?.capExCategories || [],
             expenseCategories:
@@ -97,7 +111,7 @@ const DashboardLayout = () => {
         shallowEqual
     )
 
-    const [data, ] = useState<{
+    const [data] = useState<{
         revenue: any[]
         expense: any[]
         transport: any[]
@@ -448,8 +462,7 @@ const DashboardLayout = () => {
         moment().endOf('day'),
     ])
 
-    const [currentFilter, setCurrentFilter] =
-        useState<FinanceFilter>('inventory')
+    const [currentFilter, setCurrentFilter] = useState<FinanceFilter>('sales')
     const [qFilter, setQFilter] = useState(getQuarterFromDate())
     const [categories, setCategories] = useState<string[]>([])
     const [filteredExpenses, setFilteredExpenses] = useState<Expense[]>([])
@@ -529,7 +542,7 @@ const DashboardLayout = () => {
             if (currentFilter === 'inventory' && expense.isCapEx) {
                 filtered.push(expense)
             }
-            if (currentFilter === 'sales' && expense.type === 'receivable') {
+            if (currentFilter === 'sales' && !expense.isCapEx) {
                 filtered.push(expense)
             }
         })
@@ -587,12 +600,144 @@ const DashboardLayout = () => {
         setTotalChartAmount(totals)
     }, [filteredChart])
     // eslint-disable-next-line no-console
-    // console.log(filteredChart)
+    // console.log(filteredExpenses)
     // useEffect(() => {
 
     // }, [selectedCategories])
+    const [productInventory, setProductInventory] = useState<any>({
+        open: false,
+        data: undefined,
+    })
+
+    const showProductUsage = (data: any) => {
+        setProductInventory({
+            open: true,
+            data,
+        })
+    }
+
+    const closeProductUsage = () => {
+        setProductInventory({
+            open: false,
+            data: undefined,
+        })
+    }
+
+    // eslint-disable-next-line no-console
+    // console.log(productInventory.data)
+    const [form] = ProForm.useForm()
+    const [loading, setLoading] = useState(false)
+    const onFinishWriteOff = async (data: any) => {
+        try {
+            // eslint-disable-next-line no-console
+            console.log(productInventory.data, data)
+            setLoading(true)
+            const expenseData = productInventory.data as Expense
+
+            // let obj = team.product || {}
+            // let remaining = 0
+            // if(obj && obj[expenseData.category]){
+            //     remaining = obj[expenseData.category]
+            // }
+
+            const productWriteOffPayload = {
+                date: moment(data.date, 'MMMM DD, YYYY').unix(),
+                total: -data.numberOfProductsReduced,
+            }
+
+            // const toAdd = [{
+            //     date: moment(data.date, "MMMM DD, YYYY").unix(),
+            //     numberOfProductsReduced: expenseData.remainingQuantity,
+            //     notes: "remaining balance"
+            // }, productWriteOffPayload]
+            // eslint-disable-next-line no-console
+            // console.log(toAdd);
+
+            const ref = doc(db, EXPENSE_REPOSITORY, expenseData.id as string)
+            const teamref = doc(
+                db,
+                TEAM_REPOSITORY,
+                expenseData.partnerCode as string
+            )
+            await updateDoc(ref, {
+                productHistory: arrayUnion(productWriteOffPayload),
+                remainingQuantity: increment(-data.numberOfProductsReduced),
+            })
+            await updateDoc(teamref, {
+                [`product.${expenseData.category}`]: arrayUnion(
+                    productWriteOffPayload
+                ),
+            })
+            message.success('Successfully reduced product quantity.')
+            setLoading(false)
+            closeProductUsage()
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+        }
+    }
     return (
         <div className="page-layout">
+            <Modal
+                title={
+                    productInventory.data
+                        ? `Inventory write-down: ${productInventory.data?.category}`
+                        : undefined
+                }
+                open={productInventory.open}
+                onCancel={closeProductUsage}
+                footer={null}
+                confirmLoading={loading}
+            >
+                <ProForm form={form} onFinish={onFinishWriteOff}>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDatePicker
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                                name="date"
+                                label="Date"
+                                fieldProps={{
+                                    format: 'MMMM DD, YYYY',
+                                    style: {
+                                        width: '100%',
+                                    },
+                                }}
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                                name="numberOfProductsReduced"
+                                label="No. of Products Reduced/Used"
+                                max={
+                                    productInventory?.data?.remainingQuantity ||
+                                    0
+                                }
+                            />
+                        </Col>
+                    </Row>
+                    <ProFormTextArea
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name="notes"
+                        label="Notes"
+                    />
+                </ProForm>
+            </Modal>
             <Row justify={'center'}>
                 <Col>
                     <Segmented
@@ -625,11 +770,27 @@ const DashboardLayout = () => {
                 <Col span={8}>
                     <Button
                         block
+                        type={currentFilter === 'sales' ? 'primary' : undefined}
+                        size="large"
+                        onClick={() => {
+                            selectFilter('sales')
+                            setSelectedCategories([])
+                        }}
+                    >
+                        Sales
+                    </Button>
+                </Col>
+                <Col span={8}>
+                    <Button
+                        block
                         type={
                             currentFilter === 'expenses' ? 'primary' : undefined
                         }
                         size="large"
-                        onClick={() => selectFilter('expenses')}
+                        onClick={() => {
+                            selectFilter('expenses')
+                            setSelectedCategories([])
+                        }}
                     >
                         Expenses
                     </Button>
@@ -643,19 +804,12 @@ const DashboardLayout = () => {
                                 : undefined
                         }
                         size="large"
-                        onClick={() => selectFilter('inventory')}
+                        onClick={() => {
+                            selectFilter('inventory')
+                            setSelectedCategories([])
+                        }}
                     >
                         Inventory
-                    </Button>
-                </Col>
-                <Col span={8}>
-                    <Button
-                        block
-                        type={currentFilter === 'sales' ? 'primary' : undefined}
-                        size="large"
-                        onClick={() => selectFilter('sales')}
-                    >
-                        Sales
                     </Button>
                 </Col>
             </Row>
@@ -700,9 +854,13 @@ const DashboardLayout = () => {
                                     style={{ padding: 0, margin: 0 }}
                                 >
                                     <Tag
-                                        onClick={() =>
+                                        onClick={() => {
+                                            // if(currentFilter === 'inventory'){
+                                            //     setSelectedCategories([category])
+                                            //     return
+                                            // }
                                             onSelectCategory(category)
-                                        }
+                                        }}
                                         style={{
                                             padding: '0 6px',
                                             fontSize: 14,
@@ -778,7 +936,14 @@ const DashboardLayout = () => {
                 {currentFilter === 'inventory' && (
                     <div>
                         {filteredExpenses.length > 0 ? (
-                            <InventoryChart data={filteredChart} />
+                            <InventoryChart data={filteredExpenses} />
+                        ) : null}
+                    </div>
+                )}
+                {currentFilter === 'sales' && (
+                    <div>
+                        {filteredExpenses.length > 0 ? (
+                            <SalesChart data={filteredExpenses} />
                         ) : null}
                     </div>
                 )}
@@ -803,23 +968,28 @@ const DashboardLayout = () => {
                                     .format('MMM DD, YYYY')}`
                             },
                         },
-                        // {
-                        //     title: 'Category',
-                        //     dataIndex: 'category',
-                        //     order: 2,
-                        //     width: 150,
-                        //     // onFilter: (value: string, record: any) =>
-                        //     //     record.role.indexOf(value) === 0,
-                        //     sorter: (a: Expense, b: Expense) =>
-                        //         a.category.localeCompare(b.category),
-                        //     // specify the condition of filtering result
-                        //     // here is that finding the name started with `value`
-                        //     // render: (text: string) => {
-                        //     //     return <div>{text}</div>
-                        //     // },
-                        // },
                         {
-                            title: 'Title',
+                            title: 'Category',
+                            dataIndex: 'category',
+                            order: 2,
+                            width: 150,
+                            // onFilter: (value: string, record: any) =>
+                            //     record.role.indexOf(value) === 0,
+                            sorter: (a: Expense, b: Expense) =>
+                                a.category.localeCompare(b.category),
+                            // specify the condition of filtering result
+                            // here is that finding the name started with `value`
+                            // render: (text: string) => {
+                            //     return <div>{text}</div>
+                            // },
+                        },
+                        {
+                            title:
+                                currentFilter === 'inventory'
+                                    ? 'Supplier'
+                                    : currentFilter === 'expenses'
+                                    ? 'Vendor'
+                                    : 'Title',
                             dataIndex: 'title',
                             width: 150,
                         },
@@ -846,10 +1016,47 @@ const DashboardLayout = () => {
                             },
                         },
                         {
-                            title: 'Reference No.',
-                            dataIndex: 'referenceNumber',
+                            title:
+                                currentFilter === 'inventory'
+                                    ? 'Remaining Quantity'
+                                    : 'Reference No.',
+                            dataIndex:
+                                currentFilter === 'inventory'
+                                    ? 'remainingQuantity'
+                                    : 'referenceNumber',
                             // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
                             // defaultSortOrder: "descend"
+
+                            renderText: (
+                                text: any,
+                                record: any
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                return (
+                                    <Row gutter={[12, 12]} justify={'center'}>
+                                        <Col>{text}</Col>
+                                        {record.isCapEx &&
+                                        record.remainingQuantity >= 1 ? (
+                                            <Col>
+                                                <Tooltip title="Product usage">
+                                                    <Button
+                                                        danger
+                                                        size="small"
+                                                        onClick={() =>
+                                                            showProductUsage(
+                                                                record
+                                                            )
+                                                        }
+                                                    >
+                                                        <MinusOutlined />
+                                                    </Button>
+                                                </Tooltip>
+                                            </Col>
+                                        ) : null}
+                                    </Row>
+                                )
+                            },
                         },
                         {
                             title: 'Purpose',

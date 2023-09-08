@@ -68,6 +68,8 @@ function PeratiChart({ data }: ChartProps) {
                 slidable
                 position="left"
                 layout="vertical"
+                offsetX={12}
+                offsetY={20}
             />
             <Coordinate type="theta" radius={0.6} />
             <Tooltip visible={false} />
