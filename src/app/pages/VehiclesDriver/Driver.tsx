@@ -364,7 +364,7 @@ const DriverContainer = () => {
                                             cropShape="round"
                                             onModalOk={(val: any) => {
                                                 // eslint-disable-next-line no-console
-                                                // console.log(val)
+                                                console.log(val)
                                                 handleUploadChange({
                                                     file: {
                                                         name: val.name,
@@ -410,11 +410,23 @@ const DriverContainer = () => {
                                     </div>
                                 ) : (
                                     <ImgCrop
+                                        beforeCrop={beforeUpload}
+                                        // cropperProps={{
+                                        //     onCropAreaChange(croppedArea, croppedAreaPixels) {
+                                        //     // eslint-disable-next-line no-console
+                                        //         console.log(croppedArea, croppedAreaPixels);
+
+                                        //     },
+                                        // }}
                                         cropShape="round"
                                         onModalOk={(val: any) => {
+                                            // eslint-disable-next-line no-console
+                                            console.log(val)
                                             handleUploadChange({
-                                                name: val.name,
-                                                originFileObj: val,
+                                                file: {
+                                                    name: val.name,
+                                                    originFileObj: val,
+                                                },
                                             })
                                         }}
                                     >
@@ -777,10 +789,10 @@ const DriverContainer = () => {
                                                         value: 'casual',
                                                         label: 'Casual or Temporary',
                                                     },
-                                                    {
-                                                        value: 'part-time',
-                                                        label: 'Part-Time',
-                                                    },
+                                                    // {
+                                                    //     value: 'part-time',
+                                                    //     label: 'Part-Time',
+                                                    // },
                                                     {
                                                         value: 'job-order',
                                                         label: 'Job Order',

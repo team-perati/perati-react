@@ -267,6 +267,7 @@ const ViewEndTripDetails = ({
                                                         height: 64,
                                                         backgroundColor:
                                                             '#1890ff',
+                                                        border: '2px solid #1890ff',
                                                     }}
                                                 />
                                             ) : (
@@ -383,6 +384,7 @@ const ViewEndTripDetails = ({
                                                         height: 64,
                                                         backgroundColor:
                                                             '#CAC601',
+                                                        border: '2px solid #CAC601',
                                                     }}
                                                 />
                                             ) : (

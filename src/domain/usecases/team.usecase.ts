@@ -1,3 +1,4 @@
+import { EmployementStatus } from '@/data/repositories/constants'
 import { Member } from '../entities/Member'
 import { Team, TeamMember, TeamPermission } from '../entities/Team'
 import { TeamRepository } from '../repositories/team.repository'
@@ -38,8 +39,8 @@ export class TeamService {
         return await this.teamRepo.addTeamMember(payload, partnerCode)
     }
 
-    async removeTeamMember(memberId: string, partnerCode: string) {
-        return await this.teamRepo.removeTeamMember(memberId, partnerCode)
+    async removeTeamMember(memberId: string, status: EmployementStatus) {
+        return await this.teamRepo.removeTeamMember(memberId, status)
     }
 
     async updateTeamMember(

@@ -137,7 +137,7 @@ export interface Expense extends Actions {
     status: 'draft' | 'approved'
     approvedDate: number
     referenceNumber: string
-    type: 'payable'
+    type: 'payable' | 'receivable'
     chequeNumber: string
     isCapEx?: boolean
 }

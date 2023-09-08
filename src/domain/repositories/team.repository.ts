@@ -1,3 +1,4 @@
+import { EmployementStatus } from '@/data/repositories/constants'
 import { Member } from '../entities/Member'
 import { Team, TeamMember, TeamPermission } from '../entities/Team'
 
@@ -14,7 +15,10 @@ export interface TeamRepository {
         payload: Member,
         partnerCode: string
     ): Promise<boolean | string>
-    removeTeamMember(memberId: string, partnerCode: string): Promise<boolean>
+    removeTeamMember(
+        memberId: string,
+        status: EmployementStatus
+    ): Promise<boolean>
     updateTeamMember(
         payload: Partial<TeamMember> & {
             id: string

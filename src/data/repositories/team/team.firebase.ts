@@ -19,6 +19,7 @@ import { firebaseAdd, getErrorMessage } from '../default'
 import moment from 'moment'
 import { message } from 'antd'
 import {
+    EmployementStatus,
     MEMBERS_REPOSITORY,
     PERSONNEL_REPOSITORY,
     TEAM_REPOSITORY,
@@ -161,11 +162,12 @@ export class TeamFirebaseImplementation implements TeamRepository {
     }
     async removeTeamMember(
         memberId: string,
-        partnerCode: string
+        status: EmployementStatus
     ): Promise<boolean> {
         // payload = firebaseAdd(payload)
         await updateDoc(doc(db, PERSONNEL_REPOSITORY, memberId), {
             isRemoved: true,
+            status: status,
             modified: moment().unix(),
             modifiedBy: auth?.currentUser?.uid,
         })

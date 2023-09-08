@@ -10,7 +10,7 @@ import {
 } from 'bizcharts'
 // import { expenseScript } from "./script";
 
-interface ChartProps {
+export interface ChartProps {
     data: {
         item: string
         percent: number

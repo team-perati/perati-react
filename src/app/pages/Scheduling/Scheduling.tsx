@@ -1056,6 +1056,7 @@ function Scheduling(props: any) {
                                                         height: 64,
                                                         backgroundColor:
                                                             '#1890ff',
+                                                        border: '2px solid #1890ff',
                                                     }}
                                                 />
                                             ) : (
@@ -1063,6 +1064,7 @@ function Scheduling(props: any) {
                                                     style={{
                                                         width: 64,
                                                         height: 64,
+                                                        border: '2px solid #1890ff',
                                                         // backgroundColor:
                                                         //     '#1890ff',
                                                     }}
@@ -1174,6 +1176,7 @@ function Scheduling(props: any) {
                                                         height: 64,
                                                         backgroundColor:
                                                             '#CAC601',
+                                                        border: '2px solid #CAC601',
                                                     }}
                                                 />
                                             ) : (
@@ -1181,6 +1184,7 @@ function Scheduling(props: any) {
                                                     style={{
                                                         width: 64,
                                                         height: 64,
+                                                        border: '2px solid #CAC601',
                                                         // backgroundColor:
                                                         //     '#CAC601',
                                                     }}
@@ -1834,6 +1838,7 @@ function Scheduling(props: any) {
                                                         height: 64,
                                                         backgroundColor:
                                                             '#1890ff',
+                                                        border: '2px solid #1890ff',
                                                     }}
                                                 />
                                             ) : (
@@ -1952,6 +1957,7 @@ function Scheduling(props: any) {
                                                         height: 64,
                                                         backgroundColor:
                                                             '#CAC601',
+                                                        border: '2px solid #CAC601',
                                                     }}
                                                 />
                                             ) : (
@@ -2409,6 +2415,7 @@ function Scheduling(props: any) {
                                                                     height: 64,
                                                                     backgroundColor:
                                                                         '#1890ff',
+                                                                    border: '2px solid #1890ff',
                                                                 }}
                                                             />
                                                         ) : (
@@ -2416,6 +2423,7 @@ function Scheduling(props: any) {
                                                                 style={{
                                                                     width: 64,
                                                                     height: 64,
+                                                                    border: '2px solid #1890ff',
                                                                     // backgroundColor:
                                                                     //     '#1890ff',
                                                                 }}
@@ -2528,6 +2536,7 @@ function Scheduling(props: any) {
                                                                 style={{
                                                                     width: 64,
                                                                     height: 64,
+                                                                    border: '2px solid #CAC601',
                                                                     backgroundColor:
                                                                         '#CAC601',
                                                                 }}
@@ -2536,6 +2545,7 @@ function Scheduling(props: any) {
                                                             <Avatar
                                                                 style={{
                                                                     width: 64,
+                                                                    border: '2px solid #CAC601',
                                                                     height: 64,
                                                                     // backgroundColor:
                                                                     //     '#CAC601',

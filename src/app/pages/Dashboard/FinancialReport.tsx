@@ -1032,8 +1032,7 @@ function FinancialReport() {
                                             }}
                                         >
                                             {formatNumberWithCommas(
-                                                emp// emp.allowance + // emp.incentives +
-                                                .salary
+                                                emp.salary // emp.allowance + // emp.incentives +
                                                     .toFixed(2)
                                             )}
                                         </td>

@@ -4,6 +4,7 @@ import {
     Avatar,
     Button,
     Col,
+    Dropdown,
     Input,
     Popconfirm,
     Row,
@@ -13,6 +14,7 @@ import {
     message,
 } from 'antd'
 import {
+    FilterFilled,
     // ArrowLeftOutlined,
     MinusCircleOutlined,
     SearchOutlined,
@@ -25,7 +27,7 @@ import {
     removeTeamMember,
     // updateTeamMember,
 } from '../../../redux/team/team.action'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { shallowEqual } from 'react-redux'
 import { TeamMember } from '../../../../domain/entities/Team'
 import { updateTeamState } from '../../../redux/team/team.slice'
@@ -41,6 +43,7 @@ import {
 } from '@ant-design/pro-components'
 import {
     PERSONNEL_REPOSITORY,
+    employmentStatusOptions,
     // TRIPS_REPOSITORY,
     // VEHICLE_REPOSITORY,
     positions,
@@ -59,21 +62,21 @@ import moment from 'moment'
 import { db } from '../../../../app/boot'
 import { Personnel } from '../../../../domain/entities/Transport'
 import Table from '../../../../app/components/Table'
-import { Member } from '@/domain/entities/Member'
+import { Member } from '../../../../domain/entities/Member'
 
 const MyPersonnel = () => {
-    const { currentTeamMembers, activeTeam, email } = useAppSelector(
+    const { currentTeamMembers, activeTeam, email, styles } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
             activeTeam: state.team.selectedTeamData.partnerCode,
             email: state.auth.user.email,
+            styles: state.styles,
             // activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
     // const [columns, setColumns] = useState<any[]>([])
     const dispatch = useAppDispatch()
-    const params = useParams()
     const navigate = useNavigate()
 
     // const onSuccessRoleChange = async (team: TeamMember) => {
@@ -105,9 +108,13 @@ const MyPersonnel = () => {
     const removeMember = async (id: string) => {
         const members = [...currentTeamMembers]
         const idx = members.findIndex((member) => member.id === id)
-        if (idx < 0) return
-        await removeTeamMember(id, params.teamId as string)
+        const found = members.find((member) => member.id === id)
+        if (!found || !found.partnerCode) return
+        // eslint-disable-next-line no-console
+        console.log(found)
 
+        await removeTeamMember(id, 'resigned')
+        message.success('Successfully resigned employee from payroll.')
         members.splice(idx, 1)
         dispatch(
             updateTeamState({
@@ -157,27 +164,7 @@ const MyPersonnel = () => {
     }, [])
     const columns: any = [
         {
-            title: (
-                <Row wrap={false} align={'middle'} justify={'space-between'}>
-                    <Col>Name</Col>
-                    <Col>
-                        <Input
-                            value={toSearch}
-                            onChange={(e) => handleSearch(e.target.value)}
-                            allowClear
-                            onClick={(e) => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                            }}
-                            placeholder={'Search name'}
-                            suffix={
-                                <Button icon={<SearchOutlined />} type="link" />
-                            }
-                            // addonBefore={xs ? null : <>Search name</>}
-                        />
-                    </Col>
-                </Row>
-            ),
+            title: 'Name',
             dataIndex: 'displayName',
             width: '50%',
             sorter: (a: Personnel, b: Personnel) =>
@@ -298,7 +285,7 @@ const MyPersonnel = () => {
                                 onConfirm={() => removeMember(data.id)}
                             >
                                 <Button type="link" style={{ padding: 0 }}>
-                                    <Tooltip title="Remove personnel">
+                                    <Tooltip title="Resign employee">
                                         <MinusCircleOutlined
                                             style={{
                                                 fontSize: 16,
@@ -561,6 +548,7 @@ const MyPersonnel = () => {
         }
     }
 
+    const [status, setStatus] = useState('active')
     const [form] = ProForm.useForm()
     return (
         <>
@@ -620,7 +608,68 @@ const MyPersonnel = () => {
                     />
                     <ProFormDigit label={'Incentives'} name="incentives" />
                 </ModalForm>
+                <div
+                    style={{
+                        padding: '16px 0',
+                    }}
+                >
+                    <Row
+                        align={'middle'}
+                        gutter={[
+                            {
+                                xs: 6,
+                                md: 12,
+                            },
+                            {
+                                xs: 6,
+                                md: 12,
+                            },
+                        ]}
+                        wrap={false}
+                    >
+                        <Col>
+                            <Input
+                                value={toSearch}
+                                autoFocus
+                                onChange={(e) => handleSearch(e.target.value)}
+                                allowClear
+                                placeholder={'Search name/email'}
+                                suffix={
+                                    <Button
+                                        icon={<SearchOutlined />}
+                                        type="link"
+                                    />
+                                }
+                                // addonBefore={xs ? null : <>Search name</>}
+                            />
+                        </Col>
+                        <Col>
+                            <Dropdown
+                                menu={{
+                                    items: employmentStatusOptions.map(
+                                        (status) => ({
+                                            label: status.label,
+                                            key: status.value,
+                                        })
+                                    ),
+                                    onClick: (selected) =>
+                                        setStatus(selected.key),
+                                    activeKey: status,
+                                }}
+                                trigger={['click']}
+                            >
+                                <FilterFilled
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: 24,
+                                    }}
+                                />
+                            </Dropdown>
+                        </Col>
+                    </Row>
+                </div>
                 <Table
+                    cardBordered
                     scroll={{ x: 800 }}
                     dataSource={filteredMembers}
                     pagination={{
@@ -654,7 +703,6 @@ const MyPersonnel = () => {
                         setCurrentFilters(filters['role'])
                     }}
                     columns={columns}
-                    bordered={false}
                     toolBarRender={false}
                 />
             </div>

@@ -966,6 +966,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                                 height: 64,
                                                                 backgroundColor:
                                                                     '#1890ff',
+                                                                border: '2px solid #1890ff',
                                                             }}
                                                         />
                                                     ) : (
@@ -1079,6 +1080,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                                 height: 64,
                                                                 backgroundColor:
                                                                     '#CAC601',
+                                                                border: '2px solid #CAC601',
                                                             }}
                                                         />
                                                     ) : (
@@ -1087,6 +1089,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                                 width: 64,
                                                                 height: 64,
                                                                 // backgroundColor:
+                                                                border: '2px solid #CAC601',
                                                                 //     '#CAC601',
                                                             }}
                                                             icon={

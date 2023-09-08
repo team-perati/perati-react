@@ -3,7 +3,10 @@ import { TeamService } from '../../../domain/usecases/team.usecase'
 import { Team, TeamMember, TeamPermission } from '../../../domain/entities/Team'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { Member } from '../../../domain/entities/Member'
-import { TRIPS_REPOSITORY } from '../../../data/repositories/constants'
+import {
+    EmployementStatus,
+    TRIPS_REPOSITORY,
+} from '../../../data/repositories/constants'
 import { message } from 'antd'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../../../app/boot'
@@ -86,10 +89,10 @@ export const addTeamMember = async (payload: Member, partnerCode: string) => {
 
 export const removeTeamMember = async (
     memberId: string,
-    partnerCode: string
+    status: EmployementStatus
 ) => {
     const teamService = new TeamService(localImpl)
-    return await teamService.removeTeamMember(memberId, partnerCode)
+    return await teamService.removeTeamMember(memberId, status)
 }
 
 export const updateTeamMember = async (

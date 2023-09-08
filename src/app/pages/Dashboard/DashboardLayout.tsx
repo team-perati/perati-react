@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
+
+import React, { useEffect, useState } from 'react'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import {
@@ -17,11 +18,21 @@ import {
     VictoryVoronoiContainer,
 } from 'victory'
 
-import { Col, Divider, Grid, Row, Statistic, Typography } from 'antd'
 import {
-    ProFormDateRangePicker,
-    // ProFormSelect,
-} from '@ant-design/pro-components'
+    Button,
+    Card,
+    Col,
+    Divider,
+    Grid,
+    Row,
+    Segmented,
+    Statistic,
+    Tag,
+    Typography,
+} from 'antd'
+import // ProFormDateRangePicker,
+// ProFormSelect,
+'@ant-design/pro-components'
 import moment from 'moment'
 import {
     collection,
@@ -44,31 +55,49 @@ import {
     createPeerMentorPairs,
 } from '../Scheduling/suggestUtil'
 import ExpenseChart from '../../../app/components/ExpenseChart'
-import { ExpenseCharting, expenseScript } from '../../../app/components/script'
+import {
+    ExpenseCharting,
+    expenseScript,
+    getQuarterDates,
+    getQuarterFromDate,
+} from '../../../app/components/script'
 import Table from '../../../app/components/Table'
-import { Expense } from '@/domain/entities/SystemSettings'
+import { Expense } from '../../../domain/entities/SystemSettings'
+import InventoryChart from '../../../app/components/InventoryChart'
 // import { PhoneInput } from 'react-international-phone'
 
 // Get an instance of PhoneNumberUtil
 // const phoneUtil = PhoneNumberUtil.getInstance();
 
+type FinanceFilter = 'inventory' | 'sales' | 'expenses'
 const DashboardLayout = () => {
-    const { selectedTeamData, activeTeam } = useAppSelector(
+    const {
+        activeTeam,
+        capExCategories,
+        expenseCategories,
+        collectionCategories,
+        styles,
+    } = useAppSelector(
         (state) => ({
-            email: state.auth.user.email,
+            styles: state.styles,
+            // email: state.auth.user.email,
             activeTeam: state.auth.user.activeTeam,
-            selectedTeamData: state.team.selectedTeamData,
-            data: state.vehicle.selectedVehicleId
-                ? state.vehicle.vehicles.entities[
-                      state.vehicle.selectedVehicleId
-                  ]
-                : undefined,
-            selectedVehicleId: state.vehicle.selectedVehicleId,
+            capExCategories: state.team.selectedTeamData?.capExCategories || [],
+            expenseCategories:
+                state.team.selectedTeamData?.expenseCategories || [],
+            collectionCategories:
+                state.team.selectedTeamData?.collectionCategories || [],
+            // data: state.vehicle.selectedVehicleId
+            //     ? state.vehicle.vehicles.entities[
+            //           state.vehicle.selectedVehicleId
+            //       ]
+            //     : undefined,
+            // selectedVehicleId: state.vehicle.selectedVehicleId,
         }),
         shallowEqual
     )
 
-    const [data, setData] = useState<{
+    const [data, ] = useState<{
         revenue: any[]
         expense: any[]
         transport: any[]
@@ -86,94 +115,93 @@ const DashboardLayout = () => {
         profitMargin: 0,
     })
 
-    useEffect(() => {
-        // const financialPerformance: any = selectedTeamData.transportPerformance
-        const transportRevenuePie: any = {
-            Cash:
-                selectedTeamData.transportPerformance?.totalCashCollected || 0,
-            Card: selectedTeamData.transportPerformance?.totalCardRevenue || 0,
-        }
-        const revenuePie: any = {
-            'Loans Revenue':
-                selectedTeamData?.financialPerformance?.totalPaymentsReceived ||
-                0,
-            'Fare Revenue':
-                transportRevenuePie['Cash'] + transportRevenuePie['Card'],
-        }
+    // useEffect(() => {
+    //     // const financialPerformance: any = selectedTeamData.transportPerformance
+    //     const transportRevenuePie: any = {
+    //         Cash:
+    //             selectedTeamData.transportPerformance?.totalCashCollected || 0,
+    //         Card: selectedTeamData.transportPerformance?.totalCardRevenue || 0,
+    //     }
+    //     const revenuePie: any = {
+    //         'Loans Revenue':
+    //             selectedTeamData?.financialPerformance?.totalPaymentsReceived ||
+    //             0,
+    //         'Fare Revenue':
+    //             transportRevenuePie['Cash'] + transportRevenuePie['Card'],
+    //     }
 
-        const expensePie: any = {
-            Driver:
-                selectedTeamData.transportPerformance?.totalDriverSalary || 0,
-            Assistant:
-                selectedTeamData.transportPerformance?.totalAssistantSalary ||
-                0,
-            Incentives:
-                selectedTeamData.transportPerformance?.totalQuotaIncentives ||
-                0,
-            Operations:
-                selectedTeamData?.financialPerformance?.totalExpense || 0,
-        }
-        const totalSalary =
-            expensePie['Driver'] +
-            expensePie['Assistant'] +
-            expensePie['Incentives']
-        const totalExpense =
-            totalSalary +
-                selectedTeamData?.financialPerformance?.totalExpense || 0
-        const totalRevenue =
-            selectedTeamData?.transportPerformance?.totalRevenue ||
-            0 + selectedTeamData?.financialPerformance?.totalPaymentsReceived ||
-            0
-        const totalTransportRevenue =
-            transportRevenuePie['Cash'] + transportRevenuePie['Card']
+    //     const expensePie: any = {
+    //         Driver:
+    //             selectedTeamData.transportPerformance?.totalDriverSalary || 0,
+    //         Assistant:
+    //             selectedTeamData.transportPerformance?.totalAssistantSalary ||
+    //             0,
+    //         Incentives:
+    //             selectedTeamData.transportPerformance?.totalQuotaIncentives ||
+    //             0,
+    //         Operations:
+    //             selectedTeamData?.financialPerformance?.totalExpense || 0,
+    //     }
+    //     const totalSalary =
+    //         expensePie['Driver'] +
+    //         expensePie['Assistant'] +
+    //         expensePie['Incentives']
+    //     const totalExpense =
+    //         totalSalary +
+    //             selectedTeamData?.financialPerformance?.totalExpense || 0
+    //     const totalRevenue =
+    //         selectedTeamData?.transportPerformance?.totalRevenue ||
+    //         0 + selectedTeamData?.financialPerformance?.totalPaymentsReceived ||
+    //         0
+    //     const totalTransportRevenue =
+    //         transportRevenuePie['Cash'] + transportRevenuePie['Card']
 
-        const transportRevenueArr = Object.keys(transportRevenuePie).map(
-            (key) => {
-                const label = transportRevenuePie[key] / totalTransportRevenue
-                const beutified = (label * 100).toFixed(2)
+    //     const transportRevenueArr = Object.keys(transportRevenuePie).map(
+    //         (key) => {
+    //             const label = transportRevenuePie[key] / totalTransportRevenue
+    //             const beutified = (label * 100).toFixed(2)
 
-                return {
-                    x: key,
-                    y: transportRevenuePie[key],
-                    label: `${beutified}%`,
-                }
-            }
-        )
-        const revenueArr = Object.keys(revenuePie).map((key) => {
-            const label = revenuePie[key] / totalRevenue
-            const beutified = (label * 100).toFixed(2)
+    //             return {
+    //                 x: key,
+    //                 y: transportRevenuePie[key],
+    //                 label: `${beutified}%`,
+    //             }
+    //         }
+    //     )
+    //     const revenueArr = Object.keys(revenuePie).map((key) => {
+    //         const label = revenuePie[key] / totalRevenue
+    //         const beutified = (label * 100).toFixed(2)
 
-            return { x: key, y: revenuePie[key], label: `${beutified}%` }
-        })
-        const expenseArr = Object.keys(expensePie).map((key) => {
-            const label = expensePie[key] / totalExpense
-            const beutified = (label * 100).toFixed(2)
-            return { x: key, y: expensePie[key], label: `${beutified}%` }
-        })
-        const net = totalRevenue - totalExpense
-        const profitMargin = net / totalRevenue
-        onSelect('week')
-        const payloadData = {
-            expense: expenseArr,
-            revenue: revenueArr,
-            transport: transportRevenueArr,
-            totalExpense,
-            totalRevenue,
-            totalSalary,
-            profitMargin: profitMargin * 100,
-        }
-        setData(payloadData)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedTeamData, activeTeam])
+    //         return { x: key, y: revenuePie[key], label: `${beutified}%` }
+    //     })
+    //     const expenseArr = Object.keys(expensePie).map((key) => {
+    //         const label = expensePie[key] / totalExpense
+    //         const beutified = (label * 100).toFixed(2)
+    //         return { x: key, y: expensePie[key], label: `${beutified}%` }
+    //     })
+    //     const net = totalRevenue - totalExpense
+    //     const profitMargin = net / totalRevenue
+    //     onSelect('week')
+    //     const payloadData = {
+    //         expense: expenseArr,
+    //         revenue: revenueArr,
+    //         transport: transportRevenueArr,
+    //         totalExpense,
+    //         totalRevenue,
+    //         totalSalary,
+    //         profitMargin: profitMargin * 100,
+    //     }
+    //     setData(payloadData)
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [selectedTeamData, activeTeam])
     const [revenueHistData, setRevenueHistData] = useState<any>([])
     const [expenseHistData, setExpenseHistData] = useState<any>([])
-    const [currentFilter, setCurrentFilter] = useState('')
     const [drivers, setDrivers] = useState<any>([])
     const [assistants, setAssistants] = useState<any>([])
     const [, setSchedule] = useState<any>([])
     const [suggestions, setSuggestions] = useState<any>([])
     // const [dates, setDates] = useState<any>([])
-
+    // eslint-disable-next-line no-unused-vars
     const onSelect = async (data: any) => {
         setCurrentFilter(data || '')
         const endOfDay = moment().endOf('day').unix() // Today
@@ -410,21 +438,61 @@ const DashboardLayout = () => {
         .sort((a: any, b: any) => b.y - a.y)
 
     // eslint-disable-next-line no-console
-    // console.log(schedule)
 
     // const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
-    const [open, setOpen] = useState(false)
-    const ref = useRef(null)
+    // const [open, setOpen] = useState(false)
+    // const ref = useRef(null)
     const [dates, setDates] = useState<any[]>([
         moment().startOf('month'),
         moment().endOf('day'),
     ])
 
+    const [currentFilter, setCurrentFilter] =
+        useState<FinanceFilter>('inventory')
+    const [qFilter, setQFilter] = useState(getQuarterFromDate())
+    const [categories, setCategories] = useState<string[]>([])
+    const [filteredExpenses, setFilteredExpenses] = useState<Expense[]>([])
+    const [filteredChart, setFilteredChart] = useState<
+        ExpenseCharting['chart']
+    >([])
+    const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+    const onQFilter = (data: any) => {
+        setQFilter(data)
+    }
+    const selectFilter = (filter: FinanceFilter) => {
+        setCurrentFilter(filter)
+    }
+    const onSelectCategory = (category: string) => {
+        if (category === 'all') {
+            setSelectedCategories([])
+            return
+        }
+        if (selectedCategories.includes(category)) {
+            onDeselectCategory(category)
+            return
+        }
+        setSelectedCategories([...selectedCategories, category])
+    }
+    const onDeselectCategory = (category: string) => {
+        const copies = [...selectedCategories]
+        const idx = copies.findIndex((categ) => categ === category)
+        if (idx >= 0) {
+            copies.splice(idx, 1)
+            setSelectedCategories(copies)
+        }
+    }
+    useEffect(() => {
+        const dates = getQuarterDates(qFilter)
+        setDates(dates)
+    }, [qFilter])
+
     const [expenses, setExpenses] = useState<Expense[]>([])
     const [chartExpense, setChartExpense] = useState<ExpenseCharting['chart']>(
         []
     )
+
+    const [totalChartAmount, setTotalChartAmount] = useState(0)
 
     useEffect(() => {
         if (!dates[0]) return
@@ -434,7 +502,8 @@ const DashboardLayout = () => {
             const resp = await expenseScript(
                 activeTeam,
                 dates[0].unix(),
-                dates[1].unix()
+                dates[1].unix(),
+                'all'
             )
             setExpenses(resp.data)
             setChartExpense(resp.chart)
@@ -443,139 +512,368 @@ const DashboardLayout = () => {
         }
         main()
     }, [activeTeam, dates])
+
+    useEffect(() => {
+        const obj = {
+            inventory: capExCategories,
+            expenses: expenseCategories,
+            sales: collectionCategories,
+        }
+        // eslint-disable-next-line no-console
+        // console.log(chartExpense)
+        const filtered: Expense[] = []
+        expenses.forEach((expense: Expense) => {
+            if (currentFilter === 'expenses' && expense.type === 'payable') {
+                filtered.push(expense)
+            }
+            if (currentFilter === 'inventory' && expense.isCapEx) {
+                filtered.push(expense)
+            }
+            if (currentFilter === 'sales' && expense.type === 'receivable') {
+                filtered.push(expense)
+            }
+        })
+        // const filteredData = filtered.filter((item) =>
+        //     selectedCategories.includes(item.category)
+        // )
+
+        setFilteredExpenses(
+            selectedCategories.length
+                ? filtered.filter((item) =>
+                      selectedCategories.includes(item.category)
+                  )
+                : filtered
+        )
+
+        const charts = chartExpense.filter((item) =>
+            selectedCategories.includes(item.item.toLowerCase())
+        )
+
+        const totalNewCharts: any = []
+        let totalCharts = 0
+        charts.forEach((chart) => {
+            chart.data.forEach((chartObj) => {
+                // @ts-ignore
+                totalCharts += chartObj.total
+                totalNewCharts.push(chartObj)
+            })
+        })
+        // const newPercent = totalNewCharts.map()
+        // eslint-disable-next-line no-console
+        // console.log(totalNewCharts, charts, chartExpense)
+        const updatedCharts = totalNewCharts.map((totals: any) => {
+            const percentage = totals.total / totalCharts
+            return {
+                item: totals.item,
+                percent: percentage,
+                total: totals.total,
+            }
+        })
+        // eslint-disable-next-line no-console
+        // console.log(updatedCharts, chartExpense)
+        setFilteredChart(
+            selectedCategories.length ? updatedCharts : chartExpense
+        )
+        // setTotalChartAmount(totalCharts)
+        setCategories(obj[currentFilter])
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentFilter, expenses, selectedCategories, chartExpense])
+    useEffect(() => {
+        let totals = 0
+        filteredChart.forEach((chartData) => {
+            totals += chartData.total
+        })
+        setTotalChartAmount(totals)
+    }, [filteredChart])
+    // eslint-disable-next-line no-console
+    // console.log(filteredChart)
+    // useEffect(() => {
+
+    // }, [selectedCategories])
     return (
         <div className="page-layout">
-            <Row>
+            <Row justify={'center'}>
                 <Col>
-                    <ProFormDateRangePicker
-                        fieldProps={{
-                            ref: ref,
-                            open: open,
-                            value: dates as any,
-                            onOpenChange: (val) => setOpen(val),
-                            onChange: (vals, format) => {
-                                // eslint-disable-next-line no-console
-                                // console.log(vals, format, ref.current)
-                                if (!vals) {
-                                    setDates([])
-                                    return
-                                }
-                                setDates([
-                                    vals[0]?.startOf('day'),
-                                    vals[1]?.endOf('day'),
-                                ])
-                                // setReports({
-                                //     ...reports,
-                                //     start: vals[0]?.startOf('day').unix() || 0,
-                                //     end: vals[1]?.endOf('day').unix() || 0,
-                                // })
-                                setCurrentFilter('')
-                                setOpen(false)
-                                if (ref.current) {
-                                    // @ts-ignore
-                                    ref.current.blur()
-                                }
+                    <Segmented
+                        value={qFilter}
+                        size="large"
+                        onChange={onQFilter}
+                        options={[
+                            {
+                                value: 1,
+                                label: 'Q1',
                             },
-                        }}
+                            {
+                                value: 2,
+                                label: 'Q2',
+                            },
+                            {
+                                value: 3,
+                                label: 'Q3',
+                            },
+                            {
+                                value: 4,
+                                label: 'Q4',
+                            },
+                        ]}
                     />
                 </Col>
             </Row>
-
-            <Row justify={'center'}>
-                <Col>
-                    <Typography.Title level={3} style={{}}>
-                        Expenditures
-                    </Typography.Title>
+            <br />
+            <Row justify={'space-around'}>
+                <Col span={8}>
+                    <Button
+                        block
+                        type={
+                            currentFilter === 'expenses' ? 'primary' : undefined
+                        }
+                        size="large"
+                        onClick={() => selectFilter('expenses')}
+                    >
+                        Expenses
+                    </Button>
+                </Col>
+                <Col span={8}>
+                    <Button
+                        block
+                        type={
+                            currentFilter === 'inventory'
+                                ? 'primary'
+                                : undefined
+                        }
+                        size="large"
+                        onClick={() => selectFilter('inventory')}
+                    >
+                        Inventory
+                    </Button>
+                </Col>
+                <Col span={8}>
+                    <Button
+                        block
+                        type={currentFilter === 'sales' ? 'primary' : undefined}
+                        size="large"
+                        onClick={() => selectFilter('sales')}
+                    >
+                        Sales
+                    </Button>
                 </Col>
             </Row>
-            {expenses.length > 0 ? <ExpenseChart data={chartExpense} /> : null}
-            <Table
-                toolBarRender={false}
-                dataSource={expenses}
-                columns={[
-                    {
-                        title: 'Date',
-                        dataIndex: 'requestDate',
-                        width: 100,
-                        sorter: (a, b) => b.requestDate - a.requestDate,
-                        renderText: (
-                            text: any
-                            // record: MemberReceivable,
-                            // index: number,
-                            // action: ProCoreActionType
-                        ) => {
-                            return `${moment.unix(text).format('MMM DD, YYYY')}`
-                        },
-                    },
-                    {
-                        title: 'Category',
-                        dataIndex: 'category',
-                        order: 2,
-                        width: 150,
-                        // onFilter: (value: string, record: any) =>
-                        //     record.role.indexOf(value) === 0,
-                        sorter: (a: Expense, b: Expense) =>
-                            a.category.localeCompare(b.category),
-                        // specify the condition of filtering result
-                        // here is that finding the name started with `value`
-                        // render: (text: string) => {
-                        //     return <div>{text}</div>
-                        // },
-                    },
-                    {
-                        title: 'Title',
-                        dataIndex: 'title',
-                        width: 150,
-                    },
-                    {
-                        title: 'Amount',
-                        dataIndex: 'amount',
-                        sorter: (a, b) => b.amount - a.amount,
-                        renderText: (
-                            text: any
-                            // record: MemberReceivable,
-                            // index: number,
-                            // action: ProCoreActionType
-                        ) => {
-                            return (
-                                <Statistic
-                                    value={text}
-                                    prefix={
-                                        <Typography.Text>₱</Typography.Text>
-                                    }
-                                    prefixCls={'₱'}
-                                    precision={2}
-                                />
-                            )
-                        },
-                    },
-                    {
-                        title: 'Reference No.',
-                        dataIndex: 'referenceNumber',
-                        // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
-                        // defaultSortOrder: "descend"
-                    },
-                    {
-                        title: 'Purpose',
-                        dataIndex: 'purpose',
-                        width: 200,
-                        render(text) {
-                            return (
-                                <Typography.Paragraph
-                                    ellipsis={{
-                                        rows: 1,
-                                        expandable: true,
-                                        symbol: 'More',
-                                    }}
-                                    style={{ maxWidth: 200 }}
+
+            <Card bodyStyle={{ padding: 0 }}>
+                <Row
+                    gutter={[3, 3]}
+                    style={{
+                        backgroundColor: '#f3f3f3',
+                        padding: '12px 6px',
+                    }}
+                >
+                    <Col>
+                        <Button type="link" style={{ padding: 0, margin: 0 }}>
+                            <Tag
+                                onClick={() => onSelectCategory('all')}
+                                style={{
+                                    padding: '0 6px',
+                                    fontSize: 14,
+                                    backgroundColor:
+                                        selectedCategories.length === 0
+                                            ? styles.primary
+                                            : undefined,
+                                    color:
+                                        selectedCategories.length === 0
+                                            ? 'white'
+                                            : undefined,
+                                    margin: 0,
+                                    textTransform: 'capitalize',
+                                    borderRadius: 10,
+                                }}
+                            >
+                                All
+                            </Tag>
+                        </Button>
+                    </Col>
+                    {categories.map((category) => {
+                        return (
+                            <Col key={category}>
+                                <Button
+                                    type="link"
+                                    style={{ padding: 0, margin: 0 }}
                                 >
-                                    {text}
-                                </Typography.Paragraph>
-                            )
+                                    <Tag
+                                        onClick={() =>
+                                            onSelectCategory(category)
+                                        }
+                                        style={{
+                                            padding: '0 6px',
+                                            fontSize: 14,
+                                            backgroundColor:
+                                                selectedCategories.includes(
+                                                    category
+                                                )
+                                                    ? styles.primary
+                                                    : undefined,
+                                            color: selectedCategories.includes(
+                                                category
+                                            )
+                                                ? 'white'
+                                                : undefined,
+                                            margin: 0,
+                                            textTransform: 'capitalize',
+                                            borderRadius: 10,
+                                        }}
+                                    >
+                                        {category}
+                                    </Tag>
+                                </Button>
+                            </Col>
+                        )
+                    })}
+                </Row>
+                <br />
+
+                {currentFilter === 'expenses' && (
+                    <div>
+                        <Row
+                            justify={'center'}
+                            align={'middle'}
+                            gutter={[12, 12]}
+                        >
+                            <Col>
+                                <Statistic
+                                    value={totalChartAmount}
+                                    title={'Total Expenditures'}
+                                    precision={2}
+                                    prefix="₱"
+                                />
+                            </Col>
+                            <Col>
+                                <Typography.Title
+                                    level={3}
+                                    style={{
+                                        textAlign: 'center',
+                                        marginBottom: 0,
+                                    }}
+                                >
+                                    From{' '}
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        {dates[0].format('MMM DD')}
+                                    </Typography.Text>{' '}
+                                    to{' '}
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        {dates[1].format('MMM DD, ')}
+                                    </Typography.Text>
+                                    {dates[1].format('YYYY')}
+                                </Typography.Title>
+                            </Col>
+                        </Row>
+                        {filteredExpenses.length > 0 ? (
+                            <ExpenseChart data={filteredChart} />
+                        ) : null}
+                    </div>
+                )}
+                {currentFilter === 'inventory' && (
+                    <div>
+                        {filteredExpenses.length > 0 ? (
+                            <InventoryChart data={filteredChart} />
+                        ) : null}
+                    </div>
+                )}
+                <br />
+                <Table
+                    toolBarRender={false}
+                    dataSource={filteredExpenses}
+                    columns={[
+                        {
+                            title: 'Date',
+                            dataIndex: 'requestDate',
+                            width: 100,
+                            sorter: (a, b) => b.requestDate - a.requestDate,
+                            renderText: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                return `${moment
+                                    .unix(text)
+                                    .format('MMM DD, YYYY')}`
+                            },
                         },
-                    },
-                ]}
-            />
+                        // {
+                        //     title: 'Category',
+                        //     dataIndex: 'category',
+                        //     order: 2,
+                        //     width: 150,
+                        //     // onFilter: (value: string, record: any) =>
+                        //     //     record.role.indexOf(value) === 0,
+                        //     sorter: (a: Expense, b: Expense) =>
+                        //         a.category.localeCompare(b.category),
+                        //     // specify the condition of filtering result
+                        //     // here is that finding the name started with `value`
+                        //     // render: (text: string) => {
+                        //     //     return <div>{text}</div>
+                        //     // },
+                        // },
+                        {
+                            title: 'Title',
+                            dataIndex: 'title',
+                            width: 150,
+                        },
+                        {
+                            title: 'Amount',
+                            dataIndex: 'amount',
+                            sorter: (a, b) => b.amount - a.amount,
+                            renderText: (
+                                text: any
+                                // record: MemberReceivable,
+                                // index: number,
+                                // action: ProCoreActionType
+                            ) => {
+                                return (
+                                    <Statistic
+                                        value={text}
+                                        prefix={
+                                            <Typography.Text>₱</Typography.Text>
+                                        }
+                                        prefixCls={'₱'}
+                                        precision={2}
+                                    />
+                                )
+                            },
+                        },
+                        {
+                            title: 'Reference No.',
+                            dataIndex: 'referenceNumber',
+                            // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
+                            // defaultSortOrder: "descend"
+                        },
+                        {
+                            title: 'Purpose',
+                            dataIndex: 'purpose',
+                            width: 200,
+                            render(text) {
+                                return (
+                                    <Typography.Paragraph
+                                        ellipsis={{
+                                            rows: 1,
+                                            expandable: true,
+                                            symbol: 'More',
+                                        }}
+                                        style={{ maxWidth: 200 }}
+                                    >
+                                        {text}
+                                    </Typography.Paragraph>
+                                )
+                            },
+                        },
+                    ]}
+                />
+            </Card>
+
             <Row>
                 <Col span={24}>
                     <Row justify={'center'}>
@@ -679,11 +977,7 @@ const DashboardLayout = () => {
             {revenueHistData.length ? (
                 <VictoryChart
                     title="Vehicle Performance"
-                    theme={
-                        currentFilter === 'today'
-                            ? undefined
-                            : VictoryTheme.material
-                    }
+                    theme={VictoryTheme.material}
                     width={700}
                     style={{
                         parent: {
@@ -741,10 +1035,7 @@ const DashboardLayout = () => {
                             data: {
                                 fill: 'blue',
                                 width: 40,
-                                display:
-                                    currentFilter === 'today'
-                                        ? 'block'
-                                        : 'none',
+                                display: 'none',
                             },
                         }}
                         data={revenueHistData}
@@ -754,10 +1045,7 @@ const DashboardLayout = () => {
                             data: {
                                 fill: 'red',
                                 width: 40,
-                                display:
-                                    currentFilter === 'today'
-                                        ? 'block'
-                                        : 'none',
+                                display: 'none',
                             },
                         }}
                         data={expenseHistData}
