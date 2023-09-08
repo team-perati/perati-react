@@ -31,8 +31,16 @@ export default function SalesChart({ data }: { data: Expense[] }) {
             })
         })
 
-        setChart(charts)
+        setChart(charts.sort((a: any, b: any)=> {
+            const aDate = moment(a.date, "M/DD")
+            const bDate = moment(b.date, "M/DD")
+
+            // @ts-ignore
+            return aDate-bDate
+        }))
     }, [data])
+    // eslint-disable-next-line no-console
+    
     return (
         <div>
             <Chart autoFit height={350} data={chart}>
@@ -41,7 +49,7 @@ export default function SalesChart({ data }: { data: Expense[] }) {
                     point
                     area
                     position="date*number"
-                    color="type"
+                    color="item"
                 />
             </Chart>
         </div>

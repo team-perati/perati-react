@@ -30,7 +30,13 @@ export default function InventoryChart({ data }: { data: Expense[] }) {
                 })
             })
         })
-        setChart(charts)
+        setChart(charts.sort((a: any, b: any)=> {
+            const aDate = moment(a.date, "M/DD")
+            const bDate = moment(b.date, "M/DD")
+
+            // @ts-ignore
+            return aDate-bDate
+        }))
     }, [team.product])
     return (
         <div>
