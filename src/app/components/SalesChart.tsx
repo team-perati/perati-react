@@ -7,6 +7,7 @@ export default function SalesChart({ data }: { data: Expense[] }) {
     const [chart, setChart] = useState<any>([])
 
     useEffect(() => {
+        if(!data) return
         let chartObj: any = {}
         data.forEach((data) => {
             if (!chartObj[data.category]) {

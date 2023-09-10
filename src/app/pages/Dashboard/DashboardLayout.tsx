@@ -527,7 +527,7 @@ const DashboardLayout = () => {
             if (currentFilter === 'inventory' && expense.isCapEx) {
                 filtered.push(expense)
             }
-            if (currentFilter === 'sales' && !expense.isCapEx) {
+            if (currentFilter === 'sales' && expense.type === 'receivable') {
                 filtered.push(expense)
             }
         })

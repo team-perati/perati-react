@@ -16,27 +16,40 @@ export default function InventoryChart({ data }: { data: Expense[] }) {
     const [chart, setChart] = useState<any>([])
     useEffect(() => {
         if (team.product === undefined) return
-        const obj = team.product
-        const charts: any = []
-        Object.keys(obj).forEach((key) => {
-            const data = obj[key]
-            let current = 0
-            data.forEach((hist) => {
-                current = current + hist.total
-                charts.push({
-                    item: key,
-                    date: moment.unix(hist.date).format('M/DD'),
-                    number: current,
-                })
-            })
-        })
-        setChart(charts.sort((a: any, b: any)=> {
-            const aDate = moment(a.date, "M/DD")
-            const bDate = moment(b.date, "M/DD")
+        try {
+            const obj = team.product
+            const charts: any = []
+            Object.keys(obj).forEach((key) => {
+                const data = obj[key]
+                let current = 0
+                try {
+                    data.forEach((hist) => {
+                        current = current + hist.total
+                        charts.push({
+                            item: key,
+                            date: moment.unix(hist.date).format('M/DD'),
+                            number: current,
+                        })
+                    })
+                }catch(err){
 
-            // @ts-ignore
-            return aDate-bDate
-        }))
+                    // eslint-disable-next-line no-console
+                    console.log(data, key, obj);
+                    if(!data) return
+                }
+            })
+            setChart(charts.sort((a: any, b: any)=> {
+                const aDate = moment(a.date, "M/DD")
+                const bDate = moment(b.date, "M/DD")
+
+                // @ts-ignore
+                return aDate-bDate
+            }))
+        }catch(err){
+            // eslint-disable-next-line no-console
+            console.log(err);
+            
+        }
     }, [team.product])
     return (
         <div>
