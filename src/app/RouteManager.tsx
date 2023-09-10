@@ -57,6 +57,7 @@ import {
     gmRoutes,
     hrRoutes,
     iconStyle,
+    itRoutes,
     protectedRoutes,
     treasurerRoutes,
 } from './routes'
@@ -193,7 +194,7 @@ const RouteManager = () => {
             } else if (userRole === 'hr_manager') {
                 paths = hrRoutes
             } else if (userRole === 'it_support') {
-                paths = gmRoutes
+                paths = itRoutes
             } else {
                 paths = defaultRoutes
             }
