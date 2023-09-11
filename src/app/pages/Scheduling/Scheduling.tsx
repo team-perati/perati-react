@@ -153,9 +153,12 @@ function Scheduling(props: any) {
         // startForm.setFieldValue('date', vehicle.date)
 
         // startForm.setFieldValue('notes', vehicle.notes)
-        if(vehicle.currentDriverId){
+        if (vehicle.currentDriverId) {
             startForm.setFieldValue('previousDriverId', vehicle.currentDriverId)
-            startForm.setFieldValue('previousAssistantId', vehicle.currentAssistantId)
+            startForm.setFieldValue(
+                'previousAssistantId',
+                vehicle.currentAssistantId
+            )
         }
         setStartDrawerOpen(true)
     }
@@ -933,9 +936,13 @@ function Scheduling(props: any) {
                         },
                     }}
                 >
-                    <ProForm.Item label={<Typography.Text style={{fontWeight: 'bolder'}}>
-                        Previous Driver/Conductor
-                    </Typography.Text>}>
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bolder' }}>
+                                Previous Driver/Conductor
+                            </Typography.Text>
+                        }
+                    >
                         <Row wrap={false} gutter={[24, 24]}>
                             <Col span={12}>
                                 <ProFormSelect
@@ -993,9 +1000,13 @@ function Scheduling(props: any) {
                             </Col>
                         </Row>
                     </ProForm.Item>
-                        <ProForm.Item label={<Typography.Text style={{fontWeight: 'bolder'}}>
-                        New Driver/Conductor
-                    </Typography.Text>}>
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bolder' }}>
+                                New Driver/Conductor
+                            </Typography.Text>
+                        }
+                    >
                         <Row wrap={false} gutter={[24, 24]}>
                             <Col span={12}>
                                 <ProFormSelect
