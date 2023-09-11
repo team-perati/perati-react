@@ -86,7 +86,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             avatar: rainbowColors[randomIdx],
             cardPercentage: 0,
             totalMembers: 0,
-            busPersonnelSalaryPercentage: false
+            busPersonnelSalaryPercentage: false,
         }
         const resp = await createTeam(teamPayload)
         if (!resp) {

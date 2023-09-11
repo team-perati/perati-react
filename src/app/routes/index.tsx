@@ -13,18 +13,10 @@ import {
     // ScheduleOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
-import {
-    FaBook,
-    FaBus,
-    FaCashRegister,
-    FaPercentage,
-} from 'react-icons/fa'
+import { FaBook, FaBus, FaCashRegister, FaPercentage } from 'react-icons/fa'
 import { SiGoogleanalytics } from 'react-icons/si'
 import { IoPeopleSharp } from 'react-icons/io5'
-import {
-    MdOutlineAnalytics,
-    MdSavings,
-} from 'react-icons/md'
+import { MdOutlineAnalytics, MdSavings } from 'react-icons/md'
 import CashierDashboard from '../pages/Cashier/CashierDashboard'
 import PersonnelContainer from '../pages/Personnel/PersonnelContainer'
 import Branch from '../pages/Settings/components/Branch'
@@ -236,7 +228,6 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'transport/personnel/:personnelId/update',
         element: <Driver />,
     },
-
 ]
 
 export const defaultRoutes: Array<MenuDataItem> = [

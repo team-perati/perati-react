@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction'
 import moment from 'moment'
-import { Col, Divider, Row, Typography, message } from 'antd'
+import { Button, Col, Row, Typography, message } from 'antd'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { randomId } from '../utils'
 import { VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
-import { doc, updateDoc } from 'firebase/firestore'
+import { arrayUnion, doc, updateDoc } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 
 // interface ShiftSchedulerProps {
@@ -17,19 +17,6 @@ import { db } from '../../../app/boot'
 // }
 
 function ShiftScheduler() {
-    // const { email, activeTeam, data, selectedVehicleId } = useAppSelector(
-    //     (state) => ({
-    //         email: state.auth.user.email,
-    //         activeTeam: state.auth.user.partnerCode,
-    //         data: state.vehicle.selectedVehicleId
-    //             ? state.vehicle.vehicles.entities[
-    //                   state.vehicle.selectedVehicleId
-    //               ]
-    //             : undefined,
-    //             selectedVehicleId: state.vehicle.selectedVehicleId
-    //     }),
-    //     shallowEqual
-    // )
     const {
         // // categories,
         // email,
@@ -59,14 +46,6 @@ function ShiftScheduler() {
         }),
         shallowEqual
     )
-    // initial state
-    const [state, setState] = useState<any>({
-        weekendsVisible: true,
-        externalEvents: [],
-        calendarEvents: vehicle?.reservations || [],
-        isReady: false,
-    })
-
     // load external events
     useEffect(() => {
         let draggableEl = document.getElementById('external-events')
@@ -88,37 +67,51 @@ function ShiftScheduler() {
                 }
             },
         })
-    })
+    }, [currentVehicleId])
 
-    // add external events
-    // eslint-disable-next-line no-unused-vars
-    const addEvent = () => {
-        let newEvent = {
-            id: '3433',
-            title: 'Timed event',
-            color: '#333333',
-            start: '2020-12-31',
-            end: '2020-12-31',
-            custom: 'custom stuff',
-        }
+    const calendarRef = useRef(null)
+    const addEventToCalendar = (event: any) => {
+        // @ts-ignore
+        const calendarApi = calendarRef.current?.getApi()
 
-        setState((state: any) => {
-            return {
-                ...state,
-                externalEvents: state.externalEvents.concat(newEvent),
-            }
-        })
+        // Create an event object
+        // const event = {
+        //   title: 'New Event',
+        //   start: '2023-09-15', // Replace with your desired start date
+        //   end: '2023-09-16',   // Replace with your desired end date
+        // };
+
+        // Add the event to the calendar
+        calendarApi.addEvent(event)
     }
+    //   const removeEventToCalendar = (event: string) => {
+    //       // @ts-ignore
+    //       const calendarApi = calendarRef.current?.getApi();
 
+    //       // Create an event object
+    //       // const event = {
+    //       //   title: 'New Event',
+    //       //   start: '2023-09-15', // Replace with your desired start date
+    //       //   end: '2023-09-16',   // Replace with your desired end date
+    //       // };
+
+    //       // Add the event to the calendar
+    //       calendarApi.remove(event);
+    //     };
+
+    const [dates, setDates] = useState<number[]>([])
     // handle event receive
     const handleEventReceive = (eventInfo: any) => {
+        if (eventInfo.draggedEl.localName !== 'a') {
+            eventInfo.revert()
+        }
         if (!eventInfo.draggedEl.getAttribute('data-custom')) return
-        const found = reservations.find((ev: any) => {
+        const found = [...reservations, ...newReservations].find((ev: any) => {
             if (ev.custom === eventInfo.draggedEl.getAttribute('data-custom'))
                 return true
             return false
         })
-        if (found) return
+        if (found) return false
         const date = moment(eventInfo.event.startStr, 'YYYY-MM-DD').hours(5)
         const end = date.clone().add(8, 'hours')
         const newEvent = {
@@ -131,68 +124,136 @@ function ShiftScheduler() {
                 eventInfo.draggedEl.getAttribute('data-id') +
                 `-${eventInfo.event.startStr}`,
         }
-        if (!isReady) {
-            setIsReady(true)
+        if (!dates.includes(date.unix())) {
+            setDates([...dates, date.unix()])
         }
-        setReservations([...reservations, newEvent])
-        setState({
-            ...state,
-            calendarEvents: [...state.calendarEvents, newEvent],
-        })
+        addEventToCalendar(newEvent)
+        setNewReservations([...newReservations, newEvent])
+        return true
     }
 
-    // useEffect(() => {
-    //     if(!state.isReady) return
-    //     if(!vehicle) return
-    //     // eslint-disable-next-line no-console
-    //     if (!vehicle.id || state.calendarEvents.length === 0) return
+    const filterReservationsByDate = (
+        reservations: any[],
+        unixTimestamp: number
+    ) => {
+        const targetDate = moment.unix(unixTimestamp).startOf('day')
+        let driverId: any
+        let assistantId: any
+        let driverName = ''
+        let assistantName = ''
+        let start = ''
+        let end = ''
+        const filtered = reservations.filter((reservation) => {
+            const start = moment(reservation.start).startOf('day')
+            const end = moment(reservation.end).startOf('day')
+            return start.isSame(targetDate) || end.isSame(targetDate)
+        })
+        const dateFrmt = targetDate.format('-YYYY-MM-DD')
 
-    //     return () => {
+        filtered.forEach((res) => {
+            if (res.color !== '#CAC601' && !driverId) {
+                driverId = res.custom.replace(dateFrmt, '')
+                start = res.start
+                end = res.end
 
-    //         clearTimeout(time)
-    //         // setState({
-    //         //     weekendsVisible: true,
-    //         //     externalEvents: [],
-    //         //     calendarEvents: [],
-    //         //     isReady: false
-    //         // })
-    //     }
-    // }, [state, vehicle, currentVehicleId])
+                driverName = res.title
+            }
+        })
+        filtered.forEach((res) => {
+            if (res.color === '#CAC601' && !assistantId) {
+                assistantId = res.custom.replace(dateFrmt, '')
+                assistantName = res.title
+            }
+        })
+        if (!driverId) return false
+
+        return {
+            date: targetDate.format('MMM DD, YYYY'),
+            driverId,
+            assistantId,
+            title: driverName + ' - ' + assistantName,
+            assistantName,
+            driverName,
+            start,
+            end,
+        }
+    }
+
+    const [loading, setLoading] = useState(false)
+    const onConfirmAssignment = async () => {
+        setLoading(true)
+        // @ts-ignore
+        // const calendarApi = calendarRef.current?.getApi();
+
+        const returned = dates.map((date) => {
+            const newReturned = filterReservationsByDate(newReservations, date)
+            // eslint-disable-next-line no-console
+            // console.log(newReturned);
+            return newReturned
+        })
+        const filtered = returned.filter(Boolean)
+
+        const reservations = filtered.map((res) => ({
+            ...res,
+            draggable: false,
+        }))
+        await updateDoc(
+            doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
+            {
+                reservations: arrayUnion(...reservations),
+            }
+        )
+
+        setLoading(false)
+        // eslint-disable-next-line no-console
+        console.log(returned.filter(Boolean))
+        setNewReservations([])
+        message.success('Successfully assigned shifts to bus personnels.')
+        // addEventToCalendar()
+    }
 
     const [reservations, setReservations] = useState<any[]>([])
-    const [isReady, setIsReady] = useState(false)
+    const [newReservations, setNewReservations] = useState<any[]>([])
 
-    useEffect(() => {
-        if (isReady) {
-            const main = async () => {
-                await updateDoc(
-                    doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
-                    {
-                        reservations: reservations,
-                    }
-                )
-                message.destroy()
-                message.success('Successfully updated reservation list')
-            }
-            const time = setTimeout(() => {
-                main()
-            }, 2000)
-
-            return () => clearTimeout(time)
-        }
-    }, [isReady, reservations, currentVehicleId])
     useEffect(() => {
         return () => {
-            setIsReady(false)
             setReservations([])
+            setNewReservations([])
         }
     }, [currentVehicleId])
 
     useEffect(() => {
-        if (!vehicle) return
-
+        if (!vehicle?.reservations) return
         setReservations(vehicle?.reservations || [])
-    }, [currentVehicleId, vehicle])
+    }, [vehicle?.reservations])
+
+    const [lastClickTime, setLastClickTime] = useState(0)
+    const doubleClickThreshold = 300 // Adjust this threshold as needed
+
+    const handleDateDoubleClick = (info: any) => {
+        // const clickedDate = info.date;
+        const currentTime = new Date().getTime()
+
+        if (currentTime - lastClickTime < doubleClickThreshold) {
+            // Handle double-click action here
+            // eslint-disable-next-line no-console
+            // eslint-disable-next-line no-console
+            if (info.event.extendedProps.draggable === false) {
+                message.error("Can't remove approved schedule.")
+                return
+            }
+            const reserves = [...newReservations]
+            const idx = reserves.findIndex((res) => res.id === info.event.id)
+            if (idx >= 0) {
+                info.event.remove()
+                reserves.splice(idx, 1)
+                setNewReservations(reserves)
+            }
+        } else {
+            // Set the last click time for future comparisons
+            setLastClickTime(currentTime)
+        }
+    }
     return (
         <div className="App" key={currentVehicleId}>
             <Typography.Title level={3} style={{ marginBottom: 0 }}>
@@ -207,7 +268,7 @@ function ShiftScheduler() {
                     <Col
                         className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
                         key={event.id}
-                        title={`${event.firstName[0]}. ${event.lastName}`}
+                        title={`${event.lastName}`}
                         data-id={event.id}
                         data-custom={event.id}
                         data-color={'#1890ff'}
@@ -232,11 +293,8 @@ function ShiftScheduler() {
                         >
                             <div className="fc-event-main">
                                 <div>
-                                    <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
+                                    <strong>{`${event.lastName}`}</strong>
                                 </div>
-                                <span style={{ textTransform: 'capitalize' }}>
-                                    {event.role}
-                                </span>
                             </div>
                         </div>
                     </Col>
@@ -244,7 +302,7 @@ function ShiftScheduler() {
                 {assistants.map((event, idx) => (
                     <Col
                         className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                        title={`${event.firstName[0]}. ${event.lastName}`}
+                        title={`${event.lastName}`}
                         data-id={event.id}
                         data-color={'#CAC601'}
                         data-custom={event.id}
@@ -265,19 +323,18 @@ function ShiftScheduler() {
                         >
                             <div className="fc-event-main">
                                 <div>
-                                    <strong>{`${event.firstName[0]}. ${event.lastName}`}</strong>
+                                    <strong>{`${event.lastName}`}</strong>
                                 </div>
-                                <span style={{ textTransform: 'capitalize' }}>
-                                    {event.role}
-                                </span>
                             </div>
                         </div>
                     </Col>
                 ))}
             </Row>
-            <Divider />
-            <div style={{ width: '100%' }}>
+            <div style={{ width: '100%', marginTop: 12 }}>
                 <FullCalendar
+                    height={500}
+                    ref={calendarRef}
+                    key={currentVehicleId}
                     plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                     headerToolbar={{
                         left: 'prev,next',
@@ -285,60 +342,77 @@ function ShiftScheduler() {
                         right: 'today',
                         // right: "dayGridMonth,"
                     }}
+                    customRenderingReplacesEl
+                    eventClick={handleDateDoubleClick}
                     initialView="dayGridMonth"
                     editable={true}
                     selectable={true}
                     selectMirror={true}
-                    weekends={state.weekendsVisible}
+                    // weekends={state.weekendsVisible}
                     fixedWeekCount
                     dayCount={14}
-                    events={reservations}
+                    events={[...reservations, ...newReservations]}
                     droppable={true}
                     displayEventTime={false}
                     eventAllow={(dropLocation: any, draggedEvent: any) => {
+                        // eslint-disable-next-line no-console
+
                         const date = moment(dropLocation.startStr, 'YYYY-MM-DD')
                         // const id = dropLocation.startStr
                         const employeeId =
                             draggedEvent.extendedProps.custom.split('-')[0] +
                             date.format('-YYYY-MM-DD')
-                        let newEvents = [...reservations]
+                        let newEvents = [...newReservations]
                         const found = newEvents.find((ev: any, idx) => {
                             if (ev.custom === employeeId) {
                                 return true
                             }
                             return false
                         })
-                        if (found) {
-                            return false
-                            // return date.isAfter('2016-01-01'); // a boolean
-                        } else {
-                            const idx = newEvents.findIndex(
-                                (evt) => evt.id === draggedEvent.id
-                            )
-                            if (idx >= 0) {
-                                const newObjs = {
-                                    ...newEvents[idx],
-                                    custom: employeeId,
-                                    start: date.hours(5).format(),
-                                    end: date.clone().add(8, 'hours').format(),
-                                }
-                                newEvents[idx] = newObjs
-                                if (!isReady) {
-                                    setIsReady(true)
-                                }
-                                setReservations(newEvents)
-                                setState({
-                                    ...state,
-                                    calendarEvents: newEvents,
-                                })
-                            }
+                        if (found) return false
 
-                            return true // or return false to disallow
+                        const idx = newEvents.findIndex(
+                            (evt) => evt.id === draggedEvent.id
+                        )
+                        if (idx >= 0) {
+                            const newObjs = {
+                                ...newEvents[idx],
+                                custom: employeeId,
+                                start: date.hours(5).format(),
+                                end: date.clone().add(8, 'hours').format(),
+                            }
+                            newEvents[idx] = newObjs
+                            // if (!isReady) {
+                            //     setIsReady(true)
+                            // }
+                            addEventToCalendar(newEvents)
+                            setNewReservations(newEvents)
+                            // setState({
+                            //     ...state,
+                            //     calendarEvents: newEvents,
+                            // })
                         }
+                        return true // or return false to disallow
                     }}
                     eventReceive={handleEventReceive}
                 />
             </div>
+            <br />
+            {newReservations.length > 0 ? (
+                <Row justify={'end'}>
+                    <Col>
+                        <Button
+                            size="large"
+                            shape="round"
+                            type="primary"
+                            onClick={onConfirmAssignment}
+                            loading={loading}
+                        >
+                            Confirm Assignment
+                        </Button>
+                    </Col>
+                </Row>
+            ) : null}
         </div>
     )
 }

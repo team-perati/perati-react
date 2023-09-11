@@ -702,10 +702,10 @@ const ViewEndTripDetails = ({
                                                                     }}
                                                                 >
                                                                     ₱
-                                                                    {(vehicle
+                                                                    {vehicle
                                                                         ?.driver
                                                                         ?.salary ||
-                                                                        0)}
+                                                                        0}
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>
@@ -735,10 +735,10 @@ const ViewEndTripDetails = ({
                                                                     }}
                                                                 >
                                                                     ₱
-                                                                    {(vehicle
+                                                                    {vehicle
                                                                         ?.assistant
                                                                         ?.salary ||
-                                                                        0)}
+                                                                        0}
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>

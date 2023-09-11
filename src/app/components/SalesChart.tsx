@@ -1,5 +1,5 @@
 import { Expense } from '../../domain/entities/SystemSettings'
-import { Chart, LineAdvance,  } from 'bizcharts'
+import { Chart, LineAdvance } from 'bizcharts'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 
@@ -7,7 +7,7 @@ export default function SalesChart({ data }: { data: Expense[] }) {
     const [chart, setChart] = useState<any>([])
 
     useEffect(() => {
-        if(!data) return
+        if (!data) return
         let chartObj: any = {}
         data.forEach((data) => {
             if (!chartObj[data.category]) {
@@ -32,16 +32,18 @@ export default function SalesChart({ data }: { data: Expense[] }) {
             })
         })
 
-        setChart(charts.sort((a: any, b: any)=> {
-            const aDate = moment(a.date, "M/DD")
-            const bDate = moment(b.date, "M/DD")
+        setChart(
+            charts.sort((a: any, b: any) => {
+                const aDate = moment(a.date, 'M/DD')
+                const bDate = moment(b.date, 'M/DD')
 
-            // @ts-ignore
-            return aDate-bDate
-        }))
+                // @ts-ignore
+                return aDate - bDate
+            })
+        )
     }, [data])
     // eslint-disable-next-line no-console
-    
+
     return (
         <div>
             <Chart autoFit height={350} data={chart}>

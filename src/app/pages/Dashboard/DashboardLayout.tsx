@@ -42,10 +42,9 @@ import {
 // import { FaMedal } from 'react-icons/fa'
 // import { useNavigate } from 'react-router-dom'
 // import { EllipsisOutlined,  } from '@ant-design/icons';
-import {
-    // checkForDuplicates,
-    // createPeerMentorPairs,
-} from '../Scheduling/suggestUtil'
+import // checkForDuplicates,
+// createPeerMentorPairs,
+'../Scheduling/suggestUtil'
 import ExpenseChart from '../../../app/components/ExpenseChart'
 import {
     ExpenseCharting,

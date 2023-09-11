@@ -31,24 +31,24 @@ export default function InventoryChart({ data }: { data: Expense[] }) {
                             number: current,
                         })
                     })
-                }catch(err){
-
+                } catch (err) {
                     // eslint-disable-next-line no-console
-                    console.log(data, key, obj);
-                    if(!data) return
+                    console.log(data, key, obj)
+                    if (!data) return
                 }
             })
-            setChart(charts.sort((a: any, b: any)=> {
-                const aDate = moment(a.date, "M/DD")
-                const bDate = moment(b.date, "M/DD")
+            setChart(
+                charts.sort((a: any, b: any) => {
+                    const aDate = moment(a.date, 'M/DD')
+                    const bDate = moment(b.date, 'M/DD')
 
-                // @ts-ignore
-                return aDate-bDate
-            }))
-        }catch(err){
+                    // @ts-ignore
+                    return aDate - bDate
+                })
+            )
+        } catch (err) {
             // eslint-disable-next-line no-console
-            console.log(err);
-            
+            console.log(err)
         }
     }, [team.product])
     return (
@@ -61,8 +61,7 @@ export default function InventoryChart({ data }: { data: Expense[] }) {
                     position="date*number"
                     color="item"
                 />
-                <Legend
-                />
+                <Legend />
             </Chart>
         </div>
     )

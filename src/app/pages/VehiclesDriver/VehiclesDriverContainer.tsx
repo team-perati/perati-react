@@ -245,6 +245,7 @@ function VehiclesDriversContainer() {
                 query(
                     ref,
                     where('partnerCode', '==', activeTeam),
+                    where('isRemoved', '==', false),
                     where('role', '==', 'driver')
                 )
             )
@@ -289,17 +290,6 @@ function VehiclesDriversContainer() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     const [showPrint, setShowPrint] = useState(false)
-    // useEffect(() => {
-    //     const main = async () => {
-
-    //         const end =  moment().endOf('day').unix()
-    //         const start =  moment().startOf('day').unix()
-    //         const ref = collection(db, 'trips')
-    //     }
-
-    //     main()
-
-    // }, [])
     const handlePrintCancel = () => {
         setShowPrint(false)
         // setDates([])
@@ -592,7 +582,7 @@ function VehiclesDriversContainer() {
     // eslint-disable-next-line no-console
     // console.log(dates,printingSchedsV2)
     return (
-        <div className="page-layout">
+        <div className="page-layout-wide">
             <Modal
                 open={showPrint}
                 onCancel={handlePrintCancel}

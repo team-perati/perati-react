@@ -5,6 +5,12 @@
     overflow: auto;
 }
 
+.page-layout-wide {
+    width: 1236px;
+    padding: 24px;
+    background-color: #fff !important;
+}
+
 .page-layout {
     width: 936px;
     padding: 24px;
@@ -75,12 +81,19 @@
         width: 100%;
     }
 
+    .page-layout-wide {
+        width: 100%;
+    }
+
     .page-layout-slim {
         width: 100%;
     }
 }
 @media only screen and (max-width: 500px) {
     .page-layout {
+        padding: 12px;
+    }
+    .page-layout-wide {
         padding: 12px;
     }
 
