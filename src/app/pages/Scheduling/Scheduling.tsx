@@ -990,6 +990,7 @@ function Scheduling(props: any) {
                     form={endForm}
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
+                        // eslint-disable-next-line no-console
                         // console.log(changed, vals)
                         // const pendingCashReceived =
                         //     vehicle?.temporaryShiftDetails?.totalCashReceived ||
@@ -1000,7 +1001,20 @@ function Scheduling(props: any) {
                         // const cashCollected = vals['cashCollected'] || 0
                         // const totalCashReceived =
                         //     vals['totalCashReceived'] || 0 + pendingCashReceived
-                        // const cardRevenue = vals['cardRevenue'] || 0
+                        const driverSalary = vals['driverSalary'] || 0
+                        const driverOvertimeHours = vals['driverOvertimeHours'] || 0
+                        const overtimePayEquation = 1.25
+                        const driverOvertimePay = Math.round((driverSalary / 8) * overtimePayEquation) * driverOvertimeHours
+                        endForm.setFieldsValue({
+                            driverOvertimePay,
+                        })
+                        const assistantSalary = vals['assistantSalary'] || 0
+                        const assistantOvertimeHours = vals['assistantOvertimeHours'] || 0
+                        const assistantOvertimePay = Math.round((assistantSalary / 8) * overtimePayEquation) * assistantOvertimeHours
+
+                        endForm.setFieldsValue({
+                            assistantOvertimePay
+                        })
                         // const totalGasCost = vals['totalGasCost'] || 0
                         // const dispatchingCost = vals['dispatchingCost'] || 0
                         // const dailyQuotaIncentives =
