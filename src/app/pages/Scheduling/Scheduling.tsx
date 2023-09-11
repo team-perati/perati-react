@@ -24,6 +24,8 @@ import {
     EllipsisOutlined,
     UserOutlined,
     ArrowLeftOutlined,
+    ArrowUpOutlined,
+    ArrowDownOutlined,
 } from '@ant-design/icons'
 import {
     ProForm,
@@ -749,7 +751,7 @@ function Scheduling(props: any) {
 
     // eslint-disable-next-line no-console
     // console.log(schedule, suggestions, revenueBreakdown)
-    // const [, setShort] = useState(0)
+    const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
     const dispatch = useAppDispatch()
@@ -998,9 +1000,10 @@ function Scheduling(props: any) {
                         // const pendingCashCollected =
                         //     vehicle?.temporaryShiftDetails?.cashCollected || 0
                         // const pendingCashReceived = vehicle?.temporaryShiftDetails?.totalCashReceived
-                        // const cashCollected = vals['cashCollected'] || 0
-                        // const totalCashReceived =
-                        //     vals['totalCashReceived'] || 0 + pendingCashReceived
+                        const cashCollected = vals['cashCollected'] || 0
+                        const cardRevenue = vals['cardRevenue'] || 0
+                        const totalCashReceived =
+                            vals['totalCashReceived'] || 0
                         const driverSalary = vals['driverSalary'] || 0
                         const driverOvertimeHours = vals['driverOvertimeHours'] || 0
                         const overtimePayEquation = 1.25
@@ -1015,38 +1018,40 @@ function Scheduling(props: any) {
                         endForm.setFieldsValue({
                             assistantOvertimePay
                         })
-                        // const totalGasCost = vals['totalGasCost'] || 0
-                        // const dispatchingCost = vals['dispatchingCost'] || 0
+                        const totalGasCost = vals['totalGasCost'] || 0
+                        const dispatchingCost = vals['dispatchingCost'] || 0
                         // const dailyQuotaIncentives =
                         //     vals['dailyQuotaIncentives'] || 0
-                        // const miscellaneousExpenses =
-                        //     vals['miscellaneousExpenses'] || 0
+                        const miscellaneousExpenses =
+                            vals['miscellaneousExpenses'] || 0
 
+                        const driverIncentives = vals['driverIncentives'] || 0
+                        const assistantIncentives = vals['assistantIncentives'] || 0
+                        const totalIncentives = driverIncentives + assistantIncentives
                         // const pendingExpense =
                         //     vehicle?.temporaryShiftDetails?.totalExpenses || 0
                         // const pendingRevenue =
                         //     vehicle?.temporaryShiftDetails?.totalRevenue || 0
                         // const pendingShort =
                         //     pendingCashReceived - pendingCashCollected
-                        // setTotalExpense(
-                        //     totalGasCost +
-                        //         dispatchingCost +
-                        //         dailyQuotaIncentives +
-                        //         getDriverAssistantTripExpense() +
-                        //         pendingExpense +
-                        //         miscellaneousExpenses
-                        // )
-                        // setTotalRevenue(
-                        //     cashCollected + cardRevenue + pendingRevenue
-                        // )
+                        setTotalExpense(
+                            totalGasCost +
+                                dispatchingCost +
+                                totalIncentives +
+                                miscellaneousExpenses +
+                                driverSalary + 
+                                assistantSalary
+                        )
+                        setTotalRevenue(
+                            cashCollected + cardRevenue
+                        )
                         // const currentExpense = dispatchingCost + dailyQuotaIncentives + miscellaneousExpenses
-                        // setShort(
-                        //     totalCashReceived -
-                        //         cashCollected +
-                        //         miscellaneousExpenses +
-                        //         dispatchingCost -
-                        //         pendingShort + dailyQuotaIncentives + totalGasCost
-                        // )
+                        setShort(
+                            totalCashReceived -
+                                cashCollected +
+                                miscellaneousExpenses +
+                                dispatchingCost + totalGasCost
+                        )
                     }}
                 >
                     {selectedTrip && selectedTrip.driver && (
@@ -1467,7 +1472,7 @@ function Scheduling(props: any) {
                     />
                     <ProForm.Item>
                         <Row>
-                            {/* <Col xs={24} md={8}>
+                            <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -1498,7 +1503,7 @@ function Scheduling(props: any) {
                                         }
                                     />
                                 </Card>
-                            </Col> */}
+                            </Col>
                             <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
