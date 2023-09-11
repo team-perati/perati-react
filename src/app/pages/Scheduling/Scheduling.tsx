@@ -19,8 +19,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
 import {
-    ArrowUpOutlined,
-    ArrowDownOutlined,
+    // ArrowUpOutlined,
+    // ArrowDownOutlined,
     EllipsisOutlined,
     UserOutlined,
     ArrowLeftOutlined,
@@ -50,7 +50,7 @@ import moment from 'moment'
 import { BiStopCircle } from 'react-icons/bi'
 import { FaMedal } from 'react-icons/fa'
 import { PhoneNumberUtil } from 'google-libphonenumber'
-import { MdOutlineChangeCircle, MdOutlinePayments } from 'react-icons/md'
+import { MdOutlineChangeCircle } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 // import { createPeerMentorPairs, checkForDuplicates } from './suggestUtil'
@@ -76,7 +76,7 @@ function Scheduling(props: any) {
             activeTeam: state.team.selectedTeamData.partnerCode,
             drivers: state.team.drivers,
             assistants: state.team.assistants,
-            selectedTeamData: state.team.selectedTeamData,
+            selectedTeamData: state.team.selectedTeamData.busPersonnelSalaryPercentage || false,
             styles: state.styles,
             data: state.vehicle.selectedVehicleId
                 ? state.vehicle.vehicles.entities[
@@ -110,19 +110,19 @@ function Scheduling(props: any) {
     const closeStartDrawer = () => {
         setStartDrawerOpen(false)
     }
-    const openRemittanceDrawer = (vehicle: Vehicle) => {
-        setRemittanceDrawerOpen(true)
-        setSelectedTrip(vehicle)
-        setVehicle(vehicle)
-        if (
-            vehicle.temporaryShiftDetails &&
-            vehicle.temporaryShiftDetails.notes
-        ) {
-            remittanceForm.setFieldsValue({
-                notes: vehicle?.temporaryShiftDetails?.notes || '',
-            })
-        }
-    }
+    // const openRemittanceDrawer = (vehicle: Vehicle) => {
+    //     setRemittanceDrawerOpen(true)
+    //     setSelectedTrip(vehicle)
+    //     setVehicle(vehicle)
+    //     if (
+    //         vehicle.temporaryShiftDetails &&
+    //         vehicle.temporaryShiftDetails.notes
+    //     ) {
+    //         remittanceForm.setFieldsValue({
+    //             notes: vehicle?.temporaryShiftDetails?.notes || '',
+    //         })
+    //     }
+    // }
 
     const closeRemittanceDrawer = () => {
         setRemittanceDrawerOpen(false)
@@ -176,7 +176,7 @@ function Scheduling(props: any) {
             setTotalExpense(
                 vehicle.temporaryShiftDetails?.totalExpenses || 0 + additionals
             )
-            setShort(vehicle.temporaryShiftDetails?.totalShort || 0)
+            // setShort(vehicle.temporaryShiftDetails?.totalShort || 0)
             // eslint-disable-next-line no-console
             // console.log(vehicle, additionals)
             setEndDrawerOpen(true)
@@ -259,73 +259,73 @@ function Scheduling(props: any) {
         //                   driverSalary
         // assistantSalary
         try {
-            const miscellaneousExpenses = parseFloat(
-                values?.miscellaneousExpenses || '0'
-            )
-            const totalRoundTrips = parseFloat(values?.totalRoundTrips || '0')
-            const overtimeHours = parseFloat(values?.overtimeHours || '0')
-            const cash = parseFloat(values?.cashCollected || '0')
-            const card = parseFloat(values?.cardRevenue || '0')
-            const gasCost = parseFloat(values?.totalGasCost || '0')
-            const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
-            const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-            const assistantSalary = parseFloat(
-                selectedTrip?.assistant?.salary || '0'
-            )
+            // const miscellaneousExpenses = parseFloat(
+            //     values?.miscellaneousExpenses || '0'
+            // )
+            // const totalRoundTrips = parseFloat(values?.totalRoundTrips || '0')
+            // const overtimeHours = parseFloat(values?.overtimeHours || '0')
+            // const cash = parseFloat(values?.cashCollected || '0')
+            // const card = parseFloat(values?.cardRevenue || '0')
+            // const gasCost = parseFloat(values?.totalGasCost || '0')
+            // const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
+            // const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
+            // const assistantSalary = parseFloat(
+            //     selectedTrip?.assistant?.salary || '0'
+            // )
             // const driverAllowance = parseFloat(
             //     selectedTrip?.driver?.dailyAllowance || '0'
             // )
             // const assistantAllowance = parseFloat(
             //     selectedTrip?.assistant?.dailyAllowance || '0'
             // )
-            const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
-            const dailyQuotaIncentives =
-                parseFloat(values?.dailyQuotaIncentives || '0') * 2
+            // const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
+            // const dailyQuotaIncentives =
+            //     parseFloat(values?.dailyQuotaIncentives || '0') * 2
 
-            const pendingRevenue =
-                vehicle?.temporaryShiftDetails?.totalRevenue || 0
-            const totalRevenue = cash + card + pendingRevenue
+            // const pendingRevenue =
+            //     vehicle?.temporaryShiftDetails?.totalRevenue || 0
+            // const totalRevenue = cash + card + pendingRevenue
             // const dt = moment(data?.activeTrip?.date)
             const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
             const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
 
-            const pendingExpenses =
-                vehicle?.temporaryShiftDetails?.totalExpenses || 0
+            // const pendingExpenses =
+            //     vehicle?.temporaryShiftDetails?.totalExpenses || 0
 
-            const pendingGasConsumed =
-                vehicle?.temporaryShiftDetails?.totalGasConsumed || 0
+            // const pendingGasConsumed =
+            //     vehicle?.temporaryShiftDetails?.totalGasConsumed || 0
 
-            const pendingGasCost =
-                vehicle?.temporaryShiftDetails?.totalGasCost || 0
+            // const pendingGasCost =
+            //     vehicle?.temporaryShiftDetails?.totalGasCost || 0
 
-            const pendingIncentives =
-                vehicle?.temporaryShiftDetails?.totalIncentives || 0
+            // const pendingIncentives =
+            //     vehicle?.temporaryShiftDetails?.totalIncentives || 0
 
-            const pendingDispatchingCost =
-                vehicle?.temporaryShiftDetails?.dispatchingCost || 0
+            // const pendingDispatchingCost =
+            //     vehicle?.temporaryShiftDetails?.dispatchingCost || 0
 
-            const pendingCardRevenue =
-                vehicle?.temporaryShiftDetails?.cardRevenue || 0
+            // const pendingCardRevenue =
+            //     vehicle?.temporaryShiftDetails?.cardRevenue || 0
 
-            const pendingCashCollected =
-                vehicle?.temporaryShiftDetails?.cashCollected || 0
+            // const pendingCashCollected =
+            //     vehicle?.temporaryShiftDetails?.cashCollected || 0
 
-            const pendingTotalCashReceived =
-                vehicle?.temporaryShiftDetails?.totalCashReceived || 0
+            // const pendingTotalCashReceived =
+            //     vehicle?.temporaryShiftDetails?.totalCashReceived || 0
 
-            const totalCashReceived = parseFloat(
-                values?.totalCashReceived || '0'
-            )
-            const totalExpenses =
-                gasCost +
-                dailyQuotaIncentives +
-                driverSalary +
-                assistantSalary +
-                dispatchingCost +
-                // driverAllowance +
-                // assistantAllowance +
-                pendingExpenses +
-                miscellaneousExpenses
+            // const totalCashReceived = parseFloat(
+            //     values?.totalCashReceived || '0'
+            // )
+            // const totalExpenses =
+            //     gasCost +
+            //     dailyQuotaIncentives +
+            //     driverSalary +
+            //     assistantSalary +
+            //     dispatchingCost +
+            //     // driverAllowance +
+            //     // assistantAllowance +
+            //     pendingExpenses +
+            //     miscellaneousExpenses
 
             const dataUrl = await handleUploadChange({
                 name: 'end-shift-confirmation',
@@ -333,12 +333,13 @@ function Scheduling(props: any) {
                 file: signatureRef?.current.toDataURL(),
             })
             const payload: Trip = {
+                ...values,
                 creation: moment().unix(),
                 modified: moment().unix(),
                 timeOut: '',
                 startOvertime: '',
                 endOvertime: '',
-                totalRoundTrips,
+                // totalRoundTrips,
                 paymentStatus: 'pending',
                 status: 'done',
                 amountCollected: 0,
@@ -355,59 +356,59 @@ function Scheduling(props: any) {
                 assistantPayoutStatus: 'pending',
                 hours: 0,
                 shiftStartTime: strt.unix(),
-                totalGasConsumed: totalGasConsumed + pendingGasConsumed,
-                totalGasCost: gasCost + pendingGasCost,
+                // totalGasConsumed: totalGasConsumed + pendingGasConsumed,
+                // totalGasCost: gasCost + pendingGasCost,
                 distanceTraveled: 0,
                 totalPassengers: 0,
                 shiftEndTime: end.unix(),
-                totalExpenses,
-                cashCollected: cash + pendingCashCollected,
-                miscellaneousExpenses,
+                // totalExpenses,
+                // cashCollected: cash + pendingCashCollected,
+                // miscellaneousExpenses,
                 maintenanceFee: 0,
                 totalRevenue,
-                cardRevenue: card + pendingCardRevenue,
-                driverSalary,
-                assistantSalary,
-                dailyQuotaIncentives: dailyQuotaIncentives + pendingIncentives,
-                dispatchingCost: dispatchingCost + pendingDispatchingCost,
+                // cardRevenue: card + pendingCardRevenue,
+                // driverSalary,
+                // assistantSalary,
+                // dailyQuotaIncentives: dailyQuotaIncentives + pendingIncentives,
+                // dispatchingCost: dispatchingCost + pendingDispatchingCost,
                 assistant: selectedTrip.assistant,
                 driver: selectedTrip.driver,
                 // driverAllowance,
                 // assistantAllowance,
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
                 signatureUrl: dataUrl,
-                totalCashReceived: totalCashReceived + pendingTotalCashReceived,
+                // totalCashReceived: totalCashReceived + pendingTotalCashReceived,
                 title: `${vehicle?.title} - ${vehicle?.routeName}`,
-                driverAllowance: 0,
-                assistantAllowance: 0,
-                overtimeHours,
+                // driverAllowance: 0,
+                // assistantAllowance: 0,
+                // overtimeHours,
             }
             // @ts-ignore
             // eslint-disable-next-line no-console
             // console.log(payload)
             await addDoc(collection(db, TRIPS_REPOSITORY), payload)
 
-            await updateDoc(
-                doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
-                {
-                    ...values,
-                    status: 'available',
-                    currentDriverId: '',
-                    currentAssistantId: '',
-                    modified: moment().unix(),
-                    modifiedBy: email,
-                    [`temporaryShiftDetails.history`]: [],
-                    [`temporaryShiftDetails.totalExpenses`]: 0,
-                    [`temporaryShiftDetails.totalRevenue`]: 0,
-                    [`temporaryShiftDetails.totalShort`]: 0,
-                    [`temporaryShiftDetails.notes`]: '',
-                    [`temporaryShiftDetails.cashCollected`]: 0,
-                    [`temporaryShiftDetails.cardRevenue`]: 0,
-                    [`temporaryShiftDetails.totalCashReceived`]: 0,
-                    [`temporaryShiftDetails.totalGasCost`]: 0,
-                    [`temporaryShiftDetails.totalIncentives`]: 0,
-                }
-            )
+            // await updateDoc(
+            //     doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+            //     {
+            //         ...values,
+            //         status: 'available',
+            //         currentDriverId: '',
+            //         currentAssistantId: '',
+            //         modified: moment().unix(),
+            //         modifiedBy: email,
+            //         [`temporaryShiftDetails.history`]: [],
+            //         [`temporaryShiftDetails.totalExpenses`]: 0,
+            //         [`temporaryShiftDetails.totalRevenue`]: 0,
+            //         [`temporaryShiftDetails.totalShort`]: 0,
+            //         [`temporaryShiftDetails.notes`]: '',
+            //         [`temporaryShiftDetails.cashCollected`]: 0,
+            //         [`temporaryShiftDetails.cardRevenue`]: 0,
+            //         [`temporaryShiftDetails.totalCashReceived`]: 0,
+            //         [`temporaryShiftDetails.totalGasCost`]: 0,
+            //         [`temporaryShiftDetails.totalIncentives`]: 0,
+            //     }
+            // )
             message.success('Successfully end trip')
         } catch (err) {
             // eslint-disable-next-line no-console
@@ -590,12 +591,12 @@ function Scheduling(props: any) {
         //
     }
 
-    const showRevenueBreakdown = () => {
-        setRevenueBreakdown({
-            open: true,
-            data: vehicle?.temporaryShiftDetails,
-        })
-    }
+    // const showRevenueBreakdown = () => {
+    //     setRevenueBreakdown({
+    //         open: true,
+    //         data: vehicle?.temporaryShiftDetails,
+    //     })
+    // }
 
     const closeRevenueBreakdown = () => {
         setRevenueBreakdown({
@@ -748,7 +749,7 @@ function Scheduling(props: any) {
 
     // eslint-disable-next-line no-console
     // console.log(schedule, suggestions, revenueBreakdown)
-    const [short, setShort] = useState(0)
+    // const [, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
     const dispatch = useAppDispatch()
@@ -990,48 +991,48 @@ function Scheduling(props: any) {
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
                         // console.log(changed, vals)
-                        const pendingCashReceived =
-                            vehicle?.temporaryShiftDetails?.totalCashReceived ||
-                            0
-                        const pendingCashCollected =
-                            vehicle?.temporaryShiftDetails?.cashCollected || 0
+                        // const pendingCashReceived =
+                        //     vehicle?.temporaryShiftDetails?.totalCashReceived ||
+                        //     0
+                        // const pendingCashCollected =
+                        //     vehicle?.temporaryShiftDetails?.cashCollected || 0
                         // const pendingCashReceived = vehicle?.temporaryShiftDetails?.totalCashReceived
-                        const cashCollected = vals['cashCollected'] || 0
-                        const totalCashReceived =
-                            vals['totalCashReceived'] || 0 + pendingCashReceived
-                        const cardRevenue = vals['cardRevenue'] || 0
-                        const totalGasCost = vals['totalGasCost'] || 0
-                        const dispatchingCost = vals['dispatchingCost'] || 0
-                        const dailyQuotaIncentives =
-                            vals['dailyQuotaIncentives'] || 0
-                        const miscellaneousExpenses =
-                            vals['miscellaneousExpenses'] || 0
+                        // const cashCollected = vals['cashCollected'] || 0
+                        // const totalCashReceived =
+                        //     vals['totalCashReceived'] || 0 + pendingCashReceived
+                        // const cardRevenue = vals['cardRevenue'] || 0
+                        // const totalGasCost = vals['totalGasCost'] || 0
+                        // const dispatchingCost = vals['dispatchingCost'] || 0
+                        // const dailyQuotaIncentives =
+                        //     vals['dailyQuotaIncentives'] || 0
+                        // const miscellaneousExpenses =
+                        //     vals['miscellaneousExpenses'] || 0
 
-                        const pendingExpense =
-                            vehicle?.temporaryShiftDetails?.totalExpenses || 0
-                        const pendingRevenue =
-                            vehicle?.temporaryShiftDetails?.totalRevenue || 0
-                        const pendingShort =
-                            pendingCashReceived - pendingCashCollected
-                        setTotalExpense(
-                            totalGasCost +
-                                dispatchingCost +
-                                dailyQuotaIncentives +
-                                getDriverAssistantTripExpense() +
-                                pendingExpense +
-                                miscellaneousExpenses
-                        )
-                        setTotalRevenue(
-                            cashCollected + cardRevenue + pendingRevenue
-                        )
+                        // const pendingExpense =
+                        //     vehicle?.temporaryShiftDetails?.totalExpenses || 0
+                        // const pendingRevenue =
+                        //     vehicle?.temporaryShiftDetails?.totalRevenue || 0
+                        // const pendingShort =
+                        //     pendingCashReceived - pendingCashCollected
+                        // setTotalExpense(
+                        //     totalGasCost +
+                        //         dispatchingCost +
+                        //         dailyQuotaIncentives +
+                        //         getDriverAssistantTripExpense() +
+                        //         pendingExpense +
+                        //         miscellaneousExpenses
+                        // )
+                        // setTotalRevenue(
+                        //     cashCollected + cardRevenue + pendingRevenue
+                        // )
                         // const currentExpense = dispatchingCost + dailyQuotaIncentives + miscellaneousExpenses
-                        setShort(
-                            totalCashReceived -
-                                cashCollected +
-                                miscellaneousExpenses +
-                                dispatchingCost -
-                                pendingShort
-                        )
+                        // setShort(
+                        //     totalCashReceived -
+                        //         cashCollected +
+                        //         miscellaneousExpenses +
+                        //         dispatchingCost -
+                        //         pendingShort + dailyQuotaIncentives + totalGasCost
+                        // )
                     }}
                 >
                     {selectedTrip && selectedTrip.driver && (
@@ -1135,22 +1136,6 @@ function Scheduling(props: any) {
                                                 <Typography.Text style={{}}>
                                                     {selectedTrip.driver.phone}
                                                 </Typography.Text>
-                                            </Row>
-                                            <Row>
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {selectedTrip.driver.salary}{' '}
-                                                    / Daily
-                                                </Typography.Text>
-                                                <br />
-                                                {/* <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        selectedTrip.driver
-                                                            .dailyAllowance
-                                                    }{' '}
-                                                    Allowance
-                                                </Typography.Text> */}
                                             </Row>
                                         </div>
                                     }
@@ -1264,26 +1249,6 @@ function Scheduling(props: any) {
                                                     }
                                                 </Typography.Text>
                                             </Row>
-
-                                            <Row>
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        selectedTrip.assistant
-                                                            .salary
-                                                    }{' '}
-                                                    / Daily
-                                                </Typography.Text>
-                                                <br />
-                                                {/* <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        selectedTrip.driver
-                                                            .dailyAllowance
-                                                    }{' '}
-                                                    Allowance
-                                                </Typography.Text> */}
-                                            </Row>
                                         </div>
                                     }
                                 />
@@ -1291,150 +1256,192 @@ function Scheduling(props: any) {
                         </Row>
                     )}
                     <br />
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDateTimePicker
-                                fieldProps={{
-                                    format: 'MMMM DD, YYYY h:mmA',
-                                    use12Hours: true,
-                                    style: {
-                                        width: '100%',
-                                    },
-                                }}
-                                width={216}
-                                name={'shiftStartTime'}
-                                label={'Departed'}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDateTimePicker
-                                fieldProps={{
-                                    format: 'MMMM DD, YYYY h:mmA',
-                                    use12Hours: true,
-                                    style: {
-                                        width: '100%',
-                                    },
-                                }}
-                                name={'shiftEndTime'}
-                                label={'Arrived'}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
+                    <ProForm.Item label={<Typography.Text style={{fontWeight: 'bolder'}}>Shift Details</Typography.Text>}>
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDateTimePicker
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY h:mmA',
+                                        use12Hours: true,
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                    width={216}
+                                    name={'shiftStartTime'}
+                                    label={'Departed'}
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required',
+                                        },
+                                    ]}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDateTimePicker
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY h:mmA',
+                                        use12Hours: true,
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                    name={'shiftEndTime'}
+                                    label={'Arrived'}
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required',
+                                        },
+                                    ]}
+                                />
+                            </Col>
+                        </Row>
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={'₱'}
+                                    name="cashCollected"
+                                    label="Cash Revenue"
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="cardRevenue"
+                                    label="Card Revenue"
+                                />
+                            </Col>
+                        </Row>
+                        
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalCashReceived"
+                                    label="Cash Received"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalRoundTrips"
+                                    label="Total Round Trips"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
+                    
+                    <ProForm.Item label={<Typography.Text style={{fontWeight: 'bolder'}}>Unit Expense</Typography.Text>}>
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalGasCost"
+                                    label="Gas Cost"
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonAfter={'Liter'}
+                                    name="totalGasConsumed"
+                                    label="Gas Equivalent in Liters"
+                                />
+                            </Col>
+                        </Row>
+                       
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="dispatchingCost"
+                                    label="Dispatching Cost"
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                
                             <ProFormDigit
-                                // addonBefore={'₱'}
-                                name="cashCollected"
-                                label="Cash Revenue"
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="cardRevenue"
-                                label="Card Revenue"
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="totalGasCost"
-                                label="Gas Cost"
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonAfter={'Liter'}
-                                name="totalGasConsumed"
-                                label="Gas Equivalent in Liters"
-                            />
-                        </Col>
-                    </Row>
-                    {/* <Row gutter={[12, 12]}>
-                        <Col span={12}>
-                            <ProFormDigit
-                                addonBefore={<div>₱</div>}
-                                name="driverSalary"
-                                label="Driver Salary"
-                            />
-                        </Col>
-                        <Col span={12}>
-                            <ProFormDigit
-                                addonBefore={<div>₱</div>}
-                                name="assistantSalary"
-                                label="Assistant Salary"
-                            />
-                        </Col>
-                    </Row> */}
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="dailyQuotaIncentives"
-                                label="Total Quota Incentives"
-                                // addonAfter={<b>each</b>}
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="dispatchingCost"
-                                label="Dispatching Cost"
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="totalCashReceived"
-                                label="Cash Received"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="miscellaneousExpenses"
-                                label="Miscellaneous Expenses"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                    </Row>
-
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="overtimeHours"
-                                label="Overtime Hours"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="totalRoundTrips"
-                                label="Total Round Trips"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                    </Row>
-
+                                    // addonBefore={<div>₱</div>}
+                                    name="miscellaneousExpenses"
+                                    label="Miscellaneous Expenses"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
+                    <ProForm.Item label={<Typography.Text style={{fontWeight: 'bolder'}}>Bus Driver Pay</Typography.Text>}>
+                        <Row gutter={[12, 12]}>
+                                <Col span={12}>
+                                    <ProFormDigit
+                                        name="driverSalary"
+                                        label="Driver Salary"
+                                    />
+                                </Col>
+                                <Col span={12}>
+                                    <ProFormDigit
+                                        name="driverIncentives"
+                                        label="Incentives"
+                                    />
+                                </Col>
+                            </Row>
+                            <Row gutter={[12, 12]}>
+                                <Col xs={24} md={12}>
+                                    <ProFormDigit
+                                        // addonBefore={<div>₱</div>}
+                                        name="driverOvertimeHours"
+                                        label="Overtime Hours"
+                                        // addonAfter={'each'}
+                                    />
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <ProFormDigit
+                                        // addonBefore={<div>₱</div>}
+                                        name="driverOvertimePay"
+                                        label="Overtime Pay"
+                                        // addonAfter={'each'}
+                                    />
+                                </Col>
+                            </Row>
+                    </ProForm.Item>
+                    <ProForm.Item label={<Typography.Text style={{fontWeight: 'bolder'}}>Bus Assistant Pay</Typography.Text>}>
+                        <Row gutter={[12, 12]}>
+                                <Col span={12}>
+                                    <ProFormDigit
+                                        name="assistantSalary"
+                                        label="Assistant Salary"
+                                    />
+                                </Col>
+                                <Col span={12}>
+                                    <ProFormDigit
+                                        name="assistantIncentives"
+                                        label="Incentives"
+                                    />
+                                </Col>
+                            </Row>
+                            <Row gutter={[12, 12]}>
+                                <Col xs={24} md={12}>
+                                    <ProFormDigit
+                                        // addonBefore={<div>₱</div>}
+                                        name="assistantOvertimeHours"
+                                        label="Overtime Hours"
+                                        // addonAfter={'each'}
+                                    />
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <ProFormDigit
+                                        // addonBefore={<div>₱</div>}
+                                        name="assistantOvertimePay"
+                                        label="Overtime Pay"
+                                        // addonAfter={'each'}
+                                    />
+                                </Col>
+                            </Row>
+                    </ProForm.Item>
+                    
                     <ProFormTextArea
                         name="notes"
                         label="Notes"
@@ -1446,7 +1453,7 @@ function Scheduling(props: any) {
                     />
                     <ProForm.Item>
                         <Row>
-                            <Col xs={24} md={8}>
+                            {/* <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
                                     bodyStyle={{
@@ -1477,7 +1484,7 @@ function Scheduling(props: any) {
                                         }
                                     />
                                 </Card>
-                            </Col>
+                            </Col> */}
                             <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
@@ -1699,7 +1706,7 @@ function Scheduling(props: any) {
                                 </Card>
                             </Col>
                         </Row>
-                        <Row justify={'center'}>
+                        {/* <Row justify={'center'}>
                             <Col>
                                 <Button
                                     onClick={showRevenueBreakdown}
@@ -1708,7 +1715,7 @@ function Scheduling(props: any) {
                                     Remittance History
                                 </Button>
                             </Col>
-                        </Row>
+                        </Row> */}
                     </ProForm.Item>
                     {/* <Row gutter={[12, 12]}>
                         <Col span={12}>
@@ -1911,29 +1918,11 @@ function Scheduling(props: any) {
                                         </Typography.Text>
                                     }
                                     description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {selectedTrip.driver.phone}
-                                                </Typography.Text>
-                                            </Row>
-                                            <Row>
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {selectedTrip.driver.salary}{' '}
-                                                    / Daily
-                                                </Typography.Text>
-                                                <br />
-                                                {/* <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        selectedTrip.driver
-                                                            .dailyAllowance
-                                                    }{' '}
-                                                    Allowance
-                                                </Typography.Text> */}
-                                            </Row>
-                                        </div>
+                                        <Row>
+                                            <Typography.Text style={{}}>
+                                                {selectedTrip.driver.phone}
+                                            </Typography.Text>
+                                        </Row>
                                     }
                                 />
                             </Col>
@@ -2035,36 +2024,14 @@ function Scheduling(props: any) {
                                         </Typography.Text>
                                     }
                                     description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {
-                                                        selectedTrip.assistant
-                                                            .phone
-                                                    }
-                                                </Typography.Text>
-                                            </Row>
-
-                                            <Row>
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        selectedTrip.assistant
-                                                            .salary
-                                                    }{' '}
-                                                    / Daily
-                                                </Typography.Text>
-                                                <br />
-                                                {/* <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        selectedTrip.driver
-                                                            .dailyAllowance
-                                                    }{' '}
-                                                    Allowance
-                                                </Typography.Text> */}
-                                            </Row>
-                                        </div>
+                                        <Row>
+                                            <Typography.Text style={{}}>
+                                                {
+                                                    selectedTrip.assistant
+                                                        .phone
+                                                }
+                                            </Typography.Text>
+                                        </Row>
                                     }
                                 />
                             </Col>
@@ -2283,7 +2250,7 @@ function Scheduling(props: any) {
                                                             : 'Change'}{' '}
                                                         Driver/Conductor
                                                     </Menu.Item>
-                                                    {sched.currentDriverId && (
+                                                    {/* {sched.currentDriverId && (
                                                         <Menu.Item
                                                             key="add-remittance"
                                                             icon={
@@ -2302,7 +2269,7 @@ function Scheduling(props: any) {
                                                         >
                                                             Add Remittance
                                                         </Menu.Item>
-                                                    )}
+                                                    )} */}
                                                     {sched.status ===
                                                     'occupied' ? (
                                                         <Menu.Item

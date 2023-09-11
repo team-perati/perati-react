@@ -674,7 +674,7 @@ const DriverContainer = () => {
                                                     },
                                                 ]}
                                                 name={'salary'}
-                                                label="Daily Salary"
+                                                label="Salary"
                                                 fieldProps={{
                                                     style: {
                                                         width: '100%',

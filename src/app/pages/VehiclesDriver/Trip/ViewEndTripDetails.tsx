@@ -459,30 +459,11 @@ const ViewEndTripDetails = ({
                                         </Typography.Text>
                                     }
                                     description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {vehicle?.assistant?.phone}
-                                                </Typography.Text>
-                                            </Row>
-
-                                            <Row>
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {vehicle?.assistant?.salary}{' '}
-                                                    / Daily
-                                                </Typography.Text>
-                                                <br />
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        vehicle?.driver
-                                                            .dailyAllowance
-                                                    }{' '}
-                                                    Allowance
-                                                </Typography.Text>
-                                            </Row>
-                                        </div>
+                                        <Row>
+                                            <Typography.Text style={{}}>
+                                                {vehicle?.assistant?.phone}
+                                            </Typography.Text>
+                                        </Row>
                                     }
                                 />
                             </Col>
@@ -704,8 +685,7 @@ const ViewEndTripDetails = ({
                                                                     }}
                                                                 >
                                                                     Driver
-                                                                    Salary +
-                                                                    Allowance
+                                                                    Salary
                                                                 </Typography.Text>
                                                             </td>
                                                             <td
@@ -725,11 +705,7 @@ const ViewEndTripDetails = ({
                                                                     {(vehicle
                                                                         ?.driver
                                                                         ?.salary ||
-                                                                        0) +
-                                                                        (vehicle
-                                                                            .driver
-                                                                            .dailyAllowance ||
-                                                                            0)}
+                                                                        0)}
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>
@@ -742,8 +718,7 @@ const ViewEndTripDetails = ({
                                                                     }}
                                                                 >
                                                                     Conductor
-                                                                    Salary +
-                                                                    Allowance
+                                                                    Salary
                                                                 </Typography.Text>
                                                             </td>
                                                             <td
@@ -761,13 +736,9 @@ const ViewEndTripDetails = ({
                                                                 >
                                                                     ₱
                                                                     {(vehicle
-                                                                        ?.driver
+                                                                        ?.assistant
                                                                         ?.salary ||
-                                                                        0) +
-                                                                        (vehicle
-                                                                            .driver
-                                                                            .dailyAllowance ||
-                                                                            0)}
+                                                                        0)}
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>

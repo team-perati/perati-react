@@ -65,6 +65,7 @@ export const initialTeamState: TeamSlice = {
         cardPercentage: 0,
         totalMembers: 0,
         ownerUid: '',
+        busPersonnelSalaryPercentage: false,
     },
     myTeams: [],
     currentTeamMembers: [],
