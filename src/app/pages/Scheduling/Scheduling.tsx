@@ -390,27 +390,17 @@ function Scheduling(props: any) {
             // console.log(payload)
             await addDoc(collection(db, TRIPS_REPOSITORY), payload)
 
-            // await updateDoc(
-            //     doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
-            //     {
-            //         ...values,
-            //         status: 'available',
-            //         currentDriverId: '',
-            //         currentAssistantId: '',
-            //         modified: moment().unix(),
-            //         modifiedBy: email,
-            //         [`temporaryShiftDetails.history`]: [],
-            //         [`temporaryShiftDetails.totalExpenses`]: 0,
-            //         [`temporaryShiftDetails.totalRevenue`]: 0,
-            //         [`temporaryShiftDetails.totalShort`]: 0,
-            //         [`temporaryShiftDetails.notes`]: '',
-            //         [`temporaryShiftDetails.cashCollected`]: 0,
-            //         [`temporaryShiftDetails.cardRevenue`]: 0,
-            //         [`temporaryShiftDetails.totalCashReceived`]: 0,
-            //         [`temporaryShiftDetails.totalGasCost`]: 0,
-            //         [`temporaryShiftDetails.totalIncentives`]: 0,
-            //     }
-            // )
+            await updateDoc(
+                doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+                {
+                    // ...values,
+                    status: 'available',
+                    currentDriverId: '',
+                    currentAssistantId: '',
+                    modified: moment().unix(),
+                    modifiedBy: email,
+                }
+            )
             message.success('Successfully end trip')
         } catch (err) {
             // eslint-disable-next-line no-console
