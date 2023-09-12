@@ -8,9 +8,19 @@ import { Button, Col, Row, Typography, message } from 'antd'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { randomId } from '../utils'
-import { VEHICLE_REPOSITORY } from '../../../data/repositories/constants'
-import { arrayUnion, doc, updateDoc } from 'firebase/firestore'
+import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../data/repositories/constants'
+import {
+    addDoc,
+    arrayUnion,
+    collection,
+    doc,
+    updateDoc,
+} from 'firebase/firestore'
 import { db } from '../../../app/boot'
+import { Attendance, Reservation } from '@/domain/entities/Attendance'
 
 // interface ShiftSchedulerProps {
 //     vehicle: Vehicle
@@ -19,7 +29,7 @@ import { db } from '../../../app/boot'
 function ShiftScheduler() {
     const {
         // // categories,
-        // email,
+        email,
         // styles,
         // activeTeam,
         vehicle,
@@ -135,7 +145,7 @@ function ShiftScheduler() {
     const filterReservationsByDate = (
         reservations: any[],
         unixTimestamp: number
-    ) => {
+    ): Reservation | undefined => {
         const targetDate = moment.unix(unixTimestamp).startOf('day')
         let driverId: any
         let assistantId: any
@@ -165,7 +175,7 @@ function ShiftScheduler() {
                 assistantName = res.title
             }
         })
-        if (!driverId) return false
+        if (!driverId) return undefined
 
         return {
             date: targetDate.format('MMM DD, YYYY'),
@@ -184,19 +194,64 @@ function ShiftScheduler() {
         setLoading(true)
         // @ts-ignore
         // const calendarApi = calendarRef.current?.getApi();
-
-        const returned = dates.map((date) => {
+        const filtered: Reservation[] = []
+        dates.forEach((date) => {
             const newReturned = filterReservationsByDate(newReservations, date)
             // eslint-disable-next-line no-console
             // console.log(newReturned);
-            return newReturned
+            if (newReturned) {
+                filtered.push(newReturned)
+            }
         })
-        const filtered = returned.filter(Boolean)
 
         const reservations = filtered.map((res) => ({
             ...res,
             draggable: false,
+            editable: false,
         }))
+
+        reservations.forEach(async (reservation) => {
+            const payload: Attendance = {
+                ...reservation,
+                date: reservation.date
+                    ? moment(reservation.date).format('MMM DD, YYYY')
+                    : '',
+                timeIn: 0,
+                timeOut: 0,
+                rfid: '',
+                vehicleId: currentVehicleId,
+                tripId: '',
+                creation: moment().unix(),
+                modified: moment().unix(),
+                partnerCode: '',
+                incentives: 0,
+                salary: 0,
+                trip: '',
+                employeeRole: '',
+                dispatchingCost: 0,
+                status: 'pending',
+                driverSalary: 0,
+                driverIncentives: 0,
+                driverOvertimeHours: 0,
+                driverOvertimePay: 0,
+                assistantSalary: 0,
+                assistantIncentives: 0,
+                assistantOvertimeHours: 0,
+                assistantOvertimePay: 0,
+                currentTripId: vehicle?.activeTripId || '',
+                shiftStartTime: 0,
+                shiftEndTime: 0,
+                modifiedBy: email,
+                isRemoved: false,
+            }
+            // eslint-disable-next-line no-console
+            // console.log(payload)
+            const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+            await addDoc(ref, payload)
+            message.success(
+                `Successfully created attendance for ${payload.title}`
+            )
+        })
         await updateDoc(
             doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
             {
@@ -206,7 +261,6 @@ function ShiftScheduler() {
 
         setLoading(false)
         // eslint-disable-next-line no-console
-        console.log(returned.filter(Boolean))
         setNewReservations([])
         message.success('Successfully assigned shifts to bus personnels.')
         // addEventToCalendar()
@@ -360,8 +414,9 @@ function ShiftScheduler() {
                         const date = moment(dropLocation.startStr, 'YYYY-MM-DD')
                         // const id = dropLocation.startStr
                         const employeeId =
-                            draggedEvent.extendedProps.custom.split('-')[0] +
-                            date.format('-YYYY-MM-DD')
+                            (draggedEvent?.extendedProps?.custom || '').split(
+                                '-'
+                            )[0] + date.format('-YYYY-MM-DD')
                         let newEvents = [...newReservations]
                         const found = newEvents.find((ev: any, idx) => {
                             if (ev.custom === employeeId) {

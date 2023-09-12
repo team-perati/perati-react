@@ -33,6 +33,7 @@ import {
     ProFormTextArea,
     ProFormDateTimePicker,
     ProFormDigit,
+    ProFormCheckbox,
 } from '@ant-design/pro-components'
 import {
     collection,
@@ -59,6 +60,7 @@ import { useNavigate } from 'react-router-dom'
 import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
 import { db, storage } from '../../../app/boot'
 import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
@@ -67,6 +69,7 @@ import { updateTeamState } from '../../../app/redux/team/team.slice'
 import ReactSignatureCanvas from 'react-signature-canvas'
 import { ref, getDownloadURL, uploadString } from 'firebase/storage'
 import Table from '../../../app/components/Table'
+import { Attendance, Reservation } from '@/domain/entities/Attendance'
 // import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
 const phoneUtil = PhoneNumberUtil.getInstance()
@@ -204,16 +207,124 @@ function Scheduling(props: any) {
 
     const onSubmitStartTrip = async (values: any) => {
         // eslint-disable-next-line no-console
-        // console.log(values)
+        // console.log(values, vehicle)
+        if (
+            values.forAbsent &&
+            vehicle &&
+            vehicle.attendanceId &&
+            vehicle.attendanceData
+        ) {
+            const newReservations = [...vehicle.reservations]
+            const currentReservationIndex = vehicle.currentReservationIndex
+            if (typeof currentReservationIndex === 'number') {
+                const newAttendanceData = {
+                    ...vehicle.attendanceData,
+                    ...values,
+                    driverId: values.currentDriverId,
+                    assistantId: values.currentAssistantId,
+                    forAbsent: true,
+                }
 
-        setLoading(true)
+                newReservations[currentReservationIndex].driverId =
+                    newAttendanceData.driverId
+                newReservations[currentReservationIndex].assistantId =
+                    newAttendanceData.assistantId
+                newReservations[currentReservationIndex].assistantId =
+                    newAttendanceData.assistantId
+                // if(reserveData){
+                if (newReservations[currentReservationIndex].driverId) {
+                    const driverRef = doc(
+                        db,
+                        'personnel',
+                        newReservations[currentReservationIndex]
+                            .driverId as string
+                    )
+                    const snap = await getDoc(driverRef)
+                    const driverData = snap.data()
+                    if (driverData) {
+                        newReservations[currentReservationIndex].driverName =
+                            driverData.lastName || ''
+                        newReservations[currentReservationIndex].title =
+                            driverData.lastName || ''
+                        newAttendanceData.driverName =
+                            newReservations[currentReservationIndex].driverName
+                    }
+                }
+                if (newReservations[currentReservationIndex].assistantId) {
+                    const assistantRef = doc(
+                        db,
+                        'personnel',
+                        newReservations[currentReservationIndex]
+                            .assistantId as string
+                    )
+                    const snap = await getDoc(assistantRef)
+                    const assistantData = snap.data()
+                    if (assistantData) {
+                        newReservations[currentReservationIndex].assistantName =
+                            assistantData.lastName || ''
+                        newReservations[currentReservationIndex].title =
+                            newReservations[currentReservationIndex].title +
+                                ' - ' +
+                                assistantData.lastName || ''
+                        newAttendanceData.title =
+                            newReservations[currentReservationIndex].title
+                        newAttendanceData.assistantName =
+                            newReservations[
+                                currentReservationIndex
+                            ].assistantName
+                    }
+                }
+                // eslint-disable-next-line no-console
+                // console.log(
+                //     vehicle.reservations,
+                //     newReservations,
+                //     newAttendanceData
+                // )
+                const attendanceRef = collection(
+                    db,
+                    PERSONNEL_ATTENDANCE_REPOSITORY
+                )
+                const resp = await addDoc(attendanceRef, newAttendanceData)
+                await updateDoc(
+                    doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
+                    {
+                        ...values,
+                        attendanceId: resp.id,
+                        attendanceData: {
+                            ...newAttendanceData,
+                            id: resp.id,
+                        },
+                        currentDriverId: values.currentDriverId,
+                        currentAssistantId: values.currentAssistantId,
+                        reservations: newReservations,
+                        status: 'occupied',
+                        modified: moment().unix(),
+                        modifiedBy: email,
+                    }
+                )
+            }
+            await updateDoc(
+                doc(
+                    db,
+                    PERSONNEL_ATTENDANCE_REPOSITORY,
+                    vehicle.attendanceId as string
+                ),
+                {
+                    ...values,
+                    status: 'absent',
+                    modified: moment().unix(),
+                    modifiedBy: email,
+                }
+            )
+        }
+        // setLoading(true)
 
-        await updateDoc(doc(db, VEHICLE_REPOSITORY, vehicle?.id as string), {
-            ...values,
-            status: 'occupied',
-            modified: moment().unix(),
-            modifiedBy: email,
-        })
+        // await updateDoc(doc(db, VEHICLE_REPOSITORY, vehicle?.id as string), {
+        //     ...values,
+        //     status: 'occupied',
+        //     modified: moment().unix(),
+        //     modifiedBy: email,
+        // })
         // await updateDoc(
         //     doc(db, TRIPS_REPOSITORY, trip.id as string),
         //     {
@@ -617,6 +728,34 @@ function Scheduling(props: any) {
         open: false,
         data: undefined,
     })
+    const getAttendance = async (
+        driverId: string,
+        assistantId: string,
+        date: number
+    ) => {
+        const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+
+        const currentDate = moment.unix(date)
+        const q = query(
+            ref,
+            where('driverId', '==', driverId),
+            where('assistantId', '==', assistantId),
+            where('date', '==', currentDate.format('MMM DD, YYYY')),
+            where('status', '==', 'pending')
+        )
+
+        const snapshot = await getDocs(q)
+        // eslint-disable-next-line no-console
+        const firstData = snapshot.docs[0]
+        if (!firstData) return
+        const data = firstData.data()
+        if (!data) return
+
+        return {
+            ...data,
+            id: firstData.id as string,
+        } as Attendance
+    }
     useEffect(() => {
         const main = () => {
             const ref = collection(db, 'vehicles')
@@ -646,22 +785,35 @@ function Scheduling(props: any) {
                     let currentDriverId = data.currentDriverId || ''
                     let currentAssistantId = data.currentAssistantId || ''
                     let status = data.status
+                    let attendanceId = data.attendanceId
+                    let attendanceData = data.attendanceData
+                    let currentReservationIndex = -1
                     if (data.reservations) {
                         const targetDate = moment().format('MMM DD, YYYY')
-                        const filtered = data.reservations.filter(
-                            (reservation: any) => {
-                                return (
+                        type NewRes = Reservation & {
+                            index: number
+                        }
+                        const filtered: NewRes[] = []
+                        data.reservations.forEach(
+                            (reservation: Reservation, idx: number) => {
+                                if (
                                     reservation.date === targetDate &&
                                     reservation.driverId !== '' &&
                                     reservation.assistantId !== ''
-                                )
+                                ) {
+                                    filtered.push({
+                                        ...reservation,
+                                        index: idx,
+                                    } as NewRes)
+                                }
                             }
                         )
                         // eslint-disable-next-line no-console
-                        // console.log(filtered, data.reservations, data.title)
+                        // console.log(attendanceData, filtered[0]?.title)
                         if (filtered.length) {
                             currentDriverId = filtered[0].driverId
                             currentAssistantId = filtered[0].assistantId
+                            currentReservationIndex = filtered[0].index
                             status = 'occupied'
                         }
                     }
@@ -669,6 +821,16 @@ function Scheduling(props: any) {
                         // ...data,
                     }
                     if (currentDriverId) {
+                        const resp = await getAttendance(
+                            currentDriverId,
+                            currentAssistantId,
+                            moment().unix()
+                        )
+                        // eslint-disable-next-line no-console
+                        if (resp) {
+                            attendanceId = resp.id
+                            attendanceData = resp
+                        }
                         const driverRef = doc(db, 'personnel', currentDriverId)
                         const snap = await getDoc(driverRef)
                         const driverData = snap.data()
@@ -695,8 +857,11 @@ function Scheduling(props: any) {
                     return {
                         ...data,
                         ...trip,
+                        attendanceId,
+                        attendanceData,
                         currentDriverId,
                         currentAssistantId,
+                        currentReservationIndex,
                         status,
                         id: docSnap.id,
                     }
@@ -925,6 +1090,7 @@ function Scheduling(props: any) {
                         // assistantPayoutStatus: false,
                         notes: '',
                         date: moment(),
+                        forAbsent: true,
                     }}
                     form={startForm}
                     onFinish={onSubmitStartTrip}
@@ -939,7 +1105,7 @@ function Scheduling(props: any) {
                     <ProForm.Item
                         label={
                             <Typography.Text style={{ fontWeight: 'bolder' }}>
-                                Previous Driver/Conductor
+                                Current Driver/Conductor
                             </Typography.Text>
                         }
                     >
@@ -1064,6 +1230,11 @@ function Scheduling(props: any) {
                             </Col>
                         </Row>
                     </ProForm.Item>
+                    <ProFormCheckbox name="forAbsent">
+                        <Typography.Text style={{ fontWeight: 'bolder' }}>
+                            For Absence?
+                        </Typography.Text>
+                    </ProFormCheckbox>
                     {/* <ProFormTextArea name="notes" label="Notes" /> */}
                 </ProForm>
             </Modal>

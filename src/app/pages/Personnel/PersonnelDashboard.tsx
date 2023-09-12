@@ -66,15 +66,29 @@ const PersonnelDashboard = () => {
                     ...(personnelSnap.data() as Personnel),
                     id: personnelSnap.id,
                 })
+                const user = personnelSnap.data()
+                if (user) {
+                    const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+                    const q = query(
+                        ref,
+                        where(
+                            user.role === 'driver'
+                                ? 'driverId'
+                                : user.role === 'assistant'
+                                ? 'assistantId'
+                                : 'employeeId',
+                            '==',
+                            id
+                        )
+                    )
+                    const snaps = await getDocs(q)
+                    const datum = snaps.docs.map((docSnap) => ({
+                        ...docSnap.data(),
+                        id: docSnap.id,
+                    }))
+                    setAttendance(datum)
+                }
             }
-            const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
-            const q = query(ref, where('employeeId', '==', id))
-            const snaps = await getDocs(q)
-            const datum = snaps.docs.map((docSnap) => ({
-                ...docSnap.data(),
-                id: docSnap.id,
-            }))
-            setAttendance(datum)
         }
 
         main()
@@ -678,7 +692,12 @@ const PersonnelDashboard = () => {
                 <Row gutter={[24, 24]}>
                     {attendance.map((att) => {
                         return (
-                            <Col key={att.timeIn} xs={24} sm={12} md={8}>
+                            <Col
+                                key={att.shiftStartTime}
+                                xs={24}
+                                sm={12}
+                                md={8}
+                            >
                                 <Card
                                     bordered={false}
                                     headStyle={{
@@ -692,9 +711,7 @@ const PersonnelDashboard = () => {
                                             >
                                                 <Col>
                                                     <ClockCircleOutlined />{' '}
-                                                    {moment
-                                                        .unix(att.timeIn)
-                                                        .format('MMM DD YYYY')}
+                                                    {att.date}
                                                 </Col>
                                                 <Col>
                                                     <Tag
@@ -774,17 +791,19 @@ const PersonnelDashboard = () => {
                                             span={12}
                                             style={{ fontWeight: 'bolder' }}
                                         >
-                                            {moment
-                                                .unix(att.timeIn)
-                                                .format('hh:mm a')}
+                                            {att.shiftStartTime
+                                                ? moment
+                                                      .unix(att.shiftStartTime)
+                                                      .format('hh:mm a')
+                                                : '---'}
                                         </Col>
                                         <Col
                                             span={12}
                                             style={{ fontWeight: 'bolder' }}
                                         >
-                                            {att.timeOut
+                                            {att.shiftEndTime
                                                 ? moment
-                                                      .unix(att.timeOut)
+                                                      .unix(att.shiftEndTime)
                                                       .format('hh:mm a')
                                                 : '---'}
                                         </Col>

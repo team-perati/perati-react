@@ -1,6 +1,9 @@
+import { Attendance } from './Attendance'
 import { Actions } from './default/actions'
 
 export interface Vehicle extends Actions {
+    attendanceId?: string
+    attendanceData?: Attendance
     temporaryShiftDetails?: {
         cashCollected: number
         cardRevenue: number
@@ -49,6 +52,10 @@ export interface Vehicle extends Actions {
     totalGasCost: number
     totalGasConsumed: number
     reservations: {
+        assistantName?: any
+        driverName?: any
+        driverId?: string
+        assistantId?: string
         color: string
         custom: string
         end: string
@@ -58,6 +65,7 @@ export interface Vehicle extends Actions {
     }[]
     currentDriverId: string
     currentAssistantId: string
+    currentReservationIndex?: number
 }
 
 export interface Personnel extends Actions {
@@ -187,12 +195,4 @@ export interface Trip extends Actions {
     signatureUrl?: string
     title?: string
     overtimeHours: number
-}
-
-export interface Reservation {
-    id?: string
-    date: number
-    driverId: string
-    vehicleId: string
-    partnerCode: string
 }
