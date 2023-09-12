@@ -1715,6 +1715,54 @@ function FinancialReport() {
                                                     )}{' '}
                                                 </th>
                                             </tr>
+                                            <br />
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        fontWeight: 'normal',
+                                                    }}
+                                                >
+                                                    Total Revenue
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                   
+                                                   ₱
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            overallCollection
+                                                        ).toFixed(2)
+                                                    )}
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        fontWeight: 'normal',
+                                                    }}
+                                                >
+                                                    Total Expenses
+                                                </th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    ₱
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            overallExpense
+                                                        ).toFixed(2)
+                                                    )}
+                                                </th>
+                                            </tr>
                                             <tr>
                                                 <th
                                                     style={{
@@ -1735,10 +1783,9 @@ function FinancialReport() {
                                                     style={{
                                                         textAlign: 'left',
                                                         ...cellStyle,
-                                                        fontWeight: 'normal',
                                                     }}
                                                 >
-                                                    Gross Profit
+                                                    Net/Loss
                                                 </th>
                                                 <th
                                                     style={{
