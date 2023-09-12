@@ -49,4 +49,6 @@ export interface Attendance extends Actions {
 
     shiftStartTime: number
     shiftEndTime: number
+    routeName: string
+    unit: string
 }

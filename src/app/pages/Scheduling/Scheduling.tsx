@@ -229,8 +229,6 @@ function Scheduling(props: any) {
                     newAttendanceData.driverId
                 newReservations[currentReservationIndex].assistantId =
                     newAttendanceData.assistantId
-                newReservations[currentReservationIndex].assistantId =
-                    newAttendanceData.assistantId
                 // if(reserveData){
                 if (newReservations[currentReservationIndex].driverId) {
                     const driverRef = doc(
@@ -312,6 +310,17 @@ function Scheduling(props: any) {
                 {
                     ...values,
                     status: 'absent',
+                    modified: moment().unix(),
+                    modifiedBy: email,
+                }
+            )
+        }else {
+            
+            await updateDoc(
+                doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
+                {
+                    ...values,
+                    status: 'occupied',
                     modified: moment().unix(),
                     modifiedBy: email,
                 }

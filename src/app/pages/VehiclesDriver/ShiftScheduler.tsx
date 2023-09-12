@@ -243,6 +243,8 @@ function ShiftScheduler() {
                 shiftEndTime: 0,
                 modifiedBy: email,
                 isRemoved: false,
+                unit: vehicle?.title || '',
+                routeName: vehicle?.routeName || ''
             }
             // eslint-disable-next-line no-console
             // console.log(payload)

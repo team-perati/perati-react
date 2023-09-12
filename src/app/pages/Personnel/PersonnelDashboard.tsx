@@ -751,6 +751,47 @@ const PersonnelDashboard = () => {
                                         paddingTop: 0,
                                     }}
                                 >
+                                    {/* <Row
+                                        wrap={false}
+                                        style={{ fontSize: 'smaller' }}
+                                    >
+                                        <Col span={12}>Shift Detail</Col>
+                                        <Col span={12}>Quota Incentives</Col>
+                                    </Row>
+                                    <Row>
+                                        <Col>
+                                            Vehicle
+                                        </Col>
+                                        <Col>
+                                            {att.title} - {att.routeName} - {att.unit}
+                                        </Col>
+                                    </Row> */}
+                                    <Row
+                                        wrap={false}
+                                        style={{ fontSize: 'smaller' }}
+                                    >
+                                        <Col span={12}>Tandem</Col>
+                                        <Col span={12}>Unit Details</Col>
+                                    </Row>
+                                    <Row
+                                        wrap={false}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            {att.title ? att.title : '---'}
+                                        </Col>
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            {att.routeName
+                                                ? `${att.routeName} - ${att.unit}`
+                                                : '---'}
+                                        </Col>
+                                    </Row>
                                     <Row
                                         wrap={false}
                                         style={{ fontSize: 'smaller' }}
