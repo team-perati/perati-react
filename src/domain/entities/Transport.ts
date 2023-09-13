@@ -4,6 +4,7 @@ import { Actions } from './default/actions'
 export interface Vehicle extends Actions {
     attendanceId?: string
     attendanceData?: Attendance
+    fromReservation?: boolean
     temporaryShiftDetails?: {
         cashCollected: number
         cardRevenue: number

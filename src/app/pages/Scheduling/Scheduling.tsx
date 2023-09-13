@@ -204,13 +204,14 @@ function Scheduling(props: any) {
             console.log(err)
         }
     }
-
+    
+    // const updateReservation = (reservationIndex: number, reservations: Reservation[], reservation: Reservation, ) => {
+        
+    // }
     const onSubmitStartTrip = async (values: any) => {
         // eslint-disable-next-line no-console
-        // console.log(values, vehicle)
-        if (
-            values.forAbsent &&
-            vehicle &&
+        console.log(values, vehicle)
+        if ( vehicle &&
             vehicle.attendanceId &&
             vehicle.attendanceData
         ) {
@@ -301,19 +302,21 @@ function Scheduling(props: any) {
                     }
                 )
             }
-            await updateDoc(
-                doc(
-                    db,
-                    PERSONNEL_ATTENDANCE_REPOSITORY,
-                    vehicle.attendanceId as string
-                ),
-                {
-                    ...values,
-                    status: 'absent',
-                    modified: moment().unix(),
-                    modifiedBy: email,
-                }
-            )
+            if(values.forAbsent){
+                await updateDoc(
+                    doc(
+                        db,
+                        PERSONNEL_ATTENDANCE_REPOSITORY,
+                        vehicle.attendanceId as string
+                    ),
+                    {
+                        ...values,
+                        status: 'absent',
+                        modified: moment().unix(),
+                        modifiedBy: email,
+                    }
+                )
+            }
         }else {
             
             await updateDoc(
@@ -796,7 +799,8 @@ function Scheduling(props: any) {
                     let status = data.status
                     let attendanceId = data.attendanceId
                     let attendanceData = data.attendanceData
-                    let currentReservationIndex = -1
+                    let currentReservationIndex = undefined
+                    let fromReservation = false
                     if (data.reservations) {
                         const targetDate = moment().format('MMM DD, YYYY')
                         type NewRes = Reservation & {
@@ -824,6 +828,7 @@ function Scheduling(props: any) {
                             currentAssistantId = filtered[0].assistantId
                             currentReservationIndex = filtered[0].index
                             status = 'occupied'
+                            fromReservation = true
                         }
                     }
                     let trip: any = {
@@ -872,6 +877,7 @@ function Scheduling(props: any) {
                         currentAssistantId,
                         currentReservationIndex,
                         status,
+                        fromReservation,
                         id: docSnap.id,
                     }
                 })
