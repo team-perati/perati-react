@@ -195,6 +195,15 @@ function ShiftScheduler() {
         // @ts-ignore
         // const calendarApi = calendarRef.current?.getApi();
         const filtered: Reservation[] = []
+        if(isRemovingSched){
+            await updateDoc(
+                doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
+                {
+                    reservations: reservations,
+                }
+            )
+            handelCancelRemoveSchedule()
+        }
         dates.forEach((date) => {
             const newReturned = filterReservationsByDate(newReservations, date)
             // eslint-disable-next-line no-console
@@ -204,13 +213,13 @@ function ShiftScheduler() {
             }
         })
 
-        const reservations = filtered.map((res) => ({
+        const rsvered = filtered.map((res) => ({
             ...res,
             draggable: false,
             editable: false,
         }))
 
-        reservations.forEach(async (reservation) => {
+        rsvered.forEach(async (reservation) => {
             const payload: Attendance = {
                 ...reservation,
                 date: reservation.date
@@ -257,7 +266,7 @@ function ShiftScheduler() {
         await updateDoc(
             doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
             {
-                reservations: arrayUnion(...reservations),
+                reservations: arrayUnion(...rsvered),
             }
         )
 
@@ -285,7 +294,7 @@ function ShiftScheduler() {
 
     const [lastClickTime, setLastClickTime] = useState(0)
     const doubleClickThreshold = 300 // Adjust this threshold as needed
-
+    const [isRemovingSched, setIsRemovingSched] = useState(false)
     const handleDateDoubleClick = (info: any) => {
         // const clickedDate = info.date;
         const currentTime = new Date().getTime()
@@ -294,21 +303,54 @@ function ShiftScheduler() {
             // Handle double-click action here
             // eslint-disable-next-line no-console
             // eslint-disable-next-line no-console
-            if (info.event.extendedProps.draggable === false) {
-                message.error("Can't remove approved schedule.")
-                return
+            let newReserves = [...newReservations]
+            let reserves = [...reservations]
+            // let isReserved = false
+            // if (info.event.extendedProps.draggable === false) {
+            //     // eslint-disable-next-line no-console
+            //     console.log(reservations, info.event.startStr);
+                
+            //     // message.error("Can't remove approved schedule.")
+                
+            //     reserves = [...reservations]
+            //     isReserved = true
+            // }
+            if(newReservations.length){
+                message.error("Save all changes first before removing schedules.")
+                return 
             }
-            const reserves = [...newReservations]
-            const idx = reserves.findIndex((res) => res.id === info.event.id)
-            if (idx >= 0) {
+            setIsRemovingSched(true)
+                // return
+            const newReservationIdx = newReserves.findIndex((res) => res.title === info.event.title && res.start ===info.event.startStr && res.end === info.event.endStr)
+                // eslint-disable-next-line no-console
+            // console.log(info.event.startStr, info.event.endStr, info.event.title, info.event.id);
+
+            if (newReservationIdx >= 0) {
                 info.event.remove()
-                reserves.splice(idx, 1)
-                setNewReservations(reserves)
+                newReserves.splice(newReservationIdx, 1)
+                setNewReservations(newReserves)
+            }
+            
+            const reservationIdx = reserves.findIndex((res) => res.title === info.event.title && res.start ===info.event.startStr && res.end === info.event.endStr)
+            if (reservationIdx >= 0) {
+                info.event.remove()
+                reserves.splice(reservationIdx, 1)
+                setReservations(reserves)
             }
         } else {
             // Set the last click time for future comparisons
             setLastClickTime(currentTime)
         }
+    }
+
+    const handelCancelRemoveSchedule = () => {
+            // setReservations(vehicle?.reservations || [])
+            setIsRemovingSched(false)
+    }
+
+    const handelCancelRemoveNewSchedule = () => {
+            setNewReservations([])
+            setIsRemovingSched(false)
     }
     return (
         <div className="App" key={currentVehicleId}>
@@ -319,7 +361,9 @@ function ShiftScheduler() {
                 Drag a driver/assistant and drop into selected date to manage
                 vehicle shifts.
             </Typography.Paragraph>
-            <Row gutter={[6, 6]} id="external-events">
+            <Row gutter={[6, 6]} id="external-events" style={{
+                display: isRemovingSched ? 'none' : 'flex'
+            }}>
                 {drivers.map((event) => (
                     <Col
                         className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
@@ -455,21 +499,60 @@ function ShiftScheduler() {
                 />
             </div>
             <br />
-            {newReservations.length > 0 ? (
-                <Row justify={'end'}>
-                    <Col>
-                        <Button
-                            size="large"
-                            shape="round"
-                            type="primary"
-                            onClick={onConfirmAssignment}
-                            loading={loading}
-                        >
-                            Confirm Assignment
-                        </Button>
-                    </Col>
-                </Row>
-            ) : null}
+                <Row justify={'end'} gutter={[12, 12]}>
+                    {isRemovingSched && (
+                        <Col>
+                            <Button
+                                size="large"
+                                shape="round"
+                                danger
+                                onClick={handelCancelRemoveSchedule}
+                                loading={loading}
+                            >
+                                Cancel Remove Schedule
+                            </Button>
+                        </Col>
+                    )}
+                    {isRemovingSched && (
+                        <Col>
+                            <Button
+                                size="large"
+                                shape="round"
+                                type="primary"
+                                onClick={onConfirmAssignment}
+                                loading={loading}
+                            >
+                                Confirm Schedule Removal 
+                            </Button>
+                        </Col>
+                    )}
+                    {newReservations.length > 0 ? (
+                        <Col>
+                            <Button
+                                size="large"
+                                shape="round"
+                                danger
+                                onClick={handelCancelRemoveNewSchedule}
+                                loading={loading}
+                            >
+                                Cancel Personnel Assignment
+                            </Button>
+                        </Col>
+                    ) : null}
+                    {newReservations.length > 0 ? (
+                        <Col>
+                            <Button
+                                size="large"
+                                shape="round"
+                                type="primary"
+                                onClick={onConfirmAssignment}
+                                loading={loading}
+                            >
+                                Confirm Assignment
+                            </Button>
+                        </Col>
+                    ) : null}
+        </Row>
         </div>
     )
 }
