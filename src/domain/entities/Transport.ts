@@ -196,4 +196,10 @@ export interface Trip extends Actions {
     signatureUrl?: string
     title?: string
     overtimeHours: number
+    driverIncentives: number
+    driverOvertimeHours: number
+    driverOvertimePay: number
+    assistantIncentives: number
+    assistantOvertimeHours: number
+    assistantOvertimePay: number
 }

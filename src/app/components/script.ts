@@ -3,6 +3,7 @@ import { db } from '../boot'
 import {
     EXPENSE_REPOSITORY,
     PERSONNEL_REPOSITORY,
+    TRIPS_REPOSITORY,
 } from '../../data/repositories/constants'
 import { capitalize } from '../pages/utils'
 import { Expense } from '../../domain/entities/SystemSettings'
@@ -103,6 +104,28 @@ export const deleteExpenseScript = async (partnerCode: string) => {
 export function cleanString(inputString: string) {
     return inputString.replace(/\./g, ' ')
 }
+
+export const tripScript = async (partnerCode: string, 
+    start: number,
+    end: number,) => {
+
+    const ref = collection(db, TRIPS_REPOSITORY)
+
+    const q = query(
+        ref,
+        where('shiftStartTime', '>=', start),
+        where('shiftStartTime', '<=', end),
+        where('partnerCode', '==', partnerCode),
+        where('isRemoved', '==', false),
+    )
+    const snapshots = await getDocs(q)
+    snapshots.forEach(docSnap => {
+        const data = docSnap.data()
+        const tripId = docSnap.id
+        // eslint-disable-next-line no-console
+        console.log(data, tripId);
+    })
+} 
 export const expenseScript = async (
     partnerCode: string,
     start: number,

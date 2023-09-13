@@ -359,7 +359,8 @@ function FinancialReport() {
                     // where('tallied', '==', true),
                     where('isRemoved', '==', false),
                     where('status', '==', 'done'),
-                    where('paymentStatus', '==', 'pending')
+                    where('paymentStatus', '==', 'pending'),
+                    limit(30)
                 )
                 const snapshot = await getDocs(q)
                 // eslint-disable-next-line no-console
@@ -375,6 +376,9 @@ function FinancialReport() {
                 const assistantsObj: any = {}
                 const resp = snapshot.docs.map(async (dc) => {
                     const trip = dc.data() as Trip
+                    // eslint-disable-next-line no-console
+                    // console.log(trip);
+                    
                     const driverSalary = trip.driverSalary || 0
                     // const driverAllowance = trip?.driverAllowance || 0
                     const driverName =
@@ -402,6 +406,7 @@ function FinancialReport() {
                             // total: 0,
                             // allowance: 0,
                             // incentives: 0,
+                            tripRevenue: trip.totalRevenue,
                             salary: 0,
                             data: [],
                         }
@@ -548,7 +553,7 @@ function FinancialReport() {
                 })
 
                 // eslint-disable-next-line no-console
-                // console.log(drivers, driversObj, assistantsObj)
+                console.log(drivers, driversObj, assistantsObj)
                 setOverallCashReceived(totalCashReceived)
                 setOverallExpense(
                     reports?.totalExpense ||

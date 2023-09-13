@@ -321,6 +321,12 @@ const ActiveTrip = () => {
             shiftHistory: data?.temporaryShiftDetails?.history || [],
             totalCashReceived,
             overtimeHours,
+            driverIncentives: 0,
+            driverOvertimeHours: 0,
+            driverOvertimePay: 0,
+            assistantIncentives: 0,
+            assistantOvertimeHours: 0,
+            assistantOvertimePay: 0
         }
         // eslint-disable-next-line no-console
         // console.log(payload)
