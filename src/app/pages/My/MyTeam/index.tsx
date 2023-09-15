@@ -402,7 +402,7 @@ const MyPersonnel = () => {
             partnerCode: currentEmployee.partnerCode,
             employeeId: currentEmployee.id,
             timeOut: timeOut.unix(),
-            status: 'done',
+            status: 'pending',
             date: currentDate.format('MMM DD, YYYY'),
             creation: moment().unix(),
             modified: moment().unix(),
