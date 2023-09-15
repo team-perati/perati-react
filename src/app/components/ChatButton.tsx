@@ -110,6 +110,7 @@ function ChatButton() {
     })
     const [open, setOpen] = useState(false)
     const [chats, setChats] = useState<Chat[]>([])
+    const [filteredChats, setFilteredChats] = useState<Chat[]>([])
     const [chat, setChat] = useState<{
         open: boolean
         messages: ChatMessage[]
@@ -140,6 +141,7 @@ function ChatButton() {
     // console.log(chat);
 
     const [selectedNames, setSelectedNames] = useState<string[]>([])
+    const [search, setSearch] = useState('')
     const [message, setMessage] = useState('')
     const [createMessage, setCreateMessage] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -405,10 +407,26 @@ function ChatButton() {
                 )
                 // eslint-disable-next-line no-console
                 // console.log(found);
+                const receipientUrls = chatData.receipientUrls.map((receipient: any) => {
+                    const foundUrl = currentTeamMembers.find(
+                        (member) => member.id === receipient.id
+                    )
+
+                    if(foundUrl){
+                        return {
+                            ...receipient,
+                            // @ts-ignore
+                            url: foundUrl.idUrl || ''
+                        }
+                    }else {
+                        return receipient
+                    }
+                })
 
                 if (found) {
                     return {
                         ...chatData,
+                        receipientUrls,
                         // @ts-ignore
                         senderUrl: found.idUrl,
                         senderName: found.displayName,
@@ -417,6 +435,7 @@ function ChatButton() {
                 } else {
                     return {
                         ...chatData,
+                        receipientUrls,
                         id: docSnaps.id,
                     } as any
                 }
@@ -439,6 +458,7 @@ function ChatButton() {
     const chatHeight = 455
     const chatTitleHeight = 50
     const chatInputHeight = 54
+    const chatInputHeight2 = 48
     const chatRef = useRef<any>(null)
 
     useEffect(() => {
@@ -446,6 +466,25 @@ function ChatButton() {
             chatRef.current.scrollTop = chatRef.current.scrollHeight
         }
     }, [chat.messages])
+    useEffect(() => {
+        if (!search) {
+            setFilteredChats(chats)
+            return
+        }
+
+        const filtered = chats.filter(value=> {
+            const title = value.title
+            return title
+            .toLowerCase()
+            .indexOf(search.toLowerCase()) >= 0 ||
+            title
+            .toLowerCase()
+            .indexOf(search.toLowerCase()) >= 0
+        })
+        // eslint-disable-next-line no-console
+        console.log(filtered);
+        setFilteredChats(filtered)
+    }, [chats, search])
     return (
         <div
             className="floating-button"
@@ -895,11 +934,18 @@ function ChatButton() {
                             />
                         </div>
                     ) : (
-                        <div>
+                        <div style={{
+                            height:
+                                chatHeight -
+                                chatTitleHeight,
+                            backgroundColor: 'white',
+                            overflowY: 'auto',
+                        }}>
                             <div
                                 style={{
                                     padding: 8,
                                     backgroundColor: '#efefef',
+                                    height: chatInputHeight2
                                 }}
                             >
                                 <Row>
@@ -994,7 +1040,9 @@ function ChatButton() {
                                             />
                                         ) : (
                                             <Input
-                                                placeholder="Search coworker"
+                                                value={search}
+                                                onChange={(e) => setSearch(e.target.value || '')}
+                                                placeholder="Search message"
                                                 style={{
                                                     borderRadius: 20,
                                                     width: '100%',
@@ -1048,7 +1096,7 @@ function ChatButton() {
                             <div>
                                 {!chat.open && !createMessage && (
                                     <List<Chat>
-                                        dataSource={chats}
+                                        dataSource={filteredChats}
                                         renderItem={(item) => {
                                             const urls: Chat['receipientUrls'] =
                                                 []
