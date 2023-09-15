@@ -854,7 +854,7 @@ const PersonnelDashboard = () => {
                                         style={{ fontSize: 'smaller' }}
                                     >
                                         <Col span={12}>Salary</Col>
-                                        <Col span={12}>Quota Incentives</Col>
+                                        <Col span={12}>Incentives</Col>
                                     </Row>
                                     <Row
                                         wrap={false}

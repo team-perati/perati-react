@@ -403,7 +403,7 @@ const MyPersonnel = () => {
             employeeId: currentEmployee.id,
             timeOut: timeOut.unix(),
             status: 'done',
-            date: currentDate.format('MM-DD-YYYY'),
+            date: currentDate.format('MMM DD, YYYY'),
             creation: moment().unix(),
             modified: moment().unix(),
             employeeRole: currentEmployee.role,
@@ -420,6 +420,7 @@ const MyPersonnel = () => {
 
         message.destroy()
         message.success('Successfully clocked employee in', 5)
+        handleCancel()
     }
     // const handleFinish = async (data: any) => {
     //     if (!currentEmployee.currentAttendanceId) {
