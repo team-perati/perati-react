@@ -251,7 +251,7 @@ export const expenseScript = async (
             // })
 
             // eslint-disable-next-line no-console
-            console.log(subDataChart, subDataTotal, subObj)
+            // console.log(subDataChart, subDataTotal, subObj)
             return {
                 item: capitalize(category),
                 percent: percentage,

@@ -159,30 +159,41 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
         if (!vehicle) return
         setSched(vehicle as any)
         if (vehicle.driver) {
-            const driverPhoneNumber = phoneUtil.parse(
-                vehicle.driver.phone,
-                'PH'
-            )
-            const driverPhone = phoneUtil.format(
-                driverPhoneNumber,
-                PhoneNumberFormat.INTERNATIONAL
-            )
-            setDriverPhone(driverPhone)
+            try {
+                const driverPhoneNumber = phoneUtil.parse(
+                    vehicle.driver.phone,
+                    'PH'
+                )
+                const driverPhone = phoneUtil.format(
+                    driverPhoneNumber,
+                    PhoneNumberFormat.INTERNATIONAL
+                )
+                setDriverPhone(driverPhone)
+            }catch(err){
+                // eslint-disable-next-line no-console
+                console.log(err);
+            }
             setDriverName(
                 `${vehicle.driver.lastName}, ${vehicle.driver.firstName[0]}.`
             )
             setDriverUrl(vehicle.driver.idUrl || '')
         }
         if (vehicle.assistant) {
-            const assistantPhoneNumber = phoneUtil.parse(
-                vehicle.assistant.phone,
-                'PH'
-            )
-            const assistantPhone = phoneUtil.format(
-                assistantPhoneNumber,
-                PhoneNumberFormat.INTERNATIONAL
-            )
-            setAssistantPhone(assistantPhone)
+            try {
+                const assistantPhoneNumber = phoneUtil.parse(
+                    vehicle.assistant.phone,
+                    'PH'
+                )
+                const assistantPhone = phoneUtil.format(
+                    assistantPhoneNumber,
+                    PhoneNumberFormat.INTERNATIONAL
+                )
+                setAssistantPhone(assistantPhone)
+            }catch(err){
+                // eslint-disable-next-line no-console
+                console.log(err);
+                
+            }
             setAssistantName(
                 `${vehicle.assistant.lastName}, ${vehicle.assistant.firstName[0]}.`
             )
@@ -236,11 +247,11 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
         // startForm.setFieldValue('date', vehicle.date)
 
         // startForm.setFieldValue('notes', vehicle.notes)
-        if (vehicle.currentDriverId) {
-            startForm.setFieldValue('previousDriverId', vehicle.currentDriverId)
+        if (sched && sched.currentDriverId) {
+            startForm.setFieldValue('previousDriverId', sched.currentDriverId)
             startForm.setFieldValue(
                 'previousAssistantId',
-                vehicle.currentAssistantId
+                sched.currentAssistantId
             )
         }
         setStartDrawerOpen(true)
@@ -271,11 +282,11 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
             // if (assistantData.salary && driverData.salary) {
             //     additionals = assistantData.salary + assistantData.dailyAllowance + driverData.salary + driverData.dailyAllowance
             // }
-            setTotalRevenue(vehicle.temporaryShiftDetails?.totalRevenue || 0)
+            setTotalRevenue(sched?.temporaryShiftDetails?.totalRevenue || 0)
             setTotalExpense(
-                vehicle.temporaryShiftDetails?.totalExpenses || 0 + additionals
+                sched?.temporaryShiftDetails?.totalExpenses || 0 + additionals
             )
-            // setShort(vehicle.temporaryShiftDetails?.totalShort || 0)
+            // setShort(sched.temporaryShiftDetails?.totalShort || 0)
             // eslint-disable-next-line no-console
             // console.log(vehicle, additionals)
             setEndDrawerOpen(true)
@@ -288,12 +299,12 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
     const onSubmitStartTrip = async (values: any) => {
         // eslint-disable-next-line no-console
         // console.log(values, vehicle)
-        if (vehicle && vehicle.attendanceId && vehicle.attendanceData) {
-            const newReservations = [...vehicle.reservations]
-            const currentReservationIndex = vehicle.currentReservationIndex
+        if (sched && sched.attendanceId && sched.attendanceData) {
+            const newReservations = [...sched.reservations]
+            const currentReservationIndex = sched.currentReservationIndex
             if (typeof currentReservationIndex === 'number') {
                 const newAttendanceData = {
-                    ...vehicle.attendanceData,
+                    ...sched.attendanceData,
                     ...values,
                     driverId: values.currentDriverId,
                     assistantId: values.currentAssistantId,
@@ -349,7 +360,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                 }
                 // eslint-disable-next-line no-console
                 // console.log(
-                //     vehicle.reservations,
+                //     sched.reservations,
                 //     newReservations,
                 //     newAttendanceData
                 // )
@@ -375,13 +386,29 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         modifiedBy: email,
                     }
                 )
+                
+                setSched({
+                    ...sched as any,
+                    ...values,
+                    attendanceId: resp.id,
+                    attendanceData: {
+                        ...newAttendanceData,
+                        id: resp.id,
+                    },
+                    currentDriverId: values.currentDriverId,
+                    currentAssistantId: values.currentAssistantId,
+                    reservations: newReservations,
+                    status: 'occupied',
+                    modified: moment().unix(),
+                    modifiedBy: email,
+                })
             }
             if (values.forAbsent) {
                 await updateDoc(
                     doc(
                         db,
                         PERSONNEL_ATTENDANCE_REPOSITORY,
-                        vehicle.attendanceId as string
+                        sched.attendanceId as string
                     ),
                     {
                         ...values,
@@ -390,6 +417,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         modifiedBy: email,
                     }
                 )
+                
             }
         } else {
             await updateDoc(
@@ -401,6 +429,14 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     modifiedBy: email,
                 }
             )
+            
+            setSched({
+                ...sched as any,
+                ...values,
+                status: 'occupied',
+                modified: moment().unix(),
+                modifiedBy: email,
+            })
         }
         setLoading(false)
         message.success('Successfully changed driver/assistant.')
@@ -474,8 +510,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                 // assistantSalary,
                 // dailyQuotaIncentives: dailyQuotaIncentives + pendingIncentives,
                 // dispatchingCost: dispatchingCost + pendingDispatchingCost,
-                assistant: vehicle.assistant,
-                driver: vehicle.driver,
+                assistant: sched?.assistant,
+                driver: sched?.driver,
                 // driverAllowance,
                 // assistantAllowance,
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
@@ -502,6 +538,14 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     modifiedBy: email,
                 }
             )
+            setSched({
+                ...sched as any,
+                status: 'available',
+                currentDriverId: '',
+                currentAssistantId: '',
+                modified: moment().unix(),
+                modifiedBy: email,
+            })
             message.success('Successfully end trip')
         } catch (err) {
             // eslint-disable-next-line no-console
@@ -630,34 +674,6 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
-    // const dispatch = useAppDispatch()
-    // useEffect(() => {
-    //     // const assistantData = async () => {
-    //     //     const ref = collection(db, PERSONNEL_REPOSITORY)
-    //     //     const q = await getDocs(
-    //     //         query(
-    //     //             ref,
-    //     //             where('partnerCode', '==', activeTeam),
-    //     //             where('isRemoved', '==', false),
-    //     //             where('role', '==', 'assistant')
-    //     //         )
-    //     //     )
-    //     //     const data = q.docs.map((docSnap) => {
-    //     //         const driverData = docSnap.data()
-    //     //         return {
-    //     //             ...driverData,
-    //     //             id: docSnap.id,
-    //     //         } as Personnel
-    //     //     })
-    //     //     dispatch(
-    //     //         updateTeamState({
-    //     //             assistants: data,
-    //     //         })
-    //     //     )
-    //     // }
-    //     // assistantData()
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [activeTeam])
 
     const clearSignature = () => {
         // @ts-ignore
@@ -998,7 +1014,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         )
                     }}
                 >
-                    {vehicle && vehicle.driver && (
+                    {sched && sched.currentDriverId && sched.driver && (
                         <Row gutter={[0, 12]}>
                             <Col xs={24} md={12}>
                                 <Card.Meta
@@ -1040,7 +1056,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                     }
                                                 />
                                             )}
-                                            {vehicle.driver.rank <= 3 ? (
+                                            {sched.driver.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -1058,15 +1074,15 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                 'rgba(255, 255, 255, 1)',
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
                                                             color:
-                                                                vehicle.driver
+                                                                sched.driver
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : vehicle
+                                                                    : sched
                                                                           .driver
                                                                           .rank ===
                                                                       2
                                                                     ? 'silver'
-                                                                    : vehicle
+                                                                    : sched
                                                                           .driver
                                                                           .rank ===
                                                                       3
@@ -1079,14 +1095,16 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                         </div>
                                     }
                                     title={
-                                        <Typography.Text
-                                            style={{
-                                                fontSize: 18,
-                                                fontWeight: 'bold',
-                                            }}
+                                        <Typography.Link
+                                            style={{ fontSize: 18 }}
+                                            onClick={() =>
+                                                navigate(
+                                                    `personnel/${sched.driver.id}`
+                                                )
+                                            }
                                         >
                                             {driverName}
-                                        </Typography.Text>
+                                        </Typography.Link>
                                     }
                                     description={
                                         <div>
@@ -1139,8 +1157,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                     }
                                                 />
                                             )}
-                                            {vehicle.assistant &&
-                                            vehicle.assistant.rank <= 3 ? (
+                                            {sched.assistant &&
+                                            sched.assistant.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -1159,16 +1177,16 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
 
                                                             color:
-                                                                vehicle
+                                                            sched
                                                                     .assistant
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : vehicle
+                                                                    : sched
                                                                           .assistant
                                                                           .rank ===
                                                                       2
                                                                     ? 'silver'
-                                                                    : vehicle
+                                                                    : sched
                                                                           .assistant
                                                                           .rank ===
                                                                       3
@@ -1181,14 +1199,16 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                         </div>
                                     }
                                     title={
-                                        <Typography.Text
-                                            style={{
-                                                fontSize: 18,
-                                                fontWeight: 'bold',
-                                            }}
+                                        <Typography.Link
+                                            style={{ fontSize: 18 }}
+                                            onClick={() =>
+                                                navigate(
+                                                    `personnel/${sched.assistant.id}`
+                                                )
+                                            }
                                         >
                                             {assistantName}
-                                        </Typography.Text>
+                                        </Typography.Link>
                                     }
                                     description={
                                         <div>
@@ -1495,8 +1515,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                     <Tooltip
                                         title={
                                             vehicle &&
-                                            vehicle.driver &&
-                                            vehicle.assistant && (
+                                            sched.driver &&
+                                            sched.assistant && (
                                                 <table>
                                                     <tbody>
                                                         <tr>
@@ -1959,8 +1979,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                     }
                                                 />
                                             )}
-                                            {vehicle.driver &&
-                                            vehicle.driver.rank <= 3 ? (
+                                            {sched.driver &&
+                                            sched.driver.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -1978,15 +1998,15 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                 'rgba(255, 255, 255, 1)',
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
                                                             color:
-                                                                vehicle.driver
+                                                                sched.driver
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : vehicle
+                                                                    : sched
                                                                           .driver
                                                                           .rank ===
                                                                       2
                                                                     ? 'silver'
-                                                                    : vehicle
+                                                                    : sched
                                                                           .driver
                                                                           .rank ===
                                                                       3
@@ -1999,14 +2019,16 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                         </div>
                                     }
                                     title={
-                                        <Typography.Text
-                                            style={{
-                                                fontSize: 18,
-                                                fontWeight: 'bold',
-                                            }}
+                                        <Typography.Link
+                                            style={{ fontSize: 18 }}
+                                            onClick={() =>
+                                                navigate(
+                                                    `personnel/${sched.driver.id}`
+                                                )
+                                            }
                                         >
                                             {driverName}
-                                        </Typography.Text>
+                                        </Typography.Link>
                                     }
                                     description={
                                         <Row>
@@ -2056,8 +2078,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                     }
                                                 />
                                             )}
-                                            {vehicle.assistant &&
-                                            vehicle.assistant.rank <= 3 ? (
+                                            {sched.assistant &&
+                                            sched.assistant.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -2076,19 +2098,19 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
 
                                                             color:
-                                                                vehicle.assistant &&
-                                                                vehicle
+                                                                sched.assistant &&
+                                                                sched
                                                                     .assistant
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : vehicle.assistant &&
-                                                                      vehicle
+                                                                    : sched.assistant &&
+                                                                    sched
                                                                           .assistant
                                                                           .rank ===
                                                                           2
                                                                     ? 'silver'
-                                                                    : vehicle.assistant &&
-                                                                      vehicle
+                                                                    : sched.assistant &&
+                                                                    sched
                                                                           .assistant
                                                                           .rank ===
                                                                           3
@@ -2101,14 +2123,16 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                         </div>
                                     }
                                     title={
-                                        <Typography.Text
-                                            style={{
-                                                fontSize: 18,
-                                                fontWeight: 'bold',
-                                            }}
+                                        <Typography.Link
+                                            style={{ fontSize: 18 }}
+                                            onClick={() =>
+                                                navigate(
+                                                    `personnel/${sched.assistant.id}`
+                                                )
+                                            }
                                         >
                                             {assistantName}
-                                        </Typography.Text>
+                                        </Typography.Link>
                                     }
                                     description={
                                         <Row>
@@ -2121,7 +2145,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             </Col>
                         </Row>
                     )}
-                    {vehicle && vehicle.driver && <br />}
+                    {vehicle && sched.driver && <br />}
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
@@ -2381,7 +2405,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     </Row>
                 }
             >
-                {sched && sched.driver ? (
+                {sched && sched.currentDriverId && sched.driver ? (
                     <Row gutter={[0, 12]}>
                         <Col xs={24} md={12}>
                             <Card.Meta
@@ -2392,9 +2416,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                             position: 'relative',
                                         }}
                                     >
-                                        {sched.driver.idUrl ? (
+                                        {driverUrl ? (
                                             <Avatar
-                                                src={sched.driver.idUrl}
+                                                src={driverUrl}
                                                 style={{
                                                     width: 64,
                                                     height: 64,
@@ -2467,8 +2491,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                             )
                                         }
                                     >
-                                        {sched.driver.firstName[0]}.{' '}
-                                        {sched.driver.lastName}
+                                        {driverName}
                                     </Typography.Link>
                                 }
                                 description={
@@ -2496,9 +2519,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                             position: 'relative',
                                         }}
                                     >
-                                        {sched.assistant.idUrl ? (
+                                        {assistantUrl ? (
                                             <Avatar
-                                                src={sched.assistant.idUrl}
+                                                src={assistantUrl}
                                                 style={{
                                                     width: 64,
                                                     height: 64,
@@ -2574,8 +2597,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                             )
                                         }
                                     >
-                                        {sched.assistant.firstName[0]}.{' '}
-                                        {sched.assistant.lastName}
+                                        {assistantName}
                                     </Typography.Link>
                                 }
                                 description={
