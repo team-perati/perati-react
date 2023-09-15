@@ -96,15 +96,15 @@ function ChatButton() {
             past: '%s',
             s: 'just now',
             ss: '%ss',
-            m: '%dm',
+            m: '1m',
             mm: '%dm',
-            h: '%dh',
+            h: '1h',
             hh: '%dh',
-            d: '%dd',
+            d: '1d',
             dd: '%dd',
-            M: '%dM',
+            M: '1M',
             MM: '%dM',
-            y: '%dY',
+            y: '1Y',
             yy: '%dY',
         },
     })
@@ -782,7 +782,18 @@ function ChatButton() {
                                                                     )
                                                                     .fromNow(
                                                                         true
-                                                                    )}
+                                                                    ).includes('d') ? 
+                                                                        moment
+                                                                        .unix(
+                                                                            item.creation
+                                                                        )
+                                                                        .format('ddd • h:mmA') : moment
+                                                                        .unix(
+                                                                            item.creation
+                                                                        )
+                                                                        .fromNow(
+                                                                            true
+                                                                        )}
                                                             </Typography.Text>
                                                         )}
                                                     </Col>
@@ -843,14 +854,26 @@ function ChatButton() {
                                                                     }
                                                                 >
                                                                     <Col>
-                                                                        <Avatar
-                                                                            src={
-                                                                                item.senderUrl
-                                                                            }
-                                                                            icon={
-                                                                                <UserOutlined />
-                                                                            }
-                                                                        />
+                                                                        {bottom && (
+                                                                            <Avatar
+                                                                                src={
+                                                                                    item.senderUrl
+                                                                                }
+                                                                                icon={
+                                                                                    <UserOutlined />
+                                                                                }
+                                                                            />
+                                                                        )}
+                                                                        {!top && !bottom && !middle && (
+                                                                            <Avatar
+                                                                                src={
+                                                                                    item.senderUrl
+                                                                                }
+                                                                                icon={
+                                                                                    <UserOutlined />
+                                                                                }
+                                                                            />
+                                                                        )}
                                                                     </Col>
                                                                 </Row>
                                                             </Col>
@@ -912,15 +935,50 @@ function ChatButton() {
                                                                         </div>
                                                                     </Col>
                                                                     <Col>
-                                                                        <Typography.Text>
-                                                                            {moment
-                                                                                .unix(
-                                                                                    item.creation
-                                                                                )
-                                                                                .fromNow(
-                                                                                    true
-                                                                                )}
-                                                                        </Typography.Text>
+                                                                        {bottom && (
+                                                                            <Typography.Text>
+                                                                                {moment
+                                                                                    .unix(
+                                                                                        item.creation
+                                                                                    )
+                                                                                    .fromNow(
+                                                                                        true
+                                                                                    ).includes('d') ? 
+                                                                                        moment
+                                                                                        .unix(
+                                                                                            item.creation
+                                                                                        )
+                                                                                        .format('ddd • h:mmA') : moment
+                                                                                        .unix(
+                                                                                            item.creation
+                                                                                        )
+                                                                                        .fromNow(
+                                                                                            true
+                                                                                        )}
+                                                                            </Typography.Text>
+                                                                        )}
+                                                                        {!top && !bottom && !middle && (
+                                                                            <Typography.Text style={{fontSize: 'smaller'}}>
+                                                                                {moment
+                                                                                    .unix(
+                                                                                        item.creation
+                                                                                    )
+                                                                                    .fromNow(
+                                                                                        true
+                                                                                    ).includes('d') ? 
+                                                                                        moment
+                                                                                        .unix(
+                                                                                            item.creation
+                                                                                        )
+                                                                                        .format('ddd • h:mmA') : moment
+                                                                                        .unix(
+                                                                                            item.creation
+                                                                                        )
+                                                                                        .fromNow(
+                                                                                            true
+                                                                                        )}
+                                                                            </Typography.Text>
+                                                                        )}
                                                                     </Col>
                                                                 </Row>
                                                             </Col>
