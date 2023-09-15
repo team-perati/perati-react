@@ -1417,7 +1417,7 @@ function VehiclesDriversContainer() {
                                     </Row>
                                 </div>
                             ),
-                        }))}
+                        })).sort((a,b)=> a.title.localeCompare(b.title))}
                     />
                 </Layout.Header>
                 <Layout.Content>
