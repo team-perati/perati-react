@@ -407,21 +407,23 @@ function ChatButton() {
                 )
                 // eslint-disable-next-line no-console
                 // console.log(found);
-                const receipientUrls = chatData.receipientUrls.map((receipient: any) => {
-                    const foundUrl = currentTeamMembers.find(
-                        (member) => member.id === receipient.id
-                    )
+                const receipientUrls = chatData.receipientUrls.map(
+                    (receipient: any) => {
+                        const foundUrl = currentTeamMembers.find(
+                            (member) => member.id === receipient.id
+                        )
 
-                    if(foundUrl){
-                        return {
-                            ...receipient,
-                            // @ts-ignore
-                            url: foundUrl.idUrl || ''
+                        if (foundUrl) {
+                            return {
+                                ...receipient,
+                                // @ts-ignore
+                                url: foundUrl.idUrl || '',
+                            }
+                        } else {
+                            return receipient
                         }
-                    }else {
-                        return receipient
                     }
-                })
+                )
 
                 if (found) {
                     return {
@@ -472,17 +474,15 @@ function ChatButton() {
             return
         }
 
-        const filtered = chats.filter(value=> {
+        const filtered = chats.filter((value) => {
             const title = value.title
-            return title
-            .toLowerCase()
-            .indexOf(search.toLowerCase()) >= 0 ||
-            title
-            .toLowerCase()
-            .indexOf(search.toLowerCase()) >= 0
+            return (
+                title.toLowerCase().indexOf(search.toLowerCase()) >= 0 ||
+                title.toLowerCase().indexOf(search.toLowerCase()) >= 0
+            )
         })
         // eslint-disable-next-line no-console
-        console.log(filtered);
+        // console.log(filtered);
         setFilteredChats(filtered)
     }, [chats, search])
     return (
@@ -934,18 +934,18 @@ function ChatButton() {
                             />
                         </div>
                     ) : (
-                        <div style={{
-                            height:
-                                chatHeight -
-                                chatTitleHeight,
-                            backgroundColor: 'white',
-                            overflowY: 'auto',
-                        }}>
+                        <div
+                            style={{
+                                height: chatHeight - chatTitleHeight,
+                                backgroundColor: 'white',
+                                overflowY: 'auto',
+                            }}
+                        >
                             <div
                                 style={{
                                     padding: 8,
                                     backgroundColor: '#efefef',
-                                    height: chatInputHeight2
+                                    height: chatInputHeight2,
                                 }}
                             >
                                 <Row>
@@ -1041,7 +1041,11 @@ function ChatButton() {
                                         ) : (
                                             <Input
                                                 value={search}
-                                                onChange={(e) => setSearch(e.target.value || '')}
+                                                onChange={(e) =>
+                                                    setSearch(
+                                                        e.target.value || ''
+                                                    )
+                                                }
                                                 placeholder="Search message"
                                                 style={{
                                                     borderRadius: 20,
