@@ -18,6 +18,7 @@ import {
     Card,
     Col,
     Descriptions,
+    Divider,
     Grid,
     Row,
     Tag,
@@ -853,34 +854,6 @@ const PersonnelDashboard = () => {
                                         wrap={false}
                                         style={{ fontSize: 'smaller' }}
                                     >
-                                        <Col span={12}>Salary</Col>
-                                        <Col span={12}>Incentives</Col>
-                                    </Row>
-                                    <Row
-                                        wrap={false}
-                                        style={{ marginBottom: 12 }}
-                                    >
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            ₱{att.salary ? att.salary : '---'}
-                                        </Col>
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            ₱
-                                            {att.incentives
-                                                ? att.incentives
-                                                : '---'}
-                                        </Col>
-                                    </Row>
-
-                                    <Row
-                                        wrap={false}
-                                        style={{ fontSize: 'smaller' }}
-                                    >
                                         <Col span={12}>Check in time</Col>
                                         <Col span={12}>Check out time</Col>
                                     </Row>
@@ -906,6 +879,129 @@ const PersonnelDashboard = () => {
                                                 : '---'}
                                         </Col>
                                     </Row>
+                                    <Divider style={{ margin: '8px 0' }} />
+                                    <table>
+                                        <tr>
+                                            <td style={{ width: 100 }}>
+                                                Salary
+                                            </td>
+                                            <td style={{ width: 100 }}>
+                                                ₱
+                                                {att.salary
+                                                    ? att.salary
+                                                    : '---'}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Incentives</td>
+                                            <td>
+                                                ₱
+                                                {att.incentives
+                                                    ? att.incentives
+                                                    : '---'}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Overtime Pay</td>
+                                            <td>
+                                                ₱
+                                                {att.overtimePay
+                                                    ? att.overtimePay
+                                                    : '---'}{' '}
+                                                / {att.overtimeHours}h
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td></td>
+                                            <td>
+                                                <hr />
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>Gross Pay</td>
+                                            <td>
+                                                ₱
+                                                {(att.incentives || 0) +
+                                                    (att.salary || 0) +
+                                                    (att.overtimePay || 0)}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    {/* <Row
+                                        wrap={false}
+                                        style={{ fontSize: 'smaller' }}
+                                    >
+                                        <Col span={12}>Salary</Col>
+                                        <Col span={12}>Incentives</Col>
+                                    </Row>
+                                    <Row
+                                        wrap={false}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            ₱{att.salary ? att.salary : '---'}
+                                        </Col>
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            ₱
+                                            {att.incentives
+                                                ? att.incentives
+                                                : '---'}
+                                        </Col>
+                                    </Row>
+                                    
+                                    <Row
+                                        wrap={false}
+                                        style={{ fontSize: 'smaller' }}
+                                    >
+                                        <Col span={12}>Overtime Hours</Col>
+                                        <Col span={12}>Overtime Pay</Col>
+                                    </Row>
+                                    <Row
+                                        wrap={false}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            {att.overtimeHours ? att.overtimeHours : '---'}h
+                                        </Col>
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            ₱
+                                            {att.overtimePay
+                                                ? att.overtimePay
+                                                : '---'}
+                                        </Col>
+                                    </Row>
+                                    <Row
+                                        wrap={false}
+                                        style={{ fontSize: 'smaller' }}
+                                    >
+                                        <Col span={12}>To receive</Col>
+                                    </Row>
+                                    <Row
+                                        wrap={false}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Col
+                                            span={12}
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            ₱{(att.incentives || 0) + (att.salary || 0) + (att.overtimePay || 0)}
+                                        </Col>
+                                    </Row> */}
+
                                     <br />
                                     {att.status === 'pending' &&
                                         (role === 'hr_manager' ||
@@ -915,7 +1011,7 @@ const PersonnelDashboard = () => {
                                                 justify="space-evenly"
                                                 style={{
                                                     borderTop:
-                                                        '1px solid #d3d3d3',
+                                                        '1px solid rgba(50, 50, 50, .3)',
                                                     paddingTop: 12,
                                                 }}
                                             >

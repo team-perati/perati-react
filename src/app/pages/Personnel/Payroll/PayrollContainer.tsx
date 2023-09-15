@@ -25,8 +25,12 @@ import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import { PERSONNEL_REPOSITORY } from '../../../../data/repositories/constants'
+import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
+    PERSONNEL_REPOSITORY,
+} from '../../../../data/repositories/constants'
 import { Expense } from '@/domain/entities/SystemSettings'
+import { Attendance } from '@/domain/entities/Attendance'
 
 const payrollColumns: any = [
     {
@@ -191,12 +195,12 @@ function PayrollContainer({
             endOfDay = moment.unix(endOfDay)
         }
         const main = async () => {
-            const ref = collection(db, 'trips')
+            const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
 
             const q = query(
                 ref,
-                where('shiftStartTime', '>=', startOfDay.startOf('day').unix()),
-                where('shiftStartTime', '<=', endOfDay.endOf('day').unix()),
+                where('timeIn', '>=', startOfDay.startOf('day').unix()),
+                where('timeIn', '<=', endOfDay.endOf('day').unix()),
                 where('isRemoved', '==', false),
                 where('partnerCode', '==', activeTeam),
                 // where('tallied', '==', true),
@@ -210,13 +214,17 @@ function PayrollContainer({
             let assistantSalaries = 0
             const data: any = []
             const resp = snapshot.docs.map(async (dc) => {
-                const trip = dc.data() as Trip
-                if (trip.driverId && trip.assistantId) {
-                    const ref = doc(db, PERSONNEL_REPOSITORY, trip.driverId)
+                const attendanceData = dc.data() as Attendance
+                if (attendanceData.driverId && attendanceData.assistantId) {
+                    const ref = doc(
+                        db,
+                        PERSONNEL_REPOSITORY,
+                        attendanceData.driverId
+                    )
                     const assistantRef = doc(
                         db,
                         PERSONNEL_REPOSITORY,
-                        trip.assistantId
+                        attendanceData.assistantId
                     )
 
                     const driverData = (await getDoc(ref)).data() as Personnel
@@ -238,8 +246,8 @@ function PayrollContainer({
                     if (assistantSalary) {
                         assistantSalaries += assistantSalary
                     }
-                    const driverId = trip.driverId
-                    const assistantId = trip.assistantId
+                    const driverId = attendanceData.driverId
+                    const assistantId = attendanceData.assistantId
                     if (!employeeObj[assistantId]) {
                         employeeObj[assistantId] = []
                     }
@@ -248,15 +256,21 @@ function PayrollContainer({
                         salary: assistantSalary,
                         rate: assistantData.salary,
                         id: assistantId,
-                        title: trip?.title || '',
-                        date: trip.date,
+                        title: attendanceData?.title || '',
+                        date: attendanceData.date,
                         driver: false,
                         shareDeduction:
                             assistantData.monthlyShareCapitalDeductions || 0,
                         accidentBond:
                             assistantData.bondFundAgainstAccident || 0,
                         url: assistantData.idUrl,
-                        overtime: trip?.overtimeHours || 0,
+                        overtimeHours:
+                            attendanceData?.assistantOvertimeHours || 0,
+                        overtimePay: attendanceData?.assistantOvertimePay || 0,
+                        incentives: attendanceData.assistantIncentives || 0,
+                        sss: 0,
+                        philhealth: 0,
+                        pagibig: 0,
                     })
                     if (!employeeObj[driverId]) {
                         employeeObj[driverId] = []
@@ -267,17 +281,48 @@ function PayrollContainer({
                         salary: driverSalary,
                         rate: driverData.salary,
                         id: driverId,
-                        title: trip?.title || '',
-                        date: trip.date,
+                        title: attendanceData?.title || '',
+                        date: attendanceData.date,
                         driver: true,
                         shareDeduction:
                             driverData.monthlyShareCapitalDeductions || 0,
                         accidentBond: driverData.bondFundAgainstAccident || 0,
                         url: driverData.idUrl,
-                        overtime: trip?.overtimeHours || 0,
+                        overtimeHours: attendanceData?.driverOvertimeHours || 0,
+                        overtimePay: attendanceData?.driverOvertimePay || 0,
+                        incentives: attendanceData.driverIncentives || 0,
+                        sss: 0,
+                        philhealth: 0,
+                        pagibig: 0,
                     })
 
                     return true
+                }
+                if (attendanceData.employeeId) {
+                    const employeeId = attendanceData.employeeId as string
+                    if (!employeeObj[employeeId]) {
+                        employeeObj[employeeId] = []
+                    }
+                    const ref = doc(db, PERSONNEL_REPOSITORY, employeeId)
+                    const employeeData = (await getDoc(ref)).data() as Personnel
+
+                    const employeeName = `${employeeData.lastName}, ${employeeData.firstName}`
+                    employeeObj[employeeId].push({
+                        name: employeeName,
+                        salary: employeeData.salary,
+                        // rate: assistantData.salary,
+                        id: employeeId,
+                        title: attendanceData?.title || '',
+                        date: attendanceData.date,
+                        driver: false,
+                        shareDeduction:
+                            employeeData.monthlyShareCapitalDeductions || 0,
+                        accidentBond: employeeData.bondFundAgainstAccident || 0,
+                        url: employeeData.idUrl,
+                        overtimeHours: attendanceData?.overtimeHours || 0,
+                        overtimePay: attendanceData?.overtimePay || 0,
+                        incentives: attendanceData?.incentives || 0,
+                    })
                 }
             })
 

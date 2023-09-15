@@ -355,6 +355,9 @@ const MyPersonnel = () => {
         }
         if (data) {
             setCurrentEmployee(data)
+            form.setFieldsValue({
+                salary: data.salary,
+            })
         }
         // const dateToday = moment().format('MM-DD-YYYY')
         // const attendanceQ = query(
@@ -407,8 +410,9 @@ const MyPersonnel = () => {
             creation: moment().unix(),
             modified: moment().unix(),
             employeeRole: currentEmployee.role,
-            salary: currentEmployee.salary,
+            salary: data.salary,
             incentives: data.incentives || 0,
+            paymentStatus: 'pending',
             // start: '',
             // end: '',
             modifiedBy: email,
@@ -545,8 +549,19 @@ const MyPersonnel = () => {
         await Promise.all(ret)
     }
 
-    const onChangeValue = (values: any) => {
+    const onChangeValue = (values: any, vals: any) => {
         const currentDate = moment().format('MM-DD-YYYY')
+        const salary = currentEmployee.salary
+
+        const overtimeHours = vals['overtimeHours'] || 0
+        // const overtimePay = vals['overtimePay'] || 0
+        const overtimePayEquation = 1.25
+
+        const overtimePay =
+            Math.round((salary / 8) * overtimePayEquation) * overtimeHours
+        form.setFieldsValue({
+            overtimePay,
+        })
         if (values.date !== currentDate) {
             // form.setFieldsValue({
             //     timeIn: undefined,
@@ -613,6 +628,7 @@ const MyPersonnel = () => {
                             use12Hours: true,
                         }}
                     />
+                    <ProFormDigit label={'Salary'} name="salary" />
                     <ProFormDigit label={'Incentives'} name="incentives" />
                     <ProFormDigit
                         label={'Overtime Hours'}

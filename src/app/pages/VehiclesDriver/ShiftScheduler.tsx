@@ -269,6 +269,7 @@ function ShiftScheduler() {
                 driverPagibig: '',
                 overtimePay: 0,
                 overtimeHours: 0,
+                paymentStatus: 'pending',
             }
             // eslint-disable-next-line no-console
             // console.log(payload)
