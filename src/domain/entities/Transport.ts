@@ -192,7 +192,7 @@ export interface Trip extends Actions {
     driverAllowance: number
     assistantAllowance: number
     shiftHistory: Vehicle['temporaryShiftDetails'][]
-    totalCashReceived?: number
+    totalCashReceived: number
     signatureUrl?: string
     title?: string
     overtimeHours: number

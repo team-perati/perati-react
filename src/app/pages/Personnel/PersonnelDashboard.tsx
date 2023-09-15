@@ -3,6 +3,7 @@ import {
     CheckCircleFilled,
     ClockCircleOutlined,
     CloseCircleFilled,
+    DeleteFilled,
     // EditOutlined,
     UserOutlined,
 } from '@ant-design/icons'
@@ -26,6 +27,7 @@ import {
 } from 'antd'
 import {
     collection,
+    deleteDoc,
     doc,
     getDoc,
     getDocs,
@@ -40,16 +42,18 @@ import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 // import { isLate } from '../Borrowers/helper'
 import { Personnel } from '@/domain/entities/Transport'
+import { Attendance } from '@/domain/entities/Attendance'
 
 const PersonnelDashboard = () => {
     const params = useParams()
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles, userId } = useAppSelector(
+    const { styles, userId, role } = useAppSelector(
         (state) => ({
             styles: state.styles,
             userId: state.auth.user.id,
+            role: state.auth.user.role,
             // activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -82,11 +86,49 @@ const PersonnelDashboard = () => {
                         )
                     )
                     const snaps = await getDocs(q)
-                    const datum = snaps.docs.map((docSnap) => ({
-                        ...docSnap.data(),
-                        id: docSnap.id,
-                    }))
-                    setAttendance(datum)
+                    const datum = snaps.docs.map((docSnap) => {
+                        const attendanceData = docSnap.data() as Attendance
+                        return {
+                            ...attendanceData,
+                            dateNumber: moment(
+                                docSnap.data().date,
+                                'MMM DD, YYYY'
+                            ).unix(),
+                            id: docSnap.id,
+                            incentives:
+                                user.role === 'driver'
+                                    ? attendanceData.driverIncentives
+                                    : user.role === 'assistant'
+                                    ? attendanceData.assistantIncentives
+                                    : attendanceData.incentives,
+                            salary:
+                                user.role === 'driver'
+                                    ? attendanceData.driverSalary
+                                    : user.role === 'assistant'
+                                    ? attendanceData.assistantSalary
+                                    : attendanceData.salary,
+                            overtimePay:
+                                user.role === 'driver'
+                                    ? attendanceData.driverOvertimePay
+                                    : user.role === 'assistant'
+                                    ? attendanceData.assistantOvertimePay
+                                    : attendanceData.overtimePay,
+                            overtimeHours:
+                                user.role === 'driver'
+                                    ? attendanceData.driverOvertimeHours
+                                    : user.role === 'assistant'
+                                    ? attendanceData.assistantOvertimeHours
+                                    : attendanceData.overtimeHours,
+                            // sssDeductions: user.role === 'driver' ? attendanceData.driverSss : attendanceData.assistantSss,
+                            // pagIbigDeductions: user.role === 'driver' ? attendanceData.driverPagibig : attendanceData.assistantPagibig,
+                            // philhealthDeductions: user.role === 'driver' ? attendanceData.driverPhilhealth : attendanceData.assistantPhilhealth,
+                        }
+                    })
+                    setAttendance(
+                        datum.sort(
+                            (a: any, b: any) => b.dateNumber - a.dateNumber
+                        )
+                    )
                 }
             }
         }
@@ -690,14 +732,9 @@ const PersonnelDashboard = () => {
                 }}
             >
                 <Row gutter={[24, 24]}>
-                    {attendance.map((att) => {
+                    {attendance.map((att: Attendance) => {
                         return (
-                            <Col
-                                key={att.shiftStartTime}
-                                xs={24}
-                                sm={12}
-                                md={8}
-                            >
+                            <Col key={att.id} xs={24} sm={12} md={8}>
                                 <Card
                                     bordered={false}
                                     headStyle={{
@@ -766,32 +803,52 @@ const PersonnelDashboard = () => {
                                             {att.title} - {att.routeName} - {att.unit}
                                         </Col>
                                     </Row> */}
-                                    <Row
-                                        wrap={false}
-                                        style={{ fontSize: 'smaller' }}
-                                    >
-                                        <Col span={12}>Tandem</Col>
-                                        <Col span={12}>Unit Details</Col>
-                                    </Row>
-                                    <Row
-                                        wrap={false}
-                                        style={{ marginBottom: 12 }}
-                                    >
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            {att.title ? att.title : '---'}
-                                        </Col>
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            {att.routeName
-                                                ? `${att.routeName} - ${att.unit}`
-                                                : '---'}
-                                        </Col>
-                                    </Row>
+                                    {att.employeeRole &&
+                                    (att.employeeRole === 'driver' ||
+                                        att.employeeRole === 'assistant') ? (
+                                        <Row>
+                                            <Col span={24}>
+                                                <Row
+                                                    wrap={false}
+                                                    style={{
+                                                        fontSize: 'smaller',
+                                                    }}
+                                                >
+                                                    <Col span={12}>Tandem</Col>
+                                                    <Col span={12}>
+                                                        Unit Details
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    wrap={false}
+                                                    style={{ marginBottom: 12 }}
+                                                >
+                                                    <Col
+                                                        span={12}
+                                                        style={{
+                                                            fontWeight:
+                                                                'bolder',
+                                                        }}
+                                                    >
+                                                        {att.title
+                                                            ? att.title
+                                                            : '---'}
+                                                    </Col>
+                                                    <Col
+                                                        span={12}
+                                                        style={{
+                                                            fontWeight:
+                                                                'bolder',
+                                                        }}
+                                                    >
+                                                        {att.routeName
+                                                            ? `${att.routeName} - ${att.unit}`
+                                                            : '---'}
+                                                    </Col>
+                                                </Row>
+                                            </Col>
+                                        </Row>
+                                    ) : null}
                                     <Row
                                         wrap={false}
                                         style={{ fontSize: 'smaller' }}
@@ -832,9 +889,9 @@ const PersonnelDashboard = () => {
                                             span={12}
                                             style={{ fontWeight: 'bolder' }}
                                         >
-                                            {att.shiftStartTime
+                                            {att.timeIn
                                                 ? moment
-                                                      .unix(att.shiftStartTime)
+                                                      .unix(att.timeIn)
                                                       .format('hh:mm a')
                                                 : '---'}
                                         </Col>
@@ -842,70 +899,124 @@ const PersonnelDashboard = () => {
                                             span={12}
                                             style={{ fontWeight: 'bolder' }}
                                         >
-                                            {att.shiftEndTime
+                                            {att.timeOut
                                                 ? moment
-                                                      .unix(att.shiftEndTime)
+                                                      .unix(att.timeOut)
                                                       .format('hh:mm a')
                                                 : '---'}
                                         </Col>
                                     </Row>
                                     <br />
-                                    {att.status === 'pending' && (
-                                        <Row
-                                            justify="space-evenly"
-                                            style={{
-                                                borderTop: '1px solid #d3d3d3',
-                                                paddingTop: 12,
-                                            }}
-                                        >
-                                            <Col>
-                                                <Tooltip title="Mark as Absent">
-                                                    <Button
-                                                        type="link"
-                                                        key="edit"
-                                                        onClick={() =>
-                                                            handleUpdateAttendance(
-                                                                att,
-                                                                'absent'
-                                                            )
-                                                        }
-                                                    >
-                                                        <CloseCircleFilled
-                                                            style={{
-                                                                fontSize: 24,
-                                                                fontWeight:
-                                                                    'bold',
-                                                                color: '#bd4c5f',
+                                    {att.status === 'pending' &&
+                                        (role === 'hr_manager' ||
+                                            role === 'chairman' ||
+                                            role === 'general_manager') && (
+                                            <Row
+                                                justify="space-evenly"
+                                                style={{
+                                                    borderTop:
+                                                        '1px solid #d3d3d3',
+                                                    paddingTop: 12,
+                                                }}
+                                            >
+                                                <Col>
+                                                    <Tooltip title="Delete Attendance">
+                                                        <Button
+                                                            type="link"
+                                                            key="edit"
+                                                            onClick={async () => {
+                                                                const ref = doc(
+                                                                    db,
+                                                                    PERSONNEL_ATTENDANCE_REPOSITORY,
+                                                                    att.id as string
+                                                                )
+                                                                const newAtt = [
+                                                                    ...attendance,
+                                                                ]
+                                                                const idx =
+                                                                    newAtt.findIndex(
+                                                                        (
+                                                                            attendance
+                                                                        ) =>
+                                                                            attendance.id ===
+                                                                            att.id
+                                                                    )
+                                                                if (idx >= 0) {
+                                                                    newAtt.splice(
+                                                                        idx,
+                                                                        1
+                                                                    )
+                                                                    setAttendance(
+                                                                        newAtt
+                                                                    )
+                                                                    await deleteDoc(
+                                                                        ref
+                                                                    )
+                                                                    message.success(
+                                                                        'Successfully deleted'
+                                                                    )
+                                                                }
                                                             }}
-                                                        />
-                                                    </Button>
-                                                </Tooltip>
-                                            </Col>
-                                            <Col>
-                                                <Tooltip title="Mark as Done">
-                                                    <Button
-                                                        type="link"
-                                                        key="accept"
-                                                        onClick={() =>
-                                                            handleUpdateAttendance(
-                                                                att,
-                                                                'done'
-                                                            )
-                                                        }
-                                                    >
-                                                        <CheckCircleFilled
-                                                            style={{
-                                                                fontSize: 24,
-                                                                fontWeight:
-                                                                    'bold',
-                                                                color: '#5cb85c',
-                                                            }}
-                                                        />
-                                                    </Button>
-                                                </Tooltip>
-                                            </Col>
-                                        </Row>
-                                    )}
+                                                        >
+                                                            <DeleteFilled
+                                                                style={{
+                                                                    fontSize: 24,
+                                                                    fontWeight:
+                                                                        'bold',
+                                                                    color: '#bd4c5f',
+                                                                }}
+                                                            />
+                                                        </Button>
+                                                    </Tooltip>
+                                                </Col>
+                                                <Col>
+                                                    <Tooltip title="Mark as Absent">
+                                                        <Button
+                                                            type="link"
+                                                            key="edit"
+                                                            onClick={() =>
+                                                                handleUpdateAttendance(
+                                                                    att,
+                                                                    'absent'
+                                                                )
+                                                            }
+                                                        >
+                                                            <CloseCircleFilled
+                                                                style={{
+                                                                    fontSize: 24,
+                                                                    fontWeight:
+                                                                        'bold',
+                                                                    color: '#bd4c5f',
+                                                                }}
+                                                            />
+                                                        </Button>
+                                                    </Tooltip>
+                                                </Col>
+                                                <Col>
+                                                    <Tooltip title="Mark as Done">
+                                                        <Button
+                                                            type="link"
+                                                            key="accept"
+                                                            onClick={() =>
+                                                                handleUpdateAttendance(
+                                                                    att,
+                                                                    'done'
+                                                                )
+                                                            }
+                                                        >
+                                                            <CheckCircleFilled
+                                                                style={{
+                                                                    fontSize: 24,
+                                                                    fontWeight:
+                                                                        'bold',
+                                                                    color: '#5cb85c',
+                                                                }}
+                                                            />
+                                                        </Button>
+                                                    </Tooltip>
+                                                </Col>
+                                            </Row>
+                                        )}
                                 </Card>
                             </Col>
                         )

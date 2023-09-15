@@ -23,7 +23,7 @@ import {
     message,
     Popconfirm,
 } from 'antd'
-import { collection, getDocs, orderBy, query, where } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { TRIPS_REPOSITORY } from '../../../../data/repositories/constants'
 import { Trip } from '../../../../domain/entities/Transport'
@@ -74,8 +74,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                 ref,
                 where('vehicleId', '==', data.id),
                 where('status', '==', status),
-                where('isRemoved', '==', false),
-                orderBy('modified', 'desc')
+                where('isRemoved', '==', false)
             )
 
             const doc = await getDocs(q)
@@ -87,7 +86,12 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                         id: docSnap.id,
                     } as Trip)
             )
-            setSchedules(datas)
+            // eslint-disable-next-line no-console
+            // console.log(datas)
+
+            setSchedules(
+                datas.sort((a, b) => b.shiftStartTime - a.shiftStartTime)
+            )
 
             const objs: any = {}
 
@@ -343,522 +347,557 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                         // },
                         // avatar: {},
                         description: {
-                            render: (dom, schedule) => (
-                                <Card bodyStyle={{ padding: 0 }}>
-                                    {/* <Typography.Title level={4} type="secondary">
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                        </Typography.Text>
-                                    </Typography.Title> */}
-                                    <Row>
-                                        <Col span={12}>
-                                            <Card
-                                                style={{ height: '100%' }}
-                                                bordered={false}
-                                            >
-                                                <p
-                                                    style={{
-                                                        margin: 0,
-                                                        fontSize: 24,
-                                                    }}
-                                                >
-                                                    {data.title}
-                                                </p>
+                            render: (dom, schedule) => {
+                                const revenue =
+                                    schedule.cashCollected +
+                                    schedule.cardRevenue
 
-                                                <Typography.Paragraph
-                                                    style={{ marginBottom: 6 }}
+                                return (
+                                    <Card bodyStyle={{ padding: 0 }}>
+                                        {/* <Typography.Title level={4} type="secondary">
+                                            <Typography.Text
+                                                style={{ fontWeight: 'bold' }}
+                                            >
+                                            </Typography.Text>
+                                        </Typography.Title> */}
+                                        <Row>
+                                            <Col span={12}>
+                                                <Card
+                                                    style={{ height: '100%' }}
+                                                    bordered={false}
                                                 >
-                                                    <Typography.Text>
-                                                        {data.plate}
-                                                    </Typography.Text>{' '}
-                                                    {' | '}
-                                                    <Typography.Text>
-                                                        {data.routeName}
-                                                    </Typography.Text>
-                                                </Typography.Paragraph>
-                                            </Card>
-                                        </Col>
-                                        <Col span={12}>
-                                            <Card bordered={false}>
-                                                <Row>
-                                                    <Col span={24}>
-                                                        <Row
-                                                            gutter={[6, 12]}
-                                                            align={'middle'}
-                                                        >
-                                                            <Col span={2}>
-                                                                <BiTimer
-                                                                    style={{
-                                                                        color: 'yellowgreen',
-                                                                        fontSize: 20,
-                                                                        marginLeft:
-                                                                            -2,
-                                                                        marginTop: 6,
-                                                                    }}
-                                                                />
-                                                            </Col>
-                                                            <Col>
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        marginBottom: 4,
-                                                                    }}
-                                                                >
-                                                                    {schedule?.shiftStartTime
-                                                                        ? moment
-                                                                              .unix(
-                                                                                  schedule.shiftStartTime
-                                                                              )
-                                                                              .format(
-                                                                                  'ddd · MMM DD · h:mmA'
-                                                                              )
-                                                                        : '--'}
-                                                                </Typography.Text>
-                                                            </Col>
-                                                        </Row>
-                                                        <Row
-                                                            gutter={[6, 12]}
-                                                            align={'middle'}
-                                                        >
-                                                            <Col span={2}>
-                                                                <MdTimerOff
-                                                                    style={{
-                                                                        color: 'red',
-                                                                        fontSize: 18,
-                                                                        marginTop: 6,
-                                                                    }}
-                                                                />
-                                                            </Col>
-                                                            <Col>
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        marginBottom: 4,
-                                                                    }}
-                                                                >
-                                                                    {schedule?.shiftEndTime
-                                                                        ? moment
-                                                                              .unix(
-                                                                                  schedule.shiftEndTime
-                                                                              )
-                                                                              .format(
-                                                                                  'ddd · MMM DD · h:mmA'
-                                                                              )
-                                                                        : '--'}
-                                                                </Typography.Text>
-                                                            </Col>
-                                                        </Row>
-                                                    </Col>
-                                                </Row>
-                                                {/* <Row>
-                                                    <Col span={24}>
-                                                        <Row
-                                                            gutter={[6, 12]}
-                                                            align={'middle'}
-                                                        >
-                                                            <Col span={2}>
-                                                                <GiPathDistance
-                                                                    style={{
-                                                                        color: 'lightblue',
-                                                                        fontSize: 18,
-                                                                        marginTop: 6,
-                                                                    }}
-                                                                />
-                                                            </Col>
-                                                            <Col>
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        marginBottom: 4,
-                                                                    }}
-                                                                >
-                                                                    {schedule?.distanceTraveled ||
-                                                                        '--'}
-                                                                </Typography.Text>
-                                                            </Col>
-                                                        </Row>
-                                                    </Col>
-                                                </Row> */}
-                                            </Card>
-                                        </Col>
-                                    </Row>
-                                    <Card
-                                        loading={loading}
-                                        bordered={false}
-                                        bodyStyle={{ padding: '0 24px 24px' }}
-                                    >
-                                        <Row gutter={[24, 24]}>
-                                            <Col span={8}>
-                                                <Tooltip
-                                                    title={
-                                                        <table>
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Total
-                                                                            cash
-                                                                            collected
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.cashCollected ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Total
-                                                                            card
-                                                                            revenue
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.cardRevenue ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    }
-                                                >
-                                                    <Statistic
-                                                        title="Gross Revenue"
-                                                        value={
-                                                            schedule.totalRevenue
-                                                        }
-                                                        prefix={'₱'}
-                                                        // valueStyle={{
-                                                        //     color: "#1890ff"
-                                                        // }}
-                                                        precision={2}
-                                                    />
-                                                </Tooltip>
-                                            </Col>
-                                            <Col span={8}>
-                                                <Tooltip
-                                                    title={
-                                                        <table>
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Driver
-                                                                            Salary
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.driverSalary ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Conductor
-                                                                            Salary
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.assistantSalary ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Total
-                                                                            gas
-                                                                            cost
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.totalGasCost ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            |
-                                                                            {schedule.totalGasConsumed ||
-                                                                                '---'}
-                                                                            L
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Quota
-                                                                            Incentives
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.dailyQuotaIncentives ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>
-                                                                        <Typography.Text
-                                                                            type="secondary"
-                                                                            style={{
-                                                                                color: 'white',
-                                                                            }}
-                                                                        >
-                                                                            Misc.
-                                                                            Expenses
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.miscellaneousExpenses ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    }
-                                                >
-                                                    <Statistic
-                                                        title="Total Expenses"
-                                                        value={
-                                                            schedule.totalExpenses ||
-                                                            0
-                                                        }
-                                                        prefix={'₱'}
-                                                        valueStyle={{
-                                                            color: 'red',
+                                                    <p
+                                                        style={{
+                                                            margin: 0,
+                                                            fontSize: 24,
                                                         }}
-                                                        precision={2}
-                                                    />
-                                                </Tooltip>
+                                                    >
+                                                        {data.title}
+                                                    </p>
+
+                                                    <Typography.Paragraph
+                                                        style={{
+                                                            marginBottom: 6,
+                                                        }}
+                                                    >
+                                                        <Typography.Text>
+                                                            {data.plate}
+                                                        </Typography.Text>{' '}
+                                                        {' | '}
+                                                        <Typography.Text>
+                                                            {data.routeName}
+                                                        </Typography.Text>
+                                                    </Typography.Paragraph>
+                                                </Card>
                                             </Col>
-                                            <Col>
-                                                <Statistic
-                                                    title="Net Income"
-                                                    value={
-                                                        (schedule?.totalRevenue ||
-                                                            0) -
-                                                        (schedule?.totalExpenses ||
-                                                            0)
-                                                    }
-                                                    valueStyle={{
-                                                        color:
-                                                            (schedule?.totalRevenue ||
-                                                                0) -
-                                                                (schedule?.totalExpenses ||
-                                                                    0) >=
-                                                            0
-                                                                ? 'green'
-                                                                : 'red',
-                                                    }}
-                                                    prefix={'₱'}
-                                                    precision={2}
-                                                />
+                                            <Col span={12}>
+                                                <Card bordered={false}>
+                                                    <Row>
+                                                        <Col span={24}>
+                                                            <Row
+                                                                gutter={[6, 12]}
+                                                                align={'middle'}
+                                                            >
+                                                                <Col span={2}>
+                                                                    <BiTimer
+                                                                        style={{
+                                                                            color: 'yellowgreen',
+                                                                            fontSize: 20,
+                                                                            marginLeft:
+                                                                                -2,
+                                                                            marginTop: 6,
+                                                                        }}
+                                                                    />
+                                                                </Col>
+                                                                <Col>
+                                                                    <Typography.Text
+                                                                        style={{
+                                                                            marginBottom: 4,
+                                                                        }}
+                                                                    >
+                                                                        {schedule?.shiftStartTime
+                                                                            ? moment
+                                                                                  .unix(
+                                                                                      schedule.shiftStartTime
+                                                                                  )
+                                                                                  .format(
+                                                                                      'ddd · MMM DD · h:mmA'
+                                                                                  )
+                                                                            : '--'}
+                                                                    </Typography.Text>
+                                                                </Col>
+                                                            </Row>
+                                                            <Row
+                                                                gutter={[6, 12]}
+                                                                align={'middle'}
+                                                            >
+                                                                <Col span={2}>
+                                                                    <MdTimerOff
+                                                                        style={{
+                                                                            color: 'red',
+                                                                            fontSize: 18,
+                                                                            marginTop: 6,
+                                                                        }}
+                                                                    />
+                                                                </Col>
+                                                                <Col>
+                                                                    <Typography.Text
+                                                                        style={{
+                                                                            marginBottom: 4,
+                                                                        }}
+                                                                    >
+                                                                        {schedule?.shiftEndTime
+                                                                            ? moment
+                                                                                  .unix(
+                                                                                      schedule.shiftEndTime
+                                                                                  )
+                                                                                  .format(
+                                                                                      'ddd · MMM DD · h:mmA'
+                                                                                  )
+                                                                            : '--'}
+                                                                    </Typography.Text>
+                                                                </Col>
+                                                            </Row>
+                                                        </Col>
+                                                    </Row>
+                                                    {/* <Row>
+                                                        <Col span={24}>
+                                                            <Row
+                                                                gutter={[6, 12]}
+                                                                align={'middle'}
+                                                            >
+                                                                <Col span={2}>
+                                                                    <GiPathDistance
+                                                                        style={{
+                                                                            color: 'lightblue',
+                                                                            fontSize: 18,
+                                                                            marginTop: 6,
+                                                                        }}
+                                                                    />
+                                                                </Col>
+                                                                <Col>
+                                                                    <Typography.Text
+                                                                        style={{
+                                                                            marginBottom: 4,
+                                                                        }}
+                                                                    >
+                                                                        {schedule?.distanceTraveled ||
+                                                                            '--'}
+                                                                    </Typography.Text>
+                                                                </Col>
+                                                            </Row>
+                                                        </Col>
+                                                    </Row> */}
+                                                </Card>
                                             </Col>
                                         </Row>
-                                    </Card>
-                                    {data.withGps ? (
-                                        <GoogleMap>
-                                            {data.coords && (
-                                                <Marker
-                                                    {...data.coords}
-                                                    vehicle={data}
-                                                    id={data?.id as string}
-                                                    // use your hover state (from store, react-controllables etc...)
-                                                />
-                                            )}
-                                        </GoogleMap>
-                                    ) : (
-                                        <Divider />
-                                    )}
-
-                                    <Row>
-                                        <Col span={12}>
-                                            <List.Item>
-                                                <List.Item.Meta
-                                                    avatar={
-                                                        <Avatar
-                                                            size="large"
-                                                            icon={
-                                                                <UserOutlined />
+                                        <Card
+                                            loading={loading}
+                                            bordered={false}
+                                            bodyStyle={{
+                                                padding: '0 24px 24px',
+                                            }}
+                                        >
+                                            <Row gutter={[24, 24]}>
+                                                <Col span={8}>
+                                                    <Tooltip
+                                                        title={
+                                                            <table>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Total
+                                                                                cash
+                                                                                revenue
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.cashCollected ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Total
+                                                                                card
+                                                                                revenue
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.cardRevenue ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                    >
+                                                        <Statistic
+                                                            title="Gross Revenue"
+                                                            value={
+                                                                schedule.cashCollected +
+                                                                schedule.cardRevenue
                                                             }
+                                                            prefix={'₱'}
+                                                            // valueStyle={{
+                                                            //     color: "#1890ff"
+                                                            // }}
+                                                            precision={2}
                                                         />
-                                                    }
-                                                    title={
-                                                        <Typography.Link
-                                                            style={{
-                                                                fontSize: 18,
-                                                                color: '#1890ff',
+                                                    </Tooltip>
+                                                </Col>
+                                                <Col span={8}>
+                                                    <Tooltip
+                                                        title={
+                                                            <table>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Driver
+                                                                                Salary
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.driverSalary ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Driver
+                                                                                Incentives
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.driverIncentives ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Driver
+                                                                                Overtime
+                                                                                Pay
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.driverOvertimePay ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Conductor
+                                                                                Salary
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.assistantSalary ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Conductor
+                                                                                Incentives
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.assistantIncentives ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Conductor
+                                                                                Overtime
+                                                                                Pay
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.assistantOvertimePay ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Gas
+                                                                                Cost
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.totalGasCost ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <Typography.Text
+                                                                                type="secondary"
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Miscellaneous
+                                                                                Expenses
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                        <td
+                                                                            style={{
+                                                                                textAlign:
+                                                                                    'right',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                    fontWeight:
+                                                                                        'bolder',
+                                                                                }}
+                                                                            >
+                                                                                ₱
+                                                                                {schedule.miscellaneousExpenses ||
+                                                                                    '---'}
+                                                                            </Typography.Text>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                    >
+                                                        <Statistic
+                                                            title="Total Expenses"
+                                                            value={
+                                                                schedule.totalExpenses ||
+                                                                0
+                                                            }
+                                                            prefix={'₱'}
+                                                            valueStyle={{
+                                                                color: 'red',
                                                             }}
-                                                            onClick={() =>
-                                                                navigate(
-                                                                    `personnel/${schedule?.driver?.id}`
-                                                                )
-                                                            }
-                                                        >
-                                                            {
-                                                                schedule?.driver
-                                                                    ?.displayName
-                                                            }
-                                                        </Typography.Link>
-                                                    }
-                                                    description={
-                                                        <div>
-                                                            <Row>
-                                                                <Typography.Text
-                                                                    style={{}}
-                                                                >
-                                                                    {
-                                                                        schedule
-                                                                            ?.driver
-                                                                            ?.phone
-                                                                    }
-                                                                </Typography.Text>
-                                                            </Row>
-                                                            <Row>
-                                                                <Typography.Text type="secondary">
-                                                                    Driver
-                                                                </Typography.Text>
-                                                            </Row>
-                                                        </div>
-                                                    }
-                                                />
-                                            </List.Item>
-                                        </Col>
-                                        {schedule?.assistant && (
+                                                            precision={2}
+                                                        />
+                                                    </Tooltip>
+                                                </Col>
+                                                <Col>
+                                                    <Statistic
+                                                        title="Net Income"
+                                                        value={
+                                                            revenue -
+                                                            (schedule.totalExpenses ||
+                                                                0)
+                                                        }
+                                                        valueStyle={{
+                                                            color:
+                                                                revenue -
+                                                                    (schedule?.totalExpenses ||
+                                                                        0) >=
+                                                                0
+                                                                    ? 'green'
+                                                                    : 'red',
+                                                        }}
+                                                        prefix={'₱'}
+                                                        precision={2}
+                                                    />
+                                                </Col>
+                                            </Row>
+                                        </Card>
+                                        {data.withGps ? (
+                                            <GoogleMap>
+                                                {data.coords && (
+                                                    <Marker
+                                                        {...data.coords}
+                                                        vehicle={data}
+                                                        id={data?.id as string}
+                                                        // use your hover state (from store, react-controllables etc...)
+                                                    />
+                                                )}
+                                            </GoogleMap>
+                                        ) : (
+                                            <Divider />
+                                        )}
+
+                                        <Row>
                                             <Col span={12}>
                                                 <List.Item>
                                                     <List.Item.Meta
@@ -878,13 +917,13 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                 }}
                                                                 onClick={() =>
                                                                     navigate(
-                                                                        `personnel/${schedule?.assistant?.id}`
+                                                                        `personnel/${schedule?.driver?.id}`
                                                                     )
                                                                 }
                                                             >
                                                                 {
                                                                     schedule
-                                                                        ?.assistant
+                                                                        ?.driver
                                                                         ?.displayName
                                                                 }
                                                             </Typography.Link>
@@ -897,17 +936,14 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                     >
                                                                         {
                                                                             schedule
-                                                                                ?.assistant
+                                                                                ?.driver
                                                                                 ?.phone
                                                                         }
                                                                     </Typography.Text>
                                                                 </Row>
                                                                 <Row>
-                                                                    <Typography.Text
-                                                                        style={{}}
-                                                                        type="secondary"
-                                                                    >
-                                                                        Conductor
+                                                                    <Typography.Text type="secondary">
+                                                                        Driver
                                                                     </Typography.Text>
                                                                 </Row>
                                                             </div>
@@ -915,26 +951,86 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                     />
                                                 </List.Item>
                                             </Col>
-                                        )}
-                                    </Row>
-                                    <Divider />
-                                    <Row
-                                        justify={'center'}
-                                        style={{ paddingBottom: 14 }}
-                                    >
-                                        {schedule.signatureUrl ? (
-                                            <Image
-                                                src={schedule.signatureUrl}
-                                                preview={false}
-                                            />
-                                        ) : (
-                                            <Empty
-                                                description={'No signature.'}
-                                            />
-                                        )}
-                                    </Row>
-                                </Card>
-                            ),
+                                            {schedule?.assistant && (
+                                                <Col span={12}>
+                                                    <List.Item>
+                                                        <List.Item.Meta
+                                                            avatar={
+                                                                <Avatar
+                                                                    size="large"
+                                                                    icon={
+                                                                        <UserOutlined />
+                                                                    }
+                                                                />
+                                                            }
+                                                            title={
+                                                                <Typography.Link
+                                                                    style={{
+                                                                        fontSize: 18,
+                                                                        color: '#1890ff',
+                                                                    }}
+                                                                    onClick={() =>
+                                                                        navigate(
+                                                                            `personnel/${schedule?.assistant?.id}`
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        schedule
+                                                                            ?.assistant
+                                                                            ?.displayName
+                                                                    }
+                                                                </Typography.Link>
+                                                            }
+                                                            description={
+                                                                <div>
+                                                                    <Row>
+                                                                        <Typography.Text
+                                                                            style={{}}
+                                                                        >
+                                                                            {
+                                                                                schedule
+                                                                                    ?.assistant
+                                                                                    ?.phone
+                                                                            }
+                                                                        </Typography.Text>
+                                                                    </Row>
+                                                                    <Row>
+                                                                        <Typography.Text
+                                                                            style={{}}
+                                                                            type="secondary"
+                                                                        >
+                                                                            Conductor
+                                                                        </Typography.Text>
+                                                                    </Row>
+                                                                </div>
+                                                            }
+                                                        />
+                                                    </List.Item>
+                                                </Col>
+                                            )}
+                                        </Row>
+                                        <Divider />
+                                        <Row
+                                            justify={'center'}
+                                            style={{ paddingBottom: 14 }}
+                                        >
+                                            {schedule.signatureUrl ? (
+                                                <Image
+                                                    src={schedule.signatureUrl}
+                                                    preview={false}
+                                                />
+                                            ) : (
+                                                <Empty
+                                                    description={
+                                                        'No signature.'
+                                                    }
+                                                />
+                                            )}
+                                        </Row>
+                                    </Card>
+                                )
+                            },
                         },
 
                         actions: {

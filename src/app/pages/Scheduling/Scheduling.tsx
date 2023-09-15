@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import {
     Avatar,
     Button,
@@ -64,6 +65,7 @@ import {
 import ReactSignatureCanvas from 'react-signature-canvas'
 import { ref, getDownloadURL, uploadString } from 'firebase/storage'
 import Table from '../../../app/components/Table'
+import { getAttendance } from './scheduleUtils'
 // import { Attendance } from '@/domain/entities/Attendance'
 // import { checkCurrentReservation } from './scheduleUtils'
 // import { getUserRoute } from '../../../app/routes/helpers'
@@ -461,14 +463,15 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
     const onSubmitEndTrip = async (values: any) => {
         setLoading(true)
         try {
-            const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
-            const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
+            const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY HH:mm')
+            const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY HH:mm')
 
             const dataUrl = await handleUploadChange({
                 name: 'end-shift-confirmation',
                 // @ts-ignore
                 file: signatureRef?.current.toDataURL(),
             })
+
             const payload: Trip = {
                 ...values,
                 creation: moment().unix(),
@@ -520,6 +523,73 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                 // assistantAllowance: 0,
                 // overtimeHours,
             }
+
+            const attendanceUpdatePayload = {
+                totalCashReceived: payload.totalCashReceived || 0,
+                totalExpenses: payload.totalExpenses || 0,
+                totalGasConsumed: payload.totalGasConsumed || 0,
+                totalGasCost: payload.totalGasCost || 0,
+                totalPassengers: payload.totalPassengers || 0,
+                totalRevenue: payload.totalRevenue || 0,
+                totalRoundTrips: payload.totalRoundTrips || 0,
+                driverIncentives: payload.driverIncentives || 0,
+                driverOvertimeHours: payload.driverOvertimeHours || 0,
+                driverOvertimePay: payload.driverOvertimePay || 0,
+                driverSalary: payload.driverSalary || 0,
+                assistantIncentives: payload.assistantIncentives || 0,
+                assistantOvertimeHours: payload.assistantOvertimeHours || 0,
+                assistantOvertimePay: payload.assistantOvertimePay || 0,
+                assistantSalary: payload.assistantSalary || 0,
+                cardRevenue: payload.cardRevenue || 0,
+                cashCollected: payload.cashCollected || 0,
+                dispatchingCost: payload.dispatchingCost || 0,
+                timeIn: payload.shiftStartTime || 0,
+                timeOut: payload.shiftEndTime || 0,
+                miscellaneousExpenses: payload.miscellaneousExpenses || 0,
+                partnerCode: payload.partnerCode,
+                assistantSss: vehicle.driver?.sss || '',
+                assistantPhilhealth: vehicle.driver?.philhealth || '',
+                assistantPagibig: vehicle.driver?.pagibig || '',
+                driverSss: vehicle.driver?.sss || '',
+                driverPhilhealth: vehicle.driver?.philhealth || '',
+                driverPagibig: vehicle.driver?.pagibig || '',
+                signatureUrl: payload.signatureUrl || '',
+                status: 'done',
+            }
+            if (
+                vehicle.attendanceData &&
+                vehicle.attendanceData.date === strt.format('MMM DD, YYYY')
+            ) {
+                const ref = doc(
+                    db,
+                    PERSONNEL_ATTENDANCE_REPOSITORY,
+                    vehicle.attendanceData.id as string
+                )
+                await updateDoc(ref, {
+                    ...attendanceUpdatePayload,
+                })
+                // eslint-disable-next-line no-console
+                // console.log(attendanceUpdatePayload, vehicle)
+            } else {
+                const attendance = await getAttendance(
+                    payload.driverId,
+                    payload.assistantId,
+                    strt.unix()
+                )
+                // eslint-disable-next-line no-console
+                // console.log(attendance)
+                if (attendance) {
+                    const ref = doc(
+                        db,
+                        PERSONNEL_ATTENDANCE_REPOSITORY,
+                        attendance.id as string
+                    )
+                    await updateDoc(ref, {
+                        ...attendanceUpdatePayload,
+                    })
+                }
+            }
+
             // @ts-ignore
             // eslint-disable-next-line no-console
             // console.log(payload)
@@ -668,7 +738,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
     })
 
     // eslint-disable-next-line no-console
-    // console.log(schedule, suggestions, revenueBreakdown)
+    // console.log(vehicle.title, vehicle.routeName, vehicle)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
@@ -1001,7 +1071,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 assistantOvertimePay +
                                 driverOvertimePay
                         )
-                        setTotalRevenue(cashCollected + cardRevenue)
+                        setTotalRevenue(
+                            cashCollected + cardRevenue + miscellaneousExpenses
+                        )
                         // const currentExpense = dispatchingCost + dailyQuotaIncentives + miscellaneousExpenses
                         setShort(
                             totalCashReceived -
@@ -1232,8 +1304,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             <Col xs={24} md={12}>
                                 <ProFormDateTimePicker
                                     fieldProps={{
-                                        format: 'MMMM DD, YYYY h:mmA',
-                                        use12Hours: true,
+                                        format: 'MMMM DD, YYYY HH:mm',
+                                        // use12Hours: true,
                                         style: {
                                             width: '100%',
                                         },
@@ -1252,8 +1324,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             <Col xs={24} md={12}>
                                 <ProFormDateTimePicker
                                     fieldProps={{
-                                        format: 'MMMM DD, YYYY h:mmA',
-                                        use12Hours: true,
+                                        format: 'MMMM DD, YYYY HH:mm',
+                                        // use12Hours: true,
                                         style: {
                                             width: '100%',
                                         },
@@ -1303,6 +1375,18 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                     // addonAfter={'each'}
                                 />
                             </Col>
+                        </Row>
+
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalPassengers"
+                                    label="No. of Passengers"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}></Col>
                         </Row>
                     </ProForm.Item>
 
@@ -1763,39 +1847,6 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>
-                                                        {/* <tr>
-                                                            <td>
-                                                                <Typography.Text
-                                                                    type="secondary"
-                                                                    style={{
-                                                                        color: 'white',
-                                                                    }}
-                                                                >
-                                                                    Pending
-                                                                    Expense
-                                                                </Typography.Text>
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    textAlign:
-                                                                        'right',
-                                                                }}
-                                                            >
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        color: 'white',
-                                                                        fontWeight:
-                                                                            'bolder',
-                                                                    }}
-                                                                >
-                                                                    ₱
-                                                                    {vehicle
-                                                                        ?.temporaryShiftDetails
-                                                                        ?.totalExpenses ||
-                                                                        '---'}
-                                                                </Typography.Text>
-                                                            </td>
-                                                        </tr> */}
                                                     </tbody>
                                                 </table>
                                             )

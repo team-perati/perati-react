@@ -63,6 +63,7 @@ import { db } from '../../../../app/boot'
 import { Personnel } from '../../../../domain/entities/Transport'
 import Table from '../../../../app/components/Table'
 import { Member } from '../../../../domain/entities/Member'
+import { Attendance } from '@/domain/entities/Attendance'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email, styles } = useAppSelector(
@@ -111,7 +112,7 @@ const MyPersonnel = () => {
         const found = members.find((member) => member.id === id)
         if (!found || !found.partnerCode) return
         // eslint-disable-next-line no-console
-        console.log(found)
+        // console.log(found)
 
         await removeTeamMember(id, 'resigned')
         message.success('Successfully resigned employee from payroll.')
@@ -363,20 +364,20 @@ const MyPersonnel = () => {
         //     where('partnerCode', '==', data.partnerCode)
         // )
         // const querySnapshot = await getDocs(attendanceQ)
-        if (!data.currentAttendanceId) {
-            message.info('No existing attendance')
-        } else {
-            // const attendance = querySnapshot.docs[0]
-            // const attendanceData = attendance.data()
-            // setExistingAttendance({
-            //     ...attendanceData,
-            //     id: attendance.id
-            // })
-            const date = moment.unix(data.timeInOfTheDay)
+        // if (!data.currentAttendanceId) {
+        //     message.info('No existing attendance')
+        // } else {
+        //     // const attendance = querySnapshot.docs[0]
+        //     // const attendanceData = attendance.data()
+        //     // setExistingAttendance({
+        //     //     ...attendanceData,
+        //     //     id: attendance.id
+        //     // })
+        //     const date = moment.unix(data.timeInOfTheDay)
 
-            form.setFieldValue('date', date)
-            form.setFieldValue('timeIn', date)
-        }
+        //     form.setFieldValue('date', date)
+        //     form.setFieldValue('timeIn', date)
+        // }
         setOpenTimeInOut(true)
     }
     const handleCancel = () => {
@@ -388,27 +389,32 @@ const MyPersonnel = () => {
         const timeIn = moment(data.timeIn, 'h:mmA')
             .set('M', currentDate.month())
             .set('D', currentDate.date())
+        const timeOut = moment(data.timeOut, 'h:mmA')
+            .set('M', currentDate.month())
+            .set('D', currentDate.date())
 
         if (currentEmployee && !currentEmployee.salary) {
             message.destroy()
             message.error('Employee has no salary', 5)
         }
-        const timeLogs = {
+        const timeLogs: Attendance = {
             timeIn: timeIn.unix(),
             partnerCode: currentEmployee.partnerCode,
-            rfid: currentEmployee.rfid || '',
             employeeId: currentEmployee.id,
-            vehicleId: '',
-            tripId: '',
-            timeOut: 0,
-            status: 'pending',
+            timeOut: timeOut.unix(),
+            status: 'done',
             date: currentDate.format('MM-DD-YYYY'),
             creation: moment().unix(),
             modified: moment().unix(),
-            email,
             employeeRole: currentEmployee.role,
             salary: currentEmployee.salary,
-            incentives: data.incentives,
+            incentives: data.incentives || 0,
+            // start: '',
+            // end: '',
+            modifiedBy: email,
+            isRemoved: false,
+            overtimePay: data.overtimePay || 0,
+            overtimeHours: data.overtimeHours || 0,
         }
         await addDoc(collection(db, 'attendance'), timeLogs)
 
@@ -607,6 +613,11 @@ const MyPersonnel = () => {
                         }}
                     />
                     <ProFormDigit label={'Incentives'} name="incentives" />
+                    <ProFormDigit
+                        label={'Overtime Hours'}
+                        name="overtimeHours"
+                    />
+                    <ProFormDigit label={'Overtime Pay'} name="overtimePay" />
                 </ModalForm>
                 <div
                     style={{

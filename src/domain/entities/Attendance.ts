@@ -10,45 +10,64 @@ export interface Reservation {
     driverName: string
     start: string
     end: string
+    color?: string
 }
 
 export interface Attendance extends Actions {
     draggable?: boolean
     date: string
-    driverId: any
-    assistantId: any
-    title: string
-    assistantName: string
-    driverName: string
-    start: string
-    end: string
-    driverSalary: number
-    driverIncentives: number
-    driverOvertimeHours: number
-    driverOvertimePay: number
-    assistantSalary: number
-    assistantIncentives: number
-    assistantOvertimeHours: number
-    assistantOvertimePay: number
+    driverId?: any
+    assistantId?: any
+    title?: string
+    assistantName?: string
+    driverName?: string
+    employeeId?: string
+    start?: string
+    end?: string
     timeIn: number
     timeOut: number
-    rfid: string
-    vehicleId: string
-    tripId: string
+    rfid?: string
+    vehicleId?: string
+    tripId?: string
     creation: number
     modified: number
     partnerCode: string
+    overtimePay: number
+    overtimeHours: number
     incentives: number
     salary: number
-    trip: string
+    trip?: string
     employeeRole: string
-    dispatchingCost: number
+    dispatchingCost?: number
     id?: string
     status: 'pending' | 'done' | 'absent'
-    currentTripId: string
-
-    shiftStartTime: number
-    shiftEndTime: number
-    routeName: string
-    unit: string
+    currentTripId?: string
+    shiftStartTime?: number
+    shiftEndTime?: number
+    routeName?: string
+    unit?: string
+    totalCashReceived?: number
+    totalExpenses?: number
+    totalGasConsumed?: number
+    totalGasCost?: number
+    totalPassengers?: number
+    totalRevenue?: number
+    totalRoundTrips?: number
+    cardRevenue?: number
+    cashCollected?: number
+    signatureUrl?: string
+    assistantSss?: string
+    assistantPhilhealth?: string
+    assistantPagibig?: string
+    driverSss?: string
+    driverPhilhealth?: string
+    driverPagibig?: string
+    driverSalary?: number
+    driverIncentives?: number
+    driverOvertimeHours?: number
+    driverOvertimePay?: number
+    assistantSalary?: number
+    assistantIncentives?: number
+    assistantOvertimeHours?: number
+    assistantOvertimePay?: number
 }

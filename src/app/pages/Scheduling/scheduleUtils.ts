@@ -20,7 +20,8 @@ export const checkCurrentReservation = (
         if (
             reservation.date === targetDate &&
             reservation.driverId !== '' &&
-            reservation.assistantId !== ''
+            reservation.assistantId !== '' &&
+            !reservation.color
         ) {
             filtered.push({
                 ...reservation,

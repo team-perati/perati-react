@@ -782,18 +782,24 @@ function ChatButton() {
                                                                     )
                                                                     .fromNow(
                                                                         true
-                                                                    ).includes('d') ? 
-                                                                        moment
-                                                                        .unix(
-                                                                            item.creation
-                                                                        )
-                                                                        .format('ddd • h:mmA') : moment
-                                                                        .unix(
-                                                                            item.creation
-                                                                        )
-                                                                        .fromNow(
-                                                                            true
-                                                                        )}
+                                                                    )
+                                                                    .includes(
+                                                                        'd'
+                                                                    )
+                                                                    ? moment
+                                                                          .unix(
+                                                                              item.creation
+                                                                          )
+                                                                          .format(
+                                                                              'ddd • h:mmA'
+                                                                          )
+                                                                    : moment
+                                                                          .unix(
+                                                                              item.creation
+                                                                          )
+                                                                          .fromNow(
+                                                                              true
+                                                                          )}
                                                             </Typography.Text>
                                                         )}
                                                     </Col>
@@ -864,16 +870,18 @@ function ChatButton() {
                                                                                 }
                                                                             />
                                                                         )}
-                                                                        {!top && !bottom && !middle && (
-                                                                            <Avatar
-                                                                                src={
-                                                                                    item.senderUrl
-                                                                                }
-                                                                                icon={
-                                                                                    <UserOutlined />
-                                                                                }
-                                                                            />
-                                                                        )}
+                                                                        {!top &&
+                                                                            !bottom &&
+                                                                            !middle && (
+                                                                                <Avatar
+                                                                                    src={
+                                                                                        item.senderUrl
+                                                                                    }
+                                                                                    icon={
+                                                                                        <UserOutlined />
+                                                                                    }
+                                                                                />
+                                                                            )}
                                                                     </Col>
                                                                 </Row>
                                                             </Col>
@@ -943,42 +951,61 @@ function ChatButton() {
                                                                                     )
                                                                                     .fromNow(
                                                                                         true
-                                                                                    ).includes('d') ? 
-                                                                                        moment
-                                                                                        .unix(
-                                                                                            item.creation
-                                                                                        )
-                                                                                        .format('ddd • h:mmA') : moment
-                                                                                        .unix(
-                                                                                            item.creation
-                                                                                        )
-                                                                                        .fromNow(
-                                                                                            true
-                                                                                        )}
-                                                                            </Typography.Text>
-                                                                        )}
-                                                                        {!top && !bottom && !middle && (
-                                                                            <Typography.Text style={{fontSize: 'smaller'}}>
-                                                                                {moment
-                                                                                    .unix(
-                                                                                        item.creation
                                                                                     )
-                                                                                    .fromNow(
-                                                                                        true
-                                                                                    ).includes('d') ? 
-                                                                                        moment
-                                                                                        .unix(
-                                                                                            item.creation
-                                                                                        )
-                                                                                        .format('ddd • h:mmA') : moment
+                                                                                    .includes(
+                                                                                        'd'
+                                                                                    )
+                                                                                    ? moment
+                                                                                          .unix(
+                                                                                              item.creation
+                                                                                          )
+                                                                                          .format(
+                                                                                              'ddd • h:mmA'
+                                                                                          )
+                                                                                    : moment
+                                                                                          .unix(
+                                                                                              item.creation
+                                                                                          )
+                                                                                          .fromNow(
+                                                                                              true
+                                                                                          )}
+                                                                            </Typography.Text>
+                                                                        )}
+                                                                        {!top &&
+                                                                            !bottom &&
+                                                                            !middle && (
+                                                                                <Typography.Text
+                                                                                    style={{
+                                                                                        fontSize:
+                                                                                            'smaller',
+                                                                                    }}
+                                                                                >
+                                                                                    {moment
                                                                                         .unix(
                                                                                             item.creation
                                                                                         )
                                                                                         .fromNow(
                                                                                             true
-                                                                                        )}
-                                                                            </Typography.Text>
-                                                                        )}
+                                                                                        )
+                                                                                        .includes(
+                                                                                            'd'
+                                                                                        )
+                                                                                        ? moment
+                                                                                              .unix(
+                                                                                                  item.creation
+                                                                                              )
+                                                                                              .format(
+                                                                                                  'ddd • h:mmA'
+                                                                                              )
+                                                                                        : moment
+                                                                                              .unix(
+                                                                                                  item.creation
+                                                                                              )
+                                                                                              .fromNow(
+                                                                                                  true
+                                                                                              )}
+                                                                                </Typography.Text>
+                                                                            )}
                                                                     </Col>
                                                                 </Row>
                                                             </Col>

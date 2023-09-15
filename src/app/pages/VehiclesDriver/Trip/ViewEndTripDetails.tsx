@@ -1,6 +1,10 @@
 import Table from '../../../components/Table'
 import { Trip } from '../../../../domain/entities/Transport'
-import { UserOutlined } from '@ant-design/icons'
+import {
+    ArrowDownOutlined,
+    ArrowUpOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
 import {
     ProForm,
     ProFormDateTimePicker,
@@ -16,7 +20,7 @@ import {
     Typography,
     Statistic,
     Tooltip,
-    Button,
+    // Button,
     Image,
     Empty,
 } from 'antd'
@@ -82,12 +86,12 @@ const ViewEndTripDetails = ({
         )
     }
 
-    const showRevenueBreakdown = () => {
-        setRevenueBreakdown({
-            open: true,
-            data: vehicle?.shiftHistory || [],
-        })
-    }
+    // const showRevenueBreakdown = () => {
+    //     setRevenueBreakdown({
+    //         open: true,
+    //         data: vehicle?.shiftHistory || [],
+    //     })
+    // }
 
     const closeRevenueBreakdown = () => {
         setRevenueBreakdown({
@@ -122,7 +126,13 @@ const ViewEndTripDetails = ({
         setTotalRevenue(vehicle.totalRevenue || 0)
         setTotalExpense(vehicle.totalExpenses || 0 + additionals)
         // @ts-ignore
-        setShort(vehicle.totalShort || 0)
+        setShort(
+            vehicle.totalCashReceived -
+                vehicle.cashCollected +
+                vehicle.miscellaneousExpenses +
+                vehicle.dispatchingCost +
+                vehicle.totalGasCost
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vehicle])
     return (
@@ -340,28 +350,11 @@ const ViewEndTripDetails = ({
                                         </Typography.Text>
                                     }
                                     description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {vehicle?.driver.phone}
-                                                </Typography.Text>
-                                            </Row>
-                                            <Row>
-                                                <Typography.Text type="secondary">
-                                                    ₱{vehicle?.driver.salary} /
-                                                    Daily
-                                                </Typography.Text>
-                                                <br />
-                                                <Typography.Text type="secondary">
-                                                    ₱
-                                                    {
-                                                        vehicle?.driver
-                                                            .dailyAllowance
-                                                    }{' '}
-                                                    Allowance
-                                                </Typography.Text>
-                                            </Row>
-                                        </div>
+                                        <Row>
+                                            <Typography.Text style={{}}>
+                                                {vehicle?.driver.phone}
+                                            </Typography.Text>
+                                        </Row>
                                     }
                                 />
                             </Col>
@@ -470,129 +463,225 @@ const ViewEndTripDetails = ({
                         </Row>
                     )}
                     <br />
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDateTimePicker
-                                fieldProps={{
-                                    format: 'MMMM DD, YYYY h:mmA',
-                                    use12Hours: true,
-                                    style: {
-                                        width: '100%',
-                                    },
-                                }}
-                                width={216}
-                                name={'shiftStartTime'}
-                                label={'Departed'}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDateTimePicker
-                                fieldProps={{
-                                    format: 'MMMM DD, YYYY h:mmA',
-                                    use12Hours: true,
-                                    style: {
-                                        width: '100%',
-                                    },
-                                }}
-                                name={'shiftEndTime'}
-                                label={'Arrived'}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required',
-                                    },
-                                ]}
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={'₱'}
-                                name="cashCollected"
-                                label="Cash Revenue"
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="cardRevenue"
-                                label="Card Revenue"
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="totalGasCost"
-                                label="Gas Cost"
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonAfter={'Liter'}
-                                name="totalGasConsumed"
-                                label="Gas Equivalent in Liters"
-                            />
-                        </Col>
-                    </Row>
-                    {/* <Row gutter={[12, 12]}>
-                        <Col span={12}>
-                            <ProFormDigit
-                                addonBefore={<div>₱</div>}
-                                name="driverSalary"
-                                label="Driver Salary"
-                            />
-                        </Col>
-                        <Col span={12}>
-                            <ProFormDigit
-                                addonBefore={<div>₱</div>}
-                                name="assistantSalary"
-                                label="Assistant Salary"
-                            />
-                        </Col>
-                    </Row> */}
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="dailyQuotaIncentives"
-                                label="Total Quota Incentives"
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="dispatchingCost"
-                                label="Dispatching Cost"
-                            />
-                        </Col>
-                    </Row>
-                    <Row gutter={[12, 0]}>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="totalCashReceived"
-                                label="Cash Received"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                        <Col xs={24} md={12}>
-                            <ProFormDigit
-                                // addonBefore={<div>₱</div>}
-                                name="miscellaneousExpenses"
-                                label="Miscellaneous Expenses"
-                                // addonAfter={'each'}
-                            />
-                        </Col>
-                    </Row>
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bolder' }}>
+                                Shift Details
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDateTimePicker
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY HH:mm',
+                                        // use12Hours: true,
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                    width={216}
+                                    name={'shiftStartTime'}
+                                    label={'Departed'}
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required',
+                                        },
+                                    ]}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDateTimePicker
+                                    fieldProps={{
+                                        format: 'MMMM DD, YYYY HH:mm',
+                                        // use12Hours: true,
+                                        style: {
+                                            width: '100%',
+                                        },
+                                    }}
+                                    name={'shiftEndTime'}
+                                    label={'Arrived'}
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'This field is required',
+                                        },
+                                    ]}
+                                />
+                            </Col>
+                        </Row>
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={'₱'}
+                                    name="cashCollected"
+                                    label="Cash Revenue"
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="cardRevenue"
+                                    label="Card Revenue"
+                                />
+                            </Col>
+                        </Row>
+
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalCashReceived"
+                                    label="Cash Received"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalRoundTrips"
+                                    label="Total Round Trips"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                        </Row>
+
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalPassengers"
+                                    label="No. of Passengers"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}></Col>
+                        </Row>
+                    </ProForm.Item>
+
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bolder' }}>
+                                Unit Expense
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="totalGasCost"
+                                    label="Gas Cost"
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonAfter={'Liter'}
+                                    name="totalGasConsumed"
+                                    label="Gas Equivalent in Liters"
+                                />
+                            </Col>
+                        </Row>
+
+                        <Row gutter={[12, 0]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="dispatchingCost"
+                                    label="Dispatching Cost"
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="miscellaneousExpenses"
+                                    label="Miscellaneous Expenses"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bolder' }}>
+                                Bus Driver Pay
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormDigit
+                                    name="driverSalary"
+                                    label="Driver Salary"
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormDigit
+                                    name="driverIncentives"
+                                    label="Incentives"
+                                />
+                            </Col>
+                        </Row>
+                        <Row gutter={[12, 12]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="driverOvertimeHours"
+                                    label="Overtime Hours"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="driverOvertimePay"
+                                    label="Overtime Pay"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
+                    <ProForm.Item
+                        label={
+                            <Typography.Text style={{ fontWeight: 'bolder' }}>
+                                Bus Assistant Pay
+                            </Typography.Text>
+                        }
+                    >
+                        <Row gutter={[12, 12]}>
+                            <Col span={12}>
+                                <ProFormDigit
+                                    name="assistantSalary"
+                                    label="Assistant Salary"
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <ProFormDigit
+                                    name="assistantIncentives"
+                                    label="Incentives"
+                                />
+                            </Col>
+                        </Row>
+                        <Row gutter={[12, 12]}>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="assistantOvertimeHours"
+                                    label="Overtime Hours"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <ProFormDigit
+                                    // addonBefore={<div>₱</div>}
+                                    name="assistantOvertimePay"
+                                    label="Overtime Pay"
+                                    // addonAfter={'each'}
+                                />
+                            </Col>
+                        </Row>
+                    </ProForm.Item>
 
                     <ProFormTextArea
                         name="notes"
@@ -605,33 +694,38 @@ const ViewEndTripDetails = ({
                     />
                     <ProForm.Item>
                         <Row>
-                            {!isEdit && (
-                                <Col xs={24} md={8}>
-                                    <Card
-                                        bordered={false}
-                                        bodyStyle={{
-                                            padding: 12,
+                            <Col xs={24} md={8}>
+                                <Card
+                                    bordered={false}
+                                    bodyStyle={{
+                                        padding: 12,
+                                    }}
+                                >
+                                    <Statistic
+                                        title={
+                                            <Typography.Text>
+                                                Short/Over
+                                            </Typography.Text>
+                                        }
+                                        value={short}
+                                        precision={2}
+                                        valueStyle={{
+                                            color:
+                                                short >= 0 ? '#3f8600' : 'red',
                                         }}
-                                    >
-                                        <Statistic
-                                            title={
-                                                <Typography.Text>
-                                                    Short
-                                                </Typography.Text>
-                                            }
-                                            value={short}
-                                            precision={2}
-                                            valueStyle={{
-                                                color:
-                                                    short >= 0
-                                                        ? '#3f8600'
-                                                        : 'red',
-                                            }}
-                                            prefix={<span>₱</span>}
-                                        />
-                                    </Card>
-                                </Col>
-                            )}
+                                        prefix={
+                                            <span>
+                                                {short > 0 ? (
+                                                    <ArrowUpOutlined />
+                                                ) : short === 0 ? null : (
+                                                    <ArrowDownOutlined />
+                                                )}
+                                                ₱
+                                            </span>
+                                        }
+                                    />
+                                </Card>
+                            </Col>
                             <Col xs={24} md={8}>
                                 <Card
                                     bordered={false}
@@ -656,7 +750,7 @@ const ViewEndTripDetails = ({
                                         value={totalRevenue}
                                         precision={2}
                                         // valueStyle={{
-                                        //     color: '#1890ff',
+                                        //     color: '#3f8600',
                                         // }}
                                         prefix={'₱'}
                                     />
@@ -672,8 +766,8 @@ const ViewEndTripDetails = ({
                                     <Tooltip
                                         title={
                                             vehicle &&
-                                            vehicle?.driver &&
-                                            vehicle?.assistant && (
+                                            vehicle.driver &&
+                                            vehicle.assistant && (
                                                 <table>
                                                     <tbody>
                                                         <tr>
@@ -702,10 +796,70 @@ const ViewEndTripDetails = ({
                                                                     }}
                                                                 >
                                                                     ₱
-                                                                    {vehicle
-                                                                        ?.driver
-                                                                        ?.salary ||
-                                                                        0}
+                                                                    {vehicle.driverSalary ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Driver
+                                                                    Incentives
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {vehicle.driverIncentives ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Driver
+                                                                    Overtime Pay
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {vehicle.driverOvertimePay ||
+                                                                        '---'}
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>
@@ -735,10 +889,131 @@ const ViewEndTripDetails = ({
                                                                     }}
                                                                 >
                                                                     ₱
-                                                                    {vehicle
-                                                                        ?.assistant
-                                                                        ?.salary ||
-                                                                        0}
+                                                                    {vehicle.assistantSalary ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Conductor
+                                                                    Incentives
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {vehicle.assistantIncentives ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Conductor
+                                                                    Overtime Pay
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {vehicle.assistantOvertimePay ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Gas Cost
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {vehicle.totalGasCost ||
+                                                                        '---'}
+                                                                </Typography.Text>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <Typography.Text
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        color: 'white',
+                                                                    }}
+                                                                >
+                                                                    Miscellaneous
+                                                                    Expenses
+                                                                </Typography.Text>
+                                                            </td>
+                                                            <td
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
+                                                                <Typography.Text
+                                                                    style={{
+                                                                        color: 'white',
+                                                                        fontWeight:
+                                                                            'bolder',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {vehicle.miscellaneousExpenses ||
+                                                                        '---'}
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr>
@@ -775,118 +1050,6 @@ const ViewEndTripDetails = ({
                                                                 </Typography.Text>
                                                             </td>
                                                         </tr> */}
-                                                        <tr>
-                                                            {/* <td
-                                                                        style={{
-                                                                            textAlign:
-                                                                                'right',
-                                                                        }}
-                                                                    >
-                                                                        <Typography.Text
-                                                                            style={{
-                                                                                color: 'white',
-                                                                                fontWeight:
-                                                                                    'bolder',
-                                                                            }}
-                                                                        >
-                                                                            ₱
-                                                                            {schedule.totalGasCost ||
-                                                                                '---'}
-                                                                        </Typography.Text>
-                                                                    </td> */}
-                                                            <td>
-                                                                <Typography.Text
-                                                                    type="secondary"
-                                                                    style={{
-                                                                        color: 'white',
-                                                                    }}
-                                                                >
-                                                                    Gas cost
-                                                                </Typography.Text>
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    textAlign:
-                                                                        'right',
-                                                                }}
-                                                            >
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        color: 'white',
-                                                                        fontWeight:
-                                                                            'bolder',
-                                                                    }}
-                                                                >
-                                                                    ₱
-                                                                    {
-                                                                        vehicle.totalGasCost
-                                                                    }
-                                                                </Typography.Text>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <Typography.Text
-                                                                    type="secondary"
-                                                                    style={{
-                                                                        color: 'white',
-                                                                    }}
-                                                                >
-                                                                    Quota
-                                                                    Incentives
-                                                                </Typography.Text>
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    textAlign:
-                                                                        'right',
-                                                                }}
-                                                            >
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        color: 'white',
-                                                                        fontWeight:
-                                                                            'bolder',
-                                                                    }}
-                                                                >
-                                                                    ₱
-                                                                    {
-                                                                        vehicle.dailyQuotaIncentives
-                                                                    }
-                                                                </Typography.Text>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>
-                                                                <Typography.Text
-                                                                    type="secondary"
-                                                                    style={{
-                                                                        color: 'white',
-                                                                    }}
-                                                                >
-                                                                    Misc.
-                                                                    Expenses
-                                                                </Typography.Text>
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    textAlign:
-                                                                        'right',
-                                                                }}
-                                                            >
-                                                                <Typography.Text
-                                                                    style={{
-                                                                        color: 'white',
-                                                                        fontWeight:
-                                                                            'bolder',
-                                                                    }}
-                                                                >
-                                                                    ₱
-                                                                    {vehicle?.miscellaneousExpenses ||
-                                                                        0}
-                                                                </Typography.Text>
-                                                            </td>
-                                                        </tr>
                                                     </tbody>
                                                 </table>
                                             )
@@ -908,49 +1071,18 @@ const ViewEndTripDetails = ({
                                     </Tooltip>
                                 </Card>
                             </Col>
-                            <Col xs={24} md={8}>
-                                <Card
-                                    bordered={false}
-                                    bodyStyle={{
-                                        padding: 12,
-                                    }}
-                                >
-                                    <Statistic
-                                        title={
-                                            <Typography.Text
-                                            // style={{ color: '#1890ff' }}
-                                            // onClick={() =>
-                                            //     showRevenueBreakdown()
-                                            // }
-                                            >
-                                                Total Cash Received
-                                            </Typography.Text>
-                                        }
-                                        // style={{
-                                        //     color: '#1890ff',
-                                        // }}
-                                        value={vehicle.totalCashReceived}
-                                        precision={2}
-                                        // valueStyle={{
-                                        //     color: '#1890ff',
-                                        // }}
-                                        prefix={'₱'}
-                                    />
-                                </Card>
-                            </Col>
                         </Row>
+                        {/* <Row justify={'center'}>
+                            <Col>
+                                <Button
+                                    onClick={showRevenueBreakdown}
+                                    shape="round"
+                                >
+                                    Remittance History
+                                </Button>
+                            </Col>
+                        </Row> */}
                     </ProForm.Item>
-                    <Row justify={'center'}>
-                        <Col>
-                            <Button
-                                disabled={false}
-                                onClick={showRevenueBreakdown}
-                                shape="round"
-                            >
-                                Remittance History
-                            </Button>
-                        </Col>
-                    </Row>
                     {/* <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDigit
