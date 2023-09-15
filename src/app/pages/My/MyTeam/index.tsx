@@ -56,7 +56,7 @@ import {
     addDoc,
     updateDoc,
     // getDoc,
-    onSnapshot,
+    // onSnapshot,
 } from 'firebase/firestore'
 import moment from 'moment'
 import { db } from '../../../../app/boot'
@@ -123,33 +123,33 @@ const MyPersonnel = () => {
         )
     }
 
-    useEffect(() => {
-        if (!activeTeam) return
-        const ref = collection(db, PERSONNEL_REPOSITORY)
-        const q = query(
-            ref,
-            where('partnerCode', '==', activeTeam),
-            where('isRemoved', '==', false)
-        )
+    // useEffect(() => {
+    //     if (!activeTeam) return
+    //     const ref = collection(db, PERSONNEL_REPOSITORY)
+    //     const q = query(
+    //         ref,
+    //         where('partnerCode', '==', activeTeam),
+    //         where('isRemoved', '==', false)
+    //     )
 
-        const unsub = onSnapshot(q, async (docSnap) => {
-            // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
-            const data = docSnap.docs.map((docSnaps) => {
-                return {
-                    ...docSnaps.data(),
-                    id: docSnaps.id,
-                } as any
-            })
-            // const promises = await Promise.all(data)
-            dispatch(
-                updateTeamState({
-                    currentTeamMembers: data,
-                })
-            )
-        })
-        return () => unsub()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    //     const unsub = onSnapshot(q, async (docSnap) => {
+    //         // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
+    //         const data = docSnap.docs.map((docSnaps) => {
+    //             return {
+    //                 ...docSnaps.data(),
+    //                 id: docSnaps.id,
+    //             } as any
+    //         })
+    //         // const promises = await Promise.all(data)
+    //         dispatch(
+    //             updateTeamState({
+    //                 currentTeamMembers: data,
+    //             })
+    //         )
+    //     })
+    //     return () => unsub()
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [activeTeam])
 
     const [toSearch, setToSearch] = useState('')
 

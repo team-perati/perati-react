@@ -13,6 +13,8 @@ export const USERS_REPOSITORY = 'personnel'
 export const PAYMENTS_REPOSITORY = 'payments'
 export const BORROWERS_REPOSITORY = 'borrowers'
 export const MEMBERS_REPOSITORY = 'members'
+export const CHAT_REPOSITORY = 'chats'
+export const MESSAGE_REPOSITORY = 'messages'
 export const paymentMethods = [
     {
         label: 'Cash',

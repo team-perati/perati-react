@@ -169,9 +169,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     PhoneNumberFormat.INTERNATIONAL
                 )
                 setDriverPhone(driverPhone)
-            }catch(err){
+            } catch (err) {
                 // eslint-disable-next-line no-console
-                console.log(err);
+                console.log(err)
             }
             setDriverName(
                 `${vehicle.driver.lastName}, ${vehicle.driver.firstName[0]}.`
@@ -189,10 +189,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     PhoneNumberFormat.INTERNATIONAL
                 )
                 setAssistantPhone(assistantPhone)
-            }catch(err){
+            } catch (err) {
                 // eslint-disable-next-line no-console
-                console.log(err);
-                
+                console.log(err)
             }
             setAssistantName(
                 `${vehicle.assistant.lastName}, ${vehicle.assistant.firstName[0]}.`
@@ -386,9 +385,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         modifiedBy: email,
                     }
                 )
-                
+
                 setSched({
-                    ...sched as any,
+                    ...(sched as any),
                     ...values,
                     attendanceId: resp.id,
                     attendanceData: {
@@ -417,7 +416,6 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         modifiedBy: email,
                     }
                 )
-                
             }
         } else {
             await updateDoc(
@@ -429,9 +427,9 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     modifiedBy: email,
                 }
             )
-            
+
             setSched({
-                ...sched as any,
+                ...(sched as any),
                 ...values,
                 status: 'occupied',
                 modified: moment().unix(),
@@ -539,7 +537,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                 }
             )
             setSched({
-                ...sched as any,
+                ...(sched as any),
                 status: 'available',
                 currentDriverId: '',
                 currentAssistantId: '',
@@ -1177,8 +1175,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
 
                                                             color:
-                                                            sched
-                                                                    .assistant
+                                                                sched.assistant
                                                                     .rank === 1
                                                                     ? '#FFD700'
                                                                     : sched
@@ -2099,18 +2096,17 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
 
                                                             color:
                                                                 sched.assistant &&
-                                                                sched
-                                                                    .assistant
+                                                                sched.assistant
                                                                     .rank === 1
                                                                     ? '#FFD700'
                                                                     : sched.assistant &&
-                                                                    sched
+                                                                      sched
                                                                           .assistant
                                                                           .rank ===
                                                                           2
                                                                     ? 'silver'
                                                                     : sched.assistant &&
-                                                                    sched
+                                                                      sched
                                                                           .assistant
                                                                           .rank ===
                                                                           3

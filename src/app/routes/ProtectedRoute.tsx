@@ -63,6 +63,7 @@ import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
 import { MdSettings } from 'react-icons/md'
 import { getUserRoute } from './helpers'
+import ChatButton from '../components/ChatButton'
 // import { Personnel } from '@/domain/entities/Transport'
 
 const steps = [
@@ -404,8 +405,10 @@ function ProtectedRoute(props: any) {
         <div
             style={{
                 height: '100vh',
+                position: 'relative',
             }}
         >
+            <ChatButton />
             {welcomeOnboarding && (
                 <Modal
                     width={700}

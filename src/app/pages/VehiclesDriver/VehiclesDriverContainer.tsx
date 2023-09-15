@@ -343,12 +343,19 @@ function VehiclesDriversContainer() {
 
             dispatch(
                 updateTeamState({
-                    drivers: data.filter((val) => val.role === 'driver').sort((a,b)=> a.lastName.localeCompare(b.lastName)),
-                    assistants: data.filter((val) => val.role === 'assistant').sort((a,b)=> a.lastName.localeCompare(b.lastName)),
-                    otherPersonnel: data.filter(
-                        (val) =>
-                            val.role !== 'assistant' && val.role !== 'driver'
-                    ).sort((a,b)=> a.lastName.localeCompare(b.lastName)),
+                    drivers: data
+                        .filter((val) => val.role === 'driver')
+                        .sort((a, b) => a.lastName.localeCompare(b.lastName)),
+                    assistants: data
+                        .filter((val) => val.role === 'assistant')
+                        .sort((a, b) => a.lastName.localeCompare(b.lastName)),
+                    otherPersonnel: data
+                        .filter(
+                            (val) =>
+                                val.role !== 'assistant' &&
+                                val.role !== 'driver'
+                        )
+                        .sort((a, b) => a.lastName.localeCompare(b.lastName)),
                 })
             )
         }
@@ -679,7 +686,7 @@ function VehiclesDriversContainer() {
                 footer={false}
                 bodyStyle={{
                     padding: 24,
-                    backgroundColor: "#efefef"
+                    backgroundColor: '#efefef',
                 }}
                 width={'310mm'}
                 closeIcon={null}
@@ -783,7 +790,7 @@ function VehiclesDriversContainer() {
                                         width: '297mm',
                                         minHeight: '210mm',
                                         overflow: 'hidden',
-                                        border: "1px solid #dfdfdf"
+                                        border: '1px solid #dfdfdf',
                                     }}
                                 >
                                     <WaterMark
@@ -1374,50 +1381,57 @@ function VehiclesDriversContainer() {
             <Divider />
             <Layout>
                 <Layout.Header
-                    style={{ display: 'flex', alignItems: 'center', width: "100%", backgroundColor: styles.primary }}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        width: '100%',
+                        backgroundColor: styles.primary,
+                    }}
                 >
                     <Menu
                         style={{
-                            width: "100%",
-                            backgroundColor: styles.primary
+                            width: '100%',
+                            backgroundColor: styles.primary,
                         }}
                         theme="dark"
                         mode="horizontal"
                         selectedKeys={[currentRoute]}
                         onClick={(menuInfo) => setCurrentRoute(menuInfo.key)}
-                        items={routeNames.map((route) => ({
-                            key: route,
-                            title: capitalize(route || ''),
-                            label: (
-                                <div style={{}}>
-                                    <Row gutter={[12, 12]}>
-                                        <Col>{capitalize(route || '')}</Col>
-                                        <Col>
-                                            <div
-                                                className="show-onhover"
-                                                // style={{
-                                                //     visibility: 'hidden',
-                                                //     opacity: 0,
-                                                //     zIndex: 9999
-                                                // }}
-                                            >
-                                                <Button
-                                                    onClick={(e) => {
-                                                        e.preventDefault()
-                                                        e.stopPropagation()
-                                                        handleShowRouteSettings(
-                                                            route
-                                                        )
-                                                    }}
-                                                    type="link"
-                                                    icon={<SettingFilled />}
-                                                />
-                                            </div>
-                                        </Col>
-                                    </Row>
-                                </div>
-                            ),
-                        })).sort((a,b)=> a.title.localeCompare(b.title))}
+                        items={routeNames
+                            .map((route) => ({
+                                key: route,
+                                title: capitalize(route || ''),
+                                label: (
+                                    <div style={{}}>
+                                        <Row gutter={[12, 12]}>
+                                            <Col>{capitalize(route || '')}</Col>
+                                            <Col>
+                                                <div
+                                                    className="show-onhover"
+                                                    // style={{
+                                                    //     visibility: 'hidden',
+                                                    //     opacity: 0,
+                                                    //     zIndex: 9999
+                                                    // }}
+                                                >
+                                                    <Button
+                                                        onClick={(e) => {
+                                                            e.preventDefault()
+                                                            e.stopPropagation()
+                                                            handleShowRouteSettings(
+                                                                route
+                                                            )
+                                                        }}
+                                                        type="link"
+                                                        icon={<SettingFilled />}
+                                                    />
+                                                </div>
+                                            </Col>
+                                        </Row>
+                                    </div>
+                                ),
+                            }))
+                            .sort((a, b) => a.title.localeCompare(b.title))}
                     />
                 </Layout.Header>
                 <Layout.Content>
