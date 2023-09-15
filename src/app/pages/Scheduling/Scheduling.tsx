@@ -2495,18 +2495,11 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                     </Typography.Link>
                                 }
                                 description={
-                                    <div>
-                                        <Row>
-                                            <Typography.Text style={{}}>
-                                                {driverPhone}
-                                            </Typography.Text>
-                                        </Row>
-                                        <Row>
-                                            <Typography.Text type="secondary">
-                                                Driver
-                                            </Typography.Text>
-                                        </Row>
-                                    </div>
+                                    <Row>
+                                        <Typography.Text style={{}}>
+                                            {driverPhone}
+                                        </Typography.Text>
+                                    </Row>
                                 }
                             />
                         </Col>
@@ -2601,18 +2594,11 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                     </Typography.Link>
                                 }
                                 description={
-                                    <div>
-                                        <Row>
-                                            <Typography.Text style={{}}>
-                                                {assistantPhone}
-                                            </Typography.Text>
-                                        </Row>
-                                        <Row>
-                                            <Typography.Text type="secondary">
-                                                Conductor
-                                            </Typography.Text>
-                                        </Row>
-                                    </div>
+                                    <Row>
+                                        <Typography.Text style={{}}>
+                                            {assistantPhone}
+                                        </Typography.Text>
+                                    </Row>
                                 }
                             />
                         </Col>
