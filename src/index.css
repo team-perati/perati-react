@@ -61,3 +61,15 @@ html {
 .hoverRow:hover {
     cursor: pointer
 }
+
+
+.ant-menu-title-content .show-onhover {
+    visibility: hidden;
+    opacity: 0;
+}
+.ant-menu-title-content:hover .show-onhover {
+    visibility: visible;
+    opacity: 1 !important;
+    color: white !important;
+    z-index: 9999;
+}

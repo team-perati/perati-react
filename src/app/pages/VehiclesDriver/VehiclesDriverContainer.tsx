@@ -19,10 +19,11 @@ import {
     Row,
     Segmented,
     Tabs,
+    Tooltip,
     Typography,
     message,
 } from 'antd'
-import { CarFilled, PrinterFilled } from '@ant-design/icons'
+import { CarFilled, PrinterFilled, SettingFilled } from '@ant-design/icons'
 // import // getSystemConfig,
 // '../../redux/system.slice'
 
@@ -43,21 +44,26 @@ import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import ActiveTrip from './Trip/ActiveTrip'
 import {
     PERSONNEL_REPOSITORY,
-    TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
 import TripSchedules from './Trip/TripSchedules'
 import VehicleContainer from './Vehicle'
 import { updateTeamState } from '../../../app/redux/team/team.slice'
 import {
-    restoreVehicleState,
+    // restoreVehicleState,
     setAllVehicles,
     updateVehicleState,
 } from '../../../app/redux/vehicle/vehicle.slice'
-import { MdEventAvailable } from 'react-icons/md'
+import { MdEventAvailable, MdOutlineEventBusy } from 'react-icons/md'
+import { HiWrenchScrewdriver } from 'react-icons/hi2'
 import moment from 'moment'
 import { FaPrint } from 'react-icons/fa'
 import jsPDF from 'jspdf'
+import { capitalize } from '../utils'
+import {
+    checkCurrentReservation,
+    getAttendance,
+} from '../Scheduling/scheduleUtils'
 // import moment from 'moment'
 // import Scheduling from '../Scheduling/Scheduling'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
@@ -88,15 +94,17 @@ interface ForPrint {
 //     backgroundColor: '#7dbcea',
 // };
 function VehiclesDriversContainer() {
-    const { styles, activeTeam, teamData, selectedVehicleId } = useAppSelector(
-        (state) => ({
-            styles: state.styles,
-            activeTeam: state.team.selectedTeamData.partnerCode,
-            teamData: state.team.selectedTeamData,
-            selectedVehicleId: state.vehicle.selectedVehicleId,
-        }),
-        shallowEqual
-    )
+    const { styles, activeTeam, teamName, routeNames, selectedVehicleId } =
+        useAppSelector(
+            (state) => ({
+                styles: state.styles,
+                activeTeam: state.team.selectedTeamData.partnerCode,
+                teamName: state.team.selectedTeamData.name,
+                routeNames: state.team.selectedTeamData.routeNames,
+                selectedVehicleId: state.vehicle.selectedVehicleId,
+            }),
+            shallowEqual
+        )
     // const [selectedVehicle, setSelectedVehicle] = useState<string>('')
 
     const navigate = useNavigate()
@@ -140,7 +148,7 @@ function VehiclesDriversContainer() {
         )
         // setSelectedVehicle(data)
     }
-    const [vehicleTypes, setVehicleType] = useState('Occupied')
+    const [vehicleTypes, setVehicleType] = useState('Available')
     const handleSelectVehicleType = (type: any) => {
         setVehicleType(type)
     }
@@ -163,31 +171,79 @@ function VehiclesDriversContainer() {
         const unsub = onSnapshot(q, async (docSnap) => {
             // setLoading(true)
             // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
-            const obj: any = {}
-            const data = docSnap.docs.map(async (docSnaps) => {
-                const vehicleData = docSnaps.data()
-                if (!obj[vehicleData.status]) {
-                    obj[vehicleData.status] = 0
+            // const obj: any = {}
+            const data = docSnap.docs.map(async (docSnap) => {
+                const data = docSnap.data()
+                let currentDriverId = data.currentDriverId || ''
+                let currentAssistantId = data.currentAssistantId || ''
+                let status = data.status
+                let attendanceId = data.attendanceId
+                let attendanceData = data.attendanceData
+                let currentReservationIndex = undefined
+                let fromReservation = false
+                if (data.reservations && data.reservations.length) {
+                    const currentReserved = checkCurrentReservation(
+                        data.reservations
+                    )
+                    // eslint-disable-next-line no-console
+                    // console.log(currentReserved, data.title);
+                    if (currentReserved) {
+                        currentDriverId = currentReserved.driverId
+                        currentAssistantId = currentReserved.assistantId
+                        currentReservationIndex = currentReserved.index
+                        status = 'occupied'
+                        fromReservation = true
+                    }
                 }
-                obj[vehicleData.status] += 1
-                const tripId = vehicleData.activeTripId
-                if (tripId) {
-                    const docData = (
-                        await getDoc(doc(db, TRIPS_REPOSITORY, tripId))
-                    ).data()
-                    return {
-                        ...vehicleData,
-                        activeTrip: {
-                            ...docData,
-                            id: tripId,
-                        },
-                        id: docSnaps.id,
-                    } as Vehicle
+                let trip: any = {
+                    // ...data,
+                }
+                if (currentDriverId) {
+                    const resp = await getAttendance(
+                        currentDriverId,
+                        currentAssistantId,
+                        moment().unix()
+                    )
+                    // eslint-disable-next-line no-console
+                    if (resp) {
+                        attendanceId = resp.id
+                        attendanceData = resp
+                    }
+                    const driverRef = doc(db, 'personnel', currentDriverId)
+                    const snap = await getDoc(driverRef)
+                    const driverData = snap.data()
+
+                    trip.driver = {
+                        ...driverData,
+                        id: snap.id,
+                    }
+                }
+                if (currentAssistantId) {
+                    const assistantRef = doc(
+                        db,
+                        'personnel',
+                        currentAssistantId
+                    )
+                    const snap = await getDoc(assistantRef)
+                    const assistantData = snap.data()
+
+                    trip.assistant = {
+                        ...assistantData,
+                        id: snap.id,
+                    }
                 }
                 return {
-                    ...vehicleData,
-                    id: docSnaps.id,
-                } as Vehicle
+                    ...data,
+                    ...trip,
+                    attendanceId,
+                    attendanceData,
+                    currentDriverId,
+                    currentAssistantId,
+                    currentReservationIndex,
+                    status,
+                    fromReservation,
+                    id: docSnap.id,
+                }
             })
             const promises = await Promise.all(data)
             const datum = promises.sort((a, b) => {
@@ -206,35 +262,55 @@ function VehiclesDriversContainer() {
             const first = datum[0]
             if (first && vehicles.length === 0 && !selectedVehicleId) {
                 // setSelectedVehicle(first.id)
+
                 dispatch(
                     updateVehicleState({
                         selectedVehicleId: first.id,
                     })
                 )
+                // setFilterVehicles(datum.filter(vehicle=> vehicle.routeName === first.routeName))
             }
-            setVehicleCounts(obj)
-            dispatch(setAllVehicles(datum))
+            if (first) setCurrentRoute(first.routeName)
             setVehicles(datum)
+            // setVehicleCounts(obj)
+            dispatch(setAllVehicles(datum))
             // setLoading(false)
         })
 
         return () => {
             unsub()
-            dispatch(restoreVehicleState())
+            // dispatch(restoreVehicleState())
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
-
+    const [currentRoute, setCurrentRoute] = useState('')
     useEffect(() => {
         if (vehicleTypes === 'All') {
             setFilterVehicles(vehicles)
             return
         }
-        const data = [...vehicles].filter(
-            (vehicle) => vehicle.status === vehicleTypes.toLowerCase()
+
+        const filtered = [...vehicles].filter(
+            (vehicle) => vehicle.routeName === currentRoute
         )
+        const data = filtered.sort((a, b) => {
+            if (a.status === b.status) return 0
+            if (vehicleTypes === 'Occupied') {
+                return a.status === 'occupied' ? -1 : 1
+            } else {
+                return a.status === 'available' ? -1 : 1
+            }
+        })
+        const obj: any = {}
+        data.forEach((vehicle) => {
+            if (!obj[vehicle.status]) {
+                obj[vehicle.status] = 0
+            }
+            obj[vehicle.status] += 1
+        })
+        setVehicleCounts(obj)
         setFilterVehicles(data)
-    }, [vehicles, vehicleTypes])
+    }, [vehicles, vehicleTypes, currentRoute])
     const { xs } = Grid.useBreakpoint()
 
     const dispatch = useAppDispatch()
@@ -246,7 +322,13 @@ function VehiclesDriversContainer() {
                     ref,
                     where('partnerCode', '==', activeTeam),
                     where('isRemoved', '==', false),
-                    where('role', '==', 'driver')
+                    // where('role', '==', 'driver'),
+                    where('role', 'in', [
+                        'driver',
+                        'assistant',
+                        'dispatcher',
+                        'inspector',
+                    ])
                 )
             )
             const data = q.docs.map((docSnap) => {
@@ -256,37 +338,21 @@ function VehiclesDriversContainer() {
                     id: docSnap.id,
                 } as Personnel
             })
+            // eslint-disable-next-line no-console
+            // console.log(data);
+
             dispatch(
                 updateTeamState({
-                    drivers: data,
+                    drivers: data.filter((val) => val.role === 'driver'),
+                    assistants: data.filter((val) => val.role === 'assistant'),
+                    otherPersonnel: data.filter(
+                        (val) =>
+                            val.role !== 'assistant' && val.role !== 'driver'
+                    ),
                 })
             )
         }
         main()
-        const assistantData = async () => {
-            const ref = collection(db, PERSONNEL_REPOSITORY)
-            const q = await getDocs(
-                query(
-                    ref,
-                    where('partnerCode', '==', activeTeam),
-                    where('isRemoved', '==', false),
-                    where('role', '==', 'assistant')
-                )
-            )
-            const data = q.docs.map((docSnap) => {
-                const driverData = docSnap.data()
-                return {
-                    ...driverData,
-                    id: docSnap.id,
-                } as Personnel
-            })
-            dispatch(
-                updateTeamState({
-                    assistants: data,
-                })
-            )
-        }
-        assistantData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     const [showPrint, setShowPrint] = useState(false)
@@ -353,8 +419,6 @@ function VehiclesDriversContainer() {
         const start = moment.unix(startUnix).format('YYYY-MM-DD')
         const end = moment.unix(endUnix).format('YYYY-MM-DD')
         // const dateObjs: any = {}
-        // eslint-disable-next-line no-console
-        // console.log(moment.unix(startUnix).format('YYYY-MM-DD hh:mmA'), moment.unix(endUnix).format('YYYY-MM-DD hh:mmA'));
 
         vehicles &&
             vehicles.forEach((vehicle) => {
@@ -364,6 +428,8 @@ function VehiclesDriversContainer() {
                     [key: string]: ForPrint
                 } = {}
                 // const pair = []
+                // eslint-disable-next-line no-console
+                // console.log(reservations);
                 reservations.forEach((reservation) => {
                     // const reservationEnd = moment(reservation.end).unix();
                     // if(!dateObjs[start]) {
@@ -379,20 +445,22 @@ function VehiclesDriversContainer() {
                         reservation.start.includes(start) ||
                         reservation.end.includes(end)
                     ) {
+                        const vehicleTitle = vehicle.title
+                            .replace('Unit', '')
+                            .replace('unit', '')
+                            .replace(' ', '')
                         if (!obj[vehicle.routeName]) {
                             obj[vehicle.routeName] = {
                                 driver: '',
                                 assistant: '',
-                                title: vehicle.title,
+                                title: vehicleTitle,
                                 route: vehicle.routeName,
                             }
                         }
-                        if (reservation.color === '#1890ff') {
-                            obj[vehicle.routeName]['driver'] = reservation.title
-                        } else {
-                            obj[vehicle.routeName]['assistant'] =
-                                reservation.title
-                        }
+                        obj[vehicle.routeName]['assistant'] =
+                            reservation.assistantName
+                        obj[vehicle.routeName]['driver'] =
+                            reservation.driverName
                         // dateObjs[start][vehicle.routeName].push()
                         // obj[vehicle.title].push({
                         //     vehicleName: vehicle.title,
@@ -488,6 +556,8 @@ function VehiclesDriversContainer() {
                             .unix(right.start)
                             .format('dddd (MMM. DD)'),
                     }
+                    // eslint-disable-next-line no-console
+                    // console.log(rightPayload);
 
                     if (!obj[rightPayload.title]) {
                         obj[rightPayload.title] = []
@@ -573,16 +643,37 @@ function VehiclesDriversContainer() {
         })
         // pdf.output('dataurlnewwindow');
         pdf.save(
-            `${teamData.name}-dispatch schedule for ${dates[0].format(
+            `${teamName}-dispatch schedule for ${dates[0].format(
                 'MM-DD-YYYY'
             )} to ${dates[1].format('MM-DD-YYYY')}.pdf`
         )
         setLoading(false)
     }
+    const [, setRouteSettings] = useState({
+        open: false,
+        data: undefined,
+    })
     // eslint-disable-next-line no-console
-    // console.log(dates,printingSchedsV2)
+    // console.log(currentRoute, filterVehicles)
+
+    const handleShowRouteSettings = (data: any) => {
+        setRouteSettings({
+            open: true,
+            data,
+        })
+    }
+    // const handleCancelRouteSettings = () => {
+    //     setRouteSettings({
+    //         open: false,
+    //         data: undefined,
+    //     })
+    // }
     return (
         <div className="page-layout-wide">
+            {/* <Modal
+                open={routeSettings.open}
+                onCancel={handleCancelRouteSettings}
+            ></Modal> */}
             <Modal
                 open={showPrint}
                 onCancel={handlePrintCancel}
@@ -700,8 +791,8 @@ function VehiclesDriversContainer() {
                                             opacity: 0.05,
                                         }}
                                         content={[
-                                            `${teamData.name.toUpperCase()}`,
-                                            `${teamData.name.toUpperCase()} ${moment().format(
+                                            `${teamName.toUpperCase()}`,
+                                            `${teamName.toUpperCase()} ${moment().format(
                                                 'MM-DD-YYYY'
                                             )}`,
                                         ]}
@@ -984,13 +1075,13 @@ function VehiclesDriversContainer() {
                                                 }
                                             )}
                                         </Row>
-                                        <Typography.Paragraph
-                                            style={{ fontSize: 24 }}
-                                        >
-                                            Prepared by:
-                                        </Typography.Paragraph>
-                                        <Row>
+                                        <Row justify={'space-between'}>
                                             <Col style={{ width: 250 }}>
+                                                <Typography.Paragraph
+                                                    style={{ fontSize: 24 }}
+                                                >
+                                                    Prepared by:
+                                                </Typography.Paragraph>
                                                 <Typography.Paragraph
                                                     style={{
                                                         fontSize: 24,
@@ -1007,6 +1098,87 @@ function VehiclesDriversContainer() {
                                                 >
                                                     DISPATCHING OFFICER
                                                 </Typography.Paragraph>
+                                            </Col>
+                                            <Col style={{ width: 450 }}>
+                                                <table
+                                                    style={{
+                                                        fontSize: 'larger',
+                                                    }}
+                                                >
+                                                    <tr>
+                                                        <th
+                                                            style={{
+                                                                fontWeight:
+                                                                    'normal',
+                                                            }}
+                                                        >
+                                                            Role
+                                                        </th>
+                                                        <th
+                                                            style={{
+                                                                width: 150,
+                                                                fontWeight:
+                                                                    'normal',
+                                                            }}
+                                                        >
+                                                            Name
+                                                        </th>
+                                                        <th
+                                                            style={{
+                                                                width: 150,
+                                                                fontWeight:
+                                                                    'normal',
+                                                            }}
+                                                        >
+                                                            Location
+                                                        </th>
+                                                        <th
+                                                            style={{
+                                                                width: 150,
+                                                                fontWeight:
+                                                                    'normal',
+                                                            }}
+                                                        >
+                                                            Time
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Dispatcher</th>
+                                                        <td
+                                                            style={{
+                                                                border: '1px solid rgb(223, 223, 223)',
+                                                            }}
+                                                        ></td>
+                                                        <td
+                                                            style={{
+                                                                border: '1px solid rgb(223, 223, 223)',
+                                                            }}
+                                                        ></td>
+                                                        <td
+                                                            style={{
+                                                                border: '1px solid rgb(223, 223, 223)',
+                                                            }}
+                                                        ></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Inspector</th>
+                                                        <td
+                                                            style={{
+                                                                border: '1px solid rgb(223, 223, 223)',
+                                                            }}
+                                                        ></td>
+                                                        <td
+                                                            style={{
+                                                                border: '1px solid rgb(223, 223, 223)',
+                                                            }}
+                                                        ></td>
+                                                        <td
+                                                            style={{
+                                                                border: '1px solid rgb(223, 223, 223)',
+                                                            }}
+                                                        ></td>
+                                                    </tr>
+                                                </table>
                                             </Col>
                                         </Row>
                                     </WaterMark>
@@ -1200,102 +1372,213 @@ function VehiclesDriversContainer() {
             </Row>
             <Divider />
             <Layout>
-                <Layout.Sider style={siderStyle} title="Vehicles">
-                    <Segmented
-                        value={vehicleTypes}
-                        onChange={handleSelectVehicleType}
-                        options={[
-                            {
-                                className:
-                                    vehicleTypes === 'Occupied'
-                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
-                                        : 'ant-segmented-item badge-show',
-                                value: 'Occupied',
-                                label: (
-                                    <Badge
-                                        count={vehicleCounts['occupied']}
-                                        offset={[0, -8]}
-                                    >
-                                        Occupied
-                                    </Badge>
-                                ),
-                            },
-                            {
-                                className:
-                                    vehicleTypes === 'Available'
-                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
-                                        : 'ant-segmented-item badge-show',
-                                label: (
-                                    <Badge
-                                        count={vehicleCounts['available']}
-                                        offset={[0, -8]}
-                                    >
-                                        Available
-                                    </Badge>
-                                ),
-                                value: 'Available',
-                            },
-                        ]}
+                <Layout.Header
+                    style={{ display: 'flex', alignItems: 'center', width: "100%" }}
+                >
+                    <Menu
+                    style={{width: "100%"}}
+                        theme="dark"
+                        mode="horizontal"
+                        selectedKeys={[currentRoute]}
+                        onClick={(menuInfo) => setCurrentRoute(menuInfo.key)}
+                        items={routeNames.map((route) => ({
+                            key: route,
+                            title: capitalize(route || ''),
+                            label: (
+                                <div style={{}}>
+                                    <Row gutter={[12, 12]}>
+                                        <Col>{capitalize(route || '')}</Col>
+                                        <Col>
+                                            <div
+                                                className="show-onhover"
+                                                // style={{
+                                                //     visibility: 'hidden',
+                                                //     opacity: 0,
+                                                //     zIndex: 9999
+                                                // }}
+                                            >
+                                                <Button
+                                                    onClick={(e) => {
+                                                        e.preventDefault()
+                                                        e.stopPropagation()
+                                                        handleShowRouteSettings(
+                                                            route
+                                                        )
+                                                    }}
+                                                    type="link"
+                                                    icon={<SettingFilled />}
+                                                />
+                                            </div>
+                                        </Col>
+                                    </Row>
+                                </div>
+                            ),
+                        }))}
                     />
-                    <Menu selectedKeys={[selectedVehicleId]}>
-                        {filterVehicles.map((vehicle) => (
-                            <Menu.Item
-                                title={vehicle.title}
-                                onClick={() => handleSelectVehicle(vehicle)}
-                                key={vehicle.id}
+                </Layout.Header>
+                <Layout.Content>
+                    <Layout>
+                        <Layout.Sider style={siderStyle} title="Vehicles">
+                            <Row
                                 style={{
-                                    height: 80,
-                                    paddingBottom: '8px',
-                                    borderBottom: '1px solid #a4a4a4',
+                                    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+                                    padding: '6px 2px',
                                 }}
+                                justify={'center'}
                             >
-                                <p style={{ margin: 0, fontSize: 16 }}>
-                                    {vehicle.title}
-                                </p>
-                                <Typography.Text type="secondary">
-                                    {vehicle.plate}
-                                </Typography.Text>{' '}
-                                {' | '}
-                                <Typography.Text type="secondary">
-                                    {vehicle.routeName}
-                                </Typography.Text>
-                            </Menu.Item>
-                        ))}
-                    </Menu>
-                </Layout.Sider>
-                <Layout>
-                    <Layout.Content style={contentStyle}>
-                        <Tabs
-                            activeKey={currentTab}
-                            size="large"
-                            onChange={handleTabChange}
-                            items={[
-                                // 'Active shift',
-                                'Shift Assignment',
-                                'Recent shifts',
-                                // 'Maintenance log',
-                                'Vehicle settings',
-                            ].map((tabName) => {
-                                // const id = String(i + 1);
+                                <Col>
+                                    <Segmented
+                                        value={vehicleTypes}
+                                        onChange={handleSelectVehicleType}
+                                        options={[
+                                            {
+                                                className:
+                                                    vehicleTypes === 'Occupied'
+                                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
+                                                        : 'ant-segmented-item badge-show',
+                                                value: 'Occupied',
+                                                label: (
+                                                    <Badge
+                                                        count={
+                                                            vehicleCounts[
+                                                                'occupied'
+                                                            ]
+                                                        }
+                                                        offset={[0, -8]}
+                                                    >
+                                                        Occupied
+                                                    </Badge>
+                                                ),
+                                            },
+                                            {
+                                                className:
+                                                    vehicleTypes === 'Available'
+                                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
+                                                        : 'ant-segmented-item badge-show',
+                                                label: (
+                                                    <Badge
+                                                        count={
+                                                            vehicleCounts[
+                                                                'available'
+                                                            ]
+                                                        }
+                                                        offset={[0, -8]}
+                                                    >
+                                                        Available
+                                                    </Badge>
+                                                ),
+                                                value: 'Available',
+                                            },
+                                        ]}
+                                    />
+                                </Col>
+                            </Row>
+                            <Menu selectedKeys={[selectedVehicleId]}>
+                                {filterVehicles.map((vehicle) => (
+                                    <Menu.Item
+                                        title={vehicle.title}
+                                        onClick={() =>
+                                            handleSelectVehicle(vehicle)
+                                        }
+                                        key={vehicle.id}
+                                        style={{
+                                            height: 80,
+                                            paddingBottom: '8px',
+                                            borderBottom: '1px solid #a4a4a4',
+                                        }}
+                                        // icon={<GiOccupy />}
+                                    >
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                top: 6,
+                                                right: 12,
+                                            }}
+                                        >
+                                            {vehicle.status === 'available' && (
+                                                <Tooltip
+                                                    title={
+                                                        'No personnel assigned'
+                                                    }
+                                                >
+                                                    <MdOutlineEventBusy
+                                                        style={{
+                                                            color: 'red',
+                                                            fontSize: 20,
+                                                        }}
+                                                    />
+                                                </Tooltip>
+                                            )}
+                                            {vehicle.status === 'repair' && (
+                                                <Tooltip
+                                                    title={'Under maintenance'}
+                                                >
+                                                    <HiWrenchScrewdriver
+                                                        style={{
+                                                            color: 'orange',
+                                                            fontSize: 20,
+                                                        }}
+                                                    />
+                                                </Tooltip>
+                                            )}
+                                            {vehicle.status === 'occupied' && (
+                                                <Tooltip title={'Occupied'}>
+                                                    <MdEventAvailable
+                                                        style={{
+                                                            color: 'green',
+                                                            fontSize: 20,
+                                                        }}
+                                                    />
+                                                </Tooltip>
+                                            )}
+                                        </div>
+                                        <p style={{ margin: 0, fontSize: 16 }}>
+                                            {vehicle.title}
+                                        </p>
+                                        <Typography.Text type="secondary">
+                                            {vehicle.plate}
+                                        </Typography.Text>{' '}
+                                        {' | '}
+                                        <Typography.Text type="secondary">
+                                            {vehicle.routeName}
+                                        </Typography.Text>
+                                    </Menu.Item>
+                                ))}
+                            </Menu>
+                        </Layout.Sider>
+                        <Layout.Content style={contentStyle}>
+                            <Tabs
+                                activeKey={currentTab}
+                                size="large"
+                                onChange={handleTabChange}
+                                items={[
+                                    // 'Active shift',
+                                    'Shift Assignment',
+                                    'Recent shifts',
+                                    // 'Maintenance log',
+                                    'Vehicle settings',
+                                ].map((tabName) => {
+                                    // const id = String(i + 1);
 
-                                return {
-                                    label: <span>{tabName}</span>,
-                                    key: tabName,
-                                }
-                            })}
-                        />
-                        {currentTab === 'Active shift' && <ActiveTrip />}
-                        {currentTab === 'Shift Assignment' && (
-                            <TripSchedules status="waiting" />
-                        )}
-                        {currentTab === 'Recent shifts' && (
-                            <TripSchedules status="done" />
-                        )}
-                        {currentTab === 'Vehicle settings' && (
-                            <VehicleContainer />
-                        )}
-                    </Layout.Content>
-                </Layout>
+                                    return {
+                                        label: <span>{tabName}</span>,
+                                        key: tabName,
+                                    }
+                                })}
+                            />
+                            {currentTab === 'Active shift' && <ActiveTrip />}
+                            {currentTab === 'Shift Assignment' && (
+                                <TripSchedules status="waiting" />
+                            )}
+                            {currentTab === 'Recent shifts' && (
+                                <TripSchedules status="done" />
+                            )}
+                            {currentTab === 'Vehicle settings' && (
+                                <VehicleContainer />
+                            )}
+                        </Layout.Content>
+                    </Layout>
+                </Layout.Content>
             </Layout>
         </div>
     )

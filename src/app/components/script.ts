@@ -105,10 +105,11 @@ export function cleanString(inputString: string) {
     return inputString.replace(/\./g, ' ')
 }
 
-export const tripScript = async (partnerCode: string, 
+export const tripScript = async (
+    partnerCode: string,
     start: number,
-    end: number,) => {
-
+    end: number
+) => {
     const ref = collection(db, TRIPS_REPOSITORY)
 
     const q = query(
@@ -116,16 +117,16 @@ export const tripScript = async (partnerCode: string,
         where('shiftStartTime', '>=', start),
         where('shiftStartTime', '<=', end),
         where('partnerCode', '==', partnerCode),
-        where('isRemoved', '==', false),
+        where('isRemoved', '==', false)
     )
     const snapshots = await getDocs(q)
-    snapshots.forEach(docSnap => {
+    snapshots.forEach((docSnap) => {
         const data = docSnap.data()
         const tripId = docSnap.id
         // eslint-disable-next-line no-console
-        console.log(data, tripId);
+        console.log(data, tripId)
     })
-} 
+}
 export const expenseScript = async (
     partnerCode: string,
     start: number,

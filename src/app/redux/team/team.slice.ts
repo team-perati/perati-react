@@ -26,9 +26,11 @@ interface TeamSlice {
     currentTeamPermission: TeamPermission
     drivers: Personnel[]
     assistants: Personnel[]
+    otherPersonnel: Personnel[]
 }
 
 export const initialTeamState: TeamSlice = {
+    otherPersonnel: [],
     drivers: [],
     assistants: [],
     showPayBorrower: false,

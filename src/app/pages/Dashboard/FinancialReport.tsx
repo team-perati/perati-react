@@ -378,7 +378,7 @@ function FinancialReport() {
                     const trip = dc.data() as Trip
                     // eslint-disable-next-line no-console
                     // console.log(trip);
-                    
+
                     const driverSalary = trip.driverSalary || 0
                     // const driverAllowance = trip?.driverAllowance || 0
                     const driverName =
@@ -1736,12 +1736,11 @@ function FinancialReport() {
                                                         textAlign: 'right',
                                                     }}
                                                 >
-                                                   
-                                                   ₱
+                                                    ₱
                                                     {formatNumberWithCommas(
-                                                        (
-                                                            overallCollection
-                                                        ).toFixed(2)
+                                                        overallCollection.toFixed(
+                                                            2
+                                                        )
                                                     )}
                                                 </th>
                                             </tr>
@@ -1762,9 +1761,9 @@ function FinancialReport() {
                                                 >
                                                     ₱
                                                     {formatNumberWithCommas(
-                                                        (
-                                                            overallExpense
-                                                        ).toFixed(2)
+                                                        overallExpense.toFixed(
+                                                            2
+                                                        )
                                                     )}
                                                 </th>
                                             </tr>

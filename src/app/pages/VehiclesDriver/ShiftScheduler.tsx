@@ -195,7 +195,7 @@ function ShiftScheduler() {
         // @ts-ignore
         // const calendarApi = calendarRef.current?.getApi();
         const filtered: Reservation[] = []
-        if(isRemovingSched){
+        if (isRemovingSched) {
             await updateDoc(
                 doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
                 {
@@ -253,7 +253,7 @@ function ShiftScheduler() {
                 modifiedBy: email,
                 isRemoved: false,
                 unit: vehicle?.title || '',
-                routeName: vehicle?.routeName || ''
+                routeName: vehicle?.routeName || '',
             }
             // eslint-disable-next-line no-console
             // console.log(payload)
@@ -309,20 +309,27 @@ function ShiftScheduler() {
             // if (info.event.extendedProps.draggable === false) {
             //     // eslint-disable-next-line no-console
             //     console.log(reservations, info.event.startStr);
-                
+
             //     // message.error("Can't remove approved schedule.")
-                
+
             //     reserves = [...reservations]
             //     isReserved = true
             // }
-            if(newReservations.length){
-                message.error("Save all changes first before removing schedules.")
-                return 
+            if (newReservations.length) {
+                message.error(
+                    'Save all changes first before removing schedules.'
+                )
+                return
             }
             setIsRemovingSched(true)
-                // return
-            const newReservationIdx = newReserves.findIndex((res) => res.title === info.event.title && res.start ===info.event.startStr && res.end === info.event.endStr)
-                // eslint-disable-next-line no-console
+            // return
+            const newReservationIdx = newReserves.findIndex(
+                (res) =>
+                    res.title === info.event.title &&
+                    res.start === info.event.startStr &&
+                    res.end === info.event.endStr
+            )
+            // eslint-disable-next-line no-console
             // console.log(info.event.startStr, info.event.endStr, info.event.title, info.event.id);
 
             if (newReservationIdx >= 0) {
@@ -330,8 +337,13 @@ function ShiftScheduler() {
                 newReserves.splice(newReservationIdx, 1)
                 setNewReservations(newReserves)
             }
-            
-            const reservationIdx = reserves.findIndex((res) => res.title === info.event.title && res.start ===info.event.startStr && res.end === info.event.endStr)
+
+            const reservationIdx = reserves.findIndex(
+                (res) =>
+                    res.title === info.event.title &&
+                    res.start === info.event.startStr &&
+                    res.end === info.event.endStr
+            )
             if (reservationIdx >= 0) {
                 info.event.remove()
                 reserves.splice(reservationIdx, 1)
@@ -344,13 +356,13 @@ function ShiftScheduler() {
     }
 
     const handelCancelRemoveSchedule = () => {
-            // setReservations(vehicle?.reservations || [])
-            setIsRemovingSched(false)
+        // setReservations(vehicle?.reservations || [])
+        setIsRemovingSched(false)
     }
 
     const handelCancelRemoveNewSchedule = () => {
-            setNewReservations([])
-            setIsRemovingSched(false)
+        setNewReservations([])
+        setIsRemovingSched(false)
     }
     return (
         <div className="App" key={currentVehicleId}>
@@ -361,9 +373,13 @@ function ShiftScheduler() {
                 Drag a driver/assistant and drop into selected date to manage
                 vehicle shifts.
             </Typography.Paragraph>
-            <Row gutter={[6, 6]} id="external-events" style={{
-                display: isRemovingSched ? 'none' : 'flex'
-            }}>
+            <Row
+                gutter={[6, 6]}
+                id="external-events"
+                style={{
+                    display: isRemovingSched ? 'none' : 'flex',
+                }}
+            >
                 {drivers.map((event) => (
                     <Col
                         className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
@@ -499,60 +515,60 @@ function ShiftScheduler() {
                 />
             </div>
             <br />
-                <Row justify={'end'} gutter={[12, 12]}>
-                    {isRemovingSched && (
-                        <Col>
-                            <Button
-                                size="large"
-                                shape="round"
-                                danger
-                                onClick={handelCancelRemoveSchedule}
-                                loading={loading}
-                            >
-                                Cancel Remove Schedule
-                            </Button>
-                        </Col>
-                    )}
-                    {isRemovingSched && (
-                        <Col>
-                            <Button
-                                size="large"
-                                shape="round"
-                                type="primary"
-                                onClick={onConfirmAssignment}
-                                loading={loading}
-                            >
-                                Confirm Schedule Removal 
-                            </Button>
-                        </Col>
-                    )}
-                    {newReservations.length > 0 ? (
-                        <Col>
-                            <Button
-                                size="large"
-                                shape="round"
-                                danger
-                                onClick={handelCancelRemoveNewSchedule}
-                                loading={loading}
-                            >
-                                Cancel Personnel Assignment
-                            </Button>
-                        </Col>
-                    ) : null}
-                    {newReservations.length > 0 ? (
-                        <Col>
-                            <Button
-                                size="large"
-                                shape="round"
-                                type="primary"
-                                onClick={onConfirmAssignment}
-                                loading={loading}
-                            >
-                                Confirm Assignment
-                            </Button>
-                        </Col>
-                    ) : null}
-        </Row>
+            <Row justify={'end'} gutter={[12, 12]}>
+                {isRemovingSched && (
+                    <Col>
+                        <Button
+                            size="large"
+                            shape="round"
+                            danger
+                            onClick={handelCancelRemoveSchedule}
+                            loading={loading}
+                        >
+                            Cancel Remove Schedule
+                        </Button>
+                    </Col>
+                )}
+                {isRemovingSched && (
+                    <Col>
+                        <Button
+                            size="large"
+                            shape="round"
+                            type="primary"
+                            onClick={onConfirmAssignment}
+                            loading={loading}
+                        >
+                            Confirm Schedule Removal
+                        </Button>
+                    </Col>
+                )}
+                {newReservations.length > 0 ? (
+                    <Col>
+                        <Button
+                            size="large"
+                            shape="round"
+                            danger
+                            onClick={handelCancelRemoveNewSchedule}
+                            loading={loading}
+                        >
+                            Cancel Personnel Assignment
+                        </Button>
+                    </Col>
+                ) : null}
+                {newReservations.length > 0 ? (
+                    <Col>
+                        <Button
+                            size="large"
+                            shape="round"
+                            type="primary"
+                            onClick={onConfirmAssignment}
+                            loading={loading}
+                        >
+                            Confirm Assignment
+                        </Button>
+                    </Col>
+                ) : null}
+            </Row>
         </div>
     )
 }

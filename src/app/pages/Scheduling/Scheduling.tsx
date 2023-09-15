@@ -16,7 +16,7 @@ import {
 } from 'antd'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { useAppDispatch, useAppSelector } from '../../../app/store'
+import { useAppSelector } from '../../../app/store'
 // import { VEHICLE_REPOSITORY, PERSONNEL_REPOSITORY } from '../../../data/repositories/constants'
 import {
     // ArrowUpOutlined,
@@ -37,14 +37,11 @@ import {
 } from '@ant-design/pro-components'
 import {
     collection,
-    query,
-    where,
     getDoc,
     doc,
     updateDoc,
     addDoc,
-    onSnapshot,
-    getDocs,
+    // onSnapshot,
     increment,
     arrayUnion,
 } from 'firebase/firestore'
@@ -61,46 +58,142 @@ import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
 import { db, storage } from '../../../app/boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
-    PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
-import { updateTeamState } from '../../../app/redux/team/team.slice'
 import ReactSignatureCanvas from 'react-signature-canvas'
 import { ref, getDownloadURL, uploadString } from 'firebase/storage'
 import Table from '../../../app/components/Table'
-import { Attendance, Reservation } from '@/domain/entities/Attendance'
+// import { Attendance } from '@/domain/entities/Attendance'
+// import { checkCurrentReservation } from './scheduleUtils'
 // import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
 const phoneUtil = PhoneNumberUtil.getInstance()
 
 function Scheduling(props: any) {
-    const { activeTeam, email, drivers, assistants, styles } = useAppSelector(
+    const { vehicleIds } = useAppSelector(
         (state) => ({
-            email: state.auth.user.email,
-            activeTeam: state.team.selectedTeamData.partnerCode,
-            drivers: state.team.drivers,
-            assistants: state.team.assistants,
-            selectedTeamData:
-                state.team.selectedTeamData.busPersonnelSalaryPercentage ||
-                false,
-            styles: state.styles,
-            data: state.vehicle.selectedVehicleId
-                ? state.vehicle.vehicles.entities[
-                      state.vehicle.selectedVehicleId
-                  ]
-                : undefined,
-            selectedVehicleId: state.vehicle.selectedVehicleId,
+            vehicleIds: state.vehicle.vehicles.ids,
         }),
         shallowEqual
     )
+    const navigate = useNavigate()
+    const { xs } = Grid.useBreakpoint()
+    return (
+        <div className="page-layout">
+            <Row align={'middle'} justify={'space-between'}>
+                <Col>
+                    <Button type="link">
+                        <ArrowLeftOutlined
+                            style={{ fontSize: 32 }}
+                            onClick={() => navigate(-1)}
+                        />
+                    </Button>
+                </Col>
+                <Col>
+                    <Typography.Title
+                        level={xs ? 2 : 1}
+                        style={{ textAlign: 'center', fontWeight: '400' }}
+                    >
+                        {moment().format('MMMM DD, YYYY')}
+                    </Typography.Title>
+                </Col>
+                <Col></Col>
+            </Row>
+            <Row gutter={[24, 46]}>
+                {vehicleIds.map((vehicleId) => (
+                    <VehicleItem key={vehicleId} id={vehicleId as string} />
+                ))}
+            </Row>
+        </div>
+    )
+}
+
+interface NewVehicle extends Vehicle {
+    driver?: Personnel & {
+        rank: number
+    }
+    assistant?: Personnel & {
+        rank: number
+    }
+}
+interface VehicleItemProps {
+    id: string
+}
+const VehicleItem = ({ id }: VehicleItemProps) => {
+    const { styles, vehicle, email, activeTeam, assistants, drivers } =
+        useAppSelector(
+            (state) => ({
+                email: state.auth.user.email,
+                activeTeam: state.team.selectedTeamData.partnerCode,
+                assistants: state.team.assistants,
+                drivers: state.team.drivers,
+                selectedTeamData:
+                    state.team.selectedTeamData.busPersonnelSalaryPercentage ||
+                    false,
+                styles: state.styles,
+                vehicle: state.vehicle.vehicles.entities[id] as NewVehicle,
+            }),
+            shallowEqual
+        )
+
+    const [sched, setSched] = useState<
+        | (Vehicle & {
+              driver: Personnel & {
+                  rank: number
+              }
+              assistant: Personnel & {
+                  rank: number
+              }
+          })
+        | undefined
+    >(undefined)
+
+    const [driverPhone, setDriverPhone] = useState('')
+    const [assistantPhone, setAssistantPhone] = useState('')
+    const [driverName, setDriverName] = useState('')
+    const [assistantName, setAssistantName] = useState('')
+    const [driverUrl, setDriverUrl] = useState('')
+    const [assistantUrl, setAssistantUrl] = useState('')
+    useEffect(() => {
+        if (!vehicle) return
+        setSched(vehicle as any)
+        if (vehicle.driver) {
+            const driverPhoneNumber = phoneUtil.parse(
+                vehicle.driver.phone,
+                'PH'
+            )
+            const driverPhone = phoneUtil.format(
+                driverPhoneNumber,
+                PhoneNumberFormat.INTERNATIONAL
+            )
+            setDriverPhone(driverPhone)
+            setDriverName(
+                `${vehicle.driver.lastName}, ${vehicle.driver.firstName[0]}.`
+            )
+            setDriverUrl(vehicle.driver.idUrl || '')
+        }
+        if (vehicle.assistant) {
+            const assistantPhoneNumber = phoneUtil.parse(
+                vehicle.assistant.phone,
+                'PH'
+            )
+            const assistantPhone = phoneUtil.format(
+                assistantPhoneNumber,
+                PhoneNumberFormat.INTERNATIONAL
+            )
+            setAssistantPhone(assistantPhone)
+            setAssistantName(
+                `${vehicle.assistant.lastName}, ${vehicle.assistant.firstName[0]}.`
+            )
+            setAssistantUrl(vehicle.assistant.idUrl || '')
+        }
+    }, [vehicle])
+
     const signatureRef = useRef()
     const [loading, setLoading] = useState(false)
-    const [vehicle, setVehicle] = useState<Vehicle | undefined>(undefined)
-    const [suggestions, setSuggestions] = useState<any>([])
-    // const [schedule] = useState<any>([])
-    // const [dates, setDates] = useState<any>([])
-    const [selectedTrip, setSelectedTrip] = useState<any | undefined>(undefined)
+    // const [vehicle, setVehicle] = useState<Vehicle | undefined>(undefined)
+    // const [selectedTrip, setSelectedTrip] = useState<any | undefined>(undefined)
     const navigate = useNavigate()
 
     const [startForm] = ProForm.useForm()
@@ -126,32 +219,19 @@ function Scheduling(props: any) {
     const closeStartDrawer = () => {
         setStartDrawerOpen(false)
     }
-    // const openRemittanceDrawer = (vehicle: Vehicle) => {
-    //     setRemittanceDrawerOpen(true)
-    //     setSelectedTrip(vehicle)
-    //     setVehicle(vehicle)
-    //     if (
-    //         vehicle.temporaryShiftDetails &&
-    //         vehicle.temporaryShiftDetails.notes
-    //     ) {
-    //         remittanceForm.setFieldsValue({
-    //             notes: vehicle?.temporaryShiftDetails?.notes || '',
-    //         })
-    //     }
-    // }
 
     const closeRemittanceDrawer = () => {
         setRemittanceDrawerOpen(false)
-        setSelectedTrip(undefined)
-        setVehicle(undefined)
+        // setSelectedTrip(undefined)
+        // setVehicle(undefined)
         remittanceForm.resetFields()
         clearSignature()
     }
-    const handleStartActiveTrip = async (vehicle: Vehicle) => {
+    const handleStartActiveTrip = async () => {
         // eslint-disable-next-line no-console
         // console.log(vehicle)
-        setSelectedTrip(vehicle)
-        setVehicle(vehicle)
+        // setSelectedTrip(vehicle)
+        // setVehicle(vehicle)
         // startForm.resetFields()
         // startForm.setFieldValue('date', vehicle.date)
 
@@ -165,11 +245,11 @@ function Scheduling(props: any) {
         }
         setStartDrawerOpen(true)
     }
-    const showEndTripVehicle = async (vehicle: Vehicle) => {
+    const showEndTripVehicle = async () => {
         // eslint-disable-next-line no-console
         try {
-            setSelectedTrip(vehicle)
-            setVehicle(vehicle)
+            // setSelectedTrip(vehicle)
+            // setVehicle(vehicle)
             endForm.resetFields()
             clearSignature()
             // @ts-ignore
@@ -204,17 +284,11 @@ function Scheduling(props: any) {
             console.log(err)
         }
     }
-    
-    // const updateReservation = (reservationIndex: number, reservations: Reservation[], reservation: Reservation, ) => {
-        
-    // }
+
     const onSubmitStartTrip = async (values: any) => {
         // eslint-disable-next-line no-console
-        console.log(values, vehicle)
-        if ( vehicle &&
-            vehicle.attendanceId &&
-            vehicle.attendanceData
-        ) {
+        // console.log(values, vehicle)
+        if (vehicle && vehicle.attendanceId && vehicle.attendanceData) {
             const newReservations = [...vehicle.reservations]
             const currentReservationIndex = vehicle.currentReservationIndex
             if (typeof currentReservationIndex === 'number') {
@@ -302,7 +376,7 @@ function Scheduling(props: any) {
                     }
                 )
             }
-            if(values.forAbsent){
+            if (values.forAbsent) {
                 await updateDoc(
                     doc(
                         db,
@@ -317,8 +391,7 @@ function Scheduling(props: any) {
                     }
                 )
             }
-        }else {
-            
+        } else {
             await updateDoc(
                 doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
                 {
@@ -329,24 +402,6 @@ function Scheduling(props: any) {
                 }
             )
         }
-        // setLoading(true)
-
-        // await updateDoc(doc(db, VEHICLE_REPOSITORY, vehicle?.id as string), {
-        //     ...values,
-        //     status: 'occupied',
-        //     modified: moment().unix(),
-        //     modifiedBy: email,
-        // })
-        // await updateDoc(
-        //     doc(db, TRIPS_REPOSITORY, trip.id as string),
-        //     {
-        //         // timeI
-        //         timeIn: datum.timeIn,
-        //         status: 'active',
-        //         modified: moment().unix(),
-        //         modifiedBy: email,
-        //     }
-        // )
         setLoading(false)
         message.success('Successfully changed driver/assistant.')
         setStartDrawerOpen(false)
@@ -354,16 +409,8 @@ function Scheduling(props: any) {
     }
 
     const getDriverAssistantTripExpense = () => {
-        const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-        const assistantSalary = parseFloat(
-            selectedTrip?.assistant?.salary || '0'
-        )
-        // const driverAllowance = parseFloat(
-        //     selectedTrip?.driver?.dailyAllowance || '0'
-        // )
-        // const assistantAllowance = parseFloat(
-        //     selectedTrip?.assistant?.dailyAllowance || '0'
-        // )
+        const driverSalary = vehicle?.driver?.salary || 0
+        const assistantSalary = vehicle?.assistant?.salary || 0
 
         return (
             driverSalary + assistantSalary
@@ -379,92 +426,9 @@ function Scheduling(props: any) {
     }
     const onSubmitEndTrip = async (values: any) => {
         setLoading(true)
-        // eslint-disable-next-line no-unreachable
-        // await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
-        //     activeTripId: '',
-        //     status: 'available',
-        //     modified: moment().unix(),
-        //     modifiedBy: email,
-        // })
-
-        // const fieldName =
-        //     data?.activeTrip?.status === 'overtime'
-        //         ? {
-        //               endOvertime: values.endOvertime,
-        //           }
-        //         : {
-        //               timeOut: values.timeOut,
-        //           }
-        //                   driverSalary
-        // assistantSalary
         try {
-            // const miscellaneousExpenses = parseFloat(
-            //     values?.miscellaneousExpenses || '0'
-            // )
-            // const totalRoundTrips = parseFloat(values?.totalRoundTrips || '0')
-            // const overtimeHours = parseFloat(values?.overtimeHours || '0')
-            // const cash = parseFloat(values?.cashCollected || '0')
-            // const card = parseFloat(values?.cardRevenue || '0')
-            // const gasCost = parseFloat(values?.totalGasCost || '0')
-            // const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
-            // const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-            // const assistantSalary = parseFloat(
-            //     selectedTrip?.assistant?.salary || '0'
-            // )
-            // const driverAllowance = parseFloat(
-            //     selectedTrip?.driver?.dailyAllowance || '0'
-            // )
-            // const assistantAllowance = parseFloat(
-            //     selectedTrip?.assistant?.dailyAllowance || '0'
-            // )
-            // const dispatchingCost = parseFloat(values?.dispatchingCost || '0')
-            // const dailyQuotaIncentives =
-            //     parseFloat(values?.dailyQuotaIncentives || '0') * 2
-
-            // const pendingRevenue =
-            //     vehicle?.temporaryShiftDetails?.totalRevenue || 0
-            // const totalRevenue = cash + card + pendingRevenue
-            // const dt = moment(data?.activeTrip?.date)
             const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY h:mmA')
             const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY h:mmA')
-
-            // const pendingExpenses =
-            //     vehicle?.temporaryShiftDetails?.totalExpenses || 0
-
-            // const pendingGasConsumed =
-            //     vehicle?.temporaryShiftDetails?.totalGasConsumed || 0
-
-            // const pendingGasCost =
-            //     vehicle?.temporaryShiftDetails?.totalGasCost || 0
-
-            // const pendingIncentives =
-            //     vehicle?.temporaryShiftDetails?.totalIncentives || 0
-
-            // const pendingDispatchingCost =
-            //     vehicle?.temporaryShiftDetails?.dispatchingCost || 0
-
-            // const pendingCardRevenue =
-            //     vehicle?.temporaryShiftDetails?.cardRevenue || 0
-
-            // const pendingCashCollected =
-            //     vehicle?.temporaryShiftDetails?.cashCollected || 0
-
-            // const pendingTotalCashReceived =
-            //     vehicle?.temporaryShiftDetails?.totalCashReceived || 0
-
-            // const totalCashReceived = parseFloat(
-            //     values?.totalCashReceived || '0'
-            // )
-            // const totalExpenses =
-            //     gasCost +
-            //     dailyQuotaIncentives +
-            //     driverSalary +
-            //     assistantSalary +
-            //     dispatchingCost +
-            //     // driverAllowance +
-            //     // assistantAllowance +
-            //     pendingExpenses +
-            //     miscellaneousExpenses
 
             const dataUrl = await handleUploadChange({
                 name: 'end-shift-confirmation',
@@ -487,9 +451,9 @@ function Scheduling(props: any) {
                 partnerCode: activeTeam,
                 timeIn: '',
                 date: strt.format('ddd, MMMM DD, YYYY'),
-                driverId: selectedTrip.driver.id as string,
-                assistantId: selectedTrip.assistant.id as string,
-                vehicleId: selectedTrip?.id as string,
+                driverId: vehicle?.driver?.id as string,
+                assistantId: vehicle?.assistant?.id as string,
+                vehicleId: vehicle?.id as string,
                 notes: values.notes,
                 driverPayoutStatus: 'pending',
                 assistantPayoutStatus: 'pending',
@@ -510,8 +474,8 @@ function Scheduling(props: any) {
                 // assistantSalary,
                 // dailyQuotaIncentives: dailyQuotaIncentives + pendingIncentives,
                 // dispatchingCost: dispatchingCost + pendingDispatchingCost,
-                assistant: selectedTrip.assistant,
-                driver: selectedTrip.driver,
+                assistant: vehicle.assistant,
+                driver: vehicle.driver,
                 // driverAllowance,
                 // assistantAllowance,
                 shiftHistory: vehicle?.temporaryShiftDetails?.history || [],
@@ -528,7 +492,7 @@ function Scheduling(props: any) {
             await addDoc(collection(db, TRIPS_REPOSITORY), payload)
 
             await updateDoc(
-                doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+                doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
                 {
                     // ...values,
                     status: 'available',
@@ -545,26 +509,6 @@ function Scheduling(props: any) {
         }
         setLoading(false)
         cancelEndTrip()
-        // await updateDoc(
-        //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
-        //     {
-        //         // timeI
-        //         ...values,
-        //         status: 'done',
-        //         cashCollected: cash,
-        //         driver: driverData,
-        //         dailyQuotaIncentives,
-        //         assistant: assistantData,
-        //         modified: moment().unix(),
-        //         modifiedBy: email,
-        //         shiftEndTime: end.unix(),
-        //         totalRevenue: cash + card,
-        //         totalExpenses,
-        //         ...fieldName,
-        //     }
-        // )
-        // closeEndDrawer()
-        // endForm.resetFields()
     }
     const handleUploadChange = async (
         file: { name: string; file: any },
@@ -587,39 +531,11 @@ function Scheduling(props: any) {
     }
     const onSubmitRemittance = async (values: any) => {
         setLoading(true)
-        // eslint-disable-next-line no-unreachable
-        // await updateDoc(doc(db, VEHICLE_REPOSITORY, data?.id as string), {
-        //     activeTripId: '',
-        //     status: 'available',
-        //     modified: moment().unix(),
-        //     modifiedBy: email,
-        // })
-
-        // const fieldName =
-        //     data?.activeTrip?.status === 'overtime'
-        //         ? {
-        //               endOvertime: values.endOvertime,
-        //           }
-        //         : {
-        //               timeOut: values.timeOut,
-        //           }
-        //                   driverSalary
-        // assistantSalary
         try {
             const cashCollected = parseFloat(values?.cashCollected || '0')
             const card = parseFloat(values?.cardRevenue || '0')
             const gasCost = parseFloat(values?.totalGasCost || '0')
             const totalGasConsumed = parseFloat(values?.totalGasConsumed || '0')
-            // const driverSalary = parseFloat(selectedTrip?.driver?.salary || '0')
-            // const assistantSalary = parseFloat(
-            //     selectedTrip?.assistant?.salary || '0'
-            // )
-            // const driverAllowance = parseFloat(
-            //     selectedTrip?.driver?.dailyAllowance || '0'
-            // )
-            // const assistantAllowance = parseFloat(
-            //     selectedTrip?.assistant?.dailyAllowance || '0'
-            // )
             const totalCashReceived = parseFloat(
                 values?.totalCashReceived || '0'
             )
@@ -657,7 +573,7 @@ function Scheduling(props: any) {
             // console.log(dataUrl)
 
             await updateDoc(
-                doc(db, VEHICLE_REPOSITORY, selectedTrip?.id as string),
+                doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
                 {
                     [`temporaryShiftDetails.history`]: arrayUnion({
                         cashCollected: cashCollected,
@@ -685,47 +601,15 @@ function Scheduling(props: any) {
             message.success('Remittance successfully added.')
             closeRemittanceDrawer()
         } catch (err) {
-            // @ts-ignore
-            // eslint-disable-next-line no-console
-            // if (err instanceof Error) {
-            //     message.error(err.message)
-            // } else {
-            //     message.error('An unknown error occurred.')
-            // }
+            if (err instanceof Error) {
+                message.error(err.message)
+            } else {
+                message.error('An unknown error occurred.')
+            }
         }
         setLoading(false)
         endForm.resetFields()
-        // @ts-ignore
-
-        // await updateDoc(
-        //     doc(db, TRIPS_REPOSITORY, data?.activeTrip?.id as string),
-        //     {
-        //         // timeI
-        //         ...values,
-        //         status: 'done',
-        //         cashCollected: cash,
-        //         driver: driverData,
-        //         dailyQuotaIncentives,
-        //         assistant: assistantData,
-        //         modified: moment().unix(),
-        //         modifiedBy: email,
-        //         shiftEndTime: end.unix(),
-        //         totalRevenue: cash + card,
-        //         totalExpenses,
-        //         ...fieldName,
-        //     }
-        // )
-        // closeEndDrawer()
-        // endForm.resetFields()
-        //
     }
-
-    // const showRevenueBreakdown = () => {
-    //     setRevenueBreakdown({
-    //         open: true,
-    //         data: vehicle?.temporaryShiftDetails,
-    //     })
-    // }
 
     const closeRevenueBreakdown = () => {
         setRevenueBreakdown({
@@ -740,287 +624,47 @@ function Scheduling(props: any) {
         open: false,
         data: undefined,
     })
-    const getAttendance = async (
-        driverId: string,
-        assistantId: string,
-        date: number
-    ) => {
-        const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
-
-        const currentDate = moment.unix(date)
-        const q = query(
-            ref,
-            where('driverId', '==', driverId),
-            where('assistantId', '==', assistantId),
-            where('date', '==', currentDate.format('MMM DD, YYYY')),
-            where('status', '==', 'pending')
-        )
-
-        const snapshot = await getDocs(q)
-        // eslint-disable-next-line no-console
-        const firstData = snapshot.docs[0]
-        if (!firstData) return
-        const data = firstData.data()
-        if (!data) return
-
-        return {
-            ...data,
-            id: firstData.id as string,
-        } as Attendance
-    }
-    useEffect(() => {
-        const main = () => {
-            const ref = collection(db, 'vehicles')
-
-            // const endOfDay = moment().endOf('day').unix() // Today
-            // const startOfDay = moment()
-            //     .subtract(7, 'days')
-            //     .startOf('day')
-            //     .unix() // 7 days ago
-            // const tomorrow = moment().add(1, 'day').unix()
-            const q = query(
-                ref,
-                // where('shiftStartTime', '>=', startOfDay),
-                // where('shiftStartTime', '<=', endOfDay),
-                // where('status', '==', 'done'),
-                where('partnerCode', '==', activeTeam)
-            )
-            // setDates([startOfDay, endOfDay])
-            // const query = db.collection("yourCollection")
-            //   .where("created_at", ">=", startOfDay)
-            //   .where("created_at", "<=", endOfDay);
-
-            // const snapshot = await getDocs(q)
-            const resp = onSnapshot(q, async (snapshot) => {
-                const data = snapshot.docs.map(async (docSnap) => {
-                    const data = docSnap.data()
-                    let currentDriverId = data.currentDriverId || ''
-                    let currentAssistantId = data.currentAssistantId || ''
-                    let status = data.status
-                    let attendanceId = data.attendanceId
-                    let attendanceData = data.attendanceData
-                    let currentReservationIndex = undefined
-                    let fromReservation = false
-                    if (data.reservations) {
-                        const targetDate = moment().format('MMM DD, YYYY')
-                        type NewRes = Reservation & {
-                            index: number
-                        }
-                        const filtered: NewRes[] = []
-                        data.reservations.forEach(
-                            (reservation: Reservation, idx: number) => {
-                                if (
-                                    reservation.date === targetDate &&
-                                    reservation.driverId !== '' &&
-                                    reservation.assistantId !== ''
-                                ) {
-                                    filtered.push({
-                                        ...reservation,
-                                        index: idx,
-                                    } as NewRes)
-                                }
-                            }
-                        )
-                        // eslint-disable-next-line no-console
-                        // console.log(attendanceData, filtered[0]?.title)
-                        if (filtered.length) {
-                            currentDriverId = filtered[0].driverId
-                            currentAssistantId = filtered[0].assistantId
-                            currentReservationIndex = filtered[0].index
-                            status = 'occupied'
-                            fromReservation = true
-                        }
-                    }
-                    let trip: any = {
-                        // ...data,
-                    }
-                    if (currentDriverId) {
-                        const resp = await getAttendance(
-                            currentDriverId,
-                            currentAssistantId,
-                            moment().unix()
-                        )
-                        // eslint-disable-next-line no-console
-                        if (resp) {
-                            attendanceId = resp.id
-                            attendanceData = resp
-                        }
-                        const driverRef = doc(db, 'personnel', currentDriverId)
-                        const snap = await getDoc(driverRef)
-                        const driverData = snap.data()
-
-                        trip.driver = {
-                            ...driverData,
-                            id: snap.id,
-                        }
-                    }
-                    if (currentAssistantId) {
-                        const assistantRef = doc(
-                            db,
-                            'personnel',
-                            currentAssistantId
-                        )
-                        const snap = await getDoc(assistantRef)
-                        const assistantData = snap.data()
-
-                        trip.assistant = {
-                            ...assistantData,
-                            id: snap.id,
-                        }
-                    }
-                    return {
-                        ...data,
-                        ...trip,
-                        attendanceId,
-                        attendanceData,
-                        currentDriverId,
-                        currentAssistantId,
-                        currentReservationIndex,
-                        status,
-                        fromReservation,
-                        id: docSnap.id,
-                    }
-                })
-                const promises = await Promise.all(data)
-
-                setSuggestions(
-                    promises.sort((a: any, b: any) => {
-                        const titleA = parseInt(a.title)
-                        const titleB = parseInt(b.title)
-                        if (isNaN(titleA) || isNaN(titleB)) {
-                            return b.creation - a.creation
-                        }
-                        return titleA - titleB
-                    })
-                )
-            })
-            return resp
-        }
-        const listener = main()
-
-        return () => listener()
-    }, [activeTeam])
-    // useEffect(() => {
-    //     const suggest = async () => {
-    //         const mapped = suggestions.map(async (suggest: any) => {
-    //             const ref = doc(db, VEHICLE_REPOSITORY, suggest.id as string)
-    //             const snap = await getDoc(ref)
-    //             const data = snap.data()
-
-    //             const driverRef = doc(
-    //                 db,
-    //                 PERSONNEL_REPOSITORY,
-    //                 suggest.driver.id as string
-    //             )
-    //             const driversnap = await getDoc(driverRef)
-    //             const assistantRef = doc(
-    //                 db,
-    //                 PERSONNEL_REPOSITORY,
-    //                 suggest.assistant.id as string
-    //             )
-    //             const assistantSnap = await getDoc(assistantRef)
-    //             return {
-    //                 ...data,
-    //                 driver: {
-    //                     ...driversnap.data(),
-    //                     rank: suggest.driver.rank,
-    //                     id: driversnap.id,
-    //                 },
-    //                 assistant: {
-    //                     ...assistantSnap.data(),
-    //                     rank: suggest.assistant.rank,
-    //                     id: assistantSnap.id,
-    //                 },
-    //                 totalEarnings: suggest.totalEarnings,
-    //                 driverId: driversnap.id,
-    //                 assistantId: assistantSnap.id,
-    //                 id: snap.id,
-    //             }
-    //         })
-    //         const promises = await Promise.all(mapped)
-    //         setSchedule(
-    //             promises.sort((a: any, b: any) => {
-    //                 const titleA = parseInt(a.title)
-    //                 const titleB = parseInt(b.title)
-    //                 if (isNaN(titleA) || isNaN(titleB)) {
-    //                     return b.creation - a.creation
-    //                 }
-    //                 return titleA - titleB
-    //             })
-    //         )
-    //     }
-
-    //     suggest()
-    // }, [suggestions])
 
     // eslint-disable-next-line no-console
     // console.log(schedule, suggestions, revenueBreakdown)
     const [short, setShort] = useState(0)
     const [totalRevenue, setTotalRevenue] = useState(0)
     const [totalExpense, setTotalExpense] = useState(0)
-    const dispatch = useAppDispatch()
-    useEffect(() => {
-        const main = async () => {
-            const ref = collection(db, PERSONNEL_REPOSITORY)
-            const q = await getDocs(
-                query(
-                    ref,
-                    where('partnerCode', '==', activeTeam),
-                    where('isRemoved', '==', false),
-                    where('role', '==', 'driver')
-                )
-            )
-            const data = q.docs.map((docSnap) => {
-                const driverData = docSnap.data()
-                return {
-                    ...driverData,
-                    id: docSnap.id,
-                } as Personnel
-            })
-            dispatch(
-                updateTeamState({
-                    drivers: data,
-                })
-            )
-        }
-        main()
-        const assistantData = async () => {
-            const ref = collection(db, PERSONNEL_REPOSITORY)
-            const q = await getDocs(
-                query(
-                    ref,
-                    where('partnerCode', '==', activeTeam),
-                    where('isRemoved', '==', false),
-                    where('role', '==', 'assistant')
-                )
-            )
-            const data = q.docs.map((docSnap) => {
-                const driverData = docSnap.data()
-                return {
-                    ...driverData,
-                    id: docSnap.id,
-                } as Personnel
-            })
-            dispatch(
-                updateTeamState({
-                    assistants: data,
-                })
-            )
-        }
-        assistantData()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
-
-    const { xs } = Grid.useBreakpoint()
+    // const dispatch = useAppDispatch()
+    // useEffect(() => {
+    //     // const assistantData = async () => {
+    //     //     const ref = collection(db, PERSONNEL_REPOSITORY)
+    //     //     const q = await getDocs(
+    //     //         query(
+    //     //             ref,
+    //     //             where('partnerCode', '==', activeTeam),
+    //     //             where('isRemoved', '==', false),
+    //     //             where('role', '==', 'assistant')
+    //     //         )
+    //     //     )
+    //     //     const data = q.docs.map((docSnap) => {
+    //     //         const driverData = docSnap.data()
+    //     //         return {
+    //     //             ...driverData,
+    //     //             id: docSnap.id,
+    //     //         } as Personnel
+    //     //     })
+    //     //     dispatch(
+    //     //         updateTeamState({
+    //     //             assistants: data,
+    //     //         })
+    //     //     )
+    //     // }
+    //     // assistantData()
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [activeTeam])
 
     const clearSignature = () => {
         // @ts-ignore
         signatureRef?.current?.clear()
     }
-    // eslint-disable-next-line no-console
-    // console.log(totalExpense)
-    return (
-        <div className="page-layout">
+    return sched ? (
+        <Col xs={24} md={12} key={sched.id}>
             <Modal
                 open={revenueBreakdown.open}
                 onCancel={closeRevenueBreakdown}
@@ -1094,7 +738,7 @@ function Scheduling(props: any) {
             <Modal
                 destroyOnClose
                 footer={false}
-                title={`${selectedTrip?.title} | ${selectedTrip?.routeName}`}
+                title={`${vehicle?.title} | ${vehicle?.routeName}`}
                 onCancel={closeStartDrawer}
                 open={startDrawerOpen}
                 getContainer={false}
@@ -1255,9 +899,7 @@ function Scheduling(props: any) {
             </Modal>
             <Modal
                 footer={false}
-                title={`${selectedTrip?.title || ''}-${
-                    selectedTrip?.routeName || ''
-                }`}
+                title={`${vehicle?.title || ''}-${vehicle?.routeName || ''}`}
                 onCancel={closeEndDrawer}
                 open={endDrawerOpen}
                 getContainer={false}
@@ -1356,7 +998,7 @@ function Scheduling(props: any) {
                         )
                     }}
                 >
-                    {selectedTrip && selectedTrip.driver && (
+                    {vehicle && vehicle.driver && (
                         <Row gutter={[0, 12]}>
                             <Col xs={24} md={12}>
                                 <Card.Meta
@@ -1367,12 +1009,9 @@ function Scheduling(props: any) {
                                                 position: 'relative',
                                             }}
                                         >
-                                            {selectedTrip.driver.idUrl ? (
+                                            {driverUrl ? (
                                                 <Avatar
-                                                    src={
-                                                        selectedTrip.driver
-                                                            .idUrl
-                                                    }
+                                                    src={driverUrl}
                                                     style={{
                                                         width: 64,
                                                         height: 64,
@@ -1401,7 +1040,7 @@ function Scheduling(props: any) {
                                                     }
                                                 />
                                             )}
-                                            {selectedTrip.driver.rank <= 3 ? (
+                                            {vehicle.driver.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -1419,16 +1058,15 @@ function Scheduling(props: any) {
                                                                 'rgba(255, 255, 255, 1)',
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
                                                             color:
-                                                                selectedTrip
-                                                                    .driver
+                                                                vehicle.driver
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : selectedTrip
+                                                                    : vehicle
                                                                           .driver
                                                                           .rank ===
                                                                       2
                                                                     ? 'silver'
-                                                                    : selectedTrip
+                                                                    : vehicle
                                                                           .driver
                                                                           .rank ===
                                                                       3
@@ -1447,15 +1085,14 @@ function Scheduling(props: any) {
                                                 fontWeight: 'bold',
                                             }}
                                         >
-                                            {selectedTrip.driver.firstName[0]}.{' '}
-                                            {selectedTrip.driver.lastName}
+                                            {driverName}
                                         </Typography.Text>
                                     }
                                     description={
                                         <div>
                                             <Row>
                                                 <Typography.Text style={{}}>
-                                                    {selectedTrip.driver.phone}
+                                                    {driverPhone}
                                                 </Typography.Text>
                                             </Row>
                                         </div>
@@ -1471,12 +1108,9 @@ function Scheduling(props: any) {
                                                 position: 'relative',
                                             }}
                                         >
-                                            {selectedTrip.assistant.idUrl ? (
+                                            {assistantUrl ? (
                                                 <Avatar
-                                                    src={
-                                                        selectedTrip.assistant
-                                                            .idUrl
-                                                    }
+                                                    src={assistantUrl}
                                                     style={{
                                                         width: 64,
                                                         height: 64,
@@ -1505,8 +1139,8 @@ function Scheduling(props: any) {
                                                     }
                                                 />
                                             )}
-                                            {selectedTrip.assistant.rank <=
-                                            3 ? (
+                                            {vehicle.assistant &&
+                                            vehicle.assistant.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -1525,16 +1159,16 @@ function Scheduling(props: any) {
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
 
                                                             color:
-                                                                selectedTrip
+                                                                vehicle
                                                                     .assistant
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : selectedTrip
+                                                                    : vehicle
                                                                           .assistant
                                                                           .rank ===
                                                                       2
                                                                     ? 'silver'
-                                                                    : selectedTrip
+                                                                    : vehicle
                                                                           .assistant
                                                                           .rank ===
                                                                       3
@@ -1553,21 +1187,14 @@ function Scheduling(props: any) {
                                                 fontWeight: 'bold',
                                             }}
                                         >
-                                            {
-                                                selectedTrip.assistant
-                                                    .firstName[0]
-                                            }
-                                            . {selectedTrip.assistant.lastName}
+                                            {assistantName}
                                         </Typography.Text>
                                     }
                                     description={
                                         <div>
                                             <Row>
                                                 <Typography.Text style={{}}>
-                                                    {
-                                                        selectedTrip.assistant
-                                                            .phone
-                                                    }
+                                                    {assistantPhone}
                                                 </Typography.Text>
                                             </Row>
                                         </div>
@@ -1867,9 +1494,9 @@ function Scheduling(props: any) {
                                 >
                                     <Tooltip
                                         title={
-                                            selectedTrip &&
-                                            selectedTrip.driver &&
-                                            selectedTrip.assistant && (
+                                            vehicle &&
+                                            vehicle.driver &&
+                                            vehicle.assistant && (
                                                 <table>
                                                     <tbody>
                                                         <tr>
@@ -2237,8 +1864,8 @@ function Scheduling(props: any) {
             </Modal>
             <Modal
                 footer={false}
-                title={`Add Remittance: ${selectedTrip?.title || ''}-${
-                    selectedTrip?.routeName || ''
+                title={`Add Remittance: ${vehicle?.title || ''}-${
+                    vehicle?.routeName || ''
                 }`}
                 onCancel={closeRemittanceDrawer}
                 open={remittanceDrawerOpen}
@@ -2291,7 +1918,7 @@ function Scheduling(props: any) {
                     //     }
                     // }}
                 >
-                    {selectedTrip && selectedTrip.driver && (
+                    {vehicle && (
                         <Row gutter={[0, 12]}>
                             <Col xs={24} md={12}>
                                 <Card.Meta
@@ -2302,12 +1929,9 @@ function Scheduling(props: any) {
                                                 position: 'relative',
                                             }}
                                         >
-                                            {selectedTrip.driver.idUrl ? (
+                                            {driverUrl ? (
                                                 <Avatar
-                                                    src={
-                                                        selectedTrip.driver
-                                                            .idUrl
-                                                    }
+                                                    src={driverUrl}
                                                     style={{
                                                         width: 64,
                                                         height: 64,
@@ -2335,7 +1959,8 @@ function Scheduling(props: any) {
                                                     }
                                                 />
                                             )}
-                                            {selectedTrip.driver.rank <= 3 ? (
+                                            {vehicle.driver &&
+                                            vehicle.driver.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -2353,16 +1978,15 @@ function Scheduling(props: any) {
                                                                 'rgba(255, 255, 255, 1)',
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
                                                             color:
-                                                                selectedTrip
-                                                                    .driver
+                                                                vehicle.driver
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : selectedTrip
+                                                                    : vehicle
                                                                           .driver
                                                                           .rank ===
                                                                       2
                                                                     ? 'silver'
-                                                                    : selectedTrip
+                                                                    : vehicle
                                                                           .driver
                                                                           .rank ===
                                                                       3
@@ -2381,14 +2005,13 @@ function Scheduling(props: any) {
                                                 fontWeight: 'bold',
                                             }}
                                         >
-                                            {selectedTrip.driver.firstName[0]}.{' '}
-                                            {selectedTrip.driver.lastName}
+                                            {driverName}
                                         </Typography.Text>
                                     }
                                     description={
                                         <Row>
                                             <Typography.Text style={{}}>
-                                                {selectedTrip.driver.phone}
+                                                {driverPhone}
                                             </Typography.Text>
                                         </Row>
                                     }
@@ -2403,12 +2026,9 @@ function Scheduling(props: any) {
                                                 position: 'relative',
                                             }}
                                         >
-                                            {selectedTrip.assistant.idUrl ? (
+                                            {assistantUrl ? (
                                                 <Avatar
-                                                    src={
-                                                        selectedTrip.assistant
-                                                            .idUrl
-                                                    }
+                                                    src={assistantUrl}
                                                     style={{
                                                         width: 64,
                                                         height: 64,
@@ -2436,8 +2056,8 @@ function Scheduling(props: any) {
                                                     }
                                                 />
                                             )}
-                                            {selectedTrip.assistant.rank <=
-                                            3 ? (
+                                            {vehicle.assistant &&
+                                            vehicle.assistant.rank <= 3 ? (
                                                 <div
                                                     style={{
                                                         position: 'absolute',
@@ -2456,19 +2076,22 @@ function Scheduling(props: any) {
                                                             border: '1px solid rgba(0, 0, 0, 0.3)',
 
                                                             color:
-                                                                selectedTrip
+                                                                vehicle.assistant &&
+                                                                vehicle
                                                                     .assistant
                                                                     .rank === 1
                                                                     ? '#FFD700'
-                                                                    : selectedTrip
+                                                                    : vehicle.assistant &&
+                                                                      vehicle
                                                                           .assistant
                                                                           .rank ===
-                                                                      2
+                                                                          2
                                                                     ? 'silver'
-                                                                    : selectedTrip
+                                                                    : vehicle.assistant &&
+                                                                      vehicle
                                                                           .assistant
                                                                           .rank ===
-                                                                      3
+                                                                          3
                                                                     ? '#cd7f32'
                                                                     : '',
                                                         }}
@@ -2484,17 +2107,13 @@ function Scheduling(props: any) {
                                                 fontWeight: 'bold',
                                             }}
                                         >
-                                            {
-                                                selectedTrip.assistant
-                                                    .firstName[0]
-                                            }
-                                            . {selectedTrip.assistant.lastName}
+                                            {assistantName}
                                         </Typography.Text>
                                     }
                                     description={
                                         <Row>
                                             <Typography.Text style={{}}>
-                                                {selectedTrip.assistant.phone}
+                                                {assistantPhone}
                                             </Typography.Text>
                                         </Row>
                                     }
@@ -2502,7 +2121,7 @@ function Scheduling(props: any) {
                             </Col>
                         </Row>
                     )}
-                    {selectedTrip && selectedTrip.driver && <br />}
+                    {vehicle && vehicle.driver && <br />}
                     <Row gutter={[12, 0]}>
                         <Col xs={24} md={12}>
                             <ProFormDigit
@@ -2628,497 +2247,390 @@ function Scheduling(props: any) {
                     </ProForm.Item>
                 </ProForm>
             </Modal>
-            <Row align={'middle'} justify={'space-between'}>
-                <Col>
-                    <Button type="link">
-                        <ArrowLeftOutlined
-                            style={{ fontSize: 32 }}
-                            onClick={() => navigate(-1)}
-                        />
-                    </Button>
-                </Col>
-                <Col>
-                    <Typography.Title
-                        level={xs ? 2 : 1}
-                        style={{ textAlign: 'center', fontWeight: '400' }}
-                    >
-                        {moment().format('MMMM DD, YYYY')}
-                    </Typography.Title>
-                </Col>
-                <Col></Col>
-            </Row>
-            <Row gutter={[24, 46]}>
-                {suggestions.map((sched: any) => {
-                    let driverPhone = sched?.driver?.phone || ''
-                    let assistantPhone = sched?.assistant?.phone
-                    try {
-                        if (sched.driver) {
-                            const driverPhoneNumber = phoneUtil.parse(
-                                sched.driver.phone,
-                                'PH'
-                            )
-                            driverPhone = phoneUtil.format(
-                                driverPhoneNumber,
-                                PhoneNumberFormat.INTERNATIONAL
-                            )
-                            const assistantPhoneNumber = phoneUtil.parse(
-                                sched.assistant.phone,
-                                'PH'
-                            )
-                            assistantPhone = phoneUtil.format(
-                                assistantPhoneNumber,
-                                PhoneNumberFormat.INTERNATIONAL
-                            )
-                        }
-                    } catch (err) {
-                        // if (err instanceof Error) {
-                        //     message.destroy()
-                        //     message.error(err.message)
-                        // } else {
-                        //     message.error('An unknown error occurred.')
-                        // }
-                    }
-                    return (
-                        <Col xs={24} md={12} key={sched.id}>
-                            <Card
-                                headStyle={{
-                                    padding: '0 12px',
-                                    textAlign: 'center',
-                                    fontSize: 24,
-                                    fontWeight: 'bold',
-                                }}
-                                extra={
-                                    sched.driver && (
-                                        <Dropdown
-                                            trigger={['click']}
-                                            overlay={
-                                                <Menu>
-                                                    <Menu.Item
-                                                        key="change-driver"
-                                                        icon={
-                                                            <MdOutlineChangeCircle
-                                                                style={{
-                                                                    fontSize: 24,
-                                                                    color: '#1890ff',
-                                                                }}
-                                                            />
-                                                        }
-                                                        onClick={() =>
-                                                            handleStartActiveTrip(
-                                                                sched
-                                                            )
-                                                        }
-                                                    >
-                                                        {sched.status ===
-                                                        'available'
-                                                            ? 'Assign'
-                                                            : 'Change'}{' '}
-                                                        Driver/Conductor
-                                                    </Menu.Item>
-                                                    {/* {sched.currentDriverId && (
-                                                        <Menu.Item
-                                                            key="add-remittance"
-                                                            icon={
-                                                                <MdOutlinePayments
-                                                                    style={{
-                                                                        fontSize: 24,
-                                                                        color: '#1890ff',
-                                                                    }}
-                                                                />
-                                                            }
-                                                            onClick={() =>
-                                                                openRemittanceDrawer(
-                                                                    sched
-                                                                )
-                                                            }
-                                                        >
-                                                            Add Remittance
-                                                        </Menu.Item>
-                                                    )} */}
-                                                    {sched.status ===
-                                                    'occupied' ? (
-                                                        <Menu.Item
-                                                            key="end-shift"
-                                                            icon={
-                                                                <BiStopCircle
-                                                                    style={{
-                                                                        fontSize: 24,
-                                                                        color: '#1890ff',
-                                                                    }}
-                                                                />
-                                                            }
-                                                            onClick={() =>
-                                                                showEndTripVehicle(
-                                                                    sched
-                                                                )
-                                                            }
-                                                        >
-                                                            End Shift
-                                                        </Menu.Item>
-                                                    ) : null}
-                                                </Menu>
+            <Card
+                headStyle={{
+                    padding: '0 12px',
+                    textAlign: 'center',
+                    fontSize: 24,
+                    fontWeight: 'bold',
+                }}
+                extra={
+                    sched.driver && (
+                        <Dropdown
+                            trigger={['click']}
+                            overlay={
+                                <Menu>
+                                    <Menu.Item
+                                        key="change-driver"
+                                        icon={
+                                            <MdOutlineChangeCircle
+                                                style={{
+                                                    fontSize: 24,
+                                                    color: '#1890ff',
+                                                }}
+                                            />
+                                        }
+                                        onClick={() => handleStartActiveTrip()}
+                                    >
+                                        {sched.status === 'available'
+                                            ? 'Assign'
+                                            : 'Change'}{' '}
+                                        Driver/Conductor
+                                    </Menu.Item>
+                                    {/* {sched.currentDriverId && (
+                                        <Menu.Item
+                                            key="add-remittance"
+                                            icon={
+                                                <MdOutlinePayments
+                                                    style={{
+                                                        fontSize: 24,
+                                                        color: '#1890ff',
+                                                    }}
+                                                />
+                                            }
+                                            onClick={() =>
+                                                openRemittanceDrawer(
+                                                    sched
+                                                )
                                             }
                                         >
-                                            <Button
-                                                style={{
-                                                    padding: '4px 0',
-                                                    marginLeft: 6,
-                                                    border: '1px solid #d3d3d3',
-                                                }}
-                                                type="link"
-                                                size="large"
-                                            >
-                                                <EllipsisOutlined
-                                                    style={{ fontSize: 32 }}
-                                                    rotate={90}
-                                                />
-                                            </Button>
-                                        </Dropdown>
-                                    )
-                                }
-                                bodyStyle={{
-                                    padding: '24px 12px',
-                                }}
-                                title={
-                                    <Row justify="space-between">
-                                        <Col>
-                                            {sched.title} - {sched.routeName}
-                                        </Col>
-                                        {/* <Col>
-                                            <Tooltip
-                                                title={
-                                                    dates.length
-                                                        ? `${moment
-                                                              .unix(dates[0])
-                                                              .format(
-                                                                  'MMM DD'
-                                                              )}-${moment
-                                                              .unix(dates[1])
-                                                              .format(
-                                                                  'MMM DD, YYYY'
-                                                              )}`
-                                                        : null
-                                                }
-                                            >
-                                                <Statistic
-                                                    value={sched.totalEarnings}
-                                                    valueStyle={{
-                                                        fontSize: 16,
-                                                        fontWeight: 500,
+                                            Add Remittance
+                                        </Menu.Item>
+                                    )} */}
+                                    {sched.status === 'occupied' ? (
+                                        <Menu.Item
+                                            key="end-shift"
+                                            icon={
+                                                <BiStopCircle
+                                                    style={{
+                                                        fontSize: 24,
+                                                        color: '#1890ff',
                                                     }}
-                                                    // title={<Typography.Text style={{
-                                                    //     fontSize: 11,
-                                                    //     color: "rgba(0,0,0,.45)",
-                                                    //     margin: 0
-                                                    // }}>Avg. Revenue</Typography.Text>}
-                                                    prefixCls="p"
-                                                    precision={2}
-                                                    valueRender={(node) => (
-                                                        <Typography.Text type="secondary">
-                                                            ₱{node}
-                                                        </Typography.Text>
-                                                    )}
                                                 />
-                                            </Tooltip>
-                                        </Col> */}
-                                    </Row>
+                                            }
+                                            onClick={() => showEndTripVehicle()}
+                                        >
+                                            End Shift
+                                        </Menu.Item>
+                                    ) : null}
+                                </Menu>
+                            }
+                        >
+                            <Button
+                                style={{
+                                    padding: '4px 0',
+                                    marginLeft: 6,
+                                    border: '1px solid #d3d3d3',
+                                }}
+                                type="link"
+                                size="large"
+                            >
+                                <EllipsisOutlined
+                                    style={{ fontSize: 32 }}
+                                    rotate={90}
+                                />
+                            </Button>
+                        </Dropdown>
+                    )
+                }
+                bodyStyle={{
+                    padding: '24px 12px',
+                }}
+                title={
+                    <Row justify="space-between">
+                        <Col>
+                            {sched.title} - {sched.routeName}
+                        </Col>
+                        {/* <Col>
+                            <Tooltip
+                                title={
+                                    dates.length
+                                        ? `${moment
+                                              .unix(dates[0])
+                                              .format(
+                                                  'MMM DD'
+                                              )}-${moment
+                                              .unix(dates[1])
+                                              .format(
+                                                  'MMM DD, YYYY'
+                                              )}`
+                                        : null
                                 }
                             >
-                                {sched && sched.driver ? (
-                                    <Row gutter={[0, 12]}>
-                                        <Col xs={24} md={12}>
-                                            <Card.Meta
-                                                className="transport"
-                                                avatar={
-                                                    <div
-                                                        style={{
-                                                            position:
-                                                                'relative',
-                                                        }}
-                                                    >
-                                                        {sched.driver.idUrl ? (
-                                                            <Avatar
-                                                                src={
-                                                                    sched.driver
-                                                                        .idUrl
-                                                                }
-                                                                style={{
-                                                                    width: 64,
-                                                                    height: 64,
-                                                                    backgroundColor:
-                                                                        '#1890ff',
-                                                                    border: '2px solid #1890ff',
-                                                                }}
-                                                            />
-                                                        ) : (
-                                                            <Avatar
-                                                                style={{
-                                                                    width: 64,
-                                                                    height: 64,
-                                                                    border: '2px solid #1890ff',
-                                                                    // backgroundColor:
-                                                                    //     '#1890ff',
-                                                                }}
-                                                                icon={
-                                                                    <UserOutlined
-                                                                        sizes="64px"
-                                                                        style={{
-                                                                            fontSize: 46,
-                                                                            marginTop: 8,
-                                                                        }}
-                                                                    />
-                                                                }
-                                                            />
-                                                        )}
-                                                        {sched.driver.rank <=
-                                                        3 ? (
-                                                            <div
-                                                                style={{
-                                                                    position:
-                                                                        'absolute',
-                                                                    bottom: -32,
-                                                                    left: 6,
-                                                                    padding: 8,
-                                                                }}
-                                                            >
-                                                                <FaMedal
-                                                                    style={{
-                                                                        fontSize: 36,
-                                                                        padding: 2,
-                                                                        borderRadius: 24,
-                                                                        backgroundColor:
-                                                                            'rgba(255, 255, 255, 1)',
-                                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                                        color:
-                                                                            sched
-                                                                                .driver
-                                                                                .rank ===
-                                                                            1
-                                                                                ? '#FFD700'
-                                                                                : sched
-                                                                                      .driver
-                                                                                      .rank ===
-                                                                                  2
-                                                                                ? 'silver'
-                                                                                : sched
-                                                                                      .driver
-                                                                                      .rank ===
-                                                                                  3
-                                                                                ? '#cd7f32'
-                                                                                : '',
-                                                                    }}
-                                                                />
-                                                            </div>
-                                                        ) : null}
-                                                    </div>
-                                                }
-                                                title={
-                                                    <Typography.Link
-                                                        style={{ fontSize: 18 }}
-                                                        onClick={() =>
-                                                            navigate(
-                                                                `personnel/${sched.driver.id}`
-                                                            )
-                                                        }
-                                                    >
-                                                        {
-                                                            sched.driver
-                                                                .firstName[0]
-                                                        }
-                                                        .{' '}
-                                                        {sched.driver.lastName}
-                                                    </Typography.Link>
-                                                }
-                                                description={
-                                                    <div>
-                                                        <Row>
-                                                            <Typography.Text
-                                                                style={{}}
-                                                            >
-                                                                {driverPhone}
-                                                            </Typography.Text>
-                                                        </Row>
-                                                        <Row>
-                                                            <Typography.Text type="secondary">
-                                                                Driver
-                                                            </Typography.Text>
-                                                        </Row>
-                                                    </div>
-                                                }
-                                            />
-                                        </Col>
-                                        <Col xs={24} md={12}>
-                                            <Card.Meta
-                                                className="transport"
-                                                avatar={
-                                                    <div
-                                                        style={{
-                                                            position:
-                                                                'relative',
-                                                        }}
-                                                    >
-                                                        {sched.assistant
-                                                            .idUrl ? (
-                                                            <Avatar
-                                                                src={
-                                                                    sched
-                                                                        .assistant
-                                                                        .idUrl
-                                                                }
-                                                                style={{
-                                                                    width: 64,
-                                                                    height: 64,
-                                                                    border: '2px solid #CAC601',
-                                                                    backgroundColor:
-                                                                        '#CAC601',
-                                                                }}
-                                                            />
-                                                        ) : (
-                                                            <Avatar
-                                                                style={{
-                                                                    width: 64,
-                                                                    border: '2px solid #CAC601',
-                                                                    height: 64,
-                                                                    // backgroundColor:
-                                                                    //     '#CAC601',
-                                                                }}
-                                                                icon={
-                                                                    <UserOutlined
-                                                                        sizes="64px"
-                                                                        style={{
-                                                                            fontSize: 46,
-                                                                            marginTop: 8,
-                                                                        }}
-                                                                    />
-                                                                }
-                                                            />
-                                                        )}
-                                                        {sched.assistant.rank <=
-                                                        3 ? (
-                                                            <div
-                                                                style={{
-                                                                    position:
-                                                                        'absolute',
-                                                                    bottom: -32,
-                                                                    left: 6,
-                                                                    padding: 8,
-                                                                }}
-                                                            >
-                                                                <FaMedal
-                                                                    style={{
-                                                                        fontSize: 36,
-                                                                        padding: 2,
-                                                                        borderRadius: 24,
-                                                                        backgroundColor:
-                                                                            'rgba(255, 255, 255, 1)',
-                                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
-
-                                                                        color:
-                                                                            sched
-                                                                                .assistant
-                                                                                .rank ===
-                                                                            1
-                                                                                ? '#FFD700'
-                                                                                : sched
-                                                                                      .assistant
-                                                                                      .rank ===
-                                                                                  2
-                                                                                ? 'silver'
-                                                                                : sched
-                                                                                      .assistant
-                                                                                      .rank ===
-                                                                                  3
-                                                                                ? '#cd7f32'
-                                                                                : '',
-                                                                    }}
-                                                                />
-                                                            </div>
-                                                        ) : null}
-                                                    </div>
-                                                }
-                                                title={
-                                                    <Typography.Link
-                                                        style={{ fontSize: 18 }}
-                                                        onClick={() =>
-                                                            navigate(
-                                                                `personnel/${sched.assistant.id}`
-                                                            )
-                                                        }
-                                                    >
-                                                        {
-                                                            sched.assistant
-                                                                .firstName[0]
-                                                        }
-                                                        .{' '}
-                                                        {
-                                                            sched.assistant
-                                                                .lastName
-                                                        }
-                                                    </Typography.Link>
-                                                }
-                                                description={
-                                                    <div>
-                                                        <Row>
-                                                            <Typography.Text
-                                                                style={{}}
-                                                            >
-                                                                {assistantPhone}
-                                                            </Typography.Text>
-                                                        </Row>
-                                                        <Row>
-                                                            <Typography.Text type="secondary">
-                                                                Conductor
-                                                            </Typography.Text>
-                                                        </Row>
-                                                    </div>
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
-                                ) : (
-                                    <Row>
-                                        <Col span={24}>
-                                            <Typography.Title
-                                                level={5}
+                                <Statistic
+                                    value={sched.totalEarnings}
+                                    valueStyle={{
+                                        fontSize: 16,
+                                        fontWeight: 500,
+                                    }}
+                                    // title={<Typography.Text style={{
+                                    //     fontSize: 11,
+                                    //     color: "rgba(0,0,0,.45)",
+                                    //     margin: 0
+                                    // }}>Avg. Revenue</Typography.Text>}
+                                    prefixCls="p"
+                                    precision={2}
+                                    valueRender={(node) => (
+                                        <Typography.Text type="secondary">
+                                            ₱{node}
+                                        </Typography.Text>
+                                    )}
+                                />
+                            </Tooltip>
+                        </Col> */}
+                    </Row>
+                }
+            >
+                {sched && sched.driver ? (
+                    <Row gutter={[0, 12]}>
+                        <Col xs={24} md={12}>
+                            <Card.Meta
+                                className="transport"
+                                avatar={
+                                    <div
+                                        style={{
+                                            position: 'relative',
+                                        }}
+                                    >
+                                        {sched.driver.idUrl ? (
+                                            <Avatar
+                                                src={sched.driver.idUrl}
                                                 style={{
-                                                    textAlign: 'center',
-                                                    fontWeight: 400,
+                                                    width: 64,
+                                                    height: 64,
+                                                    backgroundColor: '#1890ff',
+                                                    border: '2px solid #1890ff',
+                                                }}
+                                            />
+                                        ) : (
+                                            <Avatar
+                                                style={{
+                                                    width: 64,
+                                                    height: 64,
+                                                    border: '2px solid #1890ff',
+                                                    // backgroundColor:
+                                                    //     '#1890ff',
+                                                }}
+                                                icon={
+                                                    <UserOutlined
+                                                        sizes="64px"
+                                                        style={{
+                                                            fontSize: 46,
+                                                            marginTop: 8,
+                                                        }}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                        {sched.driver.rank <= 3 ? (
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    bottom: -32,
+                                                    left: 6,
+                                                    padding: 8,
                                                 }}
                                             >
-                                                Assign a personnel to this
-                                                vehicle!
-                                            </Typography.Title>
-
-                                            <Row justify={'center'}>
-                                                <Col>
-                                                    <Button
-                                                        size="large"
-                                                        onClick={() => {
-                                                            handleStartActiveTrip(
-                                                                sched
-                                                            )
-                                                        }}
-                                                        shape="round"
-                                                        style={{
-                                                            backgroundColor:
-                                                                styles.primary,
-                                                            color: 'white',
-                                                        }}
-                                                    >
-                                                        Assign now
-                                                    </Button>
-                                                </Col>
-                                            </Row>
-                                        </Col>
-                                    </Row>
-                                )}
-                            </Card>
+                                                <FaMedal
+                                                    style={{
+                                                        fontSize: 36,
+                                                        padding: 2,
+                                                        borderRadius: 24,
+                                                        backgroundColor:
+                                                            'rgba(255, 255, 255, 1)',
+                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
+                                                        color:
+                                                            sched.driver
+                                                                .rank === 1
+                                                                ? '#FFD700'
+                                                                : sched.driver
+                                                                      .rank ===
+                                                                  2
+                                                                ? 'silver'
+                                                                : sched.driver
+                                                                      .rank ===
+                                                                  3
+                                                                ? '#cd7f32'
+                                                                : '',
+                                                    }}
+                                                />
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                }
+                                title={
+                                    <Typography.Link
+                                        style={{ fontSize: 18 }}
+                                        onClick={() =>
+                                            navigate(
+                                                `personnel/${sched.driver.id}`
+                                            )
+                                        }
+                                    >
+                                        {sched.driver.firstName[0]}.{' '}
+                                        {sched.driver.lastName}
+                                    </Typography.Link>
+                                }
+                                description={
+                                    <div>
+                                        <Row>
+                                            <Typography.Text style={{}}>
+                                                {driverPhone}
+                                            </Typography.Text>
+                                        </Row>
+                                        <Row>
+                                            <Typography.Text type="secondary">
+                                                Driver
+                                            </Typography.Text>
+                                        </Row>
+                                    </div>
+                                }
+                            />
                         </Col>
-                    )
-                })}
-            </Row>
-        </div>
-    )
+                        <Col xs={24} md={12}>
+                            <Card.Meta
+                                className="transport"
+                                avatar={
+                                    <div
+                                        style={{
+                                            position: 'relative',
+                                        }}
+                                    >
+                                        {sched.assistant.idUrl ? (
+                                            <Avatar
+                                                src={sched.assistant.idUrl}
+                                                style={{
+                                                    width: 64,
+                                                    height: 64,
+                                                    border: '2px solid #CAC601',
+                                                    backgroundColor: '#CAC601',
+                                                }}
+                                            />
+                                        ) : (
+                                            <Avatar
+                                                style={{
+                                                    width: 64,
+                                                    border: '2px solid #CAC601',
+                                                    height: 64,
+                                                    // backgroundColor:
+                                                    //     '#CAC601',
+                                                }}
+                                                icon={
+                                                    <UserOutlined
+                                                        sizes="64px"
+                                                        style={{
+                                                            fontSize: 46,
+                                                            marginTop: 8,
+                                                        }}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                        {sched.assistant.rank <= 3 ? (
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    bottom: -32,
+                                                    left: 6,
+                                                    padding: 8,
+                                                }}
+                                            >
+                                                <FaMedal
+                                                    style={{
+                                                        fontSize: 36,
+                                                        padding: 2,
+                                                        borderRadius: 24,
+                                                        backgroundColor:
+                                                            'rgba(255, 255, 255, 1)',
+                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
+
+                                                        color:
+                                                            sched.assistant
+                                                                .rank === 1
+                                                                ? '#FFD700'
+                                                                : sched
+                                                                      .assistant
+                                                                      .rank ===
+                                                                  2
+                                                                ? 'silver'
+                                                                : sched
+                                                                      .assistant
+                                                                      .rank ===
+                                                                  3
+                                                                ? '#cd7f32'
+                                                                : '',
+                                                    }}
+                                                />
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                }
+                                title={
+                                    <Typography.Link
+                                        style={{ fontSize: 18 }}
+                                        onClick={() =>
+                                            navigate(
+                                                `personnel/${sched.assistant.id}`
+                                            )
+                                        }
+                                    >
+                                        {sched.assistant.firstName[0]}.{' '}
+                                        {sched.assistant.lastName}
+                                    </Typography.Link>
+                                }
+                                description={
+                                    <div>
+                                        <Row>
+                                            <Typography.Text style={{}}>
+                                                {assistantPhone}
+                                            </Typography.Text>
+                                        </Row>
+                                        <Row>
+                                            <Typography.Text type="secondary">
+                                                Conductor
+                                            </Typography.Text>
+                                        </Row>
+                                    </div>
+                                }
+                            />
+                        </Col>
+                    </Row>
+                ) : (
+                    <Row>
+                        <Col span={24}>
+                            <Typography.Title
+                                level={5}
+                                style={{
+                                    textAlign: 'center',
+                                    fontWeight: 400,
+                                }}
+                            >
+                                Assign a personnel to this vehicle!
+                            </Typography.Title>
+
+                            <Row justify={'center'}>
+                                <Col>
+                                    <Button
+                                        size="large"
+                                        onClick={() => {
+                                            handleStartActiveTrip()
+                                        }}
+                                        shape="round"
+                                        style={{
+                                            backgroundColor: styles.primary,
+                                            color: 'white',
+                                        }}
+                                    >
+                                        Assign now
+                                    </Button>
+                                </Col>
+                            </Row>
+                        </Col>
+                    </Row>
+                )}
+            </Card>
+        </Col>
+    ) : null
 }
 
 export default Scheduling
