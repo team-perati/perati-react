@@ -679,7 +679,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
         // @ts-ignore
         signatureRef?.current?.clear()
     }
-    return sched ? (
+    return sched && sched.driver && sched.partnerCode === activeTeam ? (
         <Col xs={24} md={12} key={sched.id}>
             <Modal
                 open={revenueBreakdown.open}
