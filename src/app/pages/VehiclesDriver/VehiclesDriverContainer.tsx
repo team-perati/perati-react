@@ -343,12 +343,12 @@ function VehiclesDriversContainer() {
 
             dispatch(
                 updateTeamState({
-                    drivers: data.filter((val) => val.role === 'driver'),
-                    assistants: data.filter((val) => val.role === 'assistant'),
+                    drivers: data.filter((val) => val.role === 'driver').sort((a,b)=> a.lastName.localeCompare(b.lastName)),
+                    assistants: data.filter((val) => val.role === 'assistant').sort((a,b)=> a.lastName.localeCompare(b.lastName)),
                     otherPersonnel: data.filter(
                         (val) =>
                             val.role !== 'assistant' && val.role !== 'driver'
-                    ),
+                    ).sort((a,b)=> a.lastName.localeCompare(b.lastName)),
                 })
             )
         }
