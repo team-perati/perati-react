@@ -448,7 +448,6 @@ function VehiclesDriversContainer() {
                         const vehicleTitle = vehicle.title
                             .replace('Unit', '')
                             .replace('unit', '')
-                            .replace(' ', '')
                         if (!obj[vehicle.routeName]) {
                             obj[vehicle.routeName] = {
                                 driver: '',
@@ -680,6 +679,7 @@ function VehiclesDriversContainer() {
                 footer={false}
                 bodyStyle={{
                     padding: 24,
+                    backgroundColor: "#efefef"
                 }}
                 width={'310mm'}
                 closeIcon={null}
@@ -783,6 +783,7 @@ function VehiclesDriversContainer() {
                                         width: '297mm',
                                         minHeight: '210mm',
                                         overflow: 'hidden',
+                                        border: "1px solid #dfdfdf"
                                     }}
                                 >
                                     <WaterMark
@@ -1373,10 +1374,13 @@ function VehiclesDriversContainer() {
             <Divider />
             <Layout>
                 <Layout.Header
-                    style={{ display: 'flex', alignItems: 'center', width: "100%" }}
+                    style={{ display: 'flex', alignItems: 'center', width: "100%", backgroundColor: styles.primary }}
                 >
                     <Menu
-                    style={{width: "100%"}}
+                        style={{
+                            width: "100%",
+                            backgroundColor: styles.primary
+                        }}
                         theme="dark"
                         mode="horizontal"
                         selectedKeys={[currentRoute]}
