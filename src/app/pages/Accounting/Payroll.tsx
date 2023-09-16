@@ -31,6 +31,7 @@ import {
 } from '@ant-design/pro-components'
 import { GiBookPile } from 'react-icons/gi'
 import { Trip } from '@/domain/entities/Transport'
+import { tripScript } from '../../../app/components/script'
 
 interface PayrollInterface {}
 
@@ -70,12 +71,12 @@ function Payroll(props: PayrollInterface) {
         // const csv = decoder.decode(result.value) // the csv text
         Papa.parse(data.file.originFileObj, {
             header: true,
-            complete(results: any, file) {
+            async complete(results: any, file) {
                 // eslint-disable-next-line no-console
                 const vehicleArray = Object.keys(vehicles).map((key) => {
                     return {
-                        id: key,
                         ...vehicles[key],
+                        id: key,
                     }
                 })
                 // eslint-disable-next-line no-console
@@ -160,7 +161,9 @@ function Payroll(props: PayrollInterface) {
                     const payload: Trip = {
                         // timeIn: timeIn.unix(),
                         // timeOut: timeOut.unix(),
-                        id: vehicleId,
+                        // id: vehicleId,
+                        driver: driverFiltered,
+                        assistant: assistantFiltered,
                         totalCashReceived,
                         dispatchingCost,
                         miscellaneousExpenses,
@@ -212,8 +215,9 @@ function Payroll(props: PayrollInterface) {
                     message.success(`Successfully added for: ${title}`)
                     // return payload
                 })
+                // const promised = await Promise.all(newData)
                 // eslint-disable-next-line no-console
-                // console.log(newData);
+                // console.log(promised);
             },
         }) // object with { data, errors, meta }
         // const rows = results.data // array of objects
@@ -365,7 +369,7 @@ function Payroll(props: PayrollInterface) {
                         </Row>
                     </ProCard>
                 </Col>
-                <Col xs={12} lg={8}>
+                {/* <Col xs={12} lg={8}>
                     <ProCard
                         style={{
                             maxHeight: 100,
@@ -410,7 +414,7 @@ function Payroll(props: PayrollInterface) {
                             </Col>
                         </Row>
                     </ProCard>
-                </Col>
+                </Col> */}
             </Row>
             {showPayroll.show && (
                 <PayrollContainer

@@ -232,6 +232,9 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
         // endForm.resetFields()
         // setTotalExpense(0)
     }
+    // eslint-disable-next-line no-console
+    console.log(data)
+
     if (!data) return null
 
     return (

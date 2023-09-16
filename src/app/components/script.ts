@@ -8,6 +8,7 @@ import {
 import { capitalize } from '../pages/utils'
 import { Expense } from '../../domain/entities/SystemSettings'
 import moment, { Moment } from 'moment'
+import { message } from 'antd'
 // import moment from "moment"
 
 export interface ExpenseCharting {
@@ -106,25 +107,23 @@ export function cleanString(inputString: string) {
 }
 
 export const tripScript = async (
-    partnerCode: string,
-    start: number,
-    end: number
+    partnerCode?: string,
+    start?: number,
+    end?: number
 ) => {
     const ref = collection(db, TRIPS_REPOSITORY)
 
-    const q = query(
-        ref,
-        where('shiftStartTime', '>=', start),
-        where('shiftStartTime', '<=', end),
-        where('partnerCode', '==', partnerCode),
-        where('isRemoved', '==', false)
-    )
+    const q = query(ref, where('modifiedBy', '==', 'system-import'))
     const snapshots = await getDocs(q)
-    snapshots.forEach((docSnap) => {
+    // eslint-disable-next-line no-console
+    console.log(snapshots.size)
+    snapshots.forEach(async (docSnap) => {
         const data = docSnap.data()
         const tripId = docSnap.id
         // eslint-disable-next-line no-console
         console.log(data, tripId)
+        // await deleteDoc(docSnap.ref)
+        message.success('Deleted')
     })
 }
 export const expenseScript = async (

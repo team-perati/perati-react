@@ -262,8 +262,8 @@ function PayrollContainer({
                     if (!assistantData) return
                     if (!driverData) return
 
-                    const driverSalary = driverData.salary || 0
-                    const assistantSalary = assistantData.salary || 0
+                    const driverSalary = attendanceData.driverSalary || 0
+                    const assistantSalary = attendanceData.assistantSalary || 0
 
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
                     const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
@@ -296,6 +296,8 @@ function PayrollContainer({
                             attendanceData?.assistantOvertimeHours || 0,
                         overtimePay: attendanceData?.assistantOvertimePay || 0,
                         incentives: attendanceData.assistantIncentives || 0,
+                        shiftStartTime: attendanceData.shiftStartTime,
+                        shiftEndTime: attendanceData.shiftEndTime,
                         revenue: attendanceData.totalRevenue,
                         cashReceived: attendanceData.totalCashReceived,
                         sss: 0,
@@ -322,6 +324,8 @@ function PayrollContainer({
                         overtimeHours: attendanceData?.driverOvertimeHours || 0,
                         overtimePay: attendanceData?.driverOvertimePay || 0,
                         revenue: attendanceData.totalRevenue,
+                        shiftStartTime: attendanceData.shiftStartTime,
+                        shiftEndTime: attendanceData.shiftEndTime,
                         cashReceived: attendanceData.totalCashReceived,
                         incentives: attendanceData.driverIncentives || 0,
                         sss: 0,
@@ -371,6 +375,10 @@ function PayrollContainer({
                 let total = 0
                 const data = employeeObj[key]
                 let days = data ? data.length : 0
+                if (days === 13) {
+                    // eslint-disable-next-line no-console
+                    console.log(data)
+                }
                 let name = ''
                 let url = ''
                 // let isDriver = false
@@ -548,7 +556,9 @@ function PayrollContainer({
                                 return (
                                     <Table
                                         bordered
-                                        
+                                        pagination={{
+                                            pageSize: 100,
+                                        }}
                                         dataSource={record.data}
                                         columns={[
                                             {
@@ -563,24 +573,40 @@ function PayrollContainer({
                                                 title: 'Date',
                                                 dataIndex: 'date',
                                                 key: 'date',
-                                                render(value) {
+                                                render(value, record) {
                                                     return (
                                                         <div>
-                                                            {moment(
-                                                                value,
-                                                                'ddd, MMMM DD, YYYY'
-                                                            ).format(
-                                                                'ddd • MM/DD/YYYY'
-                                                            )}
+                                                            <span>
+                                                                {moment(
+                                                                    value,
+                                                                    'ddd, MMMM DD, YYYY'
+                                                                ).format(
+                                                                    'ddd • MM/DD • '
+                                                                )}
+                                                                {moment
+                                                                    .unix(
+                                                                        record.shiftStartTime
+                                                                    )
+                                                                    .format(
+                                                                        'h:mm A • '
+                                                                    )}
+                                                                {moment
+                                                                    .unix(
+                                                                        record.shiftEndTime
+                                                                    )
+                                                                    .format(
+                                                                        'h:mm A'
+                                                                    )}
+                                                            </span>
                                                         </div>
                                                     )
                                                 },
                                             },
-                                            {
-                                                title: 'Name',
-                                                dataIndex: 'name',
-                                                key: 'name',
-                                            },
+                                            // {
+                                            //     title: 'Name',
+                                            //     dataIndex: 'name',
+                                            //     key: 'name',
+                                            // },
                                             {
                                                 title: 'Partner',
                                                 dataIndex: 'partnerName',
@@ -610,22 +636,39 @@ function PayrollContainer({
                                                 title: 'Overtime Pay/Hours',
                                                 dataIndex: 'overtimePay',
                                                 key: 'overtimePay',
-                                                
-                                                render(value: any, record: any) {
+
+                                                render(
+                                                    value: any,
+                                                    record: any
+                                                ) {
                                                     return (
                                                         <Row>
                                                             <Col span={24}>
                                                                 <Statistic
                                                                     prefix={'₱'}
-                                                                    value={value}
-                                                                    valueRender={(node) => {
+                                                                    value={
+                                                                        value
+                                                                    }
+                                                                    valueRender={(
+                                                                        node
+                                                                    ) => {
                                                                         return (
                                                                             <Typography.Text>
-                                                                                {node} / {record.overtimeHours}h
+                                                                                {
+                                                                                    node
+                                                                                }{' '}
+                                                                                /{' '}
+                                                                                {
+                                                                                    record.overtimeHours
+                                                                                }
+
+                                                                                h
                                                                             </Typography.Text>
                                                                         )
                                                                     }}
-                                                                    precision={2}
+                                                                    precision={
+                                                                        2
+                                                                    }
                                                                     prefixCls="₱"
                                                                 />
                                                             </Col>
