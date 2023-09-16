@@ -154,10 +154,10 @@ export interface Personnel extends Actions {
 
 export interface Trip extends Actions {
     id?: string
-    timeIn: string
-    timeOut: string
-    startOvertime: string
-    endOvertime: string
+    timeIn?: string
+    timeOut?: string
+    startOvertime?: string
+    endOvertime?: string
     date: string
     totalRoundTrips: number
     driverId: string

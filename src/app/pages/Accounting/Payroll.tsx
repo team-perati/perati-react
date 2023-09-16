@@ -1,8 +1,23 @@
+/* eslint-disable no-unused-vars */
 import { useAppSelector } from '../../../app/store'
 import { db } from '../../../app/boot'
-import { PAYROLLS_REPOSITORY } from '../../../data/repositories/constants'
-import { Typography, Table, Badge, Button, Col, Row, Grid } from 'antd'
-import { collection, query, where, getDocs } from 'firebase/firestore'
+import Papa from 'papaparse'
+import {
+    PAYROLLS_REPOSITORY,
+    TRIPS_REPOSITORY,
+} from '../../../data/repositories/constants'
+import {
+    Typography,
+    Table,
+    Badge,
+    Button,
+    Col,
+    Row,
+    Grid,
+    Upload,
+    message,
+} from 'antd'
+import { collection, query, where, getDocs, addDoc } from 'firebase/firestore'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
@@ -15,6 +30,7 @@ import {
     ProFormSelect,
 } from '@ant-design/pro-components'
 import { GiBookPile } from 'react-icons/gi'
+import { Trip } from '@/domain/entities/Transport'
 
 interface PayrollInterface {}
 
@@ -22,12 +38,14 @@ function Payroll(props: PayrollInterface) {
     const [data, setData] = useState<any>([])
     // eslint-disable-next-line no-unused-vars
     const [totalShiftHours, setTotalShiftHours] = useState(8)
-    const { styles, activeTeam } = useAppSelector(
+    const { styles, activeTeam, vehicles, currentTeamMembers } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
+            currentTeamMembers: state.team.currentTeamMembers,
             activeTeam: state.team.selectedTeamData.partnerCode,
             totalPersonnel: state.team.selectedTeamData.totalPersonnel,
+            vehicles: state.vehicle.vehicles.entities,
         }),
         shallowEqual
     )
@@ -41,6 +59,167 @@ function Payroll(props: PayrollInterface) {
             show: true,
             data,
         })
+    }
+
+    const handleChange = async (data: any) => {
+        // const response = await fetch('/data/nodes.csv')
+        // if(!response.body) return
+        // const reader = response.body.getReader()
+        // const result = await reader.read() // raw array
+        // const decoder = new TextDecoder('utf-8')
+        // const csv = decoder.decode(result.value) // the csv text
+        Papa.parse(data.file.originFileObj, {
+            header: true,
+            complete(results: any, file) {
+                // eslint-disable-next-line no-console
+                const vehicleArray = Object.keys(vehicles).map((key) => {
+                    return {
+                        id: key,
+                        ...vehicles[key],
+                    }
+                })
+                // eslint-disable-next-line no-console
+                // console.log(results);
+                results.data.forEach(async (res: any) => {
+                    const filtered = vehicleArray.filter(
+                        (vehicle) =>
+                            vehicle.plate === res.plateNumber ||
+                            vehicle.plate?.includes(res.plateNumber)
+                    )
+                    let driverFiltered: any = undefined
+                    let assistantFiltered: any = undefined
+                    currentTeamMembers.forEach((member) => {
+                        // eslint-disable-next-line no-console
+                        // console.log(member.displayName, res.driverName, res.assistantName);
+                        if (
+                            (member.displayName === res.driverName ||
+                                member.displayName.includes(res.driverName)) &&
+                            !driverFiltered
+                        ) {
+                            driverFiltered = member
+                        }
+                        if (
+                            (member.displayName === res.assistantName ||
+                                member.displayName.includes(
+                                    res.assistantName
+                                )) &&
+                            !assistantFiltered
+                        ) {
+                            assistantFiltered = member
+                        }
+                    })
+                    let vehicleId
+                    // let plate;
+                    let title = ''
+                    const vehicle = filtered[0]
+                    if (vehicle) {
+                        vehicleId = vehicle.id
+                        title = `${vehicle?.title} - ${vehicle?.routeName}`
+                        // plate = filtered[0].plate
+                    }
+                    const date = moment(res.date, 'ddd, MMMM DD, YYYY')
+                    const timeIn = moment(res.shiftStartTime, 'HH:mm')
+                        .set('M', date.month())
+                        .set('D', date.date())
+                    const timeOut = moment(res.shiftEndTimeV2, 'HH:mm')
+                        .set('M', date.month())
+                        .set('D', date.date())
+
+                    const cashCollected = parseFloat(res.cashCollected)
+                    const totalCashReceived = parseFloat(res.totalCashReceived)
+                    const dispatchingCost = parseFloat(res.dispatchingCost)
+                    const miscellaneousExpenses = parseFloat(
+                        res.miscellaneousExpenses
+                    )
+                    const driverSalary = parseFloat(res.driverSalary)
+                    const driverIncentives = parseFloat(res.driverIncentives)
+                    const assistantSalary = parseFloat(res.assistantSalary)
+                    const assistantIncentives = parseFloat(
+                        res.assistantIncentives
+                    )
+                    const driverOvertimeHours = parseFloat(
+                        res.driverOvertimeHours
+                    )
+                    const assistantOvertimeHours = parseFloat(
+                        res.assistantOvertimeHours
+                    )
+                    const assistantOvertimePay = parseFloat(
+                        res.assistantOvertimePay
+                    )
+                    const driverOvertimePay = parseFloat(res.driverOvertimePay)
+
+                    const totalRevenue = cashCollected
+                    const totalExpenses =
+                        miscellaneousExpenses +
+                        driverSalary +
+                        driverIncentives +
+                        assistantSalary +
+                        assistantIncentives +
+                        assistantOvertimePay +
+                        driverOvertimePay
+                    const payload: Trip = {
+                        // timeIn: timeIn.unix(),
+                        // timeOut: timeOut.unix(),
+                        id: vehicleId,
+                        totalCashReceived,
+                        dispatchingCost,
+                        miscellaneousExpenses,
+                        driverSalary,
+                        driverIncentives,
+                        assistantSalary,
+                        assistantIncentives,
+                        driverOvertimeHours,
+                        assistantOvertimeHours,
+                        assistantOvertimePay,
+                        driverOvertimePay,
+                        // plate: plate as string,
+                        shiftStartTime: timeIn.unix(),
+                        shiftEndTime: timeOut.unix(),
+                        date: date.format('ddd, MMMM DD, YYYY'),
+                        vehicleId: vehicleId as string,
+                        partnerCode: 'orotsco',
+                        paymentStatus: 'pending',
+                        status: 'done',
+                        driverPayoutStatus: 'pending',
+                        assistantPayoutStatus: 'pending',
+                        totalExpenses,
+                        totalRevenue,
+                        cashCollected,
+                        creation: timeIn.unix(),
+                        modified: timeIn.unix(),
+                        modifiedBy: 'system-import',
+                        isRemoved: false,
+                        title,
+                        totalRoundTrips: 0,
+                        driverId: driverFiltered.id,
+                        assistantId: assistantFiltered.id,
+                        notes: '',
+                        amountCollected: 0,
+                        hours: 0,
+                        totalGasConsumed: 0,
+                        totalGasCost: 0,
+                        distanceTraveled: 0,
+                        totalPassengers: 0,
+                        maintenanceFee: 0,
+                        cardRevenue: 0,
+                        dailyQuotaIncentives: 0,
+                        driverAllowance: 0,
+                        assistantAllowance: 0,
+                        shiftHistory: [],
+                        overtimeHours: 0,
+                    }
+                    // await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+                    message.success(`Successfully added for: ${title}`)
+                    // return payload
+                })
+                // eslint-disable-next-line no-console
+                // console.log(newData);
+            },
+        }) // object with { data, errors, meta }
+        // const rows = results.data // array of objects
+        // eslint-disable-next-line no-console
+        // console.log(data, results);
+        // setRows(rows)
     }
     useEffect(() => {
         // generatePayrollList()
@@ -144,7 +323,7 @@ function Payroll(props: PayrollInterface) {
                     label="Payroll schedule"
                 />
             </ModalForm>
-
+            {/* <Importer /> */}
             <Row>
                 <Col xs={12} lg={8}>
                     <ProCard
@@ -182,6 +361,52 @@ function Payroll(props: PayrollInterface) {
                                 >
                                     New Payroll
                                 </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
+                <Col xs={12} lg={8}>
+                    <ProCard
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            maxHeight: 100,
+                            padding: 16,
+                            maxWidth: 200,
+                        }}
+                        // onClick={handleShowPayroll}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <GiBookPile
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Upload
+                                    onChange={handleChange}
+                                    showUploadList={false}
+                                    customRequest={() => null}
+                                >
+                                    <Button
+                                        style={{
+                                            color: styles.primary,
+                                            fontSize: xs ? 16 : 20,
+                                            padding: 0,
+                                        }}
+                                        type={'text'}
+                                        // onClick={handleShowPayroll}
+                                    >
+                                        Import Payroll
+                                    </Button>
+                                </Upload>
                             </Col>
                         </Row>
                     </ProCard>
