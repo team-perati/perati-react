@@ -16,6 +16,7 @@ import {
     Tooltip,
     Typography,
     Table as AntTable,
+    Popconfirm,
 } from 'antd'
 import {
     DeleteOutlined,
@@ -267,6 +268,8 @@ function ExpensesContainer() {
         setToSearch(e)
     }
 
+    const [selectedRows, setSelectedRows] = useState<any>([])
+    const [selectedKeys, setSelectedKeys] = useState<any[]>([])
     useEffect(() => {
         let timeout: any
         if (toSearch) {
@@ -313,7 +316,17 @@ function ExpensesContainer() {
             ? JSON.parse(cachedFilters)
             : []
     const [currentFilters, setCurrentFilters] = useState(filters)
-
+    const onBulkDelete = async () => {
+        console.log(selectedRows);
+        const resp = selectedRows.map(async (expense: any) => {
+            const ref = doc(db, EXPENSE_REPOSITORY, expense.id)
+            await deleteDoc(ref)
+            message.success(`Successfully deleted ${expense.title}`)
+        })
+        await Promise.all(resp)
+        setSelectedKeys([])
+        setSelectedRows([])
+    }
     return (
         <div className="page-layout">
             <NewExpenseCategory />
@@ -567,6 +580,19 @@ function ExpensesContainer() {
                     />
                 </Col>
             </Row>
+            <Row>
+                <Col>
+                    {selectedRows.length ? (
+                        <div style={{padding: 12}}>
+                            <Popconfirm title={`Are you sure to delete ${selectedRows.length} item/s?`} onConfirm={onBulkDelete}>
+                                <Button  shape='round' danger>
+                                    Bulk Delete
+                                </Button>
+                            </Popconfirm>
+                        </div>
+                    ) : null}
+                </Col>
+            </Row>
             <Table
                 scroll={{ x: 800 }}
                 dataSource={filteredExpenses}
@@ -578,6 +604,18 @@ function ExpensesContainer() {
                         JSON.stringify(filters['category'])
                     )
                     setCurrentFilters(filters['category'])
+                }}
+                
+                rowSelection={{
+
+                    
+                    onChange(selectedRowKeys, rows, info) {
+                        // eslint-disable-next-line no-console
+                        console.log(selectedRowKeys)
+                        setSelectedRows(rows)
+                        setSelectedKeys(selectedRowKeys)
+                    },
+                    selectedRowKeys: selectedKeys,
                 }}
                 columns={[
                     {
@@ -728,6 +766,9 @@ function ExpensesContainer() {
                                         Total
                                     </Typography.Text>
                                 </AntTable.Summary.Cell>
+                                <AntTable.Summary.Cell
+                                    index={1}
+                                ></AntTable.Summary.Cell>
                                 <AntTable.Summary.Cell
                                     index={1}
                                 ></AntTable.Summary.Cell>

@@ -198,10 +198,7 @@ function PayrollContainer({
         total: 0,
         data: [],
     })
-    const [dates, setDates] = useState<any[]>([
-        moment().startOf('month'),
-        moment().endOf('day'),
-    ])
+    const [dates, setDates] = useState<any[]>([])
     // function getStartOfMonthUnix(formattedDate: string) {
     //     const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
     //     return startDate.unix()
