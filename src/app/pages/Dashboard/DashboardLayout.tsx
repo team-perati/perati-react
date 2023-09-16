@@ -626,13 +626,13 @@ const DashboardLayout = () => {
             const assistantEarnings: any = {}
             const vehiclePerformance: any = {}
 
-            const graphs = snapshot.docs.map((doc) => {
+            snapshot.docs.forEach((doc) => {
                 const trip = doc.data()
                 // eslint-disable-next-line no-console
                 console.log(trip.modifiedBy)
                 const driverName = `${trip.driver.lastName}, ${trip.driver.firstName[0]}`
                 const assistantName = `${trip.assistant.lastName}, ${trip.assistant.firstName[0]}`
-                const x = moment.unix(trip.shiftStartTime).format('MMM DD')
+                const x = moment.unix(trip.shiftStartTime).format('ddd • MMM DD')
                 const y = trip.totalRevenue || 0
                 // const tripId = doc.id
                 if (!vehiclePerformance[trip.vehicleId]) {
@@ -685,26 +685,26 @@ const DashboardLayout = () => {
                 y: assistantEarnings[assistantId],
             }))
 
-            const vehicleSortable = Object.keys(vehiclePerformance).map(
-                (vehicleId, idx) => ({
-                    id: vehicleId,
-                    totalEarnings: vehiclePerformance[vehicleId],
-                })
-            )
+            // const vehicleSortable = Object.keys(vehiclePerformance).map(
+            //     (vehicleId, idx) => ({
+            //         id: vehicleId,
+            //         totalEarnings: vehiclePerformance[vehicleId],
+            //     })
+            // )
             const sortedDrivers = sortableEarningsDriver
                 .sort((a: any, b: any) => b.y - a.y)
                 .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
             const sortedAssistant = sortableEarningsAssistant
                 .sort((a: any, b: any) => b.y - a.y)
                 .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
-            const sortedVehicles = vehicleSortable
-                .sort((a: any, b: any) => a.totalEarnings - b.totalEarnings)
-                .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
+            // const sortedVehicles = vehicleSortable
+            //     .sort((a: any, b: any) => a.totalEarnings - b.totalEarnings)
+            //     .map((earning, idx) => ({ ...earning, rank: idx + 1 }))
 
             // eslint-disable-next-line no-console
-            console.log(sortedDrivers, sortedAssistant, sortedVehicles, graphs)
+            // console.log(sortedDrivers, sortedAssistant, sortedVehicles, graphs)
             // eslint-disable-next-line no-console
-            console.log(objArrs, objArrs2)
+            // console.log(objArrs, objArrs2)
 
             setDrivers(sortedDrivers)
             setAssistants(sortedAssistant)
