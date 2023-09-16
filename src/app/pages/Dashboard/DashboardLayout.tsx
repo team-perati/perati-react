@@ -629,7 +629,7 @@ const DashboardLayout = () => {
             snapshot.docs.forEach((doc) => {
                 const trip = doc.data()
                 // eslint-disable-next-line no-console
-                console.log(trip.modifiedBy)
+                // console.log(trip.modifiedBy)
                 const driverName = `${trip.driver.lastName}, ${trip.driver.firstName[0]}`
                 const assistantName = `${trip.assistant.lastName}, ${trip.assistant.firstName[0]}`
                 const x = moment.unix(trip.shiftStartTime).format('ddd • MMM DD')
@@ -741,7 +741,7 @@ const DashboardLayout = () => {
     const onFinishWriteOff = async (data: any) => {
         try {
             // eslint-disable-next-line no-console
-            console.log(productInventory.data, data)
+            // console.log(productInventory.data, data)
             setLoading(true)
             const expenseData = productInventory.data as Expense
 
