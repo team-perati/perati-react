@@ -63,3 +63,38 @@ export const getAttendance = async (
         id: firstData.id as string,
     } as Attendance
 }
+export function calculateTime(startUnix: number, endUnix: number) {
+    // Create moment objects from the Unix timestamps
+    const startTime = moment.unix(startUnix);
+    const endTime = moment.unix(endUnix);
+  
+    // Calculate the number of hours between start and end time
+    // eslint-disable-next-line no-console
+    // console.log("Total Hours: ", hours);
+  
+    // Fixed times of 5:00 AM and 1:00 AM for the next day
+    // const fixedStartTime = moment(startTime).set({hour: 5, minute: 0, second: 0});
+    const fixedEndTime = moment(startTime).set({hour: 13, minute: 0, second: 0});
+    const duration = moment.duration(fixedEndTime.diff(startTime));
+    const hours = duration.asHours();
+    const otHours = moment.duration(endTime.diff(fixedEndTime)).asHours();
+    // Calculate the number of minutes late from fixed starting point of 5:00 AM
+    // const startLateDuration = moment.duration(startTime.diff(fixedStartTime));
+    // const startLateHours = startLateDuration.asHours();
+    // eslint-disable-next-line no-console
+    // console.log("Minutes late from 5:00 AM: ", startLateMinutes, startTime.format("h:mmA"));
+  
+    // Calculate the number of minutes late from fixed ending time of 1:00 AM
+    // const endLateDuration = moment.duration(endTime.diff(fixedEndTime));
+    // const endLateMinutes = endLateDuration.asMinutes();
+    // eslint-disable-next-line no-console
+    // console.log("Minutes late from 1:00 PM: ", endLateMinutes, endTime.format("h:mmA"));
+  
+    // Determine if the time is undertime
+    // const isUndertime = hours < 8; // because between 5:00 AM and 1:00 AM next day is 20 hours
+    // const overtime = hours >= 8 ? hours - 8 : 0
+    // eslint-disable-next-line no-console
+    // console.log("Is Undertime:", isUndertime);
+    const time = hours >= 8 ? 8 : hours
+    return [time, otHours > 0 ? otHours : 0]
+  }

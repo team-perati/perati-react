@@ -31,6 +31,7 @@ import {
 } from '../../../../data/repositories/constants'
 import { Expense } from '@/domain/entities/SystemSettings'
 import { Attendance } from '@/domain/entities/Attendance'
+import { calculateTime } from '../../Scheduling/scheduleUtils'
 
 const payrollColumns: any = [
     {
@@ -52,7 +53,6 @@ const payrollColumns: any = [
     {
         title: 'Rate',
         dataIndex: 'rate',
-        width: 100,
         render(value: any) {
             return (
                 <Statistic
@@ -66,12 +66,39 @@ const payrollColumns: any = [
     },
     {
         title: 'Regular Days present',
-        width: 100,
         dataIndex: 'days',
     },
     {
+        title: 'Perati Computation',
+        dataIndex: 'peratiDays',
+        render(value: any, record: any) {
+            const overtimePayEquation = 1.25
+            const otPay =
+            Math.round(
+                (record.rate / 8) * overtimePayEquation
+            )
+            return (
+                <div style={{ maxWidth: 150,  overflow: 'auto'}}>
+                    <table style={{width: 250,}}>
+                        <tr>
+                            <th>Days</th>
+                            <th>Pay</th>
+                            <th>OT Hours</th>
+                            <th>OT Pay</th>
+                        </tr>
+                        <tr>
+                            <td>{value.toFixed(2)}</td>
+                            <td>{(record.rate * value).toFixed(2)}</td>
+                            <td>{record.totalExtraHours.toFixed(2)}</td>
+                            <td>{(record.totalExtraHours * otPay).toFixed(2)}</td>
+                        </tr>
+                    </table>
+                </div>
+            )
+        },
+    },
+    {
         title: 'Regular Amount',
-        width: 100,
         dataIndex: 'amount',
         render(value: any) {
             return (
@@ -86,7 +113,6 @@ const payrollColumns: any = [
     },
     {
         title: 'Overtime Pay/Hours',
-        width: 150,
         dataIndex: 'overtime',
         render(value: any, record: any) {
             return (
@@ -113,7 +139,6 @@ const payrollColumns: any = [
     {
         title: 'Incentives',
         dataIndex: 'incentives',
-        width: 250,
         render(value: any) {
             return (
                 <Statistic
@@ -128,7 +153,6 @@ const payrollColumns: any = [
     {
         title: 'Gross Pay',
         dataIndex: 'salary',
-        width: 200,
         render(value: any) {
             return (
                 <Statistic
@@ -156,17 +180,35 @@ const payrollColumns: any = [
     //     },
     // },
     {
-        title: 'Net Pay',
+        title: 'Net Pay / Perati Pay',
         dataIndex: 'netPay',
-        width: 100,
+        width:350,
         render(value: any, record: any, index: any) {
+            const overtimePayEquation = 1.25
+            const otPay = Math.round(
+                (record.rate / 8) * overtimePayEquation
+            )
+            const regular = record.rate * record.peratiDays
+            const otNet = otPay * record.totalExtraHours
+            const incentives = record.incentives
+            const net = regular + otNet + incentives
             return (
-                <Statistic
-                    prefix={'₱'}
-                    value={value}
-                    precision={2}
-                    prefixCls="₱"
-                />
+                <Row wrap={false}>
+                    <Col>
+                        <Statistic
+                            prefix={'₱'}
+                            value={value}
+                            precision={2}
+                            prefixCls="₱"
+                        />
+                    </Col>
+                    <Col>
+                        {" "}/{" "}
+                    </Col>
+                    <Col>
+                        ₱{net.toFixed(2)}
+                    </Col>
+                </Row>
             )
         },
     },
@@ -239,6 +281,7 @@ function PayrollContainer({
             const data: any = []
             const resp = snapshot.docs.map(async (dc) => {
                 const attendanceData = dc.data() as Attendance
+
                 if (attendanceData.driverId && attendanceData.assistantId) {
                     const ref = doc(
                         db,
@@ -360,6 +403,8 @@ function PayrollContainer({
                         overtimeHours: attendanceData?.overtimeHours || 0,
                         overtimePay: attendanceData?.overtimePay || 0,
                         incentives: attendanceData?.incentives || 0,
+                        shiftStartTime: attendanceData.shiftStartTime,
+                        shiftEndTime: attendanceData.shiftEndTime,
                     })
                 }
             })
@@ -369,6 +414,9 @@ function PayrollContainer({
             const assistants: any = []
             let totalSalaries = 0
             const employees = Object.keys(employeeObj).map((key) => {
+                let totalHours = 0
+                let totalExtraHours = 0
+                let employeeHours: any = {}
                 let total = 0
                 const data = employeeObj[key]
                 let days = data ? data.length : 0
@@ -387,6 +435,10 @@ function PayrollContainer({
                 let incentives = 0
                 let overtimeHours = 0
                 data.forEach((datum: any) => {
+                    const [hours, extraHours] = calculateTime(datum.shiftStartTime as number, datum.shiftEndTime as number)
+                    // eslint-disable-next-line no-console
+                    console.log(key, hours, extraHours);
+                    
                     total += datum.salary + datum.incentives + datum.overtimePay
                     if (!name) {
                         name = datum.name
@@ -399,6 +451,8 @@ function PayrollContainer({
                     overtime += datum.overtimePay
                     incentives += datum.incentives
                     overtimeHours += datum.overtimeHours
+                    totalHours += hours
+                    totalExtraHours += extraHours
                     // isDriver = datum.driver
                 })
 
@@ -425,6 +479,8 @@ function PayrollContainer({
                     days,
                     name,
                     rate,
+                    peratiDays: totalHours / 8,
+                    totalExtraHours: totalExtraHours,
                     // accidentBond,
                     shareDeduction,
                     netPay: total,
@@ -571,6 +627,7 @@ function PayrollContainer({
                                                 dataIndex: 'date',
                                                 key: 'date',
                                                 render(value, record) {
+                                                    const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
                                                     return (
                                                         <div>
                                                             <span>
@@ -578,21 +635,21 @@ function PayrollContainer({
                                                                     value,
                                                                     'ddd, MMMM DD, YYYY'
                                                                 ).format(
-                                                                    'ddd • MM/DD • '
+                                                                    'ddd • MM/DD•'
                                                                 )}
                                                                 {moment
                                                                     .unix(
                                                                         record.shiftStartTime
                                                                     )
                                                                     .format(
-                                                                        'h:mm A • '
+                                                                        'HH:mm-'
                                                                     )}
                                                                 {moment
                                                                     .unix(
                                                                         record.shiftEndTime
                                                                     )
                                                                     .format(
-                                                                        'h:mm A'
+                                                                        'HH:mm'
                                                                     )}
                                                             </span>
                                                         </div>
@@ -804,7 +861,9 @@ function PayrollContainer({
                                         <Table.Summary.Cell index={2}>
                                             {totalDays}
                                         </Table.Summary.Cell>
-
+                                        <Table.Summary.Cell
+                                            index={1}
+                                        ></Table.Summary.Cell>
                                         <Table.Summary.Cell index={3}>
                                             <Statistic
                                                 value={totalAmount}
