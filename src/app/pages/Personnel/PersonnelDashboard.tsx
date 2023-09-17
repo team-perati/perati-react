@@ -91,6 +91,19 @@ const PersonnelDashboard = () => {
                         const attendanceData = docSnap.data() as Attendance
                         return {
                             ...attendanceData,
+                            status:
+                                user.role === 'driver'
+                                    ? attendanceData.driverStatus
+                                    : user.role === 'assistant'
+                                    ? attendanceData.assistantStatus
+                                    : attendanceData.employeeStatus,
+                            isAbsent:
+                                (user.role === 'driver' &&
+                                    attendanceData.driverStatus === 'absent') ||
+                                (user.role === 'assistant' &&
+                                    attendanceData.assistantStatus ===
+                                        'absent') ||
+                                attendanceData.employeeStatus === 'absent',
                             dateNumber: moment(
                                 docSnap.data().date,
                                 'MMM DD, YYYY'
@@ -143,13 +156,19 @@ const PersonnelDashboard = () => {
         att: any,
         status: 'done' | 'absent'
     ) => {
+        if (!personnel) return
+        let role: string = 'employee'
+        if (personnel.role === 'assistant' || personnel.role === 'driver') {
+            role = personnel.role
+        }
         await updateDoc(
             doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string),
             {
-                status,
+                [`${role}Status`]: status,
             }
         )
         message.success('Successfully updated.')
+        message.success(role)
     }
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
@@ -929,78 +948,6 @@ const PersonnelDashboard = () => {
                                             </td>
                                         </tr>
                                     </table>
-                                    {/* <Row
-                                        wrap={false}
-                                        style={{ fontSize: 'smaller' }}
-                                    >
-                                        <Col span={12}>Salary</Col>
-                                        <Col span={12}>Incentives</Col>
-                                    </Row>
-                                    <Row
-                                        wrap={false}
-                                        style={{ marginBottom: 12 }}
-                                    >
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            ₱{att.salary ? att.salary : '---'}
-                                        </Col>
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            ₱
-                                            {att.incentives
-                                                ? att.incentives
-                                                : '---'}
-                                        </Col>
-                                    </Row>
-                                    
-                                    <Row
-                                        wrap={false}
-                                        style={{ fontSize: 'smaller' }}
-                                    >
-                                        <Col span={12}>Overtime Hours</Col>
-                                        <Col span={12}>Overtime Pay</Col>
-                                    </Row>
-                                    <Row
-                                        wrap={false}
-                                        style={{ marginBottom: 12 }}
-                                    >
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            {att.overtimeHours ? att.overtimeHours : '---'}h
-                                        </Col>
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            ₱
-                                            {att.overtimePay
-                                                ? att.overtimePay
-                                                : '---'}
-                                        </Col>
-                                    </Row>
-                                    <Row
-                                        wrap={false}
-                                        style={{ fontSize: 'smaller' }}
-                                    >
-                                        <Col span={12}>To receive</Col>
-                                    </Row>
-                                    <Row
-                                        wrap={false}
-                                        style={{ marginBottom: 12 }}
-                                    >
-                                        <Col
-                                            span={12}
-                                            style={{ fontWeight: 'bolder' }}
-                                        >
-                                            ₱{(att.incentives || 0) + (att.salary || 0) + (att.overtimePay || 0)}
-                                        </Col>
-                                    </Row> */}
 
                                     <br />
                                     {att.status === 'pending' &&

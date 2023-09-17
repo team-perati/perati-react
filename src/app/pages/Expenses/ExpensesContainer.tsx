@@ -317,7 +317,7 @@ function ExpensesContainer() {
             : []
     const [currentFilters, setCurrentFilters] = useState(filters)
     const onBulkDelete = async () => {
-        console.log(selectedRows);
+        // console.log(selectedRows)
         const resp = selectedRows.map(async (expense: any) => {
             const ref = doc(db, EXPENSE_REPOSITORY, expense.id)
             await deleteDoc(ref)
@@ -583,9 +583,12 @@ function ExpensesContainer() {
             <Row>
                 <Col>
                     {selectedRows.length ? (
-                        <div style={{padding: 12}}>
-                            <Popconfirm title={`Are you sure to delete ${selectedRows.length} item/s?`} onConfirm={onBulkDelete}>
-                                <Button  shape='round' danger>
+                        <div style={{ padding: 12 }}>
+                            <Popconfirm
+                                title={`Are you sure to delete ${selectedRows.length} item/s?`}
+                                onConfirm={onBulkDelete}
+                            >
+                                <Button shape="round" danger>
                                     Bulk Delete
                                 </Button>
                             </Popconfirm>
@@ -605,10 +608,7 @@ function ExpensesContainer() {
                     )
                     setCurrentFilters(filters['category'])
                 }}
-                
                 rowSelection={{
-
-                    
                     onChange(selectedRowKeys, rows, info) {
                         // eslint-disable-next-line no-console
                         console.log(selectedRowKeys)

@@ -5,10 +5,11 @@ import { createAsyncThunk } from '@reduxjs/toolkit'
 import { Member } from '../../../domain/entities/Member'
 import {
     EmployementStatus,
+    PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { message } from 'antd'
-import { doc, updateDoc } from 'firebase/firestore'
+import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 const localImpl = new TeamFirebaseImplementation()
 
@@ -23,6 +24,15 @@ export const deleteTrip = async (id: string) => {
 export const createTeam = async (payload: Team) => {
     const teamService = new TeamService(localImpl)
     return await teamService.createTeam(payload)
+}
+export const getUser = async (id: string) => {
+    if (!id) return
+    const ref = doc(db, PERSONNEL_REPOSITORY, id)
+    const snap = await getDoc(ref)
+    return {
+        ...snap.data(),
+        id: snap.id,
+    }
 }
 export const getMyTeams = createAsyncThunk(
     'team/getMyTeams',

@@ -504,7 +504,7 @@ const DashboardLayout = () => {
         []
     )
 
-    const [totalChartAmount, setTotalChartAmount] = useState(0)
+    const [, setTotalChartAmount] = useState(0)
 
     useEffect(() => {
         if (!dates[0]) return
@@ -632,7 +632,9 @@ const DashboardLayout = () => {
                 // console.log(trip.modifiedBy)
                 const driverName = `${trip.driver.lastName}, ${trip.driver.firstName[0]}`
                 const assistantName = `${trip.assistant.lastName}, ${trip.assistant.firstName[0]}`
-                const x = moment.unix(trip.shiftStartTime).format('ddd • MMM DD')
+                const x = moment
+                    .unix(trip.shiftStartTime)
+                    .format('ddd • MMM DD')
                 const y = trip.totalRevenue || 0
                 // const tripId = doc.id
                 if (!vehiclePerformance[trip.vehicleId]) {
@@ -1009,14 +1011,6 @@ const DashboardLayout = () => {
                             align={'middle'}
                             gutter={[12, 12]}
                         >
-                            <Col>
-                                <Statistic
-                                    value={totalChartAmount}
-                                    title={'Total Expenditures'}
-                                    precision={2}
-                                    prefix="₱"
-                                />
-                            </Col>
                             <Col>
                                 <Typography.Title
                                     level={3}

@@ -71,4 +71,7 @@ export interface Attendance extends Actions {
     assistantIncentives?: number
     assistantOvertimeHours?: number
     assistantOvertimePay?: number
+    driverStatus: 'pending' | 'done' | 'absent'
+    assistantStatus: 'pending' | 'done' | 'absent'
+    employeeStatus: 'pending' | 'done' | 'absent'
 }

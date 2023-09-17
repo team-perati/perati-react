@@ -298,7 +298,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
         key: 'hr-user-view',
-        path: 'hr/:userId',
+        path: 'hr/personnel/:personnelId',
         element: <PersonnelDashboard />,
     },
     {

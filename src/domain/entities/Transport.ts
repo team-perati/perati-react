@@ -202,4 +202,5 @@ export interface Trip extends Actions {
     assistantIncentives: number
     assistantOvertimeHours: number
     assistantOvertimePay: number
+    attendanceId?: string
 }

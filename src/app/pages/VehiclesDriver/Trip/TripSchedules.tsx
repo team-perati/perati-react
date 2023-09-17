@@ -1,17 +1,10 @@
-import {
-    DeleteFilled,
-    DownOutlined,
-    RightOutlined,
-    UserOutlined,
-} from '@ant-design/icons'
+import { DeleteFilled, DownOutlined, RightOutlined } from '@ant-design/icons'
 import { ProList } from '@ant-design/pro-components'
 import {
     Card,
     Typography,
     Row,
     Col,
-    List,
-    Avatar,
     Divider,
     // Badge,
     // BadgeProps,
@@ -26,7 +19,7 @@ import {
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { TRIPS_REPOSITORY } from '../../../../data/repositories/constants'
-import { Trip } from '../../../../domain/entities/Transport'
+import { Personnel, Trip } from '../../../../domain/entities/Transport'
 import { db } from '../../../boot'
 import moment from 'moment'
 
@@ -38,9 +31,9 @@ import Marker from '../../../../app/components/Marker'
 import ShiftScheduler from '../ShiftScheduler'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
 import ViewEndTripDetails from './ViewEndTripDetails'
 import { deleteTrip } from '../../../../app/redux/team/team.action'
+import EmployeeAvatar from '../../../../app/components/EmployeeAvatar'
 
 interface TripSchedulesProps {
     status: Trip['status']
@@ -199,7 +192,6 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
     //     return info.originNode;
     //   };
 
-    const navigate = useNavigate()
     const [endDrawerOpen, setEndDrawerOpen] = useState(false)
     const [vehicle, setVehicle] = useState<Trip | undefined>(undefined)
 
@@ -233,7 +225,6 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
         // setTotalExpense(0)
     }
     // eslint-disable-next-line no-console
-    console.log(data)
 
     if (!data) return null
 
@@ -900,118 +891,21 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                             <Divider />
                                         )}
 
-                                        <Row>
-                                            <Col span={12}>
-                                                <List.Item>
-                                                    <List.Item.Meta
-                                                        avatar={
-                                                            <Avatar
-                                                                size="large"
-                                                                icon={
-                                                                    <UserOutlined />
-                                                                }
-                                                            />
-                                                        }
-                                                        title={
-                                                            <Typography.Link
-                                                                style={{
-                                                                    fontSize: 18,
-                                                                    color: '#1890ff',
-                                                                }}
-                                                                onClick={() =>
-                                                                    navigate(
-                                                                        `personnel/${schedule?.driver?.id}`
-                                                                    )
-                                                                }
-                                                            >
-                                                                {
-                                                                    schedule
-                                                                        ?.driver
-                                                                        ?.displayName
-                                                                }
-                                                            </Typography.Link>
-                                                        }
-                                                        description={
-                                                            <div>
-                                                                <Row>
-                                                                    <Typography.Text
-                                                                        style={{}}
-                                                                    >
-                                                                        {
-                                                                            schedule
-                                                                                ?.driver
-                                                                                ?.phone
-                                                                        }
-                                                                    </Typography.Text>
-                                                                </Row>
-                                                                <Row>
-                                                                    <Typography.Text type="secondary">
-                                                                        Driver
-                                                                    </Typography.Text>
-                                                                </Row>
-                                                            </div>
-                                                        }
-                                                    />
-                                                </List.Item>
+                                        <Row gutter={[0, 12]}>
+                                            <Col xs={24} md={12}>
+                                                <EmployeeAvatar
+                                                    employee={
+                                                        schedule.driver as Personnel
+                                                    }
+                                                />
                                             </Col>
-                                            {schedule?.assistant && (
-                                                <Col span={12}>
-                                                    <List.Item>
-                                                        <List.Item.Meta
-                                                            avatar={
-                                                                <Avatar
-                                                                    size="large"
-                                                                    icon={
-                                                                        <UserOutlined />
-                                                                    }
-                                                                />
-                                                            }
-                                                            title={
-                                                                <Typography.Link
-                                                                    style={{
-                                                                        fontSize: 18,
-                                                                        color: '#1890ff',
-                                                                    }}
-                                                                    onClick={() =>
-                                                                        navigate(
-                                                                            `personnel/${schedule?.assistant?.id}`
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        schedule
-                                                                            ?.assistant
-                                                                            ?.displayName
-                                                                    }
-                                                                </Typography.Link>
-                                                            }
-                                                            description={
-                                                                <div>
-                                                                    <Row>
-                                                                        <Typography.Text
-                                                                            style={{}}
-                                                                        >
-                                                                            {
-                                                                                schedule
-                                                                                    ?.assistant
-                                                                                    ?.phone
-                                                                            }
-                                                                        </Typography.Text>
-                                                                    </Row>
-                                                                    <Row>
-                                                                        <Typography.Text
-                                                                            style={{}}
-                                                                            type="secondary"
-                                                                        >
-                                                                            Conductor
-                                                                        </Typography.Text>
-                                                                    </Row>
-                                                                </div>
-                                                            }
-                                                        />
-                                                    </List.Item>
-                                                </Col>
-                                            )}
+                                            <Col xs={24} md={12}>
+                                                <EmployeeAvatar
+                                                    employee={
+                                                        schedule.assistant as Personnel
+                                                    }
+                                                />
+                                            </Col>
                                         </Row>
                                         <Divider />
                                         <Row

@@ -1,0 +1,23 @@
+.new-assigning {
+    background-color: #fff6f1 !important;
+    border: 1px solid #fce4d8 !important;
+}
+.vehicle-tabbar {
+    border: none !important;
+}
+.vehicle-tabbar .ant-tabs-nav::before {
+    border: none !important
+}
+
+.fc .fc-button-primary {
+    background-color: #f0f0f0 !important;
+    color: #1890ff;
+    border: none;
+    content: none;
+}
+.fc .fc-button-primary:hover {
+    background-color: #78bcfc !important;
+    color: white;
+    border: none;
+    content: none;
+}

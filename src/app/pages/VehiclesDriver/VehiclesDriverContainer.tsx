@@ -11,7 +11,6 @@ import {
     Badge,
     Button,
     Col,
-    Divider,
     Grid,
     Layout,
     Menu,
@@ -75,11 +74,14 @@ import {
 const contentStyle: React.CSSProperties = {
     minHeight: 120,
     backgroundColor: 'transparent',
-    padding: '0 24px',
+    padding: '0 24px 36px',
 }
 
 const siderStyle: React.CSSProperties = {
     backgroundColor: 'transparent',
+    borderRight: '1px solid #f0f0f0',
+    marginTop: 2,
+    padding: 12,
 }
 
 interface ForPrint {
@@ -1198,7 +1200,11 @@ function VehiclesDriversContainer() {
             </Modal>
             {/* <Scheduling /> */}
             {xs && <br />}
-            <Row>
+            <Row
+                style={{
+                    padding: 24,
+                }}
+            >
                 <Col xs={12} md={6} lg={4}>
                     <ProCard
                         hoverable
@@ -1378,22 +1384,23 @@ function VehiclesDriversContainer() {
                     </Row>
                 </ProCard> */}
             </Row>
-            <Divider />
             <Layout>
                 <Layout.Header
                     style={{
                         display: 'flex',
                         alignItems: 'center',
                         width: '100%',
-                        backgroundColor: styles.primary,
+                        padding: 0,
+                        backgroundColor: 'transparent',
                     }}
                 >
                     <Menu
                         style={{
                             width: '100%',
-                            backgroundColor: styles.primary,
+                            padding: '0 24px',
+                            backgroundColor: '#fbfbfb',
+                            marginTop: 4,
                         }}
-                        theme="dark"
                         mode="horizontal"
                         selectedKeys={[currentRoute]}
                         onClick={(menuInfo) => setCurrentRoute(menuInfo.key)}
@@ -1404,7 +1411,11 @@ function VehiclesDriversContainer() {
                                 label: (
                                     <div style={{}}>
                                         <Row gutter={[12, 12]}>
-                                            <Col>{capitalize(route || '')}</Col>
+                                            <Col>
+                                                <span style={{ fontSize: 20 }}>
+                                                    {capitalize(route || '')}
+                                                </span>
+                                            </Col>
                                             <Col>
                                                 <div
                                                     className="show-onhover"
@@ -1434,65 +1445,62 @@ function VehiclesDriversContainer() {
                             .sort((a, b) => a.title.localeCompare(b.title))}
                     />
                 </Layout.Header>
-                <Layout.Content>
+                <Layout.Content
+                    style={{
+                        border: '1px solid #f0f0f0',
+                        marginTop: 3,
+                    }}
+                >
                     <Layout>
                         <Layout.Sider style={siderStyle} title="Vehicles">
-                            <Row
+                            <Segmented
+                                value={vehicleTypes}
+                                onChange={handleSelectVehicleType}
                                 style={{
-                                    backgroundColor: 'rgba(0, 0, 0, 0.1)',
-                                    padding: '6px 2px',
+                                    width: '100%',
                                 }}
-                                justify={'center'}
+                                options={[
+                                    {
+                                        className:
+                                            vehicleTypes === 'Occupied'
+                                                ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
+                                                : 'ant-segmented-item badge-show',
+                                        value: 'Occupied',
+                                        label: (
+                                            <Badge
+                                                count={
+                                                    vehicleCounts['occupied']
+                                                }
+                                                offset={[0, -8]}
+                                            >
+                                                Occupied
+                                            </Badge>
+                                        ),
+                                    },
+                                    {
+                                        className:
+                                            vehicleTypes === 'Available'
+                                                ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
+                                                : 'ant-segmented-item badge-show',
+                                        label: (
+                                            <Badge
+                                                count={
+                                                    vehicleCounts['available']
+                                                }
+                                                offset={[0, -8]}
+                                            >
+                                                Available
+                                            </Badge>
+                                        ),
+                                        value: 'Available',
+                                    },
+                                ]}
+                            />
+                            <Menu
+                                selectedKeys={[selectedVehicleId]}
+                                style={{ border: 'none' }}
                             >
-                                <Col>
-                                    <Segmented
-                                        value={vehicleTypes}
-                                        onChange={handleSelectVehicleType}
-                                        options={[
-                                            {
-                                                className:
-                                                    vehicleTypes === 'Occupied'
-                                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
-                                                        : 'ant-segmented-item badge-show',
-                                                value: 'Occupied',
-                                                label: (
-                                                    <Badge
-                                                        count={
-                                                            vehicleCounts[
-                                                                'occupied'
-                                                            ]
-                                                        }
-                                                        offset={[0, -8]}
-                                                    >
-                                                        Occupied
-                                                    </Badge>
-                                                ),
-                                            },
-                                            {
-                                                className:
-                                                    vehicleTypes === 'Available'
-                                                        ? 'ant-segmented-item ant-segmented-item-selected badge-show-bold'
-                                                        : 'ant-segmented-item badge-show',
-                                                label: (
-                                                    <Badge
-                                                        count={
-                                                            vehicleCounts[
-                                                                'available'
-                                                            ]
-                                                        }
-                                                        offset={[0, -8]}
-                                                    >
-                                                        Available
-                                                    </Badge>
-                                                ),
-                                                value: 'Available',
-                                            },
-                                        ]}
-                                    />
-                                </Col>
-                            </Row>
-                            <Menu selectedKeys={[selectedVehicleId]}>
-                                {filterVehicles.map((vehicle) => (
+                                {filterVehicles.map((vehicle, idx) => (
                                     <Menu.Item
                                         title={vehicle.title}
                                         onClick={() =>
@@ -1502,7 +1510,11 @@ function VehiclesDriversContainer() {
                                         style={{
                                             height: 80,
                                             paddingBottom: '8px',
-                                            borderBottom: '1px solid #a4a4a4',
+                                            borderBottom:
+                                                filterVehicles.length ===
+                                                idx + 1
+                                                    ? undefined
+                                                    : '1px solid #f1f1f1',
                                         }}
                                         // icon={<GiOccupy />}
                                     >
@@ -1569,6 +1581,10 @@ function VehiclesDriversContainer() {
                                 activeKey={currentTab}
                                 size="large"
                                 onChange={handleTabChange}
+                                style={{ border: 'none', marginTop: 12 }}
+                                tabBarStyle={{
+                                    border: 'none',
+                                }}
                                 items={[
                                     // 'Active shift',
                                     'Shift Assignment',

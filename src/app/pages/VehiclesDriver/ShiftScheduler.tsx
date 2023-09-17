@@ -4,24 +4,51 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction'
 import moment from 'moment'
-import { Button, Col, Row, Typography, message } from 'antd'
+import {
+    Button,
+    Card,
+    Col,
+    Divider,
+    Drawer,
+    Row,
+    Statistic,
+    Tooltip,
+    Typography,
+    message,
+} from 'antd'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { randomId } from '../utils'
-import {
-    PERSONNEL_ATTENDANCE_REPOSITORY,
-    VEHICLE_REPOSITORY,
-} from '../../../data/repositories/constants'
+import { Attendance, Reservation } from '@/domain/entities/Attendance'
+import './calendar.css'
 import {
     addDoc,
-    arrayUnion,
     collection,
     doc,
+    getDocs,
+    query,
     updateDoc,
+    where,
 } from 'firebase/firestore'
-import { db } from '../../../app/boot'
-import { Attendance, Reservation } from '@/domain/entities/Attendance'
-
+import { db, storage } from '../../../app/boot'
+import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
+    TRIPS_REPOSITORY,
+    VEHICLE_REPOSITORY,
+} from '../../../data/repositories/constants'
+import EmployeeAvatar from '../../../app/components/EmployeeAvatar'
+import { Personnel, Trip } from '../../../domain/entities/Transport'
+import { getUser } from '../../../app/redux/team/team.action'
+import {
+    ProForm,
+    ProFormDateTimePicker,
+    ProFormDigit,
+    ProFormTextArea,
+} from '@ant-design/pro-components'
+import ReactSignatureCanvas from 'react-signature-canvas'
+import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
+import { ref, uploadString, getDownloadURL } from 'firebase/storage'
+import { MdOutlineChangeCircle } from 'react-icons/md'
 // interface ShiftSchedulerProps {
 //     vehicle: Vehicle
 // }
@@ -56,32 +83,46 @@ function ShiftScheduler() {
         }),
         shallowEqual
     )
+    const [loading, setLoading] = useState(false)
+    const [attendanceObj, setAttendanceObj] = useState(undefined)
+    const [currentEvent, setCurrentEvent] = useState<
+        | (Attendance & {
+              driver?: Personnel
+              assistant?: Personnel
+          })
+        | undefined
+    >(undefined)
+    const [isAssigning, setIsAssigning] = useState(false)
+    const [dates, setDates] = useState<number[]>([])
+    const [filterDates, setFilterDates] = useState<number[]>([])
+    const calendarRef = useRef<FullCalendar>(null)
+    const [reservations, setReservations] = useState<any[]>([])
+    const [newReservations, setNewReservations] = useState<any[]>([])
+    const [lastClickTime, setLastClickTime] = useState(0)
+    const [isRemovingSched, setIsRemovingSched] = useState(false)
+    const [openDrawer, setOpenDrawer] = useState(false)
+    const doubleClickThreshold = 300 // Adjust this threshold as needed
+    const [currentReservations, setCurrentReservations] = useState<any[]>([])
+
+    const [short, setShort] = useState(0)
+    const [totalRevenue, setTotalRevenue] = useState(0)
+    const [totalExpense, setTotalExpense] = useState(0)
+
+    const [expenses, setExpenses] = useState({
+        gasCost: 0,
+        miscellaneousExpenses: 0,
+        driverSalary: 0,
+        assistantSalary: 0,
+        driverIncentives: 0,
+        assistantIncentives: 0,
+        driverOvertimePay: 0,
+        assistantOvertimePay: 0,
+    })
+    const signatureRef = useRef()
+    const [endForm] = ProForm.useForm()
     // load external events
-    useEffect(() => {
-        let draggableEl = document.getElementById('external-events')
-        if (!draggableEl) return
-        new Draggable(draggableEl, {
-            itemSelector: '.fc-event',
-            eventData: function (eventEl) {
-                let id = eventEl.dataset.id
-                let title = eventEl.getAttribute('title')
-                let color = eventEl.getAttribute('data-color')
-                let custom = eventEl.dataset.custom
 
-                return {
-                    id: id,
-                    title: title,
-                    color: color,
-                    custom: custom,
-                    create: true,
-                }
-            },
-        })
-    }, [currentVehicleId])
-
-    const calendarRef = useRef(null)
     const addEventToCalendar = (event: any) => {
-        // @ts-ignore
         const calendarApi = calendarRef.current?.getApi()
 
         // Create an event object
@@ -92,25 +133,10 @@ function ShiftScheduler() {
         // };
 
         // Add the event to the calendar
-        calendarApi.addEvent(event)
+        if (calendarApi) {
+            calendarApi.addEvent(event)
+        }
     }
-    //   const removeEventToCalendar = (event: string) => {
-    //       // @ts-ignore
-    //       const calendarApi = calendarRef.current?.getApi();
-
-    //       // Create an event object
-    //       // const event = {
-    //       //   title: 'New Event',
-    //       //   start: '2023-09-15', // Replace with your desired start date
-    //       //   end: '2023-09-16',   // Replace with your desired end date
-    //       // };
-
-    //       // Add the event to the calendar
-    //       calendarApi.remove(event);
-    //     };
-
-    const [dates, setDates] = useState<number[]>([])
-    // handle event receive
     const handleEventReceive = (eventInfo: any) => {
         if (eventInfo.draggedEl.localName !== 'a') {
             eventInfo.revert()
@@ -130,6 +156,7 @@ function ShiftScheduler() {
             color: eventInfo.draggedEl.getAttribute('data-color'),
             start: date.format(),
             end: end.format(),
+            className: 'new-assigning',
             custom:
                 eventInfo.draggedEl.getAttribute('data-id') +
                 `-${eventInfo.event.startStr}`,
@@ -189,21 +216,20 @@ function ShiftScheduler() {
         }
     }
 
-    const [loading, setLoading] = useState(false)
     const onConfirmAssignment = async () => {
         setLoading(true)
         // @ts-ignore
         // const calendarApi = calendarRef.current?.getApi();
         const filtered: Reservation[] = []
-        if (isRemovingSched) {
-            await updateDoc(
-                doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
-                {
-                    reservations: reservations,
-                }
-            )
-            handelCancelRemoveSchedule()
-        }
+        // if (isRemovingSched) {
+        //     await updateDoc(
+        //         doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
+        //         {
+        //             reservations: reservations,
+        //         }
+        //     )
+        //     handelCancelRemoveSchedule()
+        // }
         dates.forEach((date) => {
             const newReturned = filterReservationsByDate(newReservations, date)
             // eslint-disable-next-line no-console
@@ -213,19 +239,11 @@ function ShiftScheduler() {
             }
         })
 
-        const rsvered = filtered.map((res) => ({
-            ...res,
-            draggable: false,
-            editable: false,
-        }))
-
-        rsvered.forEach(async (reservation) => {
+        filtered.forEach(async (res) => {
             const payload: Attendance = {
-                ...reservation,
-                date: reservation.date
-                    ? moment(reservation.date).format('MMM DD, YYYY')
-                    : '',
-                timeIn: 0,
+                ...res,
+                date: res.date ? moment(res.date).format('MMM DD, YYYY') : '',
+                timeIn: moment(res.date).unix(),
                 timeOut: 0,
                 vehicleId: currentVehicleId,
                 creation: moment().unix(),
@@ -270,84 +288,47 @@ function ShiftScheduler() {
                 overtimePay: 0,
                 overtimeHours: 0,
                 paymentStatus: 'pending',
+                driverStatus: 'pending',
+                assistantStatus: 'pending',
+                employeeStatus: 'pending',
             }
-            // eslint-disable-next-line no-console
-            // console.log(payload)
+
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
             await addDoc(ref, payload)
             message.success(
                 `Successfully created attendance for ${payload.title}`
             )
         })
-        await updateDoc(
-            doc(db, VEHICLE_REPOSITORY, currentVehicleId as string),
-            {
-                reservations: arrayUnion(...rsvered),
-            }
-        )
-
         setLoading(false)
         // eslint-disable-next-line no-console
         setNewReservations([])
+        setIsAssigning(false)
         message.success('Successfully assigned shifts to bus personnels.')
         // addEventToCalendar()
     }
-
-    const [reservations, setReservations] = useState<any[]>([])
-    const [newReservations, setNewReservations] = useState<any[]>([])
-
-    useEffect(() => {
-        return () => {
-            setReservations([])
-            setNewReservations([])
-        }
-    }, [currentVehicleId])
-
-    useEffect(() => {
-        if (!vehicle?.reservations) return
-        setReservations(vehicle?.reservations || [])
-    }, [vehicle?.reservations])
-
-    const [lastClickTime, setLastClickTime] = useState(0)
-    const doubleClickThreshold = 300 // Adjust this threshold as needed
-    const [isRemovingSched, setIsRemovingSched] = useState(false)
     const handleDateDoubleClick = (info: any) => {
         // const clickedDate = info.date;
         const currentTime = new Date().getTime()
 
         if (currentTime - lastClickTime < doubleClickThreshold) {
+            if (isAssigning) {
+                message.error("Can't remove schedule while assigning.")
+                return
+            }
+            if (info.event.title.includes('-')) {
+                return
+            }
             // Handle double-click action here
             // eslint-disable-next-line no-console
             // eslint-disable-next-line no-console
             let newReserves = [...newReservations]
             let reserves = [...reservations]
-            // let isReserved = false
-            // if (info.event.extendedProps.draggable === false) {
-            //     // eslint-disable-next-line no-console
-            //     console.log(reservations, info.event.startStr);
-
-            //     // message.error("Can't remove approved schedule.")
-
-            //     reserves = [...reservations]
-            //     isReserved = true
-            // }
-            if (newReservations.length) {
-                message.error(
-                    'Save all changes first before removing schedules.'
-                )
-                return
-            }
-            setIsRemovingSched(true)
-            // return
             const newReservationIdx = newReserves.findIndex(
                 (res) =>
                     res.title === info.event.title &&
                     res.start === info.event.startStr &&
                     res.end === info.event.endStr
             )
-            // eslint-disable-next-line no-console
-            // console.log(info.event.startStr, info.event.endStr, info.event.title, info.event.id);
-
             if (newReservationIdx >= 0) {
                 info.event.remove()
                 newReserves.splice(newReservationIdx, 1)
@@ -368,6 +349,10 @@ function ShiftScheduler() {
         } else {
             // Set the last click time for future comparisons
             setLastClickTime(currentTime)
+            // eslint-disable-next-line no-console
+            if (attendanceObj && attendanceObj[info.event.id]) {
+                handleOpenDrawer(attendanceObj[info.event.id])
+            }
         }
     }
 
@@ -377,91 +362,1277 @@ function ShiftScheduler() {
     }
 
     const handelCancelRemoveNewSchedule = () => {
-        setNewReservations([])
-        setIsRemovingSched(false)
+        // @ts-ignore
+        const calendarApi = calendarRef.current?.getApi()
+        if (calendarApi) {
+            newReservations.forEach((res: any) => {
+                const evt = calendarApi.getEventById(res.id)
+                if (evt) {
+                    evt.remove()
+                }
+            })
+            setNewReservations([])
+            setCurrentReservations(reservations)
+            setIsAssigning(false)
+            setIsRemovingSched(false)
+        }
     }
+
+    const handleNewShiftAssignment = () => {
+        // setCurrentReservations([])
+        setIsAssigning(true)
+    }
+
+    const handleCloseDrawer = () => {
+        setOpenDrawer(false)
+    }
+
+    const handleOpenDrawer = (event: any) => {
+        // eslint-disable-next-line no-console
+        console.log(event)
+
+        setCurrentEvent(event)
+        endForm.setFieldsValue({
+            ...event,
+            shiftStartTime: moment.unix(event.timeIn),
+            shiftEndTime:
+                event.status === 'done'
+                    ? moment.unix(event.timeOut)
+                    : undefined,
+            driverSalary: event.driver.salary,
+            assistantSalary: event.assistant.salary,
+        })
+        setExpenses({
+            ...event,
+        })
+        setTotalExpense(event.totalExpenses)
+        setShort(
+            event.totalCashReceived -
+                event.cashCollected +
+                event.miscellaneousExpenses +
+                event.dispatchingCost +
+                event.totalGasCost
+        )
+        setOpenDrawer(true)
+    }
+    const handleDatesSet = (args: any) => {
+        // eslint-disable-next-line no-console
+        setFilterDates([
+            moment(args.startStr).unix(),
+            moment(args.endStr).unix(),
+        ])
+    }
+    const handleUploadChange = async (
+        file: { name: string; file: any },
+        callback?: (progress: number) => void
+    ) => {
+        // eslint-disable-next-line no-console
+
+        const logoRef = ref(
+            storage,
+            `/${activeTeam}/schedulingremittance/${moment().unix()}/${
+                file.name + '.png'
+            }`
+        )
+        const uploadTask = await uploadString(logoRef, file.file, 'data_url', {
+            contentType: 'image/png',
+        })
+
+        const url = await getDownloadURL(uploadTask.ref)
+        return url
+    }
+    const clearSignature = () => {
+        // @ts-ignore
+        signatureRef?.current?.clear()
+    }
+    const onSubmitEndTrip = async (values: any) => {
+        if (!currentEvent) return
+        setLoading(true)
+        try {
+            const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY HH:mm')
+            const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY HH:mm')
+
+            const dataUrl = await handleUploadChange({
+                name: 'end-shift-confirmation',
+                // @ts-ignore
+                file: signatureRef?.current.toDataURL(),
+            })
+
+            const payload: Trip = {
+                ...values,
+                creation: moment().unix(),
+                modified: moment().unix(),
+                timeOut: '',
+                startOvertime: '',
+                endOvertime: '',
+                // totalRoundTrips,
+                paymentStatus: 'pending',
+                status: 'done',
+                amountCollected: 0,
+                isRemoved: false,
+                modifiedBy: email,
+                partnerCode: activeTeam,
+                timeIn: '',
+                date: strt.format('ddd, MMMM DD, YYYY'),
+                driverId: currentEvent?.driver?.id as string,
+                assistantId: currentEvent?.assistant?.id as string,
+                vehicleId: vehicle?.id as string,
+                notes: values.notes,
+                driverPayoutStatus: 'pending',
+                assistantPayoutStatus: 'pending',
+                hours: 0,
+                shiftStartTime: strt.unix(),
+                // totalGasConsumed: totalGasConsumed + pendingGasConsumed,
+                // totalGasCost: gasCost + pendingGasCost,
+                distanceTraveled: 0,
+                totalPassengers: 0,
+                shiftEndTime: end.unix(),
+                totalExpenses: totalExpense,
+                // cashCollected: cash + pendingCashCollected,
+                // miscellaneousExpenses,
+                maintenanceFee: 0,
+                totalRevenue,
+                // cardRevenue: card + pendingCardRevenue,
+                // driverSalary,
+                // assistantSalary,
+                // dailyQuotaIncentives: dailyQuotaIncentives + pendingIncentives,
+                // dispatchingCost: dispatchingCost + pendingDispatchingCost,
+                assistant: currentEvent?.assistant,
+                driver: currentEvent?.driver,
+                // driverAllowance,
+                // assistantAllowance,
+                shiftHistory: [],
+                signatureUrl: dataUrl,
+                // totalCashReceived: totalCashReceived + pendingTotalCashReceived,
+                title: `${vehicle?.title} - ${vehicle?.routeName}`,
+                // driverAllowance: 0,
+                // assistantAllowance: 0,
+                // overtimeHours,
+            }
+
+            const attendanceUpdatePayload: any = {
+                totalCashReceived: payload.totalCashReceived || 0,
+                totalExpenses: payload.totalExpenses || 0,
+                totalGasConsumed: payload.totalGasConsumed || 0,
+                totalGasCost: payload.totalGasCost || 0,
+                totalPassengers: payload.totalPassengers || 0,
+                totalRevenue: payload.totalRevenue || 0,
+                totalRoundTrips: payload.totalRoundTrips || 0,
+                driverIncentives: payload.driverIncentives || 0,
+                driverOvertimeHours: payload.driverOvertimeHours || 0,
+                driverOvertimePay: payload.driverOvertimePay || 0,
+                driverSalary: payload.driverSalary || 0,
+                assistantIncentives: payload.assistantIncentives || 0,
+                assistantOvertimeHours: payload.assistantOvertimeHours || 0,
+                assistantOvertimePay: payload.assistantOvertimePay || 0,
+                assistantSalary: payload.assistantSalary || 0,
+                cardRevenue: payload.cardRevenue || 0,
+                cashCollected: payload.cashCollected || 0,
+                dispatchingCost: payload.dispatchingCost || 0,
+                timeIn: payload.shiftStartTime || 0,
+                timeOut: payload.shiftEndTime || 0,
+                miscellaneousExpenses: payload.miscellaneousExpenses || 0,
+                partnerCode: payload.partnerCode,
+                assistantSss: currentEvent?.driver?.sss || '',
+                assistantPhilhealth: currentEvent?.driver?.philhealth || '',
+                assistantPagibig: currentEvent?.driver?.pagibig || '',
+                driverSss: currentEvent?.driver?.sss || '',
+                driverPhilhealth: currentEvent?.driver?.philhealth || '',
+                driverPagibig: currentEvent?.driver?.pagibig || '',
+                signatureUrl: payload.signatureUrl || '',
+                driver: payload.driver,
+                assistant: payload.assistant,
+                status: 'done',
+            }
+            setCurrentEvent({
+                ...currentEvent,
+                ...attendanceUpdatePayload,
+            })
+            const ref = doc(
+                db,
+                PERSONNEL_ATTENDANCE_REPOSITORY,
+                currentEvent.id as string
+            )
+            await updateDoc(ref, {
+                ...attendanceUpdatePayload,
+            })
+            // eslint-disable-next-line no-console
+            // console.log(attendanceUpdatePayload, vehicle)
+
+            // @ts-ignore
+            // eslint-disable-next-line no-console
+            // console.log(payload)
+            await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+
+            await updateDoc(
+                doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
+                {
+                    // ...values,
+                    status: 'available',
+                    currentDriverId: '',
+                    currentAssistantId: '',
+                    modified: moment().unix(),
+                    modifiedBy: email,
+                }
+            )
+            message.success('Successfully end trip')
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.log(err)
+        }
+        setLoading(false)
+        handleCloseDrawer()
+    }
+    useEffect(() => {
+        if (!filterDates[0]) return
+        let draggableEl = document.getElementById('external-events')
+        if (!draggableEl) return
+        new Draggable(draggableEl, {
+            itemSelector: '.fc-event',
+            eventData: function (eventEl) {
+                let id = eventEl.dataset.id
+                let title = eventEl.getAttribute('title')
+                let color = eventEl.getAttribute('data-color')
+                let custom = eventEl.dataset.custom
+
+                return {
+                    id: id,
+                    title: title,
+                    color: color,
+                    custom: custom,
+                    create: true,
+                }
+            },
+        })
+
+        const main = async () => {
+            const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+            const q = query(
+                ref,
+                where('timeIn', '>=', filterDates[0]),
+                where('timeIn', '<=', filterDates[1]),
+                where('vehicleId', '==', currentVehicleId)
+            )
+            const snaps = await getDocs(q)
+            const obj: any = {}
+            const res = snaps.docs.map(async (docSnap) => {
+                const data = docSnap.data()
+                let driver = data?.driver
+                let assistant = data?.assistant
+                if (
+                    data.status === 'pending' ||
+                    !data.driver ||
+                    !data.assistant
+                ) {
+                    driver = await getUser(data.driverId)
+                    assistant = await getUser(data.assistantId)
+                }
+                if (!obj[docSnap.id]) {
+                    obj[docSnap.id] = {}
+                }
+                const payload = {
+                    ...data,
+                    driver,
+                    assistant,
+                    title: data.title,
+                    id: docSnap.id,
+                    color:
+                        data.status === 'pending'
+                            ? 'orange'
+                            : data.status === 'done'
+                            ? 'green'
+                            : 'yellow',
+                    editable: false,
+                }
+                obj[docSnap.id] = payload
+                return payload
+            })
+            const promises = await Promise.all(res)
+            // eslint-disable-next-line no-console
+            console.log(promises, filterDates)
+            setReservations(promises)
+            setAttendanceObj(obj)
+        }
+        main()
+        // return () => {
+        //     setReservations([])
+        //     setNewReservations([])
+        // }
+    }, [currentVehicleId, filterDates])
+
+    useEffect(() => {
+        if (isAssigning) return
+        setCurrentReservations([...reservations, ...newReservations])
+    }, [reservations, newReservations, isAssigning, filterDates])
+
+    // eslint-disable-next-line no-console
+    console.log(currentEvent)
+
     return (
         <div className="App" key={currentVehicleId}>
-            <Typography.Title level={3} style={{ marginBottom: 0 }}>
-                Available Drivers & Assistants
-            </Typography.Title>
-            <Typography.Paragraph>
-                Drag a driver/assistant and drop into selected date to manage
-                vehicle shifts.
-            </Typography.Paragraph>
-            <Row
-                gutter={[6, 6]}
-                id="external-events"
+            <Drawer
+                open={openDrawer}
+                onClose={handleCloseDrawer}
+                extra={
+                    currentEvent &&
+                    currentEvent.status !== 'done' && (
+                        <Tooltip title="Change Driver/Assistant">
+                            <Button
+                                shape="circle"
+                                type="link"
+                                size="large"
+                                danger
+                            >
+                                <MdOutlineChangeCircle
+                                    style={{ fontSize: 24 }}
+                                />
+                            </Button>
+                        </Tooltip>
+                    )
+                }
+                title={currentEvent ? currentEvent.title : ''}
+            >
+                {currentEvent && (
+                    <div>
+                        <Row gutter={[0, 12]}>
+                            <Col xs={24} md={12}>
+                                <EmployeeAvatar
+                                    employee={currentEvent.driver as Personnel}
+                                />
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <EmployeeAvatar
+                                    employee={
+                                        currentEvent.assistant as Personnel
+                                    }
+                                />
+                            </Col>
+                        </Row>
+                        <Divider />
+
+                        <ProForm
+                            form={endForm}
+                            disabled={currentEvent.status === 'done'}
+                            onFinish={onSubmitEndTrip}
+                            onValuesChange={(changed, vals) => {
+                                // eslint-disable-next-line no-console
+                                // console.log(changed, vals)
+                                // const pendingCashReceived =
+                                //     vehicle?.temporaryShiftDetails?.totalCashReceived ||
+                                //     0
+                                // const pendingCashCollected =
+                                //     vehicle?.temporaryShiftDetails?.cashCollected || 0
+                                // const pendingCashReceived = vehicle?.temporaryShiftDetails?.totalCashReceived
+                                const cashCollected = vals['cashCollected'] || 0
+                                const cardRevenue = vals['cardRevenue'] || 0
+                                const totalCashReceived =
+                                    vals['totalCashReceived'] || 0
+                                const driverSalary = vals['driverSalary'] || 0
+                                const driverOvertimeHours =
+                                    vals['driverOvertimeHours'] || 0
+                                const overtimePayEquation = 1.25
+                                const driverOvertimePay = Math.round(
+                                    (driverSalary / 8) *
+                                        overtimePayEquation *
+                                        driverOvertimeHours
+                                )
+                                endForm.setFieldsValue({
+                                    driverOvertimePay,
+                                })
+                                const assistantSalary =
+                                    vals['assistantSalary'] || 0
+                                const assistantOvertimeHours =
+                                    vals['assistantOvertimeHours'] || 0
+                                const assistantOvertimePay =
+                                    Math.round(
+                                        (assistantSalary / 8) *
+                                            overtimePayEquation
+                                    ) * assistantOvertimeHours
+
+                                endForm.setFieldsValue({
+                                    assistantOvertimePay,
+                                })
+                                const totalGasCost = vals['totalGasCost'] || 0
+                                const dispatchingCost =
+                                    vals['dispatchingCost'] || 0
+                                // const dailyQuotaIncentives =
+                                //     vals['dailyQuotaIncentives'] || 0
+                                const miscellaneousExpenses =
+                                    vals['miscellaneousExpenses'] || 0
+
+                                const driverIncentives =
+                                    vals['driverIncentives'] || 0
+                                const assistantIncentives =
+                                    vals['assistantIncentives'] || 0
+                                setExpenses({
+                                    driverIncentives,
+                                    assistantIncentives,
+                                    assistantSalary,
+                                    driverSalary,
+                                    gasCost: totalGasCost,
+                                    miscellaneousExpenses,
+                                    driverOvertimePay,
+                                    assistantOvertimePay,
+                                })
+                                const totalIncentives =
+                                    driverIncentives + assistantIncentives
+                                // const pendingExpense =
+                                //     vehicle?.temporaryShiftDetails?.totalExpenses || 0
+                                // const pendingRevenue =
+                                //     vehicle?.temporaryShiftDetails?.totalRevenue || 0
+                                // const pendingShort =
+                                //     pendingCashReceived - pendingCashCollected
+                                setTotalExpense(
+                                    totalGasCost +
+                                        dispatchingCost +
+                                        totalIncentives +
+                                        miscellaneousExpenses +
+                                        driverSalary +
+                                        assistantSalary +
+                                        assistantOvertimePay +
+                                        driverOvertimePay
+                                )
+                                setTotalRevenue(cashCollected + cardRevenue)
+                                // const currentExpense = dispatchingCost + dailyQuotaIncentives + miscellaneousExpenses
+                                setShort(
+                                    totalCashReceived -
+                                        cashCollected +
+                                        miscellaneousExpenses +
+                                        dispatchingCost +
+                                        totalGasCost
+                                )
+                            }}
+                        >
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bolder' }}
+                                    >
+                                        Shift Details
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDateTimePicker
+                                            fieldProps={{
+                                                format: 'MMMM DD, YYYY HH:mm',
+                                                // use12Hours: true,
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                            width={216}
+                                            name={'shiftStartTime'}
+                                            label={'Departed'}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDateTimePicker
+                                            fieldProps={{
+                                                format: 'MMMM DD, YYYY HH:mm',
+                                                // use12Hours: true,
+                                                style: {
+                                                    width: '100%',
+                                                },
+                                            }}
+                                            name={'shiftEndTime'}
+                                            label={'Arrived'}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
+                                        />
+                                    </Col>
+                                </Row>
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={'₱'}
+                                            name="cashCollected"
+                                            label="Cash Revenue"
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="cardRevenue"
+                                            label="Card Revenue"
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="totalCashReceived"
+                                            label="Cash Received"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="totalRoundTrips"
+                                            label="Total Round Trips"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="totalPassengers"
+                                            label="No. of Passengers"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}></Col>
+                                </Row>
+                            </ProForm.Item>
+
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bolder' }}
+                                    >
+                                        Unit Expense
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="totalGasCost"
+                                            label="Gas Cost"
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonAfter={'Liter'}
+                                            name="totalGasConsumed"
+                                            label="Gas Equivalent in Liters"
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="dispatchingCost"
+                                            label="Dispatching Cost"
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="miscellaneousExpenses"
+                                            label="Miscellaneous Expenses"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                </Row>
+                            </ProForm.Item>
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bolder' }}
+                                    >
+                                        Bus Driver Pay
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            name="driverSalary"
+                                            label="Driver Salary"
+                                            // disabled
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            name="driverIncentives"
+                                            label="Incentives"
+                                        />
+                                    </Col>
+                                </Row>
+                                <Row gutter={[12, 12]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="driverOvertimeHours"
+                                            label="Overtime Hours"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="driverOvertimePay"
+                                            label="Overtime Pay"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                </Row>
+                            </ProForm.Item>
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bolder' }}
+                                    >
+                                        Bus Assistant Pay
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 12]}>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            name="assistantSalary"
+                                            label="Assistant Salary"
+                                            // disabled
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <ProFormDigit
+                                            name="assistantIncentives"
+                                            label="Incentives"
+                                        />
+                                    </Col>
+                                </Row>
+                                <Row gutter={[12, 12]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="assistantOvertimeHours"
+                                            label="Overtime Hours"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="assistantOvertimePay"
+                                            label="Overtime Pay"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                </Row>
+                            </ProForm.Item>
+
+                            <ProFormTextArea
+                                name="notes"
+                                label="Notes"
+                                formItemProps={{
+                                    style: {
+                                        marginBottom: 0,
+                                    },
+                                }}
+                            />
+                            <ProForm.Item>
+                                <Row>
+                                    <Col xs={24} md={8}>
+                                        <Card
+                                            bordered={false}
+                                            bodyStyle={{
+                                                padding: 12,
+                                            }}
+                                        >
+                                            <Statistic
+                                                title={
+                                                    <Typography.Text>
+                                                        Short/Over
+                                                    </Typography.Text>
+                                                }
+                                                value={short}
+                                                precision={2}
+                                                valueStyle={{
+                                                    color:
+                                                        short >= 0
+                                                            ? '#3f8600'
+                                                            : 'red',
+                                                }}
+                                                prefix={
+                                                    <span>
+                                                        {short > 0 ? (
+                                                            <ArrowUpOutlined />
+                                                        ) : short ===
+                                                          0 ? null : (
+                                                            <ArrowDownOutlined />
+                                                        )}
+                                                        ₱
+                                                    </span>
+                                                }
+                                            />
+                                        </Card>
+                                    </Col>
+                                    <Col xs={24} md={8}>
+                                        <Card
+                                            bordered={false}
+                                            bodyStyle={{
+                                                padding: 12,
+                                            }}
+                                        >
+                                            <Statistic
+                                                title={
+                                                    <Typography.Text
+                                                    // style={{ color: '#1890ff' }}
+                                                    // onClick={() =>
+                                                    //     showRevenueBreakdown()
+                                                    // }
+                                                    >
+                                                        Gross Revenue
+                                                    </Typography.Text>
+                                                }
+                                                // style={{
+                                                //     color: '#1890ff',
+                                                // }}
+                                                value={
+                                                    currentEvent.status ===
+                                                    'done'
+                                                        ? currentEvent.totalRevenue
+                                                        : totalRevenue
+                                                }
+                                                precision={2}
+                                                // valueStyle={{
+                                                //     color: '#3f8600',
+                                                // }}
+                                                prefix={'₱'}
+                                            />
+                                        </Card>
+                                    </Col>
+                                    <Col xs={24} md={8}>
+                                        <Card
+                                            bordered={false}
+                                            bodyStyle={{
+                                                padding: 12,
+                                            }}
+                                        >
+                                            <Tooltip
+                                                title={
+                                                    vehicle &&
+                                                    currentEvent?.driver &&
+                                                    currentEvent?.assistant && (
+                                                        <table>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Driver
+                                                                            Salary
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.driverSalary ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Driver
+                                                                            Incentives
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.driverIncentives ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Driver
+                                                                            Overtime
+                                                                            Pay
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.driverOvertimePay ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Conductor
+                                                                            Salary
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.assistantSalary ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Conductor
+                                                                            Incentives
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.assistantIncentives ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Conductor
+                                                                            Overtime
+                                                                            Pay
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.assistantOvertimePay ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Gas
+                                                                            Cost
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.gasCost ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>
+                                                                        <Typography.Text
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                color: 'white',
+                                                                            }}
+                                                                        >
+                                                                            Miscellaneous
+                                                                            Expenses
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                    <td
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'right',
+                                                                        }}
+                                                                    >
+                                                                        <Typography.Text
+                                                                            style={{
+                                                                                color: 'white',
+                                                                                fontWeight:
+                                                                                    'bolder',
+                                                                            }}
+                                                                        >
+                                                                            ₱
+                                                                            {expenses.miscellaneousExpenses ||
+                                                                                '---'}
+                                                                        </Typography.Text>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    )
+                                                }
+                                            >
+                                                <Statistic
+                                                    title={
+                                                        <Typography.Text>
+                                                            Total Expenses
+                                                        </Typography.Text>
+                                                    }
+                                                    value={totalExpense}
+                                                    precision={2}
+                                                    valueStyle={{
+                                                        color: 'red',
+                                                    }}
+                                                    prefix={'₱'}
+                                                />
+                                            </Tooltip>
+                                        </Card>
+                                    </Col>
+                                </Row>
+                                {/* <Row justify={'center'}>
+                                    <Col>
+                                        <Button
+                                            onClick={showRevenueBreakdown}
+                                            shape="round"
+                                        >
+                                            Remittance History
+                                        </Button>
+                                    </Col>
+                                </Row> */}
+                            </ProForm.Item>
+                            {/* <Row gutter={[12, 12]}>
+                                <Col span={12}>
+                                    <ProFormDigit
+                                        name="totalRoundTrips"
+                                        label="Total round trips"
+                                    />
+                                </Col>
+                                <Col span={12}></Col>
+                            </Row> */}
+                            {/* <ProFormCheckbox name="driverPayoutStatus">
+                                Check this box if the <b>Driver</b> has already been
+                                paid.
+                            </ProFormCheckbox>
+                            <ProFormCheckbox name="assistantPayoutStatus">
+                                Check this box if the <b>Assistant</b> has already been
+                                paid.
+                            </ProFormCheckbox> */}
+                            <ProForm.Item label={'Signature'}>
+                                <div
+                                    style={{
+                                        border: `1px solid rgba(0,0,0, 0.2)`,
+                                        position: 'relative',
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            padding: 12,
+                                            position: 'absolute',
+                                        }}
+                                    >
+                                        {/* @ts-ignore */}
+                                        <Button
+                                            onClick={clearSignature}
+                                            shape="round"
+                                            type="primary"
+                                        >
+                                            Clear
+                                        </Button>
+                                    </div>
+                                    <div>
+                                        <ReactSignatureCanvas
+                                            // @ts-ignore
+                                            ref={signatureRef}
+                                            penColor="green"
+                                            canvasProps={{
+                                                width: 500,
+                                                height: 200,
+                                                className: 'sigCanvas',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </ProForm.Item>
+                        </ProForm>
+                    </div>
+                )}
+            </Drawer>
+            <br />
+            <Row justify={'space-between'}>
+                <Col>
+                    <Typography.Title level={2}>
+                        {vehicle?.title} - {vehicle?.routeName}
+                    </Typography.Title>
+                </Col>
+                <Col>
+                    <Row gutter={[12, 12]} justify={'end'}>
+                        {!isRemovingSched && (
+                            <>
+                                {isAssigning ? (
+                                    <Col>
+                                        <Button
+                                            size="large"
+                                            danger
+                                            onClick={
+                                                handelCancelRemoveNewSchedule
+                                            }
+                                            loading={loading}
+                                        >
+                                            Cancel Assignment
+                                        </Button>
+                                    </Col>
+                                ) : (
+                                    <Col>
+                                        <Button
+                                            size="large"
+                                            type="primary"
+                                            onClick={handleNewShiftAssignment}
+                                        >
+                                            New Assignment
+                                        </Button>
+                                    </Col>
+                                )}
+                                {newReservations.length > 0 ? (
+                                    <Col>
+                                        <Button
+                                            size="large"
+                                            onClick={onConfirmAssignment}
+                                            loading={loading}
+                                            style={{
+                                                backgroundColor: 'green',
+                                                color: 'white',
+                                            }}
+                                        >
+                                            Confirm New Assignment
+                                        </Button>
+                                    </Col>
+                                ) : null}
+                            </>
+                        )}
+                        {isRemovingSched && (
+                            <Col>
+                                <Button
+                                    size="large"
+                                    danger
+                                    onClick={handelCancelRemoveSchedule}
+                                    loading={loading}
+                                >
+                                    Cancel Remove Schedule
+                                </Button>
+                            </Col>
+                        )}
+                        {isRemovingSched && (
+                            <Col>
+                                <Button
+                                    size="large"
+                                    type="primary"
+                                    onClick={onConfirmAssignment}
+                                    loading={loading}
+                                >
+                                    Confirm Schedule Removal
+                                </Button>
+                            </Col>
+                        )}
+                    </Row>
+                </Col>
+            </Row>
+            <div
                 style={{
-                    display: isRemovingSched ? 'none' : 'flex',
+                    display: isRemovingSched || !isAssigning ? 'none' : 'block',
+                    border: '1px solid #f3f3f3',
+                    padding: 24,
+                    marginTop: 12,
+                    backgroundColor: '#f6f6f6',
                 }}
             >
-                {drivers.map((event) => (
-                    <Col
-                        className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                        key={event.id}
-                        title={`${event.lastName}`}
-                        data-id={event.id}
-                        data-custom={event.id}
-                        data-color={'#1890ff'}
-                        style={{
-                            // backgroundColor: event.color,
-                            // borderColor: event.color,
-                            minWidth: 90,
-                            cursor: 'grab',
-                        }}
-                    >
-                        <div
-                            // data-color={event.}
-                            // data-custom={event.custom}
+                <Typography.Title level={3} style={{ marginBottom: 0 }}>
+                    Available Drivers & Assistants
+                </Typography.Title>
+                <Typography.Paragraph>
+                    Drag a driver/assistant and drop into selected date to
+                    manage vehicle shifts.
+                </Typography.Paragraph>
+                <Row gutter={[6, 6]} id="external-events">
+                    {drivers.map((event) => (
+                        <Col
+                            className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
                             key={event.id}
+                            title={`${event.lastName}`}
+                            data-id={event.id}
+                            data-custom={event.id}
+                            data-color={'#1890ff'}
                             style={{
-                                backgroundColor: '#1890ff',
-                                borderColor: '#1890ff',
-                                color: 'white',
+                                // backgroundColor: event.color,
+                                // borderColor: event.color,
+                                minWidth: 90,
                                 cursor: 'grab',
-                                padding: '4px 6px',
                             }}
                         >
-                            <div className="fc-event-main">
-                                <div>
-                                    <strong>{`${event.lastName}`}</strong>
+                            <div
+                                // data-color={event.}
+                                // data-custom={event.custom}
+                                key={event.id}
+                                style={{
+                                    backgroundColor: '#1890ff',
+                                    borderColor: '#1890ff',
+                                    color: 'white',
+                                    cursor: 'grab',
+                                    padding: '4px 6px',
+                                }}
+                            >
+                                <div className="fc-event-main">
+                                    <div>
+                                        <strong>{`${event.lastName}`}</strong>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </Col>
-                ))}
-                {assistants.map((event, idx) => (
-                    <Col
-                        className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                        title={`${event.lastName}`}
-                        data-id={event.id}
-                        data-color={'#CAC601'}
-                        data-custom={event.id}
-                        style={{
-                            marginLeft: 0,
-                            width: 90,
-                            cursor: 'grab',
-                        }}
-                        key={event.id}
-                    >
-                        <div
+                        </Col>
+                    ))}
+                    {assistants.map((event) => (
+                        <Col
+                            className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
+                            title={`${event.lastName}`}
+                            data-id={event.id}
+                            data-color={'#CAC601'}
+                            data-custom={event.id}
                             style={{
-                                backgroundColor: '#CAC601',
-                                borderColor: '#CAC601',
-                                color: 'black',
-                                padding: '4px 6px',
+                                marginLeft: 0,
+                                width: 90,
+                                cursor: 'grab',
                             }}
+                            key={event.id}
                         >
-                            <div className="fc-event-main">
-                                <div>
-                                    <strong>{`${event.lastName}`}</strong>
+                            <div
+                                style={{
+                                    backgroundColor: '#CAC601',
+                                    borderColor: '#CAC601',
+                                    color: 'black',
+                                    padding: '4px 6px',
+                                }}
+                            >
+                                <div className="fc-event-main">
+                                    <div>
+                                        <strong>{`${event.lastName}`}</strong>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </Col>
-                ))}
-            </Row>
+                        </Col>
+                    ))}
+                </Row>
+            </div>
             <div style={{ width: '100%', marginTop: 12 }}>
                 <FullCalendar
                     height={500}
@@ -474,7 +1645,6 @@ function ShiftScheduler() {
                         right: 'today',
                         // right: "dayGridMonth,"
                     }}
-                    customRenderingReplacesEl
                     eventClick={handleDateDoubleClick}
                     initialView="dayGridMonth"
                     editable={true}
@@ -483,7 +1653,8 @@ function ShiftScheduler() {
                     // weekends={state.weekendsVisible}
                     fixedWeekCount
                     dayCount={14}
-                    events={[...reservations, ...newReservations]}
+                    datesSet={handleDatesSet}
+                    events={currentReservations}
                     droppable={true}
                     displayEventTime={false}
                     eventAllow={(dropLocation: any, draggedEvent: any) => {
@@ -530,61 +1701,6 @@ function ShiftScheduler() {
                     eventReceive={handleEventReceive}
                 />
             </div>
-            <br />
-            <Row justify={'end'} gutter={[12, 12]}>
-                {isRemovingSched && (
-                    <Col>
-                        <Button
-                            size="large"
-                            shape="round"
-                            danger
-                            onClick={handelCancelRemoveSchedule}
-                            loading={loading}
-                        >
-                            Cancel Remove Schedule
-                        </Button>
-                    </Col>
-                )}
-                {isRemovingSched && (
-                    <Col>
-                        <Button
-                            size="large"
-                            shape="round"
-                            type="primary"
-                            onClick={onConfirmAssignment}
-                            loading={loading}
-                        >
-                            Confirm Schedule Removal
-                        </Button>
-                    </Col>
-                )}
-                {newReservations.length > 0 ? (
-                    <Col>
-                        <Button
-                            size="large"
-                            shape="round"
-                            danger
-                            onClick={handelCancelRemoveNewSchedule}
-                            loading={loading}
-                        >
-                            Cancel Personnel Assignment
-                        </Button>
-                    </Col>
-                ) : null}
-                {newReservations.length > 0 ? (
-                    <Col>
-                        <Button
-                            size="large"
-                            shape="round"
-                            type="primary"
-                            onClick={onConfirmAssignment}
-                            loading={loading}
-                        >
-                            Confirm Assignment
-                        </Button>
-                    </Col>
-                ) : null}
-            </Row>
         </div>
     )
 }

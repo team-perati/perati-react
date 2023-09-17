@@ -1,6 +1,4 @@
-/* eslint-disable no-unused-vars */
 import {
-    Avatar,
     Button,
     Card,
     Col,
@@ -23,7 +21,6 @@ import {
     // ArrowUpOutlined,
     // ArrowDownOutlined,
     EllipsisOutlined,
-    UserOutlined,
     ArrowLeftOutlined,
     ArrowUpOutlined,
     ArrowDownOutlined,
@@ -46,11 +43,10 @@ import {
     increment,
     arrayUnion,
 } from 'firebase/firestore'
-import { PhoneNumberFormat } from 'google-libphonenumber'
+// import { PhoneNumberFormat } from 'google-libphonenumber'
 import moment from 'moment'
 import { BiStopCircle } from 'react-icons/bi'
-import { FaMedal } from 'react-icons/fa'
-import { PhoneNumberUtil } from 'google-libphonenumber'
+// import { PhoneNumberUtil } from 'google-libphonenumber'
 import { MdOutlineChangeCircle } from 'react-icons/md'
 import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
@@ -66,11 +62,12 @@ import ReactSignatureCanvas from 'react-signature-canvas'
 import { ref, getDownloadURL, uploadString } from 'firebase/storage'
 import Table from '../../../app/components/Table'
 import { getAttendance } from './scheduleUtils'
+import EmployeeAvatar from '../../../app/components/EmployeeAvatar'
 // import { Attendance } from '@/domain/entities/Attendance'
 // import { checkCurrentReservation } from './scheduleUtils'
 // import { getUserRoute } from '../../../app/routes/helpers'
 // import { updateVehicleState } from '../../../app/redux/vehicle/vehicle.slice'
-const phoneUtil = PhoneNumberUtil.getInstance()
+// const phoneUtil = PhoneNumberUtil.getInstance()
 
 function Scheduling(props: any) {
     const { vehicleIds } = useAppSelector(
@@ -151,62 +148,15 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
         | undefined
     >(undefined)
 
-    const [driverPhone, setDriverPhone] = useState('')
-    const [assistantPhone, setAssistantPhone] = useState('')
-    const [driverName, setDriverName] = useState('')
-    const [assistantName, setAssistantName] = useState('')
-    const [driverUrl, setDriverUrl] = useState('')
-    const [assistantUrl, setAssistantUrl] = useState('')
     useEffect(() => {
         if (!vehicle) return
         setSched(vehicle as any)
-        if (vehicle.driver) {
-            try {
-                const driverPhoneNumber = phoneUtil.parse(
-                    vehicle.driver.phone,
-                    'PH'
-                )
-                const driverPhone = phoneUtil.format(
-                    driverPhoneNumber,
-                    PhoneNumberFormat.INTERNATIONAL
-                )
-                setDriverPhone(driverPhone)
-            } catch (err) {
-                // eslint-disable-next-line no-console
-                console.log(err)
-            }
-            setDriverName(
-                `${vehicle.driver.lastName}, ${vehicle.driver.firstName[0]}.`
-            )
-            setDriverUrl(vehicle.driver.idUrl || '')
-        }
-        if (vehicle.assistant) {
-            try {
-                const assistantPhoneNumber = phoneUtil.parse(
-                    vehicle.assistant.phone,
-                    'PH'
-                )
-                const assistantPhone = phoneUtil.format(
-                    assistantPhoneNumber,
-                    PhoneNumberFormat.INTERNATIONAL
-                )
-                setAssistantPhone(assistantPhone)
-            } catch (err) {
-                // eslint-disable-next-line no-console
-                console.log(err)
-            }
-            setAssistantName(
-                `${vehicle.assistant.lastName}, ${vehicle.assistant.firstName[0]}.`
-            )
-            setAssistantUrl(vehicle.assistant.idUrl || '')
-        }
     }, [vehicle])
 
     const signatureRef = useRef()
     const [loading, setLoading] = useState(false)
     // const [vehicle, setVehicle] = useState<Vehicle | undefined>(undefined)
     // const [selectedTrip, setSelectedTrip] = useState<any | undefined>(undefined)
-    const navigate = useNavigate()
 
     const [startForm] = ProForm.useForm()
     const [remittanceDrawerOpen, setRemittanceDrawerOpen] = useState(false)
@@ -1071,9 +1021,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 assistantOvertimePay +
                                 driverOvertimePay
                         )
-                        setTotalRevenue(
-                            cashCollected + cardRevenue + miscellaneousExpenses
-                        )
+                        setTotalRevenue(cashCollected + cardRevenue)
                         // const currentExpense = dispatchingCost + dailyQuotaIncentives + miscellaneousExpenses
                         setShort(
                             totalCashReceived -
@@ -1087,208 +1035,10 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     {sched && sched.currentDriverId && sched.driver && (
                         <Row gutter={[0, 12]}>
                             <Col xs={24} md={12}>
-                                <Card.Meta
-                                    className="transport"
-                                    avatar={
-                                        <div
-                                            style={{
-                                                position: 'relative',
-                                            }}
-                                        >
-                                            {driverUrl ? (
-                                                <Avatar
-                                                    src={driverUrl}
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        backgroundColor:
-                                                            '#1890ff',
-                                                        border: '2px solid #1890ff',
-                                                    }}
-                                                />
-                                            ) : (
-                                                <Avatar
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        border: '2px solid #1890ff',
-                                                        // backgroundColor:
-                                                        //     '#1890ff',
-                                                    }}
-                                                    icon={
-                                                        <UserOutlined
-                                                            sizes="64px"
-                                                            style={{
-                                                                fontSize: 46,
-                                                                marginTop: 8,
-                                                            }}
-                                                        />
-                                                    }
-                                                />
-                                            )}
-                                            {sched.driver.rank <= 3 ? (
-                                                <div
-                                                    style={{
-                                                        position: 'absolute',
-                                                        bottom: -32,
-                                                        left: 6,
-                                                        padding: 8,
-                                                    }}
-                                                >
-                                                    <FaMedal
-                                                        style={{
-                                                            fontSize: 36,
-                                                            padding: 2,
-                                                            borderRadius: 24,
-                                                            backgroundColor:
-                                                                'rgba(255, 255, 255, 1)',
-                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                            color:
-                                                                sched.driver
-                                                                    .rank === 1
-                                                                    ? '#FFD700'
-                                                                    : sched
-                                                                          .driver
-                                                                          .rank ===
-                                                                      2
-                                                                    ? 'silver'
-                                                                    : sched
-                                                                          .driver
-                                                                          .rank ===
-                                                                      3
-                                                                    ? '#cd7f32'
-                                                                    : '',
-                                                        }}
-                                                    />
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    }
-                                    title={
-                                        <Typography.Link
-                                            style={{ fontSize: 18 }}
-                                            onClick={() =>
-                                                navigate(
-                                                    `personnel/${sched.driver.id}`
-                                                )
-                                            }
-                                        >
-                                            {driverName}
-                                        </Typography.Link>
-                                    }
-                                    description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {driverPhone}
-                                                </Typography.Text>
-                                            </Row>
-                                        </div>
-                                    }
-                                />
+                                <EmployeeAvatar employee={sched.driver} />
                             </Col>
                             <Col xs={24} md={12}>
-                                <Card.Meta
-                                    className="transport"
-                                    avatar={
-                                        <div
-                                            style={{
-                                                position: 'relative',
-                                            }}
-                                        >
-                                            {assistantUrl ? (
-                                                <Avatar
-                                                    src={assistantUrl}
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        backgroundColor:
-                                                            '#CAC601',
-                                                        border: '2px solid #CAC601',
-                                                    }}
-                                                />
-                                            ) : (
-                                                <Avatar
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        border: '2px solid #CAC601',
-                                                        // backgroundColor:
-                                                        //     '#CAC601',
-                                                    }}
-                                                    icon={
-                                                        <UserOutlined
-                                                            sizes="64px"
-                                                            style={{
-                                                                fontSize: 46,
-                                                                marginTop: 8,
-                                                            }}
-                                                        />
-                                                    }
-                                                />
-                                            )}
-                                            {sched.assistant &&
-                                            sched.assistant.rank <= 3 ? (
-                                                <div
-                                                    style={{
-                                                        position: 'absolute',
-                                                        bottom: -32,
-                                                        left: 6,
-                                                        padding: 8,
-                                                    }}
-                                                >
-                                                    <FaMedal
-                                                        style={{
-                                                            fontSize: 36,
-                                                            padding: 2,
-                                                            borderRadius: 24,
-                                                            backgroundColor:
-                                                                'rgba(255, 255, 255, 1)',
-                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
-
-                                                            color:
-                                                                sched.assistant
-                                                                    .rank === 1
-                                                                    ? '#FFD700'
-                                                                    : sched
-                                                                          .assistant
-                                                                          .rank ===
-                                                                      2
-                                                                    ? 'silver'
-                                                                    : sched
-                                                                          .assistant
-                                                                          .rank ===
-                                                                      3
-                                                                    ? '#cd7f32'
-                                                                    : '',
-                                                        }}
-                                                    />
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    }
-                                    title={
-                                        <Typography.Link
-                                            style={{ fontSize: 18 }}
-                                            onClick={() =>
-                                                navigate(
-                                                    `personnel/${sched.assistant.id}`
-                                                )
-                                            }
-                                        >
-                                            {assistantName}
-                                        </Typography.Link>
-                                    }
-                                    description={
-                                        <div>
-                                            <Row>
-                                                <Typography.Text style={{}}>
-                                                    {assistantPhone}
-                                                </Typography.Text>
-                                            </Row>
-                                        </div>
-                                    }
-                                />
+                                <EmployeeAvatar employee={sched.assistant} />
                             </Col>
                         </Row>
                     )}
@@ -1444,6 +1194,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 <ProFormDigit
                                     name="driverSalary"
                                     label="Driver Salary"
+                                    disabled
                                 />
                             </Col>
                             <Col span={12}>
@@ -1484,6 +1235,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 <ProFormDigit
                                     name="assistantSalary"
                                     label="Assistant Salary"
+                                    disabled
                                 />
                             </Col>
                             <Col span={12}>
@@ -1989,206 +1741,10 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     {vehicle && (
                         <Row gutter={[0, 12]}>
                             <Col xs={24} md={12}>
-                                <Card.Meta
-                                    className="transport"
-                                    avatar={
-                                        <div
-                                            style={{
-                                                position: 'relative',
-                                            }}
-                                        >
-                                            {driverUrl ? (
-                                                <Avatar
-                                                    src={driverUrl}
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        backgroundColor:
-                                                            '#1890ff',
-                                                        border: '2px solid #1890ff',
-                                                    }}
-                                                />
-                                            ) : (
-                                                <Avatar
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        // backgroundColor:
-                                                        //     '#1890ff',
-                                                    }}
-                                                    icon={
-                                                        <UserOutlined
-                                                            sizes="64px"
-                                                            style={{
-                                                                fontSize: 46,
-                                                                marginTop: 8,
-                                                            }}
-                                                        />
-                                                    }
-                                                />
-                                            )}
-                                            {sched.driver &&
-                                            sched.driver.rank <= 3 ? (
-                                                <div
-                                                    style={{
-                                                        position: 'absolute',
-                                                        bottom: -32,
-                                                        left: 6,
-                                                        padding: 8,
-                                                    }}
-                                                >
-                                                    <FaMedal
-                                                        style={{
-                                                            fontSize: 36,
-                                                            padding: 2,
-                                                            borderRadius: 24,
-                                                            backgroundColor:
-                                                                'rgba(255, 255, 255, 1)',
-                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                            color:
-                                                                sched.driver
-                                                                    .rank === 1
-                                                                    ? '#FFD700'
-                                                                    : sched
-                                                                          .driver
-                                                                          .rank ===
-                                                                      2
-                                                                    ? 'silver'
-                                                                    : sched
-                                                                          .driver
-                                                                          .rank ===
-                                                                      3
-                                                                    ? '#cd7f32'
-                                                                    : '',
-                                                        }}
-                                                    />
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    }
-                                    title={
-                                        <Typography.Link
-                                            style={{ fontSize: 18 }}
-                                            onClick={() =>
-                                                navigate(
-                                                    `personnel/${sched.driver.id}`
-                                                )
-                                            }
-                                        >
-                                            {driverName}
-                                        </Typography.Link>
-                                    }
-                                    description={
-                                        <Row>
-                                            <Typography.Text style={{}}>
-                                                {driverPhone}
-                                            </Typography.Text>
-                                        </Row>
-                                    }
-                                />
+                                <EmployeeAvatar employee={sched.driver} />
                             </Col>
                             <Col xs={24} md={12}>
-                                <Card.Meta
-                                    className="transport"
-                                    avatar={
-                                        <div
-                                            style={{
-                                                position: 'relative',
-                                            }}
-                                        >
-                                            {assistantUrl ? (
-                                                <Avatar
-                                                    src={assistantUrl}
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        backgroundColor:
-                                                            '#CAC601',
-                                                        border: '2px solid #CAC601',
-                                                    }}
-                                                />
-                                            ) : (
-                                                <Avatar
-                                                    style={{
-                                                        width: 64,
-                                                        height: 64,
-                                                        // backgroundColor:
-                                                        //     '#CAC601',
-                                                    }}
-                                                    icon={
-                                                        <UserOutlined
-                                                            sizes="64px"
-                                                            style={{
-                                                                fontSize: 46,
-                                                                marginTop: 8,
-                                                            }}
-                                                        />
-                                                    }
-                                                />
-                                            )}
-                                            {sched.assistant &&
-                                            sched.assistant.rank <= 3 ? (
-                                                <div
-                                                    style={{
-                                                        position: 'absolute',
-                                                        bottom: -32,
-                                                        left: 6,
-                                                        padding: 8,
-                                                    }}
-                                                >
-                                                    <FaMedal
-                                                        style={{
-                                                            fontSize: 36,
-                                                            padding: 2,
-                                                            borderRadius: 24,
-                                                            backgroundColor:
-                                                                'rgba(255, 255, 255, 1)',
-                                                            border: '1px solid rgba(0, 0, 0, 0.3)',
-
-                                                            color:
-                                                                sched.assistant &&
-                                                                sched.assistant
-                                                                    .rank === 1
-                                                                    ? '#FFD700'
-                                                                    : sched.assistant &&
-                                                                      sched
-                                                                          .assistant
-                                                                          .rank ===
-                                                                          2
-                                                                    ? 'silver'
-                                                                    : sched.assistant &&
-                                                                      sched
-                                                                          .assistant
-                                                                          .rank ===
-                                                                          3
-                                                                    ? '#cd7f32'
-                                                                    : '',
-                                                        }}
-                                                    />
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    }
-                                    title={
-                                        <Typography.Link
-                                            style={{ fontSize: 18 }}
-                                            onClick={() =>
-                                                navigate(
-                                                    `personnel/${sched.assistant.id}`
-                                                )
-                                            }
-                                        >
-                                            {assistantName}
-                                        </Typography.Link>
-                                    }
-                                    description={
-                                        <Row>
-                                            <Typography.Text style={{}}>
-                                                {assistantPhone}
-                                            </Typography.Text>
-                                        </Row>
-                                    }
-                                />
+                                <EmployeeAvatar employee={sched.assistant} />
                             </Col>
                         </Row>
                     )}
@@ -2455,199 +2011,10 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                 {sched && sched.currentDriverId && sched.driver ? (
                     <Row gutter={[0, 12]}>
                         <Col xs={24} md={12}>
-                            <Card.Meta
-                                className="transport"
-                                avatar={
-                                    <div
-                                        style={{
-                                            position: 'relative',
-                                        }}
-                                    >
-                                        {driverUrl ? (
-                                            <Avatar
-                                                src={driverUrl}
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    backgroundColor: '#1890ff',
-                                                    border: '2px solid #1890ff',
-                                                }}
-                                            />
-                                        ) : (
-                                            <Avatar
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    border: '2px solid #1890ff',
-                                                    // backgroundColor:
-                                                    //     '#1890ff',
-                                                }}
-                                                icon={
-                                                    <UserOutlined
-                                                        sizes="64px"
-                                                        style={{
-                                                            fontSize: 46,
-                                                            marginTop: 8,
-                                                        }}
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                        {sched.driver.rank <= 3 ? (
-                                            <div
-                                                style={{
-                                                    position: 'absolute',
-                                                    bottom: -32,
-                                                    left: 6,
-                                                    padding: 8,
-                                                }}
-                                            >
-                                                <FaMedal
-                                                    style={{
-                                                        fontSize: 36,
-                                                        padding: 2,
-                                                        borderRadius: 24,
-                                                        backgroundColor:
-                                                            'rgba(255, 255, 255, 1)',
-                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                        color:
-                                                            sched.driver
-                                                                .rank === 1
-                                                                ? '#FFD700'
-                                                                : sched.driver
-                                                                      .rank ===
-                                                                  2
-                                                                ? 'silver'
-                                                                : sched.driver
-                                                                      .rank ===
-                                                                  3
-                                                                ? '#cd7f32'
-                                                                : '',
-                                                    }}
-                                                />
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                }
-                                title={
-                                    <Typography.Link
-                                        style={{ fontSize: 18 }}
-                                        onClick={() =>
-                                            navigate(
-                                                `personnel/${sched.driver.id}`
-                                            )
-                                        }
-                                    >
-                                        {driverName}
-                                    </Typography.Link>
-                                }
-                                description={
-                                    <Row>
-                                        <Typography.Text style={{}}>
-                                            {driverPhone}
-                                        </Typography.Text>
-                                    </Row>
-                                }
-                            />
+                            <EmployeeAvatar employee={sched.driver} />
                         </Col>
                         <Col xs={24} md={12}>
-                            <Card.Meta
-                                className="transport"
-                                avatar={
-                                    <div
-                                        style={{
-                                            position: 'relative',
-                                        }}
-                                    >
-                                        {assistantUrl ? (
-                                            <Avatar
-                                                src={assistantUrl}
-                                                style={{
-                                                    width: 64,
-                                                    height: 64,
-                                                    border: '2px solid #CAC601',
-                                                    backgroundColor: '#CAC601',
-                                                }}
-                                            />
-                                        ) : (
-                                            <Avatar
-                                                style={{
-                                                    width: 64,
-                                                    border: '2px solid #CAC601',
-                                                    height: 64,
-                                                    // backgroundColor:
-                                                    //     '#CAC601',
-                                                }}
-                                                icon={
-                                                    <UserOutlined
-                                                        sizes="64px"
-                                                        style={{
-                                                            fontSize: 46,
-                                                            marginTop: 8,
-                                                        }}
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                        {sched.assistant.rank <= 3 ? (
-                                            <div
-                                                style={{
-                                                    position: 'absolute',
-                                                    bottom: -32,
-                                                    left: 6,
-                                                    padding: 8,
-                                                }}
-                                            >
-                                                <FaMedal
-                                                    style={{
-                                                        fontSize: 36,
-                                                        padding: 2,
-                                                        borderRadius: 24,
-                                                        backgroundColor:
-                                                            'rgba(255, 255, 255, 1)',
-                                                        border: '1px solid rgba(0, 0, 0, 0.3)',
-
-                                                        color:
-                                                            sched.assistant
-                                                                .rank === 1
-                                                                ? '#FFD700'
-                                                                : sched
-                                                                      .assistant
-                                                                      .rank ===
-                                                                  2
-                                                                ? 'silver'
-                                                                : sched
-                                                                      .assistant
-                                                                      .rank ===
-                                                                  3
-                                                                ? '#cd7f32'
-                                                                : '',
-                                                    }}
-                                                />
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                }
-                                title={
-                                    <Typography.Link
-                                        style={{ fontSize: 18 }}
-                                        onClick={() =>
-                                            navigate(
-                                                `personnel/${sched.assistant.id}`
-                                            )
-                                        }
-                                    >
-                                        {assistantName}
-                                    </Typography.Link>
-                                }
-                                description={
-                                    <Row>
-                                        <Typography.Text style={{}}>
-                                            {assistantPhone}
-                                        </Typography.Text>
-                                    </Row>
-                                }
-                            />
+                            <EmployeeAvatar employee={sched.assistant} />
                         </Col>
                     </Row>
                 ) : (

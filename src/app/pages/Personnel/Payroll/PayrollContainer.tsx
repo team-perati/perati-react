@@ -190,14 +190,14 @@ function PayrollContainer({
         }),
         shallowEqual
     )
-    const [driverPayslip, setDriverPayslip] = useState<any>({
-        total: 0,
-        data: [],
-    })
-    const [assistantPayslip, setAssistantPayslip] = useState<any>({
-        total: 0,
-        data: [],
-    })
+    // const [driverPayslip, setDriverPayslip] = useState<any>({
+    //     total: 0,
+    //     data: [],
+    // })
+    // const [assistantPayslip, setAssistantPayslip] = useState<any>({
+    //     total: 0,
+    //     data: [],
+    // })
     const [dates, setDates] = useState<any[]>([])
     // function getStartOfMonthUnix(formattedDate: string) {
     //     const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
@@ -338,7 +338,7 @@ function PayrollContainer({
                         employeeObj[employeeId] = []
                     }
                     // eslint-disable-next-line no-console
-                    console.log(attendanceData)
+                    // console.log(attendanceData)
 
                     const ref = doc(db, PERSONNEL_REPOSITORY, employeeId)
                     const employeeData = (await getDoc(ref)).data() as Personnel
@@ -464,7 +464,7 @@ function PayrollContainer({
     const [selectedKeys, setSelectedKeys] = useState<any[]>([])
     const [totals, setTotals] = useState<any>([0, 0])
     // eslint-disable-next-line no-console
-    console.log(selectedKeys)
+    // console.log(selectedKeys)
     const handleClearSelection = () => {
         setTotals([0, 0])
         setSelectedKeys([])
@@ -485,7 +485,7 @@ function PayrollContainer({
         setTotals([gross, total])
     }, [selectedRows])
     // eslint-disable-next-line no-console
-    console.log(selectedRows)
+    // console.log(selectedRows)
 
     return (
         <Modal
@@ -713,7 +713,7 @@ function PayrollContainer({
                         rowSelection={{
                             onChange(selectedRowKeys, rows, info) {
                                 // eslint-disable-next-line no-console
-                                console.log(selectedRowKeys)
+                                // console.log(selectedRowKeys)
                                 setSelectedRows(rows)
                                 setSelectedKeys(selectedRowKeys)
                             },

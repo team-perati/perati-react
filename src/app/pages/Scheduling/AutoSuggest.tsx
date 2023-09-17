@@ -3,7 +3,7 @@ import {
     ArrowDownOutlined,
     ArrowUpOutlined,
     EllipsisOutlined,
-    UserOutlined,
+    // UserOutlined,
 } from '@ant-design/icons'
 import {
     Typography,
@@ -15,15 +15,15 @@ import {
     Button,
     Tooltip,
     Statistic,
-    Avatar,
+    // Avatar,
     message,
     Modal,
 } from 'antd'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
-import { FaMedal } from 'react-icons/fa'
-import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber'
-import { useNavigate } from 'react-router-dom'
+// import { FaMedal } from 'react-icons/fa'
+// import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber'
+// import { useNavigate } from 'react-router-dom'
 import {
     VEHICLE_REPOSITORY,
     PERSONNEL_REPOSITORY,
@@ -50,11 +50,12 @@ import {
 import { Trip, Vehicle } from '@/domain/entities/Transport'
 import { MdCarRepair, MdOutlineChangeCircle } from 'react-icons/md'
 import { BiStopCircle } from 'react-icons/bi'
+import EmployeeAvatar from '@/app/components/EmployeeAvatar'
 
 interface AutoSuggestProps {
     vehicles?: Vehicle[]
 }
-const phoneUtil = PhoneNumberUtil.getInstance()
+// const phoneUtil = PhoneNumberUtil.getInstance()
 function AutoSuggest({ vehicles }: AutoSuggestProps) {
     const { activeTeam, email, drivers, assistants } = useAppSelector(
         (state) => ({
@@ -80,7 +81,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
     const [selectedTrip, setSelectedTrip] = useState<
         (Trip & { title?: string; routeName?: string }) | undefined
     >(undefined)
-    const navigate = useNavigate()
+    // const navigate = useNavigate()
 
     const [startForm] = ProForm.useForm()
     const [endDrawerOpen, setEndDrawerOpen] = useState(false)
@@ -796,33 +797,6 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             </Typography.Title>
             <Row gutter={[24, 46]}>
                 {schedule.map((sched: any) => {
-                    let driverPhone = sched?.driver?.phone || ''
-                    let assistantPhone = sched?.assistant?.phone
-                    try {
-                        const driverPhoneNumber = phoneUtil.parse(
-                            sched.driver.phone,
-                            'PH'
-                        )
-                        driverPhone = phoneUtil.format(
-                            driverPhoneNumber,
-                            PhoneNumberFormat.INTERNATIONAL
-                        )
-                        const assistantPhoneNumber = phoneUtil.parse(
-                            sched.assistant.phone,
-                            'PH'
-                        )
-                        assistantPhone = phoneUtil.format(
-                            assistantPhoneNumber,
-                            PhoneNumberFormat.INTERNATIONAL
-                        )
-                    } catch (err) {
-                        if (err instanceof Error) {
-                            message.error(err.message)
-                        } else {
-                            message.error('An unknown error occurred.')
-                        }
-                    }
-
                     return (
                         <Col xs={24} md={12} key={sched.id}>
                             <Card
@@ -953,237 +927,13 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                             >
                                 <Row gutter={[0, 12]}>
                                     <Col xs={24} md={12}>
-                                        <Card.Meta
-                                            className="transport"
-                                            avatar={
-                                                <div
-                                                    style={{
-                                                        position: 'relative',
-                                                    }}
-                                                >
-                                                    {sched.driver.idUrl ? (
-                                                        <Avatar
-                                                            src={
-                                                                sched.driver
-                                                                    .idUrl
-                                                            }
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                backgroundColor:
-                                                                    '#1890ff',
-                                                                border: '2px solid #1890ff',
-                                                            }}
-                                                        />
-                                                    ) : (
-                                                        <Avatar
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                // backgroundColor:
-                                                                //     '#1890ff',
-                                                            }}
-                                                            icon={
-                                                                <UserOutlined
-                                                                    sizes="64px"
-                                                                    style={{
-                                                                        fontSize: 46,
-                                                                        marginTop: 8,
-                                                                    }}
-                                                                />
-                                                            }
-                                                        />
-                                                    )}
-                                                    {sched.driver.rank <= 3 ? (
-                                                        <div
-                                                            style={{
-                                                                position:
-                                                                    'absolute',
-                                                                bottom: -32,
-                                                                left: 6,
-                                                                padding: 8,
-                                                            }}
-                                                        >
-                                                            <FaMedal
-                                                                style={{
-                                                                    fontSize: 36,
-                                                                    padding: 2,
-                                                                    borderRadius: 24,
-                                                                    backgroundColor:
-                                                                        'rgba(255, 255, 255, 1)',
-                                                                    border: '1px solid rgba(0, 0, 0, 0.3)',
-                                                                    color:
-                                                                        sched
-                                                                            .driver
-                                                                            .rank ===
-                                                                        1
-                                                                            ? '#FFD700'
-                                                                            : sched
-                                                                                  .driver
-                                                                                  .rank ===
-                                                                              2
-                                                                            ? 'silver'
-                                                                            : sched
-                                                                                  .driver
-                                                                                  .rank ===
-                                                                              3
-                                                                            ? '#cd7f32'
-                                                                            : '',
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                            }
-                                            title={
-                                                <Typography.Link
-                                                    style={{ fontSize: 18 }}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `personnel/${sched.driver.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {sched.driver.firstName[0]}.{' '}
-                                                    {sched.driver.lastName}
-                                                </Typography.Link>
-                                            }
-                                            description={
-                                                <div>
-                                                    <Row>
-                                                        <Typography.Text
-                                                            style={{}}
-                                                        >
-                                                            {driverPhone}
-                                                        </Typography.Text>
-                                                    </Row>
-                                                    <Row>
-                                                        <Typography.Text type="secondary">
-                                                            Driver
-                                                        </Typography.Text>
-                                                    </Row>
-                                                </div>
-                                            }
+                                        <EmployeeAvatar
+                                            employee={sched.driver}
                                         />
                                     </Col>
                                     <Col xs={24} md={12}>
-                                        <Card.Meta
-                                            className="transport"
-                                            avatar={
-                                                <div
-                                                    style={{
-                                                        position: 'relative',
-                                                    }}
-                                                >
-                                                    {sched.assistant.idUrl ? (
-                                                        <Avatar
-                                                            src={
-                                                                sched.assistant
-                                                                    .idUrl
-                                                            }
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                backgroundColor:
-                                                                    '#CAC601',
-                                                                border: '2px solid #CAC601',
-                                                            }}
-                                                        />
-                                                    ) : (
-                                                        <Avatar
-                                                            style={{
-                                                                width: 64,
-                                                                height: 64,
-                                                                // backgroundColor:
-                                                                border: '2px solid #CAC601',
-                                                                //     '#CAC601',
-                                                            }}
-                                                            icon={
-                                                                <UserOutlined
-                                                                    sizes="64px"
-                                                                    style={{
-                                                                        fontSize: 46,
-                                                                        marginTop: 8,
-                                                                    }}
-                                                                />
-                                                            }
-                                                        />
-                                                    )}
-                                                    {sched.assistant.rank <=
-                                                    3 ? (
-                                                        <div
-                                                            style={{
-                                                                position:
-                                                                    'absolute',
-                                                                bottom: -32,
-                                                                left: 6,
-                                                                padding: 8,
-                                                            }}
-                                                        >
-                                                            <FaMedal
-                                                                style={{
-                                                                    fontSize: 36,
-                                                                    padding: 2,
-                                                                    borderRadius: 24,
-                                                                    backgroundColor:
-                                                                        'rgba(255, 255, 255, 1)',
-                                                                    border: '1px solid rgba(0, 0, 0, 0.3)',
-
-                                                                    color:
-                                                                        sched
-                                                                            .assistant
-                                                                            .rank ===
-                                                                        1
-                                                                            ? '#FFD700'
-                                                                            : sched
-                                                                                  .assistant
-                                                                                  .rank ===
-                                                                              2
-                                                                            ? 'silver'
-                                                                            : sched
-                                                                                  .assistant
-                                                                                  .rank ===
-                                                                              3
-                                                                            ? '#cd7f32'
-                                                                            : '',
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                            }
-                                            title={
-                                                <Typography.Link
-                                                    style={{ fontSize: 18 }}
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `personnel/${sched.assistant.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {
-                                                        sched.assistant
-                                                            .firstName[0]
-                                                    }
-                                                    . {sched.assistant.lastName}
-                                                </Typography.Link>
-                                            }
-                                            description={
-                                                <div>
-                                                    <Row>
-                                                        <Typography.Text
-                                                            style={{}}
-                                                        >
-                                                            {assistantPhone}
-                                                        </Typography.Text>
-                                                    </Row>
-                                                    <Row>
-                                                        <Typography.Text type="secondary">
-                                                            Conductor
-                                                        </Typography.Text>
-                                                    </Row>
-                                                </div>
-                                            }
+                                        <EmployeeAvatar
+                                            employee={sched.assistant}
                                         />
                                     </Col>
                                 </Row>

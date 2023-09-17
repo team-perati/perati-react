@@ -1,7 +1,6 @@
 import 'intro.js/introjs.css'
 import './index.css'
 import {
-    Avatar,
     Button,
     Col,
     Dropdown,
@@ -18,7 +17,6 @@ import {
     // ArrowLeftOutlined,
     MinusCircleOutlined,
     SearchOutlined,
-    UserOutlined,
 } from '@ant-design/icons'
 // import AddTeammateButton from './components/AddTeammateButton'
 import { useAppDispatch, useAppSelector } from '../../../store'
@@ -64,6 +62,7 @@ import { Personnel } from '../../../../domain/entities/Transport'
 import Table from '../../../../app/components/Table'
 import { Member } from '../../../../domain/entities/Member'
 import { Attendance } from '@/domain/entities/Attendance'
+import EmployeeAvatar from '../../../../app/components/EmployeeAvatar'
 
 const MyPersonnel = () => {
     const { currentTeamMembers, activeTeam, email, styles } = useAppSelector(
@@ -169,54 +168,14 @@ const MyPersonnel = () => {
             dataIndex: 'displayName',
             width: '50%',
             sorter: (a: Personnel, b: Personnel) =>
-                a.displayName.localeCompare(b.displayName),
+                a.lastName.localeCompare(b.lastName),
 
             defaultSortOrder: 'ascend',
             render: (text: string, row: Personnel) => {
                 // eslint-disable-next-line no-console
                 // console.log(row.idUrl)
 
-                return (
-                    <Row align="middle" gutter={[12, 0]}>
-                        <Col className="hide-on-mobile">
-                            {row.idUrl ? (
-                                <Avatar
-                                    src={row.idUrl}
-                                    className="team-avatar"
-                                />
-                            ) : (
-                                <p className="team-avatar">
-                                    <UserOutlined className="team-avatar-icon" />
-                                </p>
-                            )}
-                            {/* <Avatar
-                                className="team-avatar"
-                                // size={45}
-                                icon={}
-                            /> */}
-                        </Col>
-                        <Col>
-                            <Row>
-                                <Typography.Link
-                                    style={{ fontSize: 18 }}
-                                    onClick={() => navigate(`${row.id}`)}
-                                >
-                                    {text}
-                                </Typography.Link>
-                            </Row>
-                            <Row>
-                                <Col>
-                                    <Typography.Text
-                                        style={{ fontSize: 12 }}
-                                        className="secondary-text"
-                                    >
-                                        {row.email}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Col>
-                    </Row>
-                )
+                return <EmployeeAvatar employee={row} initials={false} />
             },
         },
         {
@@ -419,6 +378,9 @@ const MyPersonnel = () => {
             isRemoved: false,
             overtimePay: data.overtimePay || 0,
             overtimeHours: data.overtimeHours || 0,
+            driverStatus: 'pending',
+            assistantStatus: 'pending',
+            employeeStatus: 'pending',
         }
         await addDoc(collection(db, 'attendance'), timeLogs)
 

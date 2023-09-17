@@ -407,142 +407,108 @@ function FinancialReport() {
                     // eslint-disable-next-line no-console
                     // console.log(trip);
 
+                    const driverId = trip?.driver?.id || trip.driverId
+                    const assistantId = trip?.assistant?.id || trip.assistantId
+                    if (trip.totalGasCost) {
+                        totalGastCost += trip.totalGasCost
+                    }
+                    cashRevenue += trip.cashCollected
+
                     const driverSalary = trip.driverSalary || 0
-                    // const driverAllowance = trip?.driverAllowance || 0
                     const driverName =
                         trip?.driver?.displayName ||
                         trip?.driver?.firstName ||
                         ''
 
                     const assistantSalary = trip.assistantSalary || 0
-                    // const assistantAllowance = trip?.assistantAllowance || 0
                     const assistantName =
                         trip?.assistant?.displayName ||
                         trip?.assistant?.firstName ||
                         ''
 
-                    cashRevenue += trip.cashCollected
-                    // let incentives = (trip?.dailyQuotaIncentives || 0) / 2
+                    const assistantOvertimePay = trip.assistantOvertimePay || 0
+                    const assistantOvertimeHours =
+                        trip.assistantOvertimeHours || 0
+                    const driverOvertimePay = trip.driverOvertimePay || 0
+                    const driverOvertimeHours = trip.driverOvertimeHours || 0
+                    const assistantIncentives = trip.assistantIncentives || 0
+                    const driverIncentives = trip.driverIncentives || 0
 
                     totalCashReceived += trip?.totalCashReceived || 0
-                    totalDriverOvertimeHours += trip.driverOvertimeHours
-                    totalDriverOvertimePay += trip.driverOvertimePay
-                    
-                    totalAssistantOvertimeHours += trip.assistantOvertimeHours
-                    totalAssistantOvertimePay += trip.assistantOvertimePay
-                    totalDriverIncentives += trip.driverIncentives
-                    totalAssistantIncentives += trip.assistantIncentives
+                    totalDriverOvertimeHours += driverOvertimeHours
+                    totalDriverOvertimePay += driverOvertimePay
+                    totalAssistantOvertimeHours += assistantOvertimeHours
+                    totalAssistantOvertimePay += assistantOvertimePay
+                    totalDriverIncentives += driverIncentives
+                    totalAssistantIncentives += assistantIncentives
                     // eslint-disable-next-line no-console
                     // console.log(trip.totalCashReceived)
-                    if (!driversObj[trip?.driver?.id as string]) {
-                        driversObj[trip?.driver?.id as string] = {
+                    if (!driversObj[driverId]) {
+                        driversObj[driverId] = {
                             title: driverName,
-                            // total: 0,
-                            // allowance: 0,
-                            overtimePay: trip.driverOvertimePay,
-                            overtimeHours: trip.driverOvertimeHours,
-                            incentives: trip.driverIncentives,
-                            // tripRevenue: 0,
-                            rate: trip.driverSalary,
-                            salary: trip.driverSalary,
+                            overtimePay: driverOvertimePay,
+                            overtimeHours: driverOvertimeHours,
+                            incentives: driverIncentives,
+                            rate: driverSalary,
+                            salary: driverSalary,
                             totalDays: 1,
                             data: [],
                         }
                     }
                     totalAssistantDaysPresent += 1
                     totalDriverDaysPresent += 1
-                    driversObj[trip?.driver?.id as string]['totalDays'] += 1
-                    driversObj[trip?.driver?.id as string]['salary'] +=
-                    driverSalary
-                        driversObj[trip?.driver?.id as string]['overtimePay'] +=
-                    trip.driverOvertimePay
-                        driversObj[trip?.driver?.id as string]['overtimeHours'] +=
-                    trip.driverOvertimeHours
-                        driversObj[trip?.driver?.id as string]['incentives'] +=
-                        trip.driverIncentives
-                    // driversObj[trip?.driver?.id as string]['incentives'] +=
-                    //     incentives
-                    driversObj[trip?.driver?.id as string]['data'].push({
+                    driversObj[driverId]['totalDays'] += 1
+                    driversObj[driverId]['salary'] += driverSalary
+                    driversObj[driverId]['overtimePay'] += driverOvertimePay
+                    driversObj[driverId]['overtimeHours'] += driverOvertimeHours
+                    driversObj[driverId]['incentives'] += driverIncentives
+                    driversObj[driverId]['data'].push({
                         title: driverName,
                         salary: driverSalary,
-                        overtimePay: trip.driverOvertimePay,
-                        overtimeHours: trip.driverOvertimeHours,
-                        incentives: trip.driverIncentives,
-                        rate: trip.driverSalary,
-                        // allowance: driverAllowance,
-                        // incentives,
+                        overtimePay: driverOvertimePay,
+                        overtimeHours: driverOvertimeHours,
+                        incentives: driverIncentives,
+                        rate: driverSalary,
                     })
                     // -----------------------
 
                     if (!assistantsObj[trip.assistant?.id as string]) {
                         assistantsObj[trip.assistant?.id as string] = {
                             title: assistantName,
-                            // allowance: 0,
-                            // incentives: 0,
-                            overtimePay: trip.assistantOvertimePay,
-                            overtimeHours: trip.assistantOvertimeHours,
-                            incentives: trip.assistantIncentives,
-                            rate: trip.assistantSalary,
+                            overtimePay: assistantOvertimePay,
+                            overtimeHours: assistantOvertimeHours,
+                            incentives: assistantIncentives,
+                            rate: assistantSalary,
                             totalDays: 1,
-                            salary: trip.assistantSalary,
+                            salary: assistantSalary,
                             data: [],
                         }
                     }
-                    assistantsObj[trip?.assistant?.id as string]['totalDays'] += 1
+                    assistantsObj[assistantId as string]['totalDays'] += 1
                     assistantsObj[trip.assistant?.id as string]['salary'] +=
                         assistantSalary
-                    
-                    assistantsObj[trip?.assistant?.id as string]['overtimePay'] +=
-                        trip.assistantOvertimePay
-                    assistantsObj[trip?.assistant?.id as string]['overtimeHours'] +=
-                        trip.assistantOvertimeHours
-                    assistantsObj[trip?.assistant?.id as string]['incentives'] +=
-                        trip.assistantIncentives
+
+                    assistantsObj[assistantId as string]['overtimePay'] +=
+                        assistantOvertimePay
+                    assistantsObj[assistantId as string]['overtimeHours'] +=
+                        assistantOvertimeHours
+                    assistantsObj[assistantId as string]['incentives'] +=
+                        assistantIncentives
 
                     assistantsObj[trip.assistant?.id as string]['data'].push({
                         salary: assistantSalary,
                         title: assistantName,
-                        overtimePay: trip.assistantOvertimePay,
-                        overtimeHours: trip.assistantOvertimeHours,
-                        incentives: trip.assistantIncentives,
+                        overtimePay: assistantOvertimePay,
+                        overtimeHours: assistantOvertimeHours,
+                        incentives: assistantIncentives,
                         rate: assistantSalary,
-                        // allowance: assistantAllowance,
-                        // incentives,
                     })
-
-                    // drivers.push({
-                    //     salary: driverSalary,
-                    //     title:
-                    //         trip?.driver?.displayName ||
-                    //         trip?.driver?.firstName ||
-                    //         '',
-                    //     allowance: trip?.driver?.dailyAllowance,
-                    //     incentives: trip.dailyQuotaIncentives / 2,
-                    // })
-                    // drivers[trip.driverId].push(trip)
-
-                    // if(!assistants[trip.assistantId]) {
-                    //     assistants[trip.assistantId] = []
-                    // }
-                    // assistants.push({
-                    //     salary: assistantSalary,
-                    //     title:
-                    //         trip?.assistant?.displayName ||
-                    //         trip?.assistant?.firstName ||
-                    //         '',
-                    //     allowance: trip?.assistant?.dailyAllowance,
-                    //     incentives: incentives,
-                    // })
 
                     if (driverSalary) {
                         driverSalaries += driverSalary
                     }
                     if (assistantSalary) {
                         assistantSalaries += assistantSalary
-                    }
-
-                    if (trip.totalGasCost) {
-                        totalGastCost += trip.totalGasCost
                     }
                     const ref = doc(db, VEHICLE_REPOSITORY, trip.vehicleId)
                     const vehicleSnap = await getDoc(ref)
@@ -721,7 +687,7 @@ function FinancialReport() {
         totalOvertimeHours: 0,
         totalOvertimePay: 0,
         totalIncentives: 0,
-        totalDaysPresent: 0
+        totalDaysPresent: 0,
         // totalAssistantOvertimeHours: 0,
         // totalAssistantOvertimePay: 0,
     })
@@ -730,18 +696,49 @@ function FinancialReport() {
         data: [],
         total: 0,
     })
-    const handleShowCostOfSaleBreakdown = (type: 'assistant' | 'driver') => {
-        const personnel =
+    const handleShowCostOfSaleBreakdown = (
+        type: 'assistant' | 'driver' | 'all'
+    ) => {
+        let personnel =
             type === 'driver' ? costOfSales.drivers : costOfSales.assistants
-        const total =
+
+        let total =
             type === 'driver'
                 ? costOfSales.driverSalaries
                 : costOfSales.assistantSalaries
+        let totalOvertimeHours =
+            type === 'driver'
+                ? costOfSales.totalDriverOvertimeHours
+                : costOfSales.totalAssistantOvertimeHours
+        let totalOvertimePay =
+            type === 'driver'
+                ? costOfSales.totalDriverOvertimePay
+                : costOfSales.totalAssistantOvertimePay
+        let totalIncentives =
+            type === 'driver'
+                ? costOfSales.totalDriverIncentives
+                : costOfSales.totalDriverIncentives
+        let totalDaysPresent =
+            type === 'driver'
+                ? costOfSales.totalDriverDaysPresent
+                : costOfSales.totalAssistantDaysPresent
+        if (type === 'all') {
+            personnel = [...costOfSales.drivers, ...costOfSales.assistants]
+            total = costOfSales.driverSalaries + costOfSales.assistantSalaries
+            totalOvertimeHours =
+                costOfSales.totalDriverOvertimeHours +
+                costOfSales.totalAssistantOvertimeHours
+            totalOvertimePay =
+                costOfSales.totalDriverOvertimePay +
+                costOfSales.totalAssistantOvertimePay
+            totalIncentives =
+                costOfSales.totalDriverIncentives +
+                costOfSales.totalAssistantIncentives
+            totalDaysPresent =
+                costOfSales.totalDriverDaysPresent +
+                costOfSales.totalAssistantDaysPresent
+        }
 
-        const totalOvertimeHours = type === 'driver' ? costOfSales.totalDriverOvertimeHours : costOfSales.totalAssistantOvertimeHours
-        const totalOvertimePay = type === 'driver' ? costOfSales.totalDriverOvertimePay : costOfSales.totalAssistantOvertimePay
-        const totalIncentives = type === 'driver' ? costOfSales.totalDriverIncentives : costOfSales.totalDriverIncentives
-        const totalDaysPresent = type === 'driver' ? costOfSales.totalDriverDaysPresent : costOfSales.totalAssistantDaysPresent
         setCostOfSaleBreakdown({
             open: true,
             data: personnel,
@@ -782,7 +779,7 @@ function FinancialReport() {
             totalOvertimeHours: 0,
             totalOvertimePay: 0,
             totalIncentives: 0,
-            totalDaysPresent: 0
+            totalDaysPresent: 0,
         })
     }
     const handleShowBreakdown = (
@@ -1069,7 +1066,7 @@ function FinancialReport() {
                 width={800}
             >
                 <div style={{ overflowX: 'scroll' }}>
-                    <table >
+                    <table>
                         <tr>
                             <th
                                 style={{
@@ -1081,7 +1078,7 @@ function FinancialReport() {
                                 Name
                             </th>
                             <th style={{ textAlign: 'right', width: 100 }}>
-                                Rate 
+                                Rate
                             </th>
                             <th style={{ textAlign: 'right', width: 100 }}>
                                 Days Present
@@ -1136,7 +1133,7 @@ function FinancialReport() {
                                             }}
                                         >
                                             {formatNumberWithCommas(
-                                                (emp.salary).toFixed(2)
+                                                emp.salary.toFixed(2)
                                             )}
                                         </td>
                                         <td
@@ -1174,18 +1171,21 @@ function FinancialReport() {
                                                 emp.incentives.toFixed(2)
                                             )}
                                         </td>
-                                        
+
                                         <td
                                             style={{
                                                 textAlign: 'right',
                                             }}
                                         >
                                             {formatNumberWithCommas(
-                                                (emp.incentives + emp.salary + emp.overtimePay) // emp.allowance + // emp.incentives +
+                                                (
+                                                    emp.incentives +
+                                                    emp.salary +
+                                                    emp.overtimePay
+                                                ) // emp.allowance + // emp.incentives +
                                                     .toFixed(2)
                                             )}
                                         </td>
-                                        
                                     </tr>
                                 )
                             }
@@ -1193,10 +1193,11 @@ function FinancialReport() {
                         <tr>
                             <th style={{ textAlign: 'left' }}></th>
                             <th></th>
-                            <th><hr /></th>
                             <th>
                                 <hr />
-
+                            </th>
+                            <th>
+                                <hr />
                             </th>
 
                             <th style={{ textAlign: 'right' }}>
@@ -1230,13 +1231,17 @@ function FinancialReport() {
                             <th style={{ textAlign: 'right' }}>
                                 ₱
                                 {formatNumberWithCommas(
-                                    costOfSaleBreakdown.totalOvertimePay.toFixed(2)
+                                    costOfSaleBreakdown.totalOvertimePay.toFixed(
+                                        2
+                                    )
                                 )}
                             </th>
                             <th style={{ textAlign: 'right' }}>
                                 ₱
                                 {formatNumberWithCommas(
-                                    costOfSaleBreakdown.totalIncentives.toFixed(2)
+                                    costOfSaleBreakdown.totalIncentives.toFixed(
+                                        2
+                                    )
                                 )}
                             </th>
                             <th style={{ textAlign: 'right' }}>
@@ -1720,7 +1725,40 @@ function FinancialReport() {
                                                     }}
                                                 ></th>
                                             </tr>
-
+                                            <tr>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'left',
+                                                        ...cellStyle,
+                                                        textTransform:
+                                                            'capitalize',
+                                                    }}
+                                                >
+                                                    <Typography.Link
+                                                        onClick={() =>
+                                                            handleShowCostOfSaleBreakdown(
+                                                                'all'
+                                                            )
+                                                        }
+                                                    >
+                                                        Salaries
+                                                    </Typography.Link>
+                                                </td>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    {formatNumberWithCommas(
+                                                        (
+                                                            costOfSales?.driverSalaries ||
+                                                            0 +
+                                                                costOfSales?.assistantSalaries ||
+                                                            0
+                                                        ).toFixed(2)
+                                                    )}
+                                                </td>
+                                            </tr>
                                             <tr>
                                                 <td
                                                     style={{
