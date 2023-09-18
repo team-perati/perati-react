@@ -1570,7 +1570,7 @@ function ShiftScheduler() {
                         <Col
                             className="fc-event mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
                             key={event.id}
-                            title={`${event.lastName}`}
+                            title={`${event.lastName}, ${event.firstName[0]}`}
                             data-id={event.id}
                             data-custom={event.id}
                             data-color={'#1890ff'}
@@ -1595,7 +1595,7 @@ function ShiftScheduler() {
                             >
                                 <div className="fc-event-main">
                                     <div>
-                                        <strong>{`${event.lastName}`}</strong>
+                                        <strong>{`${event.lastName}, ${event.firstName[0]}.`}</strong>
                                     </div>
                                 </div>
                             </div>
@@ -1604,7 +1604,7 @@ function ShiftScheduler() {
                     {assistants.map((event) => (
                         <Col
                             className="fc-event  mb-1 fc-daygrid-event fc-daygrid-block-event p-2"
-                            title={`${event.lastName}`}
+                            title={`${event.lastName}, ${event.firstName[0]}.`}
                             data-id={event.id}
                             data-color={'#CAC601'}
                             data-custom={event.id}
@@ -1625,7 +1625,7 @@ function ShiftScheduler() {
                             >
                                 <div className="fc-event-main">
                                     <div>
-                                        <strong>{`${event.lastName}`}</strong>
+                                        <strong>{`${event.lastName}, ${event.firstName[0]}.`}</strong>
                                     </div>
                                 </div>
                             </div>

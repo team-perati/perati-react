@@ -7,6 +7,7 @@ import {
     EmployementStatus,
     PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
+    VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { message } from 'antd'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
@@ -28,6 +29,15 @@ export const createTeam = async (payload: Team) => {
 export const getUser = async (id: string) => {
     if (!id) return
     const ref = doc(db, PERSONNEL_REPOSITORY, id)
+    const snap = await getDoc(ref)
+    return {
+        ...snap.data(),
+        id: snap.id,
+    }
+}
+export const getVehicle = async (id: string) => {
+    if (!id) return
+    const ref = doc(db, VEHICLE_REPOSITORY, id)
     const snap = await getDoc(ref)
     return {
         ...snap.data(),
