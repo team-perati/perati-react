@@ -392,27 +392,44 @@ function ShiftScheduler() {
         console.log(event)
 
         setCurrentEvent(event)
-        endForm.setFieldsValue({
-            ...event,
-            shiftStartTime: moment.unix(event.timeIn),
-            shiftEndTime:
-                event.status === 'done'
-                    ? moment.unix(event.timeOut)
-                    : undefined,
-            driverSalary: event.driver.salary,
-            assistantSalary: event.assistant.salary,
-        })
+        endForm.resetFields()
+        if(event.status === 'done'){
+            endForm.setFieldsValue({
+                ...event,
+                shiftStartTime: moment.unix(event.timeIn),
+                shiftEndTime:
+                    event.status === 'done'
+                        ? moment.unix(event.timeOut)
+                        : undefined,
+                driverSalary: event.driver.salary,
+                assistantSalary: event.assistant.salary,
+            })
+            
+            setShort(
+                event.totalCashReceived -
+                    event.cashCollected +
+                    event.miscellaneousExpenses +
+                    event.dispatchingCost +
+                    event.totalGasCost
+            )
+        }else {
+            setShort(0)
+            endForm.setFieldsValue({
+                // ...event,
+                shiftStartTime: moment.unix(event.timeIn),
+                shiftEndTime:
+                    event.status === 'done'
+                        ? moment.unix(event.timeOut)
+                        : undefined,
+                driverSalary: event.driver.salary,
+                assistantSalary: event.assistant.salary,
+            })
+        }
+        
+        setTotalExpense(event.totalExpenses)
         setExpenses({
             ...event,
         })
-        setTotalExpense(event.totalExpenses)
-        setShort(
-            event.totalCashReceived -
-                event.cashCollected +
-                event.miscellaneousExpenses +
-                event.dispatchingCost +
-                event.totalGasCost
-        )
         setOpenDrawer(true)
     }
     const handleDatesSet = (args: any) => {
@@ -675,6 +692,7 @@ function ShiftScheduler() {
     return (
         <div className="App" key={currentVehicleId}>
             <Drawer
+            destroyOnClose
                 open={openDrawer}
                 onClose={handleCloseDrawer}
                 extra={
@@ -865,6 +883,13 @@ function ShiftScheduler() {
                                             // addonBefore={'₱'}
                                             name="cashCollected"
                                             label="Cash Revenue"
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                         />
                                     </Col>
                                     <Col xs={24} md={12}>
@@ -872,6 +897,13 @@ function ShiftScheduler() {
                                             // addonBefore={<div>₱</div>}
                                             name="cardRevenue"
                                             label="Card Revenue"
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                         />
                                     </Col>
                                 </Row>
@@ -882,6 +914,13 @@ function ShiftScheduler() {
                                             // addonBefore={<div>₱</div>}
                                             name="totalCashReceived"
                                             label="Cash Received"
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             // addonAfter={'each'}
                                         />
                                     </Col>
@@ -938,6 +977,13 @@ function ShiftScheduler() {
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="dispatchingCost"
                                             label="Dispatching Cost"
                                         />
@@ -945,6 +991,13 @@ function ShiftScheduler() {
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="miscellaneousExpenses"
                                             label="Miscellaneous Expenses"
                                             // addonAfter={'each'}
@@ -964,6 +1017,13 @@ function ShiftScheduler() {
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="driverSalary"
                                             label="Driver Salary"
                                             // disabled
@@ -971,6 +1031,13 @@ function ShiftScheduler() {
                                     </Col>
                                     <Col span={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="driverIncentives"
                                             label="Incentives"
                                         />
@@ -979,6 +1046,13 @@ function ShiftScheduler() {
                                 <Row gutter={[12, 12]}>
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             // addonBefore={<div>₱</div>}
                                             name="driverOvertimeHours"
                                             label="Overtime Hours"
@@ -987,6 +1061,13 @@ function ShiftScheduler() {
                                     </Col>
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             // addonBefore={<div>₱</div>}
                                             name="driverOvertimePay"
                                             label="Overtime Pay"
@@ -1007,6 +1088,13 @@ function ShiftScheduler() {
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="assistantSalary"
                                             label="Assistant Salary"
                                             // disabled
@@ -1014,6 +1102,13 @@ function ShiftScheduler() {
                                     </Col>
                                     <Col span={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="assistantIncentives"
                                             label="Incentives"
                                         />
@@ -1023,6 +1118,13 @@ function ShiftScheduler() {
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             name="assistantOvertimeHours"
                                             label="Overtime Hours"
                                             // addonAfter={'each'}
@@ -1030,6 +1132,13 @@ function ShiftScheduler() {
                                     </Col>
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                             // addonBefore={<div>₱</div>}
                                             name="assistantOvertimePay"
                                             label="Overtime Pay"
