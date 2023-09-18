@@ -12,6 +12,7 @@ import {
 import { message } from 'antd'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../../../app/boot'
+import { Personnel, Vehicle } from '@/domain/entities/Transport'
 const localImpl = new TeamFirebaseImplementation()
 
 export const deleteTrip = async (id: string) => {
@@ -27,13 +28,13 @@ export const createTeam = async (payload: Team) => {
     return await teamService.createTeam(payload)
 }
 export const getUser = async (id: string) => {
-    if (!id) return
+    if (!id) return undefined
     const ref = doc(db, PERSONNEL_REPOSITORY, id)
     const snap = await getDoc(ref)
     return {
         ...snap.data(),
         id: snap.id,
-    }
+    } as Personnel
 }
 export const getVehicle = async (id: string) => {
     if (!id) return
@@ -42,7 +43,7 @@ export const getVehicle = async (id: string) => {
     return {
         ...snap.data(),
         id: snap.id,
-    }
+    } as Vehicle
 }
 export const getMyTeams = createAsyncThunk(
     'team/getMyTeams',

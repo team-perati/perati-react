@@ -42,6 +42,7 @@ import { useNavigate } from 'react-router-dom'
 import { Personnel, Vehicle } from '../../../domain/entities/Transport'
 import ActiveTrip from './Trip/ActiveTrip'
 import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
@@ -55,7 +56,7 @@ import {
 } from '../../../app/redux/vehicle/vehicle.slice'
 import { MdEventAvailable, MdOutlineEventBusy } from 'react-icons/md'
 import { HiWrenchScrewdriver } from 'react-icons/hi2'
-import moment from 'moment'
+import moment, { Moment } from 'moment'
 import { FaPrint } from 'react-icons/fa'
 import jsPDF from 'jspdf'
 import { capitalize } from '../utils'
@@ -63,6 +64,7 @@ import {
     checkCurrentReservation,
     getAttendance,
 } from '../Scheduling/scheduleUtils'
+import { getUser, getVehicle } from '../../../app/redux/team/team.action'
 // import moment from 'moment'
 // import Scheduling from '../Scheduling/Scheduling'
 // import { updateSharesState } from '../../redux/shares/shares.slice'
@@ -155,11 +157,98 @@ function VehiclesDriversContainer() {
         setVehicleType(type)
     }
 
+    const [dates, setDates] = useState<[Moment, Moment] | any[]>([])
     const [vehicleCounts, setVehicleCounts] = useState({
         available: 0,
         occupied: 0,
     })
+    useEffect(() => {
+        if(!dates || !dates[0] || !dates[1]) return
+        const main = async () => {
+            // eslint-disable-next-line no-console
+            console.log('1');
+            
+            const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+            const q = query(
+                ref,
+                where('timeIn', '>=', dates[0].startOf('day').unix()),
+                where('timeIn', '<=', dates[1].endOf('day').unix()),
+                where('partnerCode', '==', activeTeam)
+            )
+            const snaps = await getDocs(q)
+            const obj: any = {}
+            const res = snaps.docs.map(async (docSnap) => {
+                const data = docSnap.data()
+                let driver: Personnel | undefined = undefined
+                let assistant: Personnel | undefined = undefined
+                if (
+                    !data.driver ||
+                    !data.assistant
+                ) {
+                    driver = await getUser(data.driverId)
+                    assistant = await getUser(data.assistantId)
+                }
+                
+                let vehicle;
+                if(data.vehicleId){
+                    vehicle = await getVehicle(data.vehicleId)
+                }
 
+                const date = data.date
+                const driverName = `${driver?.lastName}, ${driver?.firstName[0]}`
+                const assistantName = `${assistant?.lastName}, ${assistant?.firstName[0]}`
+                if(driver && assistant && vehicle){
+                    if (!obj[data.date]) {
+                        obj[data.date] = {
+                            data: [],
+                            title: date,
+                            route: vehicle.routeName
+                        }
+                    }
+                    obj[data.date].data.push({
+                        driver: driverName,
+                        assistant: assistantName,
+                        route: vehicle.routeName,
+                        title: vehicle.title,
+                        date: data.date
+                    })
+                    
+                }
+                // return payload
+            })
+            await Promise.all(res)
+            const datesObj: any = {}
+            Object.keys(obj).forEach(date=> {
+                const data = obj[date].data
+                const title = obj[date].title
+                if(!datesObj[title]){
+                    datesObj[title] = []
+                }
+                datesObj[title].push({
+                    data,
+                    name: obj[date].route
+                })
+            })
+            
+            // eslint-disable-next-line no-console
+            console.log(obj, datesObj)
+            
+            const pairs: any = []
+            const gofetcoFormat = 'dddd (MMM. DD)'
+            Object.keys(datesObj).forEach(date => {
+                const dateFormat = moment(date, "MMM DD, YYYY").format(gofetcoFormat)
+                pairs.push({
+                    date: dateFormat,
+                    data: datesObj[date]
+                })
+            })
+
+            // eslint-disable-next-line no-console
+            console.log(pairs, )
+            setPrintingSchedsV2(pairs)
+        }
+        main()
+    }, [activeTeam, dates, vehicles])
     useEffect(() => {
         if (!activeTeam) return
         // dispatch(getTeamSavings(activeTeam))
@@ -373,7 +462,6 @@ function VehiclesDriversContainer() {
         setShowPrint(true)
     }
 
-    const [dates, setDates] = useState<any[]>([])
     function generateDatePairs(
         startDate: moment.Moment,
         endDate: moment.Moment
@@ -620,11 +708,11 @@ function VehiclesDriversContainer() {
                 // return data
             })
             // eslint-disable-next-line no-console
-            // console.log(newpairs)
+            console.log(newpairs)
             // eslint-disable-next-line no-console
-            // console.log(pairs)
+            console.log(pairs)
             setPrintingScheds(pairs)
-            setPrintingSchedsV2(newpairs)
+            // setPrintingSchedsV2(newpairs)
         }
 
         main()
@@ -662,7 +750,7 @@ function VehiclesDriversContainer() {
         data: undefined,
     })
     // eslint-disable-next-line no-console
-    // console.log(currentRoute, filterVehicles)
+    console.log(printingSchedsV2)
 
     const handleShowRouteSettings = (data: any) => {
         setRouteSettings({
@@ -826,52 +914,6 @@ function VehiclesDriversContainer() {
                                                 Bus Personnel Schedule
                                             </Typography.Title>
                                         )}
-                                        {/* <Typography.Paragraph
-                                        style={{
-                                            textAlign: 'center',
-                                            fontSize: 'larger',
-                                        }}
-                                    >
-                                        From{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold' }}
-                                        >
-                                            {dates[0]
-                                                ? dates[0].format(
-                                                      'MMMM DD,'
-                                                  )
-                                                : null}
-                                            {dates[0]
-                                                ? dates[0].format(
-                                                      ' YYYY'
-                                                  )
-                                                : null}
-                                        </Typography.Text>{' '}
-                                        to{' '}
-                                        <Typography.Text
-                                            style={{ fontWeight: 'bold', marginBottom: 0 }}
-                                        >
-                                            {dates[1]
-                                                ? dates[1].format(
-                                                      'MMMM DD, '
-                                                  )
-                                                : null}
-                                            {dates[1]
-                                                ? dates[1].format(
-                                                      'YYYY'
-                                                  )
-                                                : null}
-                                        </Typography.Text>
-                                    </Typography.Paragraph>
-                                    
-                                    <Typography.Paragraph
-                                        style={{
-                                            textAlign: 'center',
-                                            marginBottom: 0
-                                        }}
-                                    >
-                                        {moment().format("h:mmA • MM/DD/YYYY")}
-                                    </Typography.Paragraph> */}
                                         <Row
                                             // key={idx}
                                             style={{ marginBottom: 20 }}
@@ -1131,7 +1173,7 @@ function VehiclesDriversContainer() {
                                                                     'normal',
                                                             }}
                                                         >
-                                                            Name
+                                                            
                                                         </th>
                                                         <th
                                                             style={{
@@ -1140,7 +1182,7 @@ function VehiclesDriversContainer() {
                                                                     'normal',
                                                             }}
                                                         >
-                                                            Location
+                                                            
                                                         </th>
                                                         <th
                                                             style={{
@@ -1149,7 +1191,7 @@ function VehiclesDriversContainer() {
                                                                     'normal',
                                                             }}
                                                         >
-                                                            Time
+                                                            
                                                         </th>
                                                     </tr>
                                                     <tr>
