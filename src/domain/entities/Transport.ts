@@ -118,6 +118,9 @@ export interface Personnel extends Actions {
     philhealth: string
     pagibig: string
     hourlyRate: number
+    sssDeduction: number
+    philhealthDeduction: number
+    pagibigDeduction: number
     numberOfHoursPerShift: number
     salary: number
     status: 'active' | 'inactive' | 'resigned' | 'terminated'

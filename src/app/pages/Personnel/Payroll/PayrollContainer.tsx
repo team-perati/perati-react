@@ -1,13 +1,12 @@
-/* eslint-disable no-unused-vars */
 import { db } from '../../../../app/boot'
 import {
-    Button,
-    Card,
+    // Button,
+    // Card,
     Col,
     Modal,
     Row,
-    Statistic,
-    Table,
+    // Statistic,
+    // Table,
     Typography,
 } from 'antd'
 import {
@@ -19,198 +18,227 @@ import {
     where,
 } from 'firebase/firestore'
 import React, { useEffect, useRef, useState } from 'react'
-import { Personnel, Trip } from '@/domain/entities/Transport'
+import { Personnel } from '@/domain/entities/Transport'
 // import moment from 'moment'
 import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
 import {
-    PERSONNEL_ATTENDANCE_REPOSITORY,
+    // PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
 } from '../../../../data/repositories/constants'
-import { Expense } from '@/domain/entities/SystemSettings'
+// import { Expense } from '@/domain/entities/SystemSettings'
 import { Attendance } from '@/domain/entities/Attendance'
 import { calculateTime } from '../../Scheduling/scheduleUtils'
+// import ColumnGroup from 'antd/lib/table/ColumnGroup'
+// import Column from 'antd/lib/table/Column'
+import EditableTable from '../../../../app/components/EditableTable'
 
-const payrollColumns: any = [
+// const payrollColumns: any = [
+//     {
+//         title: 'Name',
+//         width: 350,
+//         dataIndex: 'name',
+//         render(value: any, record: any, index: any) {
+//             return (
+//                 <Typography.Text
+//                     style={{
+//                         fontWeight: 'bold',
+//                     }}
+//                 >
+//                     {value}
+//                 </Typography.Text>
+//             )
+//         },
+//     },
+//     {
+//         title: 'Rate',
+//         dataIndex: 'rate',
+//         render(value: any) {
+//             return (
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+//     {
+//         title: 'Regular Days present',
+//         dataIndex: 'days',
+//     },
+//     {
+//         title: 'Amount',
+//         dataIndex: 'amount',
+//         render(value: any) {
+//             return (
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+//     {
+//         title: 'Overtime Hours',
+//         dataIndex: 'overtimeHours',
+//     },
+//     {
+//         title: 'Overtime Pay',
+//         dataIndex: 'overtime',
+        
+//         render(value: any) {
+//             return (
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+//     {
+//         title: 'Deductions',
+//         dataIndex: 'deductions',
+//         render(value: any) {
+//             return (
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+//     {
+//         title: 'Incentives',
+//         dataIndex: 'incentives',
+//         render(value: any) {
+//             return (
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+//     {
+//         title: 'Gross Pay',
+//         dataIndex: 'salary',
+//         render(value: any) {
+//             return (
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+//     {
+//         title: 'Net Pay',
+//         dataIndex: 'netPay',
+//         width:350,
+//         render(value: any, record: any, index: any) {
+//             // const overtimePayEquation = 1.25
+//             // const otPay = Math.round(
+//             //     (record.rate / 8) * overtimePayEquation
+//             // )
+//             // const regular = record.rate * record.peratiDays
+//             // const otNet = otPay * record.totalExtraHours
+//             // const incentives = record.incentives.
+//             // const net = regular + incentives
+//             return (
+                
+//                 <Statistic
+//                     prefix={'₱'}
+//                     value={value}
+//                     precision={2}
+//                     prefixCls="₱"
+//                 />
+//             )
+//         },
+//     },
+// ]
+const payrollColumns2: any = [
     {
         title: 'Name',
-        width: 350,
         dataIndex: 'name',
-        render(value: any, record: any, index: any) {
-            return (
-                <Typography.Text
-                    style={{
-                        fontWeight: 'bold',
-                    }}
-                >
-                    {value}
-                </Typography.Text>
-            )
-        },
+        width: 200,
     },
     {
-        title: 'Rate',
-        dataIndex: 'rate',
-        render(value: any) {
-            return (
-                <Statistic
-                    prefix={'₱'}
-                    value={value}
-                    precision={2}
-                    prefixCls="₱"
-                />
-            )
-        },
+        key: "regular",
+        title: "Regular Work",
+        children: [
+            {
+                title: 'Rate',
+                dataIndex: 'rate',
+            },
+            {
+                title: 'Days',
+                dataIndex: 'days',
+            },
+            {
+                title: 'Amount',
+                dataIndex: 'amount',
+            },
+        ]
     },
     {
-        title: 'Regular Days present',
-        dataIndex: 'days',
+        title: "Overtime",
+        key: "ot",
+        children: [
+            {
+                title: 'OT Hours',
+                dataIndex: 'overtimeHours',
+            },
+            {
+                title: 'OT Pay',
+                dataIndex: 'overtime',
+                
+            },
+        ]
     },
-    {
-        title: 'Perati Computation',
-        dataIndex: 'peratiDays',
-        render(value: any, record: any) {
-            const overtimePayEquation = 1.25
-            const otPay =
-            Math.round(
-                (record.rate / 8) * overtimePayEquation
-            )
-            return (
-                <div style={{ maxWidth: 150,  overflow: 'auto'}}>
-                    <table style={{width: 250,}}>
-                        <tr>
-                            <th>Days</th>
-                            <th>Pay</th>
-                            <th>OT Hours</th>
-                            <th>OT Pay</th>
-                        </tr>
-                        <tr>
-                            <td>{value.toFixed(2)}</td>
-                            <td>{(record.rate * value).toFixed(2)}</td>
-                            <td>{record.totalExtraHours.toFixed(2)}</td>
-                            <td>{(record.totalExtraHours * otPay).toFixed(2)}</td>
-                        </tr>
-                    </table>
-                </div>
-            )
-        },
-    },
-    {
-        title: 'Regular Amount',
-        dataIndex: 'amount',
-        render(value: any) {
-            return (
-                <Statistic
-                    prefix={'₱'}
-                    value={value}
-                    precision={2}
-                    prefixCls="₱"
-                />
-            )
-        },
-    },
-    {
-        title: 'Overtime Pay/Hours',
-        dataIndex: 'overtime',
-        render(value: any, record: any) {
-            return (
-                <Row>
-                    <Col span={24}>
-                        <Statistic
-                            prefix={'₱'}
-                            value={value}
-                            valueRender={(node) => {
-                                return (
-                                    <Typography.Text>
-                                        {node} / {record.overtimeHours}h
-                                    </Typography.Text>
-                                )
-                            }}
-                            precision={2}
-                            prefixCls="₱"
-                        />
-                    </Col>
-                </Row>
-            )
-        },
-    },
+   
     {
         title: 'Incentives',
         dataIndex: 'incentives',
-        render(value: any) {
-            return (
-                <Statistic
-                    prefix={'₱'}
-                    value={value}
-                    precision={2}
-                    prefixCls="₱"
-                />
-            )
-        },
     },
     {
         title: 'Gross Pay',
         dataIndex: 'salary',
-        render(value: any) {
-            return (
-                <Statistic
-                    prefix={'₱'}
-                    value={value}
-                    precision={2}
-                    prefixCls="₱"
-                />
-            )
-        },
     },
-    // {
-    //     title: 'Share Capital',
-    //     dataIndex: 'shareDeduction',
-    //     width: 100,
-    //     render(value: any) {
-    //         return (
-    //             <Statistic
-    //                 prefix={'₱'}
-    //                 value={value}
-    //                 precision={2}
-    //                 prefixCls="₱"
-    //             />
-    //         )
-    //     },
-    // },
     {
-        title: 'Net Pay / Perati Pay',
+        key: 'deductions',
+        title: 'Deductions',
+        children: [
+            {
+                title: 'SSS',
+                dataIndex: 'sss',
+            },
+            {
+                title: 'Pagibig',
+                dataIndex: 'pagibig',
+            },
+            {
+                title: 'PhilHealth',
+                dataIndex: 'ph',
+            },
+        ]
+    },
+    {
+        title: 'Net Pay',
         dataIndex: 'netPay',
-        width:350,
-        render(value: any, record: any, index: any) {
-            const overtimePayEquation = 1.25
-            const otPay = Math.round(
-                (record.rate / 8) * overtimePayEquation
-            )
-            const regular = record.rate * record.peratiDays
-            const otNet = otPay * record.totalExtraHours
-            const incentives = record.incentives
-            const net = regular + otNet + incentives
-            return (
-                <Row wrap={false}>
-                    <Col>
-                        <Statistic
-                            prefix={'₱'}
-                            value={value}
-                            precision={2}
-                            prefixCls="₱"
-                        />
-                    </Col>
-                    <Col>
-                        {" "}/{" "}
-                    </Col>
-                    <Col>
-                        ₱{net.toFixed(2)}
-                    </Col>
-                </Row>
-            )
-        },
     },
 ]
 function PayrollContainer({
@@ -247,7 +275,8 @@ function PayrollContainer({
     // }
 
     const [payslips, setPayslips] = useState<any>([])
-    const [totalSalaries, setTotalSalaries] = useState(0)
+    const [newPayslips, setNewPayslips] = useState<any>([])
+    // const [, setTotalSalaries] = useState(0)
     useEffect(() => {
         let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
         let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
@@ -275,10 +304,13 @@ function PayrollContainer({
             const snapshot = await getDocs(q)
 
             let employeeObj: any = {}
-            let driverSalaries = 0
-            let assistantSalaries = 0
-            let employeeSalaries = 0
-            const data: any = []
+            // let driverSalaries = 0
+            // let assistantSalaries = 0
+            // let employeeSalaries = 0
+            // const data: any = []
+            const deductions: any  = {
+
+            }
             const resp = snapshot.docs.map(async (dc) => {
                 const attendanceData = dc.data() as Attendance
 
@@ -301,7 +333,6 @@ function PayrollContainer({
                     ).data()
                     if (!assistantData) return
                     if (!driverData) return
-
                     const driverSalary = attendanceData.driverSalary || 0
                     const assistantSalary = attendanceData.assistantSalary || 0
 
@@ -315,6 +346,21 @@ function PayrollContainer({
                     // }
                     const driverId = attendanceData.driverId
                     const assistantId = attendanceData.assistantId
+                    if(!deductions[driverId]) {
+                        deductions[driverId] = {
+                            sssDeduction: driverData.sssDeduction || 0,
+                            philhealthDeduction: driverData.philhealthDeduction || 0,
+                            pagibigDeduction: driverData.pagibigDeduction || 0,
+                        }
+                    }
+                    if(!deductions[assistantId]) {
+                        deductions[assistantId] = {
+                            sssDeduction: assistantData.sssDeduction || 0,
+                            philhealthDeduction: assistantData.philhealthDeduction || 0,
+                            pagibigDeduction: assistantData.pagibigDeduction || 0,
+                        }
+                    }
+
                     if (!employeeObj[assistantId]) {
                         employeeObj[assistantId] = []
                     }
@@ -341,7 +387,7 @@ function PayrollContainer({
                         revenue: attendanceData.totalRevenue,
                         cashReceived: attendanceData.totalCashReceived,
                         sss: 0,
-                        philhealth: 0,
+                        ph: 0,
                         pagibig: 0,
                     })
                     if (!employeeObj[driverId]) {
@@ -369,7 +415,7 @@ function PayrollContainer({
                         cashReceived: attendanceData.totalCashReceived,
                         incentives: attendanceData.driverIncentives || 0,
                         sss: 0,
-                        philhealth: 0,
+                        ph: 0,
                         pagibig: 0,
                     })
 
@@ -387,7 +433,7 @@ function PayrollContainer({
                     const employeeData = (await getDoc(ref)).data() as Personnel
 
                     const employeeName = `${employeeData.lastName}, ${employeeData.firstName}`
-                    employeeSalaries += attendanceData.salary
+                    // employeeSalaries += attendanceData.salary
                     employeeObj[employeeId].push({
                         name: employeeName,
                         salary: employeeData.salary,
@@ -410,13 +456,13 @@ function PayrollContainer({
             })
 
             await Promise.all(resp)
-            const drivers: any = []
-            const assistants: any = []
-            let totalSalaries = 0
+            // const drivers: any = []
+            // const assistants: any = []
+            // let totalSalaries = 0
             const employees = Object.keys(employeeObj).map((key) => {
                 let totalHours = 0
-                let totalExtraHours = 0
-                let employeeHours: any = {}
+                // let totalExtraHours = 0
+                // let employeeHours: any = {}
                 let total = 0
                 const data = employeeObj[key]
                 let days = data ? data.length : 0
@@ -429,7 +475,7 @@ function PayrollContainer({
                 // let isDriver = false
                 let rate = 0
                 let shareDeduction = 0
-                let accidentBond = 0
+                // let accidentBond = 0
                 let overtime = 0
                 let amount = 0
                 let incentives = 0
@@ -445,14 +491,14 @@ function PayrollContainer({
                     }
                     rate = datum.rate
                     shareDeduction = datum.shareDeduction
-                    accidentBond = datum.accidentBond
+                    // accidentBond = datum.accidentBond
                     url = datum.url
                     amount += datum.salary
                     overtime += datum.overtimePay
                     incentives += datum.incentives
                     overtimeHours += datum.overtimeHours
                     totalHours += hours
-                    totalExtraHours += extraHours
+                    // totalExtraHours += extraHours
                     // isDriver = datum.driver
                 })
 
@@ -472,7 +518,8 @@ function PayrollContainer({
                 //         rate
                 //     })
                 // }
-                totalSalaries += total
+                const sss = 473
+                // totalSalaries += total
                 return {
                     id: key,
                     salary: total,
@@ -480,19 +527,22 @@ function PayrollContainer({
                     name,
                     rate,
                     peratiDays: totalHours / 8,
-                    totalExtraHours: totalExtraHours,
+                    // totalExtraHours: totalExtraHours,
                     // accidentBond,
                     shareDeduction,
-                    netPay: total,
+                    netPay: total - sss,
                     url,
                     overtime,
                     incentives,
                     overtimeHours,
                     amount,
                     data,
+                    sss: deductions[key].sssDeduction,
+                    pagibig: deductions[key].pagibigDeduction,
+                    ph: deductions[key].philhealthDeduction
                 }
             })
-            setTotalSalaries(totalSalaries)
+            // setTotalSalaries(totalSalaries)
             // const assistants = Object.keys(assistantsObj).map((key) => {
             //     return assistantsObj[key]
             // })
@@ -516,32 +566,32 @@ function PayrollContainer({
     }, [dates, activeTeam])
     const [open, setOpen] = useState(false)
     const dateRef = useRef(null)
-    const [selectedRows, setSelectedRows] = useState<any>([])
-    const [selectedKeys, setSelectedKeys] = useState<any[]>([])
-    const [totals, setTotals] = useState<any>([0, 0])
+    // const [selectedRows, setSelectedRows] = useState<any>([])
+    // const [selectedKeys, setSelectedKeys] = useState<any[]>([])
+    // const [totals, setTotals] = useState<any>([0, 0])
     // eslint-disable-next-line no-console
     // console.log(selectedKeys)
-    const handleClearSelection = () => {
-        setTotals([0, 0])
-        setSelectedKeys([])
-        setSelectedRows([])
-    }
-    useEffect(() => {
-        if (!selectedRows.length) {
-            setTotals([0, 0])
-            return
-        }
+    // const handleClearSelection = () => {
+    //     setTotals([0, 0])
+    //     setSelectedKeys([])
+    //     setSelectedRows([])
+    // }
+    // useEffect(() => {
+    //     if (!selectedRows.length) {
+    //         setTotals([0, 0])
+    //         return
+    //     }
 
-        let total = 0
-        let gross = 0
-        selectedRows.forEach((row: any) => {
-            gross += row.salary
-            total += row.netPay
-        })
-        setTotals([gross, total])
-    }, [selectedRows])
+    //     let total = 0
+    //     let gross = 0
+    //     selectedRows.forEach((row: any) => {
+    //         gross += row.salary
+    //         total += row.netPay
+    //     })
+    //     setTotals([gross, total])
+    // }, [selectedRows])
     // eslint-disable-next-line no-console
-    // console.log(selectedRows)
+    console.log(newPayslips)
 
     return (
         <Modal
@@ -549,7 +599,7 @@ function PayrollContainer({
             onCancel={onCancel}
             centered
             footer={false}
-            width={'1200px'}
+            width={'1300px'}
             title={
                 <Typography.Title level={4} style={{ marginBottom: 0 }}>
                     Bus Personnel Payroll
@@ -601,7 +651,36 @@ function PayrollContainer({
                     </Row>
                 </Col>
             </Row>
-            <Row>
+            <EditableTable 
+                
+                title={
+                    dates[0] && dates[1] && (
+                        <Row>
+                            <Typography.Paragraph
+                                style={{ textAlign: 'center', marginBottom: 0 }}
+                            >
+                                BUS PERSONNEL SALARIES for the PERIOD from{' '}
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        {dates[0]
+                                            .format('MMMM DD-')}
+                                    </Typography.Text>
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bold' }}
+                                    >
+                                        {dates[1]
+                                            .format('DD, YYYY')}
+                                    </Typography.Text>
+                            </Typography.Paragraph>
+                        </Row>
+                    )
+                }
+                data={payslips}
+                columns={payrollColumns2}
+                onChange={setNewPayslips}
+            />
+            {/* <Row>
                 <Col span={24}>
                     <Table
                         expandable={{
@@ -767,15 +846,15 @@ function PayrollContainer({
                             rowExpandable: (record) =>
                                 record.name !== 'Not Expandable',
                         }}
-                        rowSelection={{
-                            onChange(selectedRowKeys, rows, info) {
-                                // eslint-disable-next-line no-console
-                                // console.log(selectedRowKeys)
-                                setSelectedRows(rows)
-                                setSelectedKeys(selectedRowKeys)
-                            },
-                            selectedRowKeys: selectedKeys,
-                        }}
+                        // rowSelection={{
+                        //     onChange(selectedRowKeys, rows, info) {
+                        //         // eslint-disable-next-line no-console
+                        //         // console.log(selectedRowKeys)
+                        //         setSelectedRows(rows)
+                        //         setSelectedKeys(selectedRowKeys)
+                        //     },
+                        //     selectedRowKeys: selectedKeys,
+                        // }}
                         onRow={(row: any) => {
                             return {
                                 onClick: (event) => {
@@ -810,7 +889,7 @@ function PayrollContainer({
                         scroll={{ x: 800 }}
                         pagination={false}
                         dataSource={payslips}
-                        columns={payrollColumns}
+                        // columns={payrollColumns}
                         summary={(pageData) => {
                             let totalShare = 0
                             let totalRate = 0
@@ -913,7 +992,26 @@ function PayrollContainer({
                                 </>
                             )
                         }}
-                    />
+                    >
+                            <Column title="Name" dataIndex="name" key="name" />
+                        <ColumnGroup title="Regular Work">
+                            <Column title="Basic Rate" dataIndex="rate" key="rate" />
+                            <Column title="No Of Days" dataIndex="days" key="days" />
+                            <Column title="Amount" dataIndex="amount" key="amount" />
+                        </ColumnGroup>
+                        <ColumnGroup title="Overtime">
+                            <Column title="Hours" dataIndex="overtimeHours" key="overtimeHours" />
+                            <Column title="OT Pay" dataIndex="overtime" key="overtime" />
+                        </ColumnGroup>
+                        <Column title="Incentives" dataIndex="incentives" key="incentives" />
+                        <ColumnGroup title="Deductions">
+                            <Column title="SSS" dataIndex="sss" key="sss" />
+                            <Column title="PagIBIG" dataIndex="pagibig" key="pagibig" />
+                            <Column title="PhilHealth" dataIndex="ph" key="ph" />
+                        </ColumnGroup>
+                        <Column title="Gross Pay" dataIndex="netPay" key="netPay" />
+                        
+                    </Table>
                 </Col>
             </Row>
             {selectedRows.length > 0 ? (
@@ -957,14 +1055,11 @@ function PayrollContainer({
                                 </Button>
                             </Col>
                             <Col span={12}>
-                                {/* <Button type='primary' shape='round' size='large' block>
-                                    Draft Payroll
-                                </Button> */}
                             </Col>
                         </Row>
                     </Col>
                 </Row>
-            ) : null}
+            ) : null} */}
             <br />
             <br />
         </Modal>
