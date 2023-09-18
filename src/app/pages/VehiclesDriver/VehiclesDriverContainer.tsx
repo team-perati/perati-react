@@ -220,14 +220,27 @@ function VehiclesDriversContainer() {
             const datesObj: any = {}
             Object.keys(obj).forEach(date=> {
                 const data = obj[date].data
-                const title = obj[date].title
-                if(!datesObj[title]){
-                    datesObj[title] = []
-                }
-                datesObj[title].push({
-                    data,
-                    name: obj[date].route
+                const routesObj: any = {}
+                data.forEach((data: ForPrint)=> {
+                    const title = data.route
+                    if(!routesObj[title]){
+                        routesObj[title] = []
+                    }
+                    routesObj[title].push(data)
                 })
+
+                Object.keys(routesObj).forEach(route=> {
+
+                    if(!datesObj[date]){
+                        datesObj[date] = []
+                    }
+                    datesObj[date].push({
+                        data: routesObj[route],
+                        name: route
+                    })
+                })
+            // eslint-disable-next-line no-console
+                console.log(routesObj, obj[date].date)
             })
             
             // eslint-disable-next-line no-console
@@ -244,7 +257,7 @@ function VehiclesDriversContainer() {
             })
 
             // eslint-disable-next-line no-console
-            console.log(pairs, )
+            // console.log(pairs, )
             setPrintingSchedsV2(pairs)
         }
         main()
@@ -708,9 +721,9 @@ function VehiclesDriversContainer() {
                 // return data
             })
             // eslint-disable-next-line no-console
-            console.log(newpairs)
+            // console.log(newpairs)
             // eslint-disable-next-line no-console
-            console.log(pairs)
+            // console.log(pairs)
             setPrintingScheds(pairs)
             // setPrintingSchedsV2(newpairs)
         }
@@ -750,7 +763,7 @@ function VehiclesDriversContainer() {
         data: undefined,
     })
     // eslint-disable-next-line no-console
-    console.log(printingSchedsV2)
+    // console.log(printingSchedsV2)
 
     const handleShowRouteSettings = (data: any) => {
         setRouteSettings({
