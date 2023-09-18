@@ -25,7 +25,7 @@ import {
     addDoc,
     collection,
     doc,
-    getDocs,
+    onSnapshot,
     query,
     updateDoc,
     where,
@@ -605,7 +605,7 @@ function ShiftScheduler() {
             },
         })
 
-        const main = async () => {
+        const main = () => {
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
             const q = query(
                 ref,
@@ -613,51 +613,55 @@ function ShiftScheduler() {
                 where('timeIn', '<=', filterDates[1]),
                 where('vehicleId', '==', currentVehicleId)
             )
-            const snaps = await getDocs(q)
-            const obj: any = {}
-            const res = snaps.docs.map(async (docSnap) => {
-                const data = docSnap.data()
-                let driver = data?.driver
-                let assistant = data?.assistant
-                if (
-                    data.status === 'pending' ||
-                    !data.driver ||
-                    !data.assistant
-                ) {
-                    driver = await getUser(data.driverId)
-                    assistant = await getUser(data.assistantId)
-                }
-                if (!obj[docSnap.id]) {
-                    obj[docSnap.id] = {}
-                }
-                const payload = {
-                    ...data,
-                    driver,
-                    assistant,
-                    title: data.title,
-                    id: docSnap.id,
-                    color:
-                        data.status === 'pending'
-                            ? 'orange'
-                            : data.status === 'done'
-                            ? 'green'
-                            : 'yellow',
-                    editable: false,
-                }
-                obj[docSnap.id] = payload
-                return payload
+            // const snaps = await getDocs(q)
+            const snap2 = onSnapshot(q, async (snaps) => {
+                const obj: any = {}
+                const res = snaps.docs.map(async (docSnap) => {
+                    const data = docSnap.data()
+                    let driver = data?.driver
+                    let assistant = data?.assistant
+                    if (
+                        data.status === 'pending' ||
+                        !data.driver ||
+                        !data.assistant
+                    ) {
+                        driver = await getUser(data.driverId)
+                        assistant = await getUser(data.assistantId)
+                    }
+                    if (!obj[docSnap.id]) {
+                        obj[docSnap.id] = {}
+                    }
+                    const payload = {
+                        ...data,
+                        driver,
+                        assistant,
+                        title: data.title,
+                        id: docSnap.id,
+                        color:
+                            data.status === 'pending'
+                                ? 'orange'
+                                : data.status === 'done'
+                                ? 'green'
+                                : 'yellow',
+                        editable: false,
+                    }
+                    obj[docSnap.id] = payload
+                    return payload
+                })
+                const promises = await Promise.all(res)
+                // eslint-disable-next-line no-console
+                console.log(promises, filterDates)
+                setReservations(promises)
+                setAttendanceObj(obj)
             })
-            const promises = await Promise.all(res)
-            // eslint-disable-next-line no-console
-            console.log(promises, filterDates)
-            setReservations(promises)
-            setAttendanceObj(obj)
+            return snap2
         }
-        main()
-        // return () => {
-        //     setReservations([])
-        //     setNewReservations([])
-        // }
+        const snapper = main()
+        return () => {
+            // setReservations([])
+            // setNewReservations([])
+            snapper()
+        }
     }, [currentVehicleId, filterDates])
 
     useEffect(() => {
