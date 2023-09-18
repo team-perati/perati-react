@@ -5,6 +5,8 @@ import {
     Col,
     Modal,
     Row,
+    Statistic,
+    Table,
     // Statistic,
     // Table,
     Typography,
@@ -34,7 +36,7 @@ import { calculateTime } from '../../Scheduling/scheduleUtils'
 // import ColumnGroup from 'antd/lib/table/ColumnGroup'
 // import Column from 'antd/lib/table/Column'
 import EditableTable from '../../../../app/components/EditableTable'
-
+import "./index.css"
 // const payrollColumns: any = [
 //     {
 //         title: 'Name',
@@ -239,6 +241,24 @@ const payrollColumns2: any = [
     {
         title: 'Net Pay',
         dataIndex: 'netPay',
+        render(row: any, record: any){
+            const totalDays = record.days
+            const totalRegularPay = totalDays * record.rate
+            
+            const overtimePayEquation = 1.25
+
+            const overtimePay = Math.round((record.rate / 8) * overtimePayEquation) * record.overtimeHours
+
+            const gross = totalRegularPay + record.incentives + overtimePay
+            const net = gross - record.sss - record.pagibig - record.ph
+            return (
+                <Statistic
+                    value={net}
+                    precision={2}
+                    prefixCls="₱"
+                />
+            )
+        }
     },
 ]
 function PayrollContainer({
@@ -275,7 +295,7 @@ function PayrollContainer({
     // }
 
     const [payslips, setPayslips] = useState<any>([])
-    const [newPayslips, setNewPayslips] = useState<any>([])
+    const [, setNewPayslips] = useState<any>([])
     // const [, setTotalSalaries] = useState(0)
     useEffect(() => {
         let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
@@ -468,7 +488,7 @@ function PayrollContainer({
                 let days = data ? data.length : 0
                 if (days === 13) {
                     // eslint-disable-next-line no-console
-                    console.log(data)
+                    // console.log(data)
                 }
                 let name = ''
                 let url = ''
@@ -481,9 +501,9 @@ function PayrollContainer({
                 let incentives = 0
                 let overtimeHours = 0
                 data.forEach((datum: any) => {
-                    const [hours, extraHours] = calculateTime(datum.shiftStartTime as number, datum.shiftEndTime as number)
+                    const [hours,] = calculateTime(datum.shiftStartTime as number, datum.shiftEndTime as number)
                     // eslint-disable-next-line no-console
-                    console.log(key, hours, extraHours);
+                    // console.log(key, hours, extraHours);
                     
                     total += datum.salary + datum.incentives + datum.overtimePay
                     if (!name) {
@@ -518,7 +538,6 @@ function PayrollContainer({
                 //         rate
                 //     })
                 // }
-                const sss = 473
                 // totalSalaries += total
                 return {
                     id: key,
@@ -530,7 +549,7 @@ function PayrollContainer({
                     // totalExtraHours: totalExtraHours,
                     // accidentBond,
                     shareDeduction,
-                    netPay: total - sss,
+                    netPay: total,
                     url,
                     overtime,
                     incentives,
@@ -591,7 +610,7 @@ function PayrollContainer({
     //     setTotals([gross, total])
     // }, [selectedRows])
     // eslint-disable-next-line no-console
-    console.log(newPayslips)
+    // console.log(newPayslips)
 
     return (
         <Modal
@@ -679,6 +698,177 @@ function PayrollContainer({
                 data={payslips}
                 columns={payrollColumns2}
                 onChange={setNewPayslips}
+                
+                expandable={{
+                    expandRowByClick: true,
+                    showExpandColumn: true,
+                    // expandedRowClassName: () => 'expanded-row',
+                    expandedRowRender: (record: any) => {
+                        return (
+                            <div >
+                                <Table
+                                    bordered
+                                    pagination={{
+                                        pageSize: 100,
+                                    }}
+                                    rowClassName={'expanded-row'}
+                                    dataSource={record.data}
+                                    columns={[
+                                        {
+                                            title: 'No.',
+                                            dataIndex: 'rowNumber',
+                                            key: 'rowNumber',
+                                            render: (text: any, record: any, index: any) =>
+                                                index + 1,
+                                            // The render function displays the row number (index + 1) for each row
+                                        },
+                                        {
+                                            title: 'Date',
+                                            dataIndex: 'date',
+                                            key: 'date',
+                                            render(value: any, record: any) {
+                                                // const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
+                                                return (
+                                                    <div>
+                                                        <span>
+                                                            {moment(
+                                                                value,
+                                                                'ddd, MMMM DD, YYYY'
+                                                            ).format(
+                                                                'ddd • MM/DD•'
+                                                            )}
+                                                            {moment
+                                                                .unix(
+                                                                    record.shiftStartTime
+                                                                )
+                                                                .format(
+                                                                    'HH:mm-'
+                                                                )}
+                                                            {moment
+                                                                .unix(
+                                                                    record.shiftEndTime
+                                                                )
+                                                                .format(
+                                                                    'HH:mm'
+                                                                )}
+                                                        </span>
+                                                    </div>
+                                                )
+                                            },
+                                        },
+                                        // {
+                                        //     title: 'Name',
+                                        //     dataIndex: 'name',
+                                        //     key: 'name',
+                                        // },
+                                        {
+                                            title: 'Partner',
+                                            dataIndex: 'partnerName',
+                                            key: 'partnerName',
+                                        },
+                                        {
+                                            title: 'Title',
+                                            dataIndex: 'title',
+                                            key: 'title',
+                                        },
+                                        {
+                                            title: 'Incentives',
+                                            dataIndex: 'incentives',
+                                            key: 'incentives',
+                                            render(value: any) {
+                                                return (
+                                                    <Statistic
+                                                        prefix={'₱'}
+                                                        value={value}
+                                                        precision={2}
+                                                        prefixCls="₱"
+                                                    />
+                                                )
+                                            },
+                                        },
+                                        {
+                                            title: 'Overtime Pay/Hours',
+                                            dataIndex: 'overtimePay',
+                                            key: 'overtimePay',
+
+                                            render(
+                                                value: any,
+                                                record: any
+                                            ) {
+                                                return (
+                                                    <Row>
+                                                        <Col span={24}>
+                                                            <Statistic
+                                                                prefix={'₱'}
+                                                                value={
+                                                                    value
+                                                                }
+                                                                valueRender={(
+                                                                    node
+                                                                ) => {
+                                                                    return (
+                                                                        <Typography.Text>
+                                                                            {
+                                                                                node
+                                                                            }{' '}
+                                                                            /{' '}
+                                                                            {
+                                                                                record.overtimeHours
+                                                                            }
+
+                                                                            h
+                                                                        </Typography.Text>
+                                                                    )
+                                                                }}
+                                                                precision={
+                                                                    2
+                                                                }
+                                                                prefixCls="₱"
+                                                            />
+                                                        </Col>
+                                                    </Row>
+                                                )
+                                            },
+                                        },
+                                        {
+                                            title: 'Fare Revenue',
+                                            dataIndex: 'revenue',
+                                            key: 'revenue',
+                                            render(value: any) {
+                                                return (
+                                                    <Statistic
+                                                        prefix={'₱'}
+                                                        value={value}
+                                                        precision={2}
+                                                        prefixCls="₱"
+                                                    />
+                                                )
+                                            },
+                                        },
+                                        {
+                                            title: 'Cash Remittance',
+                                            dataIndex: 'cashReceived',
+                                            key: 'cashReceived',
+                                            render(value: any) {
+                                                return (
+                                                    <Statistic
+                                                        prefix={'₱'}
+                                                        value={value}
+                                                        precision={2}
+                                                        prefixCls="₱"
+                                                    />
+                                                )
+                                            },
+                                        },
+                                    ]}
+                                />
+                            </div>
+                        )
+                    },
+                    rowExpandable: (record: any) =>
+                        record.name !== 'Not Expandable',
+                        
+                }}
             />
             {/* <Row>
                 <Col span={24}>

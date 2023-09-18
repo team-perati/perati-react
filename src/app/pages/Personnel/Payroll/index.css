@@ -1,0 +1,9 @@
+
+.expanded-row {
+    background-color: #f0f0f0;
+}
+
+tr.ant-table-expanded-row > td, tr.ant-table-expanded-row:hover > td {
+    background-color: #f0f0f0;
+    padding-top:12px
+}

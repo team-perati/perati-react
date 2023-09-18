@@ -3,6 +3,7 @@ import {
   EditableProTable,
 } from '@ant-design/pro-components';
 import { Typography } from 'antd';
+import { ExpandableConfig } from 'antd/lib/table/interface';
 import React, { useEffect, useState } from 'react';
 // import { shallowEqual } from 'react-redux';
 // import { useAppSelector } from '../store';
@@ -22,9 +23,10 @@ interface EditableTableProps {
     onChange: (data: any) => void
     title?: any
     summary?: any
+    expandable?: ExpandableConfig<DataSourceType>
 }
 
-const EditableTable = ({data, columns, onChange, title, summary}: EditableTableProps) => {
+const EditableTable = ({data, columns, onChange, title, summary, expandable}: EditableTableProps) => {
     // const { styles } = useAppSelector(
     //     (state) => ({
     //         styles: state.styles,
@@ -106,7 +108,9 @@ const EditableTable = ({data, columns, onChange, title, summary}: EditableTableP
   }, [data])
   return (
     <EditableProTable<DataSourceType>
+        
         summary={summary}
+        expandable={expandable}
         columns={[...columns, 
             {
                 title: 'Actions',
@@ -114,7 +118,9 @@ const EditableTable = ({data, columns, onChange, title, summary}: EditableTableP
                 render: (text, record, _, action) => [
                   <Typography.Link
                     key="editable"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
                       action?.startEditable?.(record.id);
                     }}
                   >
@@ -210,12 +216,7 @@ const EditableTable = ({data, columns, onChange, title, summary}: EditableTableP
         editable={{
           type: 'multiple',
           editableKeys,
-          actionRender: (row, config, defaultDoms) => {
-            // eslint-disable-next-line no-console
-            console.log(defaultDoms);
-            
-            return [ defaultDoms.cancel, ];
-          },
+          actionRender: (row, config, dom) => [dom.save, dom.cancel],
           onValuesChange: (record, recordList) => {
             setDataSource(recordList);
           },
