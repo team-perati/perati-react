@@ -252,7 +252,8 @@ function VehiclesDriversContainer() {
                 const dateFormat = moment(date, "MMM DD, YYYY").format(gofetcoFormat)
                 pairs.push({
                     date: dateFormat,
-                    data: datesObj[date]
+                    data: datesObj[date],
+                    unixDate: moment(date, "MMM DD, YYYY").unix()
                 })
             })
 
@@ -1179,7 +1180,19 @@ function VehiclesDriversContainer() {
                                                         >
                                                             Role
                                                         </th>
-                                                        <th
+                                                        {printingSchedsV2.map((sched: any)=> (
+                                                            <th
+                                                                key={sched.date}
+                                                                style={{
+                                                                    width: 150,
+                                                                    fontWeight:
+                                                                        'normal',
+                                                                }}
+                                                            >
+                                                                {moment.unix(sched.unixDate).format("ddd")}
+                                                            </th>
+                                                        ))}
+                                                        {/* <th
                                                             style={{
                                                                 width: 150,
                                                                 fontWeight:
@@ -1205,7 +1218,7 @@ function VehiclesDriversContainer() {
                                                             }}
                                                         >
                                                             
-                                                        </th>
+                                                        </th> */}
                                                     </tr>
                                                     <tr>
                                                         <th>Dispatcher</th>
