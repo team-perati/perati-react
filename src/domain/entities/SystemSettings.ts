@@ -17,6 +17,8 @@ export interface SystemSettings {
     hr: {
         firstShiftIn: string
         firstShiftOut: string
+        officeShiftOut: string
+        officeShiftIn: string
     }
     paymentFrequency: Frequency
     shareDividendFrequency: DividendFrequency

@@ -104,44 +104,6 @@ function ProtectedRoute(props: any) {
     const [startOnboarding, setStartOnboarding] = useState(false)
 
     const location = useLocation()
-    // const pages = [
-    //     'Human Resource',
-    //     'Payroll',
-    //     'Vehicles',
-    //     'Loans',
-    //     'Shares',
-    //     'Savings Accounts',
-    //     'Member Ledger',
-    //     'Expenses',
-    //     'Content Manager',
-    //     'Settings',
-    //     'My Account',
-    // ]
-    // useEffect(() => {
-    //     if (!user.id) return
-    //     // const search = location.search || ''
-
-    //     // @ts-ignore
-    //     // const myAccess = getPageAccess(user.role, pages)
-    //     // if (!myAccess.includes(currentPage)) {
-    //     //     if (myAccess.length >= 2) {
-    //     //         const firstPage = myAccess[0]
-    //     //         const found = protectedRoutes.find(
-    //     //             (route) => route.name === firstPage
-    //     //         )
-    //     //         if (found) {
-    //     //             navigate(`/teams/${activeTeam}${found.path}`)
-    //     //             return
-    //     //         }
-    //     //     }
-    //     //     navigate(`/settings/${user.id}`)
-    //     // }
-    //     if (isLoggedInUser && user.id && !activeTeam) {
-    //         // navigate(`/team/${user.id}/onboard${search}`)
-    //         return
-    //     }
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [isLoggedInUser, activeTeam, user, location.hash])
     const [currentPage, setCurrentPage] = useState('Home')
     const [currentKey, setCurrentKey] = useState('home')
     const { xs } = Grid.useBreakpoint()
@@ -158,78 +120,6 @@ function ProtectedRoute(props: any) {
 
         if (collapsed) return
     }
-    // const getPageAccess = (role: Personnel['role'], pages: string[]) => {
-    //     // Define pages
-
-    //     // Define role-based access
-    //     let accessiblePages: any[] = ['My Account']
-
-    //     switch (role) {
-    //         case 'accounting_manager':
-    //         case 'finance_officer':
-    //             accessiblePages = ['Payroll', 'Expenses', 'Member Ledger']
-    //             break
-
-    //         case 'administrative_staff':
-    //         case 'assistant':
-    //         case 'secretary':
-    //             accessiblePages = ['Human Resource', 'Vehicles', 'Settings']
-    //             break
-
-    //         case 'chairman':
-    //         case 'general_manager':
-    //             accessiblePages = pages // Full access
-    //             break
-
-    //         case 'data_analyst':
-    //             accessiblePages = [
-    //                 'Member Ledger',
-    //                 'Loans',
-    //                 'Shares',
-    //                 'Savings Accounts',
-    //             ]
-    //             break
-
-    //         case 'dispatcher':
-    //         case 'ticketing_staff':
-    //             accessiblePages = ['Vehicles']
-    //             break
-
-    //         case 'driver':
-    //         case 'puj_operator':
-    //             accessiblePages = []
-    //             break
-
-    //         case 'hr_manager':
-    //             accessiblePages = ['Human Resource']
-    //             break
-
-    //         case 'it_support':
-    //             accessiblePages = ['Settings', 'Content Manager']
-    //             break
-
-    //         case 'liason':
-    //         case 'public_assistant_officer':
-    //             accessiblePages = ['Loans', 'Savings Accounts']
-    //             break
-
-    //         case 'maintenance_staff':
-    //         case 'mechanic':
-    //         case 'washer':
-    //             accessiblePages = ['Units']
-    //             break
-
-    //         case 'regular_member':
-    //         case 'taxi_operator':
-    //             accessiblePages = ['Loans', 'Shares', 'Savings Accounts']
-    //             break
-
-    //         default:
-    //             accessiblePages = []
-    //     }
-
-    //     return [...accessiblePages, 'My Account']
-    // }
     const handleLogout = async () => {
         // @ts-ignore
         await dispatch(logout())
@@ -262,22 +152,6 @@ function ProtectedRoute(props: any) {
             },
         }
         await uploadFile(uploadPayload)
-        // // @ts-ignore
-        // const file = new File([info.file], info.file.name, {
-        //     type: info.file.type,
-        // })
-
-        // const reader = new FileReader()
-        // reader.onload = async (e) => {
-        //     const res: any = e?.target?.result
-        //     if (!e.target) return
-        //     if (!e.target.result) return
-        //     const blob = new Blob([new Uint8Array(res)], {
-        //         type: file.type,
-        //     })
-
-        // }
-        // reader.readAsArrayBuffer(file)
     }
 
     const handleNavigate = (item: any) => {
@@ -348,16 +222,6 @@ function ProtectedRoute(props: any) {
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-
-    // useEffect(() => {
-    //     if (!isLoggedInUser) return
-    //     if (!user.dontShowWelcomeMessage) {
-    //         setCollapsed(false)
-    //         // setWelcomeOnboarding(true)
-    //         setStartOnboarding(false)
-    //     }
-    // }, [isLoggedInUser, user])
-
     useEffect(() => {
         // if (xs && !collapsed) {
         // if (collapsed) return
@@ -495,7 +359,6 @@ function ProtectedRoute(props: any) {
                     },
                     activeKey: currentKey,
                     // rootClassName: 'protected-menu',
-                    openKeys: ['groupings'],
                 }}
                 className="protected-menu"
                 collapsedButtonRender={false}

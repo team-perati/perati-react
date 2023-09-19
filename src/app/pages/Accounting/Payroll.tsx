@@ -16,8 +16,18 @@ import {
     Grid,
     Upload,
     message,
+    Popconfirm,
 } from 'antd'
-import { collection, query, where, getDocs, addDoc } from 'firebase/firestore'
+import {
+    collection,
+    query,
+    where,
+    getDocs,
+    addDoc,
+    updateDoc,
+    doc,
+    onSnapshot,
+} from 'firebase/firestore'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
@@ -228,21 +238,27 @@ function Payroll(props: PayrollInterface) {
     }
     useEffect(() => {
         // generatePayrollList()
-        const main = async () => {
+        const main = () => {
             const payrollRef = collection(db, PAYROLLS_REPOSITORY)
-            const q = query(payrollRef, where('partnerCode', '==', activeTeam))
-            const docs = await getDocs(q)
-            const data: any = []
-            docs.docs.forEach((doc) => {
-                data.push({
-                    ...doc.data(),
-                    id: doc.id,
+            const q = query(
+                payrollRef,
+                where('partnerCode', '==', activeTeam),
+                where('isRemoved', '==', false)
+            )
+            return onSnapshot(q, async (snap) => {
+                const data: any = []
+                snap.docs.forEach((doc) => {
+                    data.push({
+                        ...doc.data(),
+                        id: doc.id,
+                    })
                 })
+                setData(data.sort((a: any, b: any) => b.creation - a.creation))
             })
-            setData(data)
         }
 
-        main()
+        const listener = main()
+        return () => listener()
         // generatePayrollList()
     }, [activeTeam])
 
@@ -266,9 +282,27 @@ function Payroll(props: PayrollInterface) {
         })
     }
 
-    const handleSubmitPayroll = async (data: any) => {
+    const approvePayroll = async (id: string) => {
         // eslint-disable-next-line no-console
-        console.log(data)
+        // console.log(data)
+        const ref = doc(db, PAYROLLS_REPOSITORY, id)
+        await updateDoc(ref, {
+            status: 'done',
+        })
+        message.success(
+            'Successfully approved payroll. Employees can now view their payslip',
+            10
+        )
+    }
+
+    const deletePayroll = async (id: string) => {
+        // eslint-disable-next-line no-console
+        // console.log(data)
+        const ref = doc(db, PAYROLLS_REPOSITORY, id)
+        await updateDoc(ref, {
+            isRemoved: true,
+        })
+        message.success('Successfully removed payroll.')
     }
 
     const { xs } = Grid.useBreakpoint()
@@ -278,7 +312,7 @@ function Payroll(props: PayrollInterface) {
                 open={importer.show}
                 modalProps={{ onCancel: handleCloseImporter }}
                 title={'Select column correspondence'}
-                onFinish={handleSubmitPayroll}
+                // onFinish={handleSubmitPayroll}
             >
                 <ProFormDigit
                     label="Number of hours per shift"
@@ -321,7 +355,7 @@ function Payroll(props: PayrollInterface) {
                 open={importer.show}
                 modalProps={{ onCancel: handleCloseImporter }}
                 title={'Select column correspondence'}
-                onFinish={handleSubmitPayroll}
+                // onFinish={handleSubmitPayroll}
             >
                 <ProFormDateRangePicker
                     name="rangge"
@@ -432,25 +466,16 @@ function Payroll(props: PayrollInterface) {
                 dataSource={data}
                 columns={[
                     {
-                        title: 'Release Date',
-                        dataIndex: 'salaryReleaseDate',
-                        sorter: (a, b) =>
-                            a.salaryReleaseDate - b.salaryReleaseDate,
-                        defaultSortOrder: 'descend',
-                        // width: 200,
-                        render: (
-                            text: any
-                            // record: MemberReceivable,
-                            // index: number,
-                            // action: ProCoreActionType
-                        ) => {
-                            const date = moment.unix(text)
-                            return `${date.format('MMMM DD')}`
-                        },
+                        title: 'No.',
+                        dataIndex: 'rowNumber',
+                        key: 'rowNumber',
+                        render: (text: any, record: any, index: any) =>
+                            index + 1,
+                        // The render function displays the row number (index + 1) for each row
                     },
                     {
                         title: 'Start Date',
-                        dataIndex: 'startCutOffDate',
+                        dataIndex: 'start',
                         // sorter: (a, b) =>
                         //     a.currentMonth.localeCompare(b.currentMonth),
                         render: (
@@ -460,13 +485,13 @@ function Payroll(props: PayrollInterface) {
                             // action: ProCoreActionType
                         ) => {
                             const date = moment.unix(text)
-                            return `${date.format('MMMM DD, YYYY ')}`
+                            return `${date.format('MM/DD/YYYY')}`
                         },
                     },
 
                     {
                         title: 'Cut-off Date',
-                        dataIndex: 'cutOffDate',
+                        dataIndex: 'end',
                         // width: 200,
                         render: (
                             text: any
@@ -475,7 +500,7 @@ function Payroll(props: PayrollInterface) {
                             // action: ProCoreActionType
                         ) => {
                             const date = moment.unix(text)
-                            return `${date.format('MMMM DD')}`
+                            return `${date.format('MM/DD/YYYY')}`
                         },
                     },
 
@@ -489,15 +514,10 @@ function Payroll(props: PayrollInterface) {
                         ) => {
                             // const date = moment.unix(text)
                             const length =
-                                record.payrollData.length ||
-                                Object.keys(record.payrollData).length
-                            return (
-                                <Typography.Link
-                                    onClick={() => handleShowPayroll(record)}
-                                >
-                                    {length}
-                                </Typography.Link>
-                            )
+                                record.data?.length ||
+                                Object.keys(record.data)?.length ||
+                                0
+                            return length
                         },
                     },
                     {
@@ -531,6 +551,62 @@ function Payroll(props: PayrollInterface) {
                                 }
                             />
                         ),
+                    },
+                    {
+                        title: 'Actions',
+                        render: (text, row) => {
+                            return (
+                                <Row gutter={[12, 12]}>
+                                    <Col>
+                                        <Button
+                                            type="primary"
+                                            size="small"
+                                            onClick={() =>
+                                                handleShowPayroll(row)
+                                            }
+                                        >
+                                            View
+                                        </Button>
+                                    </Col>
+                                    <Col>
+                                        {row.status === 'pending' && (
+                                            <Popconfirm
+                                                title={
+                                                    "You can't undo! Are you sure?"
+                                                }
+                                                onConfirm={() =>
+                                                    deletePayroll(row.id)
+                                                }
+                                            >
+                                                <Button
+                                                    danger
+                                                    size="small"
+                                                    type="primary"
+                                                >
+                                                    Delete
+                                                </Button>
+                                            </Popconfirm>
+                                        )}
+                                    </Col>
+                                    <Col>
+                                        {row.status === 'pending' && (
+                                            <Popconfirm
+                                                title={
+                                                    "You can't undo! Are you sure?"
+                                                }
+                                                onConfirm={() =>
+                                                    approvePayroll(row.id)
+                                                }
+                                            >
+                                                <Button danger size="small">
+                                                    Approve
+                                                </Button>
+                                            </Popconfirm>
+                                        )}
+                                    </Col>
+                                </Row>
+                            )
+                        },
                     },
                 ]}
             />

@@ -1,5 +1,6 @@
 import { db } from '../../../../app/boot'
 import {
+    Checkbox,
     // Button,
     // Card,
     Col,
@@ -10,13 +11,16 @@ import {
     // Statistic,
     // Table,
     Typography,
+    message,
 } from 'antd'
 import {
+    addDoc,
     collection,
     doc,
     getDoc,
     getDocs,
     query,
+    updateDoc,
     where,
 } from 'firebase/firestore'
 import React, { useEffect, useRef, useState } from 'react'
@@ -27,8 +31,10 @@ import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
 import {
+    PAYROLLS_REPOSITORY,
     // PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
+    busPersonnelRoles,
 } from '../../../../data/repositories/constants'
 // import { Expense } from '@/domain/entities/SystemSettings'
 import { Attendance } from '@/domain/entities/Attendance'
@@ -36,231 +42,8 @@ import { calculateTime } from '../../Scheduling/scheduleUtils'
 // import ColumnGroup from 'antd/lib/table/ColumnGroup'
 // import Column from 'antd/lib/table/Column'
 import EditableTable from '../../../../app/components/EditableTable'
-import "./index.css"
-// const payrollColumns: any = [
-//     {
-//         title: 'Name',
-//         width: 350,
-//         dataIndex: 'name',
-//         render(value: any, record: any, index: any) {
-//             return (
-//                 <Typography.Text
-//                     style={{
-//                         fontWeight: 'bold',
-//                     }}
-//                 >
-//                     {value}
-//                 </Typography.Text>
-//             )
-//         },
-//     },
-//     {
-//         title: 'Rate',
-//         dataIndex: 'rate',
-//         render(value: any) {
-//             return (
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-//     {
-//         title: 'Regular Days present',
-//         dataIndex: 'days',
-//     },
-//     {
-//         title: 'Amount',
-//         dataIndex: 'amount',
-//         render(value: any) {
-//             return (
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-//     {
-//         title: 'Overtime Hours',
-//         dataIndex: 'overtimeHours',
-//     },
-//     {
-//         title: 'Overtime Pay',
-//         dataIndex: 'overtime',
-        
-//         render(value: any) {
-//             return (
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-//     {
-//         title: 'Deductions',
-//         dataIndex: 'deductions',
-//         render(value: any) {
-//             return (
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-//     {
-//         title: 'Incentives',
-//         dataIndex: 'incentives',
-//         render(value: any) {
-//             return (
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-//     {
-//         title: 'Gross Pay',
-//         dataIndex: 'salary',
-//         render(value: any) {
-//             return (
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-//     {
-//         title: 'Net Pay',
-//         dataIndex: 'netPay',
-//         width:350,
-//         render(value: any, record: any, index: any) {
-//             // const overtimePayEquation = 1.25
-//             // const otPay = Math.round(
-//             //     (record.rate / 8) * overtimePayEquation
-//             // )
-//             // const regular = record.rate * record.peratiDays
-//             // const otNet = otPay * record.totalExtraHours
-//             // const incentives = record.incentives.
-//             // const net = regular + incentives
-//             return (
-                
-//                 <Statistic
-//                     prefix={'₱'}
-//                     value={value}
-//                     precision={2}
-//                     prefixCls="₱"
-//                 />
-//             )
-//         },
-//     },
-// ]
-const payrollColumns2: any = [
-    {
-        title: 'Name',
-        dataIndex: 'name',
-        width: 200,
-    },
-    {
-        key: "regular",
-        title: "Regular Work",
-        children: [
-            {
-                title: 'Rate',
-                dataIndex: 'rate',
-            },
-            {
-                title: 'Days',
-                dataIndex: 'days',
-            },
-            {
-                title: 'Amount',
-                dataIndex: 'amount',
-            },
-        ]
-    },
-    {
-        title: "Overtime",
-        key: "ot",
-        children: [
-            {
-                title: 'OT Hours',
-                dataIndex: 'overtimeHours',
-            },
-            {
-                title: 'OT Pay',
-                dataIndex: 'overtime',
-                
-            },
-        ]
-    },
-   
-    {
-        title: 'Incentives',
-        dataIndex: 'incentives',
-    },
-    {
-        title: 'Gross Pay',
-        dataIndex: 'salary',
-    },
-    {
-        key: 'deductions',
-        title: 'Deductions',
-        children: [
-            {
-                title: 'SSS',
-                dataIndex: 'sss',
-            },
-            {
-                title: 'Pagibig',
-                dataIndex: 'pagibig',
-            },
-            {
-                title: 'PhilHealth',
-                dataIndex: 'ph',
-            },
-        ]
-    },
-    {
-        title: 'Net Pay',
-        dataIndex: 'netPay',
-        render(row: any, record: any){
-            const totalDays = record.days
-            const totalRegularPay = totalDays * record.rate
-            
-            const overtimePayEquation = 1.25
-
-            const overtimePay = Math.round((record.rate / 8) * overtimePayEquation) * record.overtimeHours
-
-            const gross = totalRegularPay + record.incentives + overtimePay
-            const net = gross - record.sss - record.pagibig - record.ph
-            return (
-                <Statistic
-                    value={net}
-                    precision={2}
-                    prefixCls="₱"
-                />
-            )
-        }
-    },
-]
+import './index.css'
+import { calculateWorkTime } from '../../My/MyTeam/hrUtils'
 function PayrollContainer({
     onCancel,
     data,
@@ -268,11 +51,13 @@ function PayrollContainer({
     onCancel: () => void
     data: any
 }) {
-    const { activeTeam } = useAppSelector(
+    const { activeTeam, teamName, hr, email } = useAppSelector(
         (state) => ({
             // styles: state.styles,
             // // totalExpenses:
-            // teamData: state.team.selectedTeamData,
+            email: state.auth.user.email,
+            teamName: state.team.selectedTeamData.name,
+            hr: state.team.selectedTeamData.hr,
             //     totalCollection:
             //         state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
             // expenses: state.expense.expenses,
@@ -280,24 +65,26 @@ function PayrollContainer({
         }),
         shallowEqual
     )
-    // const [driverPayslip, setDriverPayslip] = useState<any>({
-    //     total: 0,
-    //     data: [],
-    // })
-    // const [assistantPayslip, setAssistantPayslip] = useState<any>({
-    //     total: 0,
-    //     data: [],
-    // })
     const [dates, setDates] = useState<any[]>([])
-    // function getStartOfMonthUnix(formattedDate: string) {
-    //     const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
-    //     return startDate.unix()
-    // }
-
+    const [payroll, setPayroll] = useState<any>(undefined)
     const [payslips, setPayslips] = useState<any>([])
-    const [, setNewPayslips] = useState<any>([])
+    const [newPayslip, setNewPayslip] = useState<any>(undefined)
+    const [isEdit, setIsEdit] = useState(false)
     // const [, setTotalSalaries] = useState(0)
     useEffect(() => {
+        // eslint-disable-next-line no-console
+        // console.log(data)
+        if (data && data.data) {
+            setPayslips(data.data)
+            setIsEdit(true)
+            setPayroll(data)
+            setDeductions({
+                sss: data.sss,
+                pagibig: data.pagibig,
+                ph: data.ph,
+            })
+            return
+        }
         let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
         let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
 
@@ -328,13 +115,29 @@ function PayrollContainer({
             // let assistantSalaries = 0
             // let employeeSalaries = 0
             // const data: any = []
-            const deductions: any  = {
-
-            }
+            const deductions: any = {}
             const resp = snapshot.docs.map(async (dc) => {
                 const attendanceData = dc.data() as Attendance
+                const attendanceId = dc.id
+                // eslint-disable-next-line no-console
+                // console.log(
+                //     attendanceData.shiftStartTime,
+                //     attendanceData.timeIn
+                // )
+                // eslint-disable-next-line no-console
+                // console.log(attendanceData.shiftEndTime, attendanceData.timeOut)
 
+                const timeIn =
+                    attendanceData.shiftStartTime || attendanceData.timeIn
+                const timeOut =
+                    attendanceData.shiftEndTime || attendanceData.timeOut
                 if (attendanceData.driverId && attendanceData.assistantId) {
+                    const workTime = calculateWorkTime(
+                        moment.unix(timeIn).format('HH:mm'),
+                        moment.unix(timeOut).format('HH:mm'),
+                        hr,
+                        true
+                    )
                     const ref = doc(
                         db,
                         PERSONNEL_REPOSITORY,
@@ -353,8 +156,12 @@ function PayrollContainer({
                     ).data()
                     if (!assistantData) return
                     if (!driverData) return
-                    const driverSalary = attendanceData.driverSalary || driverData.salary || 0
-                    const assistantSalary = attendanceData.assistantSalary || assistantData.salary || 0
+                    const driverSalary =
+                        attendanceData.driverSalary || driverData.salary || 0
+                    const assistantSalary =
+                        attendanceData.assistantSalary ||
+                        assistantData.salary ||
+                        0
 
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
                     const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
@@ -366,18 +173,23 @@ function PayrollContainer({
                     // }
                     const driverId = attendanceData.driverId
                     const assistantId = attendanceData.assistantId
-                    if(!deductions[driverId]) {
+                    if (!deductions[driverId]) {
                         deductions[driverId] = {
                             sssDeduction: driverData.sssDeduction || 0,
-                            philhealthDeduction: driverData.philhealthDeduction || 0,
+                            philhealthDeduction:
+                                driverData.philhealthDeduction || 0,
                             pagibigDeduction: driverData.pagibigDeduction || 0,
+                            role: 'driver',
                         }
                     }
-                    if(!deductions[assistantId]) {
+                    if (!deductions[assistantId]) {
                         deductions[assistantId] = {
                             sssDeduction: assistantData.sssDeduction || 0,
-                            philhealthDeduction: assistantData.philhealthDeduction || 0,
-                            pagibigDeduction: assistantData.pagibigDeduction || 0,
+                            philhealthDeduction:
+                                assistantData.philhealthDeduction || 0,
+                            pagibigDeduction:
+                                assistantData.pagibigDeduction || 0,
+                            role: 'assistant',
                         }
                     }
 
@@ -385,6 +197,7 @@ function PayrollContainer({
                         employeeObj[assistantId] = []
                     }
                     employeeObj[assistantId].push({
+                        attendanceId,
                         name: assistantName,
                         partnerName: driverName,
                         salary: assistantSalary,
@@ -402,8 +215,10 @@ function PayrollContainer({
                             attendanceData?.assistantOvertimeHours || 0,
                         overtimePay: attendanceData?.assistantOvertimePay || 0,
                         incentives: attendanceData.assistantIncentives || 0,
-                        shiftStartTime: attendanceData.shiftStartTime,
-                        shiftEndTime: attendanceData.shiftEndTime,
+                        timeIn,
+                        timeOut,
+                        minutesLate: workTime.minutesLate,
+                        hoursRendered: workTime.hours,
                         revenue: attendanceData.totalRevenue,
                         cashReceived: attendanceData.totalCashReceived,
                         sss: 0,
@@ -415,6 +230,7 @@ function PayrollContainer({
                     }
 
                     employeeObj[driverId].push({
+                        attendanceId,
                         name: driverName,
                         partnerName: assistantName,
                         salary: driverSalary,
@@ -422,7 +238,8 @@ function PayrollContainer({
                         id: driverId,
                         title: attendanceData?.title || '',
                         date: attendanceData.date,
-                        driver: true,
+                        driver: false,
+                        isBusPersonnel: true,
                         shareDeduction:
                             driverData.monthlyShareCapitalDeductions || 0,
                         accidentBond: driverData.bondFundAgainstAccident || 0,
@@ -430,8 +247,10 @@ function PayrollContainer({
                         overtimeHours: attendanceData?.driverOvertimeHours || 0,
                         overtimePay: attendanceData?.driverOvertimePay || 0,
                         revenue: attendanceData.totalRevenue,
-                        shiftStartTime: attendanceData.shiftStartTime,
-                        shiftEndTime: attendanceData.shiftEndTime,
+                        timeIn,
+                        timeOut,
+                        minutesLate: workTime.minutesLate,
+                        hoursRendered: workTime.hours,
                         cashReceived: attendanceData.totalCashReceived,
                         incentives: attendanceData.driverIncentives || 0,
                         sss: 0,
@@ -442,7 +261,22 @@ function PayrollContainer({
                     return true
                 }
                 if (attendanceData.employeeId) {
+                    const timeIn = attendanceData.timeIn
+                    const timeOut = attendanceData.timeOut
                     const employeeId = attendanceData.employeeId as string
+
+                    const isBusPersonnel = busPersonnelRoles.includes(
+                        attendanceData.employeeRole
+                    )
+                    const workTime = calculateWorkTime(
+                        moment.unix(timeIn).format('HH:mm'),
+                        moment.unix(timeOut).format('HH:mm'),
+                        hr,
+                        false
+                    )
+                    // eslint-disable-next-line no-console
+                    // console.log(workTime, moment.unix(timeIn).format("HH:mm"), hr.firstShiftIn, hr.officeShiftIn, isBusPersonnel, attendanceData.employeeRole);
+
                     if (!employeeObj[employeeId]) {
                         employeeObj[employeeId] = []
                     }
@@ -452,15 +286,27 @@ function PayrollContainer({
                     const ref = doc(db, PERSONNEL_REPOSITORY, employeeId)
                     const employeeData = (await getDoc(ref)).data() as Personnel
 
+                    if (!deductions[employeeId]) {
+                        deductions[employeeId] = {
+                            sssDeduction: employeeData.sssDeduction || 0,
+                            philhealthDeduction:
+                                employeeData.philhealthDeduction || 0,
+                            pagibigDeduction:
+                                employeeData.pagibigDeduction || 0,
+                            role: employeeData.role,
+                        }
+                    }
                     const employeeName = `${employeeData.lastName}, ${employeeData.firstName}`
                     // employeeSalaries += attendanceData.salary
                     employeeObj[employeeId].push({
+                        attendanceId,
                         name: employeeName,
                         salary: employeeData.salary,
                         rate: employeeData.salary,
                         id: employeeId,
                         title: attendanceData?.title || '',
                         date: attendanceData.date,
+                        isBusPersonnel,
                         driver: false,
                         shareDeduction:
                             employeeData.monthlyShareCapitalDeductions || 0,
@@ -469,16 +315,18 @@ function PayrollContainer({
                         overtimeHours: attendanceData?.overtimeHours || 0,
                         overtimePay: attendanceData?.overtimePay || 0,
                         incentives: attendanceData?.incentives || 0,
-                        shiftStartTime: attendanceData.shiftStartTime,
-                        shiftEndTime: attendanceData.shiftEndTime,
+                        timeIn,
+                        timeOut,
+                        minutesLate: workTime.minutesLate,
+                        hoursRendered: workTime.hours,
+                        sss: 0,
+                        ph: 0,
+                        pagibig: 0,
                     })
                 }
             })
 
             await Promise.all(resp)
-            // const drivers: any = []
-            // const assistants: any = []
-            // let totalSalaries = 0
             const employees = Object.keys(employeeObj).map((key) => {
                 let totalHours = 0
                 // let totalExtraHours = 0
@@ -501,10 +349,13 @@ function PayrollContainer({
                 let incentives = 0
                 let overtimeHours = 0
                 data.forEach((datum: any) => {
-                    const [hours,] = calculateTime(datum.shiftStartTime as number, datum.shiftEndTime as number)
+                    const [hours] = calculateTime(
+                        datum.shiftStartTime as number,
+                        datum.shiftEndTime as number
+                    )
                     // eslint-disable-next-line no-console
                     // console.log(key, hours, extraHours);
-                    
+
                     total += datum.salary + datum.incentives + datum.overtimePay
                     if (!name) {
                         name = datum.name
@@ -558,154 +409,781 @@ function PayrollContainer({
                     data,
                     sss: deductions[key]?.sssDeduction || 0,
                     pagibig: deductions[key]?.pagibigDeduction || 0,
-                    ph: deductions[key]?.philhealthDeduction || 0
+                    ph: deductions[key]?.philhealthDeduction || 0,
+                    isBusPersonnel: busPersonnelRoles.includes(
+                        deductions[key].role
+                    ),
+                    sssFinal: 0,
+                    philhealthFinal: 0,
+                    pagibigFinal: 0,
                 }
             })
-            // setTotalSalaries(totalSalaries)
-            // const assistants = Object.keys(assistantsObj).map((key) => {
-            //     return assistantsObj[key]
-            // })
-            // eslint-disable-next-line no-console
-            // console.log(employees)
-            // eslint-disable-next-line no-console
-            // console.log(assistants, drivers)
             setPayslips(
                 employees.sort((a: any, b: any) => a.name.localeCompare(b.name))
             )
-            // setAssistantPayslip({
-            //     total: assistantSalaries,
-            //     data: assistants,
-            // })
-            // setDriverPayslip({
-            //     total: driverSalaries,
-            //     data: drivers,
-            // })
         }
         main()
-    }, [dates, activeTeam])
+    }, [dates, activeTeam, hr, data])
     const [open, setOpen] = useState(false)
     const dateRef = useRef(null)
-    // const [selectedRows, setSelectedRows] = useState<any>([])
-    // const [selectedKeys, setSelectedKeys] = useState<any[]>([])
-    // const [totals, setTotals] = useState<any>([0, 0])
-    // eslint-disable-next-line no-console
-    // console.log(selectedKeys)
-    // const handleClearSelection = () => {
-    //     setTotals([0, 0])
-    //     setSelectedKeys([])
-    //     setSelectedRows([])
-    // }
-    // useEffect(() => {
-    //     if (!selectedRows.length) {
-    //         setTotals([0, 0])
-    //         return
-    //     }
+    const [deductions, setDeductions] = useState({
+        sss: false,
+        pagibig: false,
+        ph: false,
+    })
 
-    //     let total = 0
-    //     let gross = 0
-    //     selectedRows.forEach((row: any) => {
-    //         gross += row.salary
-    //         total += row.netPay
-    //     })
-    //     setTotals([gross, total])
-    // }, [selectedRows])
+    const handleSubmit = async () => {
+        // eslint-disable-next-line no-console
+        // console.log(newPayslip)
+        let totalPayrollAmount = 0
+        const fixedPayslip = newPayslip.map((payslip: any) => {
+            const obj: any = {}
+            Object.keys(payslip).forEach((pay) => {
+                const value = payslip[pay]
+                const isNumber =
+                    pay !== 'id' && pay !== 'data' && pay !== 'name'
+                obj[pay] = isNumber ? parseFloat(value) : value
+            })
+            const rate = obj.rate
+            const days = obj.days
+            const amount = rate * days
+            const overtimeHours = obj.overtimeHours
+
+            const overtimePayEquation = 1.25
+            const OTrate = Math.round(rate / 8)
+            const overtimePay = OTrate * overtimePayEquation * overtimeHours
+            const incentives = obj.incentives
+            const gross = amount + incentives + overtimePay
+            // obj['sssFinal'] = 0
+            // obj['pagibigFinal'] = 0
+            // obj['philhealthFinal'] = 0
+            if (deductions.sss) {
+                // net -= parseFloat(obj.sss)
+                obj['sssFinal'] = obj.sss
+            }
+            if (deductions.pagibig) {
+                // net -= parseFloat(obj.pagibig)
+                obj['pagibigFinal'] = obj.pagibig
+            }
+            if (deductions.ph) {
+                // net -= parseFloat(obj.ph)
+                obj['philhealthFinal'] = obj.ph
+            }
+            let net =
+                gross -
+                obj['sssFinal'] -
+                obj['pagibigFinal'] -
+                obj['philhealthFinal']
+
+            totalPayrollAmount += net
+            obj['netPay'] = net
+            obj['salary'] = gross
+            obj['overtime'] = overtimePay
+            return obj
+        })
+        const payrollPayload = {
+            start: dates[0].unix(),
+            end: dates[1].unix(),
+            data: fixedPayslip,
+            creation: moment().unix(),
+            modified: moment().unix(),
+            modifiedBy: email,
+            partnerCode: activeTeam,
+            status: 'pending',
+            totalPayrollAmount,
+            ...deductions,
+            isRemoved: false,
+        }
+        // eslint-disable-next-line no-console
+        console.log(payrollPayload)
+        const ref = collection(db, PAYROLLS_REPOSITORY)
+        await addDoc(ref, payrollPayload)
+        message.success('Successfully created payroll')
+        setNewPayslip(undefined)
+        onCancel()
+    }
+
+    const handleChange = (records: any) => {
+        // eslint-disable-next-line no-console
+        // console.log(records)
+        setNewPayslip(records)
+    }
+
+    const handleUpdate = async () => {
+        // eslint-disable-next-line no-console
+        // console.log(payroll, newPayslip)
+        let totalPayrollAmount = 0
+        const fixedPayslip = newPayslip.map((payslip: any) => {
+            const obj: any = {}
+            Object.keys(payslip).forEach((pay) => {
+                const value = payslip[pay]
+                const isNumber =
+                    pay !== 'id' && pay !== 'data' && pay !== 'name'
+                obj[pay] = isNumber ? parseFloat(value) : value
+            })
+            const rate = obj.rate
+            const days = obj.days
+            const amount = rate * days
+            const overtimeHours = obj.overtimeHours
+
+            const overtimePayEquation = 1.25
+            const OTrate = Math.round(rate / 8)
+            const overtimePay = OTrate * overtimePayEquation * overtimeHours
+            const incentives = obj.incentives
+            const gross = amount + incentives + overtimePay
+            obj['sssFinal'] = 0
+            obj['pagibigFinal'] = 0
+            obj['philhealthFinal'] = 0
+            if (deductions.sss) {
+                // net -= parseFloat(obj.sss)
+                obj['sssFinal'] = obj.sss
+            }
+            if (deductions.pagibig) {
+                // net -= parseFloat(obj.pagibig)
+                obj['pagibigFinal'] = obj.pagibig
+            }
+            if (deductions.ph) {
+                // net -= parseFloat(obj.ph)
+                obj['philhealthFinal'] = obj.ph
+            }
+            let net =
+                gross -
+                obj['sssFinal'] -
+                obj['pagibigFinal'] -
+                obj['philhealthFinal']
+
+            totalPayrollAmount += net
+
+            obj['netPay'] = net
+            obj['salary'] = gross
+            obj['overtime'] = overtimePay
+            return obj
+        })
+        const updatePayrollPayload: any = {
+            data: fixedPayslip,
+            modified: moment().unix(),
+            modifiedBy: email,
+            totalPayrollAmount,
+            ...deductions,
+        }
+        // eslint-disable-next-line no-console
+        // console.log(updatePayrollPayload)
+        const ref = doc(db, PAYROLLS_REPOSITORY, payroll.id)
+        await updateDoc(ref, updatePayrollPayload)
+        message.success('Successfully updated payroll')
+        setNewPayslip(undefined)
+        onCancel()
+        setPayroll(undefined)
+    }
+
+    useEffect(() => {
+        const data = payslips.map((datum: any) => {
+            return {
+                ...datum,
+                sssFinal: deductions.sss ? datum.sss : 0,
+                pagibigFinal: deductions.pagibig ? datum.pagibig : 0,
+                philhealthFinal: deductions.ph ? datum.ph : 0,
+            }
+        })
+        setNewPayslip(data)
+    }, [deductions, payslips, isEdit])
+
     // eslint-disable-next-line no-console
-    // console.log(newPayslips)
+    console.log(payslips, newPayslip)
 
     return (
         <Modal
             open={true}
             onCancel={onCancel}
+            onOk={isEdit ? handleUpdate : handleSubmit}
+            okText={isEdit ? 'UPDATE' : 'SUBMIT AS DRAFT'}
+            footer={newPayslip ? undefined : false}
+            okButtonProps={{
+                size: 'large',
+                shape: 'round',
+                style: isEdit
+                    ? {
+                          border: 'none',
+                          backgroundColor: 'green',
+                      }
+                    : undefined,
+                type: 'primary',
+                color: isEdit ? 'white' : undefined,
+            }}
+            cancelButtonProps={{
+                size: 'large',
+                shape: 'round',
+                danger: true,
+            }}
             centered
-            footer={false}
+            destroyOnClose
             width={'1300px'}
             title={
-                <Typography.Title level={4} style={{ marginBottom: 0 }}>
-                    Bus Personnel Payroll
-                </Typography.Title>
+                isEdit && payroll ? (
+                    <Typography.Title level={4} style={{ marginBottom: 0 }}>
+                        Update Payroll: from{' '}
+                        {moment.unix(payroll.start).format('MMMM DD')} to{' '}
+                        {moment.unix(payroll.end).format('MMMM DD YYYY')}
+                    </Typography.Title>
+                ) : (
+                    <Typography.Title level={4} style={{ marginBottom: 0 }}>
+                        {teamName}'s Employee Payroll
+                    </Typography.Title>
+                )
             }
         >
-            <Row gutter={[12, 12]}>
-                <Col style={{ height: '100%' }}>
-                    <div style={{ height: '100%' }}>
-                        <Typography.Text>Pay period: </Typography.Text>
-                    </div>
-                </Col>
-                <Col style={{ height: '100%' }}>
-                    <Row style={{ height: '100%' }}>
-                        <Col>
-                            <ProFormDateRangePicker
-                                fieldProps={{
-                                    ref: dateRef,
-                                    open: open,
-                                    value: dates as any,
-                                    style: {
-                                        marginBottom: 0,
-                                    },
-                                    format: 'MMM DD, YYYY',
-                                    onOpenChange: (val) => setOpen(val),
-                                    onChange: (vals, format) => {
-                                        // eslint-disable-next-line no-console
-                                        // console.log(vals, format, ref.current)
-                                        if (!vals) {
-                                            setDates([])
-                                            return
-                                        }
-                                        // setReports({
-                                        //     ...reports,
-                                        //     start: vals[0]?.startOf('day').unix() || 0,
-                                        //     end: vals[1]?.endOf('day').unix() || 0,
-                                        // })
-                                        setDates(vals)
-                                        // setCurrentFilter('')
-                                        setOpen(false)
-                                        if (dateRef.current) {
-                                            // @ts-ignore
-                                            dateRef.current.blur()
-                                        }
-                                    },
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                </Col>
+            {!isEdit && (
+                <Row gutter={[12, 12]}>
+                    <Col style={{ height: '100%' }}>
+                        <div style={{ height: '100%' }}>
+                            <Typography.Text>Pay period: </Typography.Text>
+                        </div>
+                    </Col>
+                    <Col style={{ height: '100%' }}>
+                        <Row style={{ height: '100%' }}>
+                            <Col>
+                                <ProFormDateRangePicker
+                                    fieldProps={{
+                                        ref: dateRef,
+                                        open: open,
+                                        value: dates as any,
+                                        style: {
+                                            marginBottom: 0,
+                                        },
+                                        format: 'MMM DD, YYYY',
+                                        onOpenChange: (val) => setOpen(val),
+                                        onChange: (vals, format) => {
+                                            // eslint-disable-next-line no-console
+                                            // console.log(vals, format, ref.current)
+                                            if (!vals) {
+                                                setDates([])
+                                                return
+                                            }
+                                            // setReports({
+                                            //     ...reports,
+                                            //     start: vals[0]?.startOf('day').unix() || 0,
+                                            //     end: vals[1]?.endOf('day').unix() || 0,
+                                            // })
+                                            setDates(vals)
+                                            // setCurrentFilter('')
+                                            setOpen(false)
+                                            if (dateRef.current) {
+                                                // @ts-ignore
+                                                dateRef.current.blur()
+                                            }
+                                        },
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                    </Col>
+                </Row>
+            )}
+            <Row>
+                <Typography.Text style={{ fontWeight: 'bolder' }}>
+                    Enable Deduction
+                </Typography.Text>
             </Row>
-            <EditableTable 
-                
+            <Row>
+                <Checkbox
+                    checked={deductions.sss}
+                    name="sss"
+                    onChange={(e) =>
+                        setDeductions({
+                            ...deductions,
+                            sss: e.target.checked,
+                        })
+                    }
+                >
+                    SSS Deduction
+                </Checkbox>
+                <Checkbox
+                    checked={deductions.pagibig}
+                    name="pagibig"
+                    onChange={(e) =>
+                        setDeductions({
+                            ...deductions,
+                            pagibig: e.target.checked,
+                        })
+                    }
+                >
+                    Pag-IBIG Deduction
+                </Checkbox>
+                <Checkbox
+                    checked={deductions.ph}
+                    name="ph"
+                    onChange={(e) =>
+                        setDeductions({
+                            ...deductions,
+                            ph: e.target.checked,
+                        })
+                    }
+                >
+                    PhilHealth Deduction
+                </Checkbox>
+            </Row>
+            <br />
+            <br />
+            <EditableTable
+                withActions={true}
                 title={
-                    dates[0] && dates[1] && (
-                        <Row>
+                    dates[0] &&
+                    dates[1] && (
+                        <div>
                             <Typography.Paragraph
                                 style={{ textAlign: 'center', marginBottom: 0 }}
                             >
-                                BUS PERSONNEL SALARIES for the PERIOD from{' '}
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        {dates[0]
-                                            .format('MMMM DD-')}
-                                    </Typography.Text>
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bold' }}
-                                    >
-                                        {dates[1]
-                                            .format('DD, YYYY')}
-                                    </Typography.Text>
+                                SALARIES for the PERIOD from{' '}
+                                <Typography.Text style={{ fontWeight: 'bold' }}>
+                                    {dates[0].format('MMMM DD-')}
+                                </Typography.Text>
+                                <Typography.Text style={{ fontWeight: 'bold' }}>
+                                    {dates[1].format('DD, YYYY')}
+                                </Typography.Text>
                             </Typography.Paragraph>
-                        </Row>
+                        </div>
                     )
                 }
                 data={payslips}
-                columns={payrollColumns2}
-                onChange={setNewPayslips}
-                
+                columns={
+                    [
+                        {
+                            title: 'Name',
+                            dataIndex: 'name',
+                            width: 200,
+                        },
+                        {
+                            key: 'regular',
+                            title: 'Regular Work',
+                            children: [
+                                {
+                                    title: 'Rate',
+                                    dataIndex: 'rate',
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                },
+                                {
+                                    title: 'Days',
+                                    dataIndex: 'days',
+                                    type: 'number',
+                                    render(row: any, record: any) {
+                                        return parseFloat(record.days)
+                                    },
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                },
+                                {
+                                    title: 'Amount',
+                                    dataIndex: 'amount',
+                                    render(row: any, record: any) {
+                                        return (
+                                            parseFloat(record.rate) *
+                                            parseFloat(record.days)
+                                        )
+                                    },
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                },
+                            ],
+                        },
+                        {
+                            title: 'Overtime',
+                            key: 'ot',
+                            children: [
+                                {
+                                    title: 'OT Hours',
+                                    dataIndex: 'overtimeHours',
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                },
+                                {
+                                    title: 'OT Pay',
+                                    dataIndex: 'overtime',
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                    render(row: any, record: any) {
+                                        const overtimePayEquation = 1.25
+                                        const rate = Math.round(
+                                            parseFloat(record.rate) / 8
+                                        )
+                                        const overtimePay =
+                                            rate *
+                                            overtimePayEquation *
+                                            parseFloat(record.overtimeHours)
+                                        return overtimePay
+                                    },
+                                },
+                            ],
+                        },
+
+                        {
+                            title: 'Incentives',
+                            dataIndex: 'incentives',
+                            formItemProps: {
+                                fieldProps: {
+                                    type: 'number',
+                                },
+                            },
+                        },
+                        {
+                            title: 'Gross Pay',
+                            dataIndex: 'salary',
+                            formItemProps: {
+                                fieldProps: {
+                                    type: 'number',
+                                },
+                            },
+                            render(row: any, record: any) {
+                                const overtimePayEquation = 1.25
+                                const rate = Math.round(
+                                    parseFloat(record.rate) / 8
+                                )
+                                const overtimePay =
+                                    rate *
+                                    overtimePayEquation *
+                                    parseFloat(record.overtimeHours)
+                                const amount =
+                                    parseFloat(record.rate) *
+                                    parseFloat(record.days)
+                                return (
+                                    amount +
+                                    parseFloat(record.incentives) +
+                                    overtimePay
+                                )
+                            },
+                        },
+                        {
+                            key: 'deductions',
+                            title: 'Deductions',
+                            children: [
+                                {
+                                    title: 'SSS',
+                                    dataIndex: 'sss',
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                    render(row: any) {
+                                        if (deductions.sss)
+                                            return parseFloat(row)
+                                        return 0
+                                    },
+                                },
+                                {
+                                    title: 'Pagibig',
+                                    dataIndex: 'pagibig',
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                    render(row: any) {
+                                        if (deductions.pagibig)
+                                            return parseFloat(row)
+                                        return 0
+                                    },
+                                },
+                                {
+                                    title: 'PhilHealth',
+                                    dataIndex: 'ph',
+                                    formItemProps: {
+                                        fieldProps: {
+                                            type: 'number',
+                                        },
+                                    },
+                                    render(row: any) {
+                                        if (deductions.ph)
+                                            return parseFloat(row)
+                                        return 0
+                                    },
+                                },
+                            ],
+                        },
+                        {
+                            title: 'Net Pay',
+                            dataIndex: 'netPay',
+                            formItemProps: {
+                                fieldProps: {
+                                    type: 'number',
+                                },
+                            },
+                            render(row: any, record: any) {
+                                const otRate = Math.round(
+                                    parseFloat(record.rate) / 8
+                                )
+                                const totalRegularPay =
+                                    parseFloat(record.days) *
+                                    parseFloat(record.rate)
+
+                                const overtimePayEquation = 1.25
+
+                                const overtimePay =
+                                    otRate *
+                                    overtimePayEquation *
+                                    parseFloat(record.overtimeHours)
+
+                                const gross =
+                                    totalRegularPay +
+                                    parseFloat(record.incentives) +
+                                    overtimePay
+                                let net = gross
+                                if (deductions.sss) {
+                                    net -= parseFloat(record.sss)
+                                }
+                                if (deductions.pagibig) {
+                                    net -= parseFloat(record.pagibig)
+                                }
+                                if (deductions.ph) {
+                                    net -= parseFloat(record.ph)
+                                }
+                                return net
+                            },
+                        },
+                    ] as any
+                }
+                onChange={handleChange}
                 expandable={{
                     expandRowByClick: true,
                     showExpandColumn: true,
                     // expandedRowClassName: () => 'expanded-row',
                     expandedRowRender: (record: any) => {
+                        const isBusPersonnel = record.isBusPersonnel
+                        const busColumns = [
+                            {
+                                title: 'No.',
+                                dataIndex: 'rowNumber',
+                                key: 'rowNumber',
+                                render: (text: any, record: any, index: any) =>
+                                    index + 1,
+                                // The render function displays the row number (index + 1) for each row
+                            },
+                            {
+                                title: 'Date',
+                                dataIndex: 'date',
+                                key: 'date',
+                                render(value: any, record: any) {
+                                    // const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
+                                    return (
+                                        <div>
+                                            <span>
+                                                {moment(
+                                                    value,
+                                                    'MMM DD, YYYY'
+                                                ).format('ddd • MM/DD • ')}
+                                                {moment
+                                                    .unix(record.timeIn)
+                                                    .format('h:mmA-')}
+                                                {moment
+                                                    .unix(record.timeOut)
+                                                    .format('h:mmA')}
+                                            </span>
+                                        </div>
+                                    )
+                                },
+                            },
+                            // {
+                            //     title: 'Name',
+                            //     dataIndex: 'name',
+                            //     key: 'name',
+                            // },
+                            {
+                                title: 'Partner',
+                                dataIndex: 'partnerName',
+                                key: 'partnerName',
+                            },
+                            {
+                                title: 'Title',
+                                dataIndex: 'title',
+                                key: 'title',
+                            },
+                            {
+                                title: 'Incentives',
+                                dataIndex: 'incentives',
+                                key: 'incentives',
+                                render(value: any) {
+                                    return (
+                                        <Statistic
+                                            prefix={'₱'}
+                                            value={value}
+                                            precision={2}
+                                            prefixCls="₱"
+                                        />
+                                    )
+                                },
+                            },
+                            {
+                                title: 'Overtime Pay/Hours',
+                                dataIndex: 'overtimePay',
+                                key: 'overtimePay',
+                                render(value: any, record: any) {
+                                    return (
+                                        <Row>
+                                            <Col span={24}>
+                                                <Statistic
+                                                    prefix={'₱'}
+                                                    value={value}
+                                                    valueRender={(node) => {
+                                                        return (
+                                                            <Typography.Text>
+                                                                {node} /{' '}
+                                                                {
+                                                                    record.overtimeHours
+                                                                }
+                                                                h
+                                                            </Typography.Text>
+                                                        )
+                                                    }}
+                                                    precision={2}
+                                                    prefixCls="₱"
+                                                />
+                                            </Col>
+                                        </Row>
+                                    )
+                                },
+                            },
+                            {
+                                title: 'Fare Revenue',
+                                dataIndex: 'revenue',
+                                key: 'revenue',
+                                render(value: any) {
+                                    return (
+                                        <Statistic
+                                            prefix={'₱'}
+                                            value={value}
+                                            precision={2}
+                                            prefixCls="₱"
+                                        />
+                                    )
+                                },
+                            },
+                            {
+                                title: 'Cash Remittance',
+                                dataIndex: 'cashReceived',
+                                key: 'cashReceived',
+                                render(value: any) {
+                                    return (
+                                        <Statistic
+                                            prefix={'₱'}
+                                            value={value}
+                                            precision={2}
+                                            prefixCls="₱"
+                                        />
+                                    )
+                                },
+                            },
+                        ]
+                        const employeeColumns = [
+                            {
+                                title: 'No.',
+                                dataIndex: 'rowNumber',
+                                key: 'rowNumber',
+                                render: (text: any, record: any, index: any) =>
+                                    index + 1,
+                                // The render function displays the row number (index + 1) for each row
+                            },
+                            {
+                                title: 'Date',
+                                dataIndex: 'date',
+                                key: 'date',
+                                render(value: any, record: any) {
+                                    // const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
+                                    return (
+                                        <div>
+                                            <span>
+                                                {moment(
+                                                    value,
+                                                    'MMM DD, YYYY'
+                                                ).format('ddd • MM/DD • ')}
+                                                {moment
+                                                    .unix(record.timeIn)
+                                                    .format('h:mmA-')}
+                                                {moment
+                                                    .unix(record.timeOut)
+                                                    .format('h:mmA')}
+                                            </span>
+                                        </div>
+                                    )
+                                },
+                            },
+                            {
+                                title: 'Hours Rendered',
+                                dataIndex: 'hoursRendered',
+                                key: 'hoursRendered',
+                            },
+                            {
+                                title: 'Minutes Late',
+                                dataIndex: 'minutesLate',
+                                key: 'minutesLate',
+                            },
+                            {
+                                title: 'Incentives',
+                                dataIndex: 'incentives',
+                                key: 'incentives',
+                                render(value: any) {
+                                    return (
+                                        <Statistic
+                                            prefix={'₱'}
+                                            value={value}
+                                            precision={2}
+                                            prefixCls="₱"
+                                        />
+                                    )
+                                },
+                            },
+                            {
+                                title: 'Overtime Pay/Hours',
+                                dataIndex: 'overtimePay',
+                                key: 'overtimePay',
+
+                                render(value: any, record: any) {
+                                    return (
+                                        <Row>
+                                            <Col span={24}>
+                                                <Statistic
+                                                    prefix={'₱'}
+                                                    value={value}
+                                                    valueRender={(node) => {
+                                                        return (
+                                                            <Typography.Text>
+                                                                {node} /{' '}
+                                                                {
+                                                                    record.overtimeHours
+                                                                }
+                                                                h
+                                                            </Typography.Text>
+                                                        )
+                                                    }}
+                                                    precision={2}
+                                                    prefixCls="₱"
+                                                />
+                                            </Col>
+                                        </Row>
+                                    )
+                                },
+                            },
+                        ]
+
+                        const columns = isBusPersonnel
+                            ? busColumns
+                            : employeeColumns
                         return (
-                            <div >
+                            <div>
                                 <Table
                                     bordered
                                     pagination={{
@@ -713,543 +1191,15 @@ function PayrollContainer({
                                     }}
                                     rowClassName={'expanded-row'}
                                     dataSource={record.data}
-                                    columns={[
-                                        {
-                                            title: 'No.',
-                                            dataIndex: 'rowNumber',
-                                            key: 'rowNumber',
-                                            render: (text: any, record: any, index: any) =>
-                                                index + 1,
-                                            // The render function displays the row number (index + 1) for each row
-                                        },
-                                        {
-                                            title: 'Date',
-                                            dataIndex: 'date',
-                                            key: 'date',
-                                            render(value: any, record: any) {
-                                                // const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
-                                                return (
-                                                    <div>
-                                                        <span>
-                                                            {moment(
-                                                                value,
-                                                                'ddd, MMMM DD, YYYY'
-                                                            ).format(
-                                                                'ddd • MM/DD•'
-                                                            )}
-                                                            {moment
-                                                                .unix(
-                                                                    record.shiftStartTime
-                                                                )
-                                                                .format(
-                                                                    'HH:mm-'
-                                                                )}
-                                                            {moment
-                                                                .unix(
-                                                                    record.shiftEndTime
-                                                                )
-                                                                .format(
-                                                                    'HH:mm'
-                                                                )}
-                                                        </span>
-                                                    </div>
-                                                )
-                                            },
-                                        },
-                                        // {
-                                        //     title: 'Name',
-                                        //     dataIndex: 'name',
-                                        //     key: 'name',
-                                        // },
-                                        {
-                                            title: 'Partner',
-                                            dataIndex: 'partnerName',
-                                            key: 'partnerName',
-                                        },
-                                        {
-                                            title: 'Title',
-                                            dataIndex: 'title',
-                                            key: 'title',
-                                        },
-                                        {
-                                            title: 'Incentives',
-                                            dataIndex: 'incentives',
-                                            key: 'incentives',
-                                            render(value: any) {
-                                                return (
-                                                    <Statistic
-                                                        prefix={'₱'}
-                                                        value={value}
-                                                        precision={2}
-                                                        prefixCls="₱"
-                                                    />
-                                                )
-                                            },
-                                        },
-                                        {
-                                            title: 'Overtime Pay/Hours',
-                                            dataIndex: 'overtimePay',
-                                            key: 'overtimePay',
-
-                                            render(
-                                                value: any,
-                                                record: any
-                                            ) {
-                                                return (
-                                                    <Row>
-                                                        <Col span={24}>
-                                                            <Statistic
-                                                                prefix={'₱'}
-                                                                value={
-                                                                    value
-                                                                }
-                                                                valueRender={(
-                                                                    node
-                                                                ) => {
-                                                                    return (
-                                                                        <Typography.Text>
-                                                                            {
-                                                                                node
-                                                                            }{' '}
-                                                                            /{' '}
-                                                                            {
-                                                                                record.overtimeHours
-                                                                            }
-
-                                                                            h
-                                                                        </Typography.Text>
-                                                                    )
-                                                                }}
-                                                                precision={
-                                                                    2
-                                                                }
-                                                                prefixCls="₱"
-                                                            />
-                                                        </Col>
-                                                    </Row>
-                                                )
-                                            },
-                                        },
-                                        {
-                                            title: 'Fare Revenue',
-                                            dataIndex: 'revenue',
-                                            key: 'revenue',
-                                            render(value: any) {
-                                                return (
-                                                    <Statistic
-                                                        prefix={'₱'}
-                                                        value={value}
-                                                        precision={2}
-                                                        prefixCls="₱"
-                                                    />
-                                                )
-                                            },
-                                        },
-                                        {
-                                            title: 'Cash Remittance',
-                                            dataIndex: 'cashReceived',
-                                            key: 'cashReceived',
-                                            render(value: any) {
-                                                return (
-                                                    <Statistic
-                                                        prefix={'₱'}
-                                                        value={value}
-                                                        precision={2}
-                                                        prefixCls="₱"
-                                                    />
-                                                )
-                                            },
-                                        },
-                                    ]}
+                                    columns={columns}
                                 />
                             </div>
                         )
                     },
                     rowExpandable: (record: any) =>
                         record.name !== 'Not Expandable',
-                        
                 }}
             />
-            {/* <Row>
-                <Col span={24}>
-                    <Table
-                        expandable={{
-                            expandedRowRender: (record) => {
-                                return (
-                                    <Table
-                                        bordered
-                                        pagination={{
-                                            pageSize: 100,
-                                        }}
-                                        dataSource={record.data}
-                                        columns={[
-                                            {
-                                                title: 'No.',
-                                                dataIndex: 'rowNumber',
-                                                key: 'rowNumber',
-                                                render: (text, record, index) =>
-                                                    index + 1,
-                                                // The render function displays the row number (index + 1) for each row
-                                            },
-                                            {
-                                                title: 'Date',
-                                                dataIndex: 'date',
-                                                key: 'date',
-                                                render(value, record) {
-                                                    const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
-                                                    return (
-                                                        <div>
-                                                            <span>
-                                                                {moment(
-                                                                    value,
-                                                                    'ddd, MMMM DD, YYYY'
-                                                                ).format(
-                                                                    'ddd • MM/DD•'
-                                                                )}
-                                                                {moment
-                                                                    .unix(
-                                                                        record.shiftStartTime
-                                                                    )
-                                                                    .format(
-                                                                        'HH:mm-'
-                                                                    )}
-                                                                {moment
-                                                                    .unix(
-                                                                        record.shiftEndTime
-                                                                    )
-                                                                    .format(
-                                                                        'HH:mm'
-                                                                    )}
-                                                            </span>
-                                                        </div>
-                                                    )
-                                                },
-                                            },
-                                            // {
-                                            //     title: 'Name',
-                                            //     dataIndex: 'name',
-                                            //     key: 'name',
-                                            // },
-                                            {
-                                                title: 'Partner',
-                                                dataIndex: 'partnerName',
-                                                key: 'partnerName',
-                                            },
-                                            {
-                                                title: 'Title',
-                                                dataIndex: 'title',
-                                                key: 'title',
-                                            },
-                                            {
-                                                title: 'Incentives',
-                                                dataIndex: 'incentives',
-                                                key: 'incentives',
-                                                render(value: any) {
-                                                    return (
-                                                        <Statistic
-                                                            prefix={'₱'}
-                                                            value={value}
-                                                            precision={2}
-                                                            prefixCls="₱"
-                                                        />
-                                                    )
-                                                },
-                                            },
-                                            {
-                                                title: 'Overtime Pay/Hours',
-                                                dataIndex: 'overtimePay',
-                                                key: 'overtimePay',
-
-                                                render(
-                                                    value: any,
-                                                    record: any
-                                                ) {
-                                                    return (
-                                                        <Row>
-                                                            <Col span={24}>
-                                                                <Statistic
-                                                                    prefix={'₱'}
-                                                                    value={
-                                                                        value
-                                                                    }
-                                                                    valueRender={(
-                                                                        node
-                                                                    ) => {
-                                                                        return (
-                                                                            <Typography.Text>
-                                                                                {
-                                                                                    node
-                                                                                }{' '}
-                                                                                /{' '}
-                                                                                {
-                                                                                    record.overtimeHours
-                                                                                }
-
-                                                                                h
-                                                                            </Typography.Text>
-                                                                        )
-                                                                    }}
-                                                                    precision={
-                                                                        2
-                                                                    }
-                                                                    prefixCls="₱"
-                                                                />
-                                                            </Col>
-                                                        </Row>
-                                                    )
-                                                },
-                                            },
-                                            {
-                                                title: 'Fare Revenue',
-                                                dataIndex: 'revenue',
-                                                key: 'revenue',
-                                                render(value: any) {
-                                                    return (
-                                                        <Statistic
-                                                            prefix={'₱'}
-                                                            value={value}
-                                                            precision={2}
-                                                            prefixCls="₱"
-                                                        />
-                                                    )
-                                                },
-                                            },
-                                            {
-                                                title: 'Cash Remittance',
-                                                dataIndex: 'cashReceived',
-                                                key: 'cashReceived',
-                                                render(value: any) {
-                                                    return (
-                                                        <Statistic
-                                                            prefix={'₱'}
-                                                            value={value}
-                                                            precision={2}
-                                                            prefixCls="₱"
-                                                        />
-                                                    )
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                )
-                            },
-                            rowExpandable: (record) =>
-                                record.name !== 'Not Expandable',
-                        }}
-                        // rowSelection={{
-                        //     onChange(selectedRowKeys, rows, info) {
-                        //         // eslint-disable-next-line no-console
-                        //         // console.log(selectedRowKeys)
-                        //         setSelectedRows(rows)
-                        //         setSelectedKeys(selectedRowKeys)
-                        //     },
-                        //     selectedRowKeys: selectedKeys,
-                        // }}
-                        onRow={(row: any) => {
-                            return {
-                                onClick: (event) => {
-                                    const newKeys = [...selectedKeys]
-                                    if (newKeys.includes(row.id)) {
-                                        let idx = newKeys.findIndex(
-                                            (id) => id === row.id
-                                        )
-
-                                        const newRows = [...selectedRows]
-                                        let rowIdx = newRows.findIndex(
-                                            (rw) => rw.id === row.id
-                                        )
-                                        newKeys.splice(idx, 1)
-                                        newRows.splice(rowIdx, 1)
-                                        setSelectedKeys(newKeys)
-                                        setSelectedRows(newRows)
-                                        return
-                                    } else {
-                                        setSelectedKeys([
-                                            ...selectedKeys,
-                                            row.id,
-                                        ])
-                                        setSelectedRows([...selectedRows, row])
-                                    }
-                                }, // click row
-                            }
-                        }}
-                        rowClassName={'hoverRow'}
-                        rowKey={'id'}
-                        bordered
-                        scroll={{ x: 800 }}
-                        pagination={false}
-                        dataSource={payslips}
-                        // columns={payrollColumns}
-                        summary={(pageData) => {
-                            let totalShare = 0
-                            let totalRate = 0
-                            let totalGross = 0
-                            let totalOvertimePay = 0
-                            let totalNet = 0
-                            let totalBond = 0
-                            let totalAmount = 0
-                            let totalDays = 0
-
-                            pageData.forEach(
-                                ({
-                                    salary,
-                                    rate,
-                                    overtime,
-                                    netPay,
-                                    shareDeduction,
-                                    incentives,
-                                    amount,
-                                    days,
-                                }) => {
-                                    totalGross += salary
-                                    totalRate += rate
-                                    totalOvertimePay += overtime
-                                    totalNet += netPay
-                                    totalShare += shareDeduction
-                                    totalBond += incentives
-                                    totalAmount += amount
-                                    totalDays += days
-                                }
-                            )
-
-                            return (
-                                <>
-                                    <Table.Summary.Row>
-                                        <Table.Summary.Cell index={0}>
-                                            Total
-                                        </Table.Summary.Cell>
-                                        <Table.Summary.Cell
-                                            index={1}
-                                        ></Table.Summary.Cell>
-                                        <Table.Summary.Cell
-                                            index={1}
-                                        ></Table.Summary.Cell>
-                                        <Table.Summary.Cell
-                                            index={1}
-                                        ></Table.Summary.Cell>
-                                        <Table.Summary.Cell index={2}>
-                                            {totalDays}
-                                        </Table.Summary.Cell>
-                                        <Table.Summary.Cell
-                                            index={1}
-                                        ></Table.Summary.Cell>
-                                        <Table.Summary.Cell index={3}>
-                                            <Statistic
-                                                value={totalAmount}
-                                                precision={2}
-                                                prefix="₱"
-                                                prefixCls="₱"
-                                            />
-                                        </Table.Summary.Cell>
-                                        <Table.Summary.Cell index={3}>
-                                            <Statistic
-                                                value={totalOvertimePay}
-                                                precision={2}
-                                                prefix="₱"
-                                                prefixCls="₱"
-                                            />
-                                        </Table.Summary.Cell>
-                                        <Table.Summary.Cell index={2}>
-                                            <Statistic
-                                                value={totalBond}
-                                                precision={2}
-                                                prefix="₱"
-                                                prefixCls="₱"
-                                            />
-                                        </Table.Summary.Cell>
-                                        <Table.Summary.Cell index={4}>
-                                            <Typography.Text>
-                                                <Statistic
-                                                    value={totalGross}
-                                                    precision={2}
-                                                    prefix="₱"
-                                                    prefixCls="₱"
-                                                />
-                                            </Typography.Text>
-                                        </Table.Summary.Cell>
-                                        <Table.Summary.Cell index={4}>
-                                            <Statistic
-                                                value={totalNet}
-                                                precision={2}
-                                                prefix="₱"
-                                                prefixCls="₱"
-                                                style={{
-                                                    fontWeight: 'bold',
-                                                }}
-                                            />
-                                        </Table.Summary.Cell>
-                                    </Table.Summary.Row>
-                                </>
-                            )
-                        }}
-                    >
-                            <Column title="Name" dataIndex="name" key="name" />
-                        <ColumnGroup title="Regular Work">
-                            <Column title="Basic Rate" dataIndex="rate" key="rate" />
-                            <Column title="No Of Days" dataIndex="days" key="days" />
-                            <Column title="Amount" dataIndex="amount" key="amount" />
-                        </ColumnGroup>
-                        <ColumnGroup title="Overtime">
-                            <Column title="Hours" dataIndex="overtimeHours" key="overtimeHours" />
-                            <Column title="OT Pay" dataIndex="overtime" key="overtime" />
-                        </ColumnGroup>
-                        <Column title="Incentives" dataIndex="incentives" key="incentives" />
-                        <ColumnGroup title="Deductions">
-                            <Column title="SSS" dataIndex="sss" key="sss" />
-                            <Column title="PagIBIG" dataIndex="pagibig" key="pagibig" />
-                            <Column title="PhilHealth" dataIndex="ph" key="ph" />
-                        </ColumnGroup>
-                        <Column title="Gross Pay" dataIndex="netPay" key="netPay" />
-                        
-                    </Table>
-                </Col>
-            </Row>
-            {selectedRows.length > 0 ? (
-                <Row justify={'end'}>
-                    <Col>
-                        <br />
-                        <Card>
-                            <Row gutter={[12, 12]}>
-                                <Col>
-                                    <Statistic
-                                        title="Total selected employee"
-                                        value={selectedRows.length}
-                                    />
-                                </Col>
-                                <Col>
-                                    <Statistic
-                                        title="Total Gross"
-                                        value={totals[0]}
-                                        prefix="₱"
-                                    />
-                                </Col>
-                                <Col>
-                                    <Statistic
-                                        title="Total Net"
-                                        value={totals[1]}
-                                        prefix="₱"
-                                    />
-                                </Col>
-                            </Row>
-                        </Card>
-                        <br />
-                        <Row gutter={[12, 12]}>
-                            <Col span={12}>
-                                <Button
-                                    shape="round"
-                                    size="large"
-                                    block
-                                    onClick={handleClearSelection}
-                                >
-                                    Clear
-                                </Button>
-                            </Col>
-                            <Col span={12}>
-                            </Col>
-                        </Row>
-                    </Col>
-                </Row>
-            ) : null} */}
             <br />
             <br />
         </Modal>

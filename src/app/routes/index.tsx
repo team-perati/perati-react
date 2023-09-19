@@ -4,18 +4,23 @@ import {
     // TeamOutlined,
     TransactionOutlined,
     // DashboardOutlined,
-    DollarOutlined,
     CarOutlined,
     DashboardOutlined,
     HomeFilled,
-    GlobalOutlined,
+    DollarCircleFilled,
     // ScheduleOutlined,
     // ScheduleOutlined,
 } from '@ant-design/icons'
 import { MenuDataItem } from '@ant-design/pro-components'
-import { FaBook, FaBus, FaCashRegister, FaPercentage } from 'react-icons/fa'
+import {
+    FaBook,
+    FaBus,
+    FaCashRegister,
+    FaLandmark,
+    FaPercentage,
+} from 'react-icons/fa'
 import { SiGoogleanalytics } from 'react-icons/si'
-import { IoPeopleSharp } from 'react-icons/io5'
+import { IoGlobeSharp, IoPeopleSharp, IoSettingsSharp } from 'react-icons/io5'
 import { MdOutlineAnalytics, MdSavings } from 'react-icons/md'
 import CashierDashboard from '../pages/Cashier/CashierDashboard'
 import PersonnelContainer from '../pages/Personnel/PersonnelContainer'
@@ -36,11 +41,50 @@ import AddMember from '../pages/Member/AddMember'
 import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 import Payroll from '../pages/Accounting/Payroll'
 import ProductsContainer from '../pages/Products/ProductsContainer'
+import SettingsContainer from '../pages/Settings/SettingsContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
     fontSize: 16,
 }
+
+export const coreBankingRoutes: Array<MenuDataItem> = [
+    {
+        name: 'Loans',
+        icon: <FaCashRegister style={iconStyle} />,
+        key: 'loans',
+        path: 'loans',
+        element: <LoansContainer />,
+    },
+    {
+        name: 'Member Ledger',
+        key: 'receivable',
+        path: 'receivable',
+        icon: <TransactionOutlined style={iconStyle} />,
+        element: <MemberReceivableReport />,
+    },
+    {
+        name: 'Savings Accounts',
+        icon: <MdSavings style={iconStyle} />,
+        key: 'savings',
+        path: 'savings',
+        element: <SavingsContainer />,
+    },
+    {
+        name: 'Share Capital',
+        icon: <FaPercentage style={iconStyle} />,
+        key: 'shares',
+        path: 'shares',
+        element: <SharesContainer />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'receivable/new-member',
+        path: 'receivable/new-member',
+        element: <AddMember />,
+    },
+]
 export const hrRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',
@@ -77,7 +121,7 @@ export const hrRoutes: Array<MenuDataItem> = [
     },
     {
         name: 'Payroll',
-        icon: <DollarOutlined style={iconStyle} />,
+        icon: <DollarCircleFilled style={iconStyle} />,
         key: 'payroll',
         path: 'payroll',
         element: <Payroll />,
@@ -159,15 +203,9 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'finance',
         element: <ExpensesContainer />,
     },
-    // {
-    //     name: 'Payroll',
-    //     icon: <DollarOutlined style={iconStyle} />,
-    //     key: 'payroll',
-    //     path: '/payroll',
-    // },
     {
         name: 'Payroll',
-        icon: <DollarOutlined style={iconStyle} />,
+        icon: <DollarCircleFilled style={iconStyle} />,
         key: 'payroll',
         path: 'payroll',
         element: <Payroll />,
@@ -264,10 +302,28 @@ export const protectedRoutes: Array<MenuDataItem> = [
 
     {
         name: 'Content Manager',
-        icon: <GlobalOutlined style={iconStyle} />,
+        icon: <IoGlobeSharp style={iconStyle} />,
         key: 'web-settings',
         path: 'web-settings',
         element: <Branch />,
+    },
+    {
+        name: 'Core Banking',
+        label: 'Core Banking',
+        type: 'group',
+        key: 'groupings',
+        children: coreBankingRoutes,
+        icon: (
+            <FaLandmark
+                style={{
+                    ...iconStyle,
+                    color: 'black',
+                    opacity: 1,
+                }}
+            />
+        ),
+        // open: true,
+        // selected: true,
     },
     {
         name: 'Finance',
@@ -308,15 +364,9 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    // {
-    //     name: 'Payroll',
-    //     icon: <DollarOutlined style={iconStyle} />,
-    //     key: 'payroll',
-    //     path: '/payroll',
-    // },
     {
         name: 'Payroll',
-        icon: <DollarOutlined style={iconStyle} />,
+        icon: <DollarCircleFilled style={iconStyle} />,
         key: 'payroll',
         path: 'payroll',
         element: <Payroll />,
@@ -377,19 +427,18 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'transport/personnel/:personnelId/update',
         element: <Driver />,
     },
-
+    {
+        name: 'Settings',
+        icon: <IoSettingsSharp style={iconStyle} />,
+        key: 'settings',
+        path: 'settings',
+        element: <SettingsContainer />,
+    },
     // {
     //     name: 'Announcements',
     //     icon: <ContainerOutlined style={iconStyle} />,
     //     key: 'announcements',
     //     path: '/announcements',
-    // },
-    // {
-    //     name: 'Settings',
-    //     icon: <SettingOutlined style={iconStyle} />,
-    //     key: 'settings',
-    //     path: 'settings',
-    //     element: <SettingsContainer />
     // },
     // {
     //     name: 'Upload',
@@ -518,44 +567,6 @@ export const treasurerRoutes: Array<MenuDataItem> = [
     },
 ]
 
-export const coreBankingRoutes: Array<MenuDataItem> = [
-    {
-        name: 'Loans',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'loans',
-        path: 'loans',
-        element: <LoansContainer />,
-    },
-    {
-        name: 'Member Ledger',
-        key: 'receivable',
-        path: 'receivable',
-        icon: <TransactionOutlined style={iconStyle} />,
-        element: <MemberReceivableReport />,
-    },
-    {
-        name: 'Savings Accounts',
-        icon: <MdSavings style={iconStyle} />,
-        key: 'savings',
-        path: 'savings',
-        element: <SavingsContainer />,
-    },
-    {
-        name: 'Share Capital',
-        icon: <FaPercentage style={iconStyle} />,
-        key: 'shares',
-        path: 'shares',
-        element: <SharesContainer />,
-    },
-    {
-        // name: 'My Account',
-        // icon: <DollarOutlined style={iconStyle} />,
-        key: 'receivable/new-member',
-        path: 'receivable/new-member',
-        element: <AddMember />,
-    },
-]
-
 export const itRoutes: Array<MenuDataItem> = [
     {
         name: 'Home',
@@ -580,7 +591,7 @@ export const itRoutes: Array<MenuDataItem> = [
     },
     {
         name: 'Content Manager',
-        icon: <GlobalOutlined style={iconStyle} />,
+        icon: <IoGlobeSharp style={iconStyle} />,
         key: 'web-settings',
         path: 'web-settings',
         element: <Branch />,
@@ -625,13 +636,6 @@ export const itRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    // {
-    //     name: 'Payroll',
-    //     icon: <DollarOutlined style={iconStyle} />,
-    //     key: 'payroll',
-    //     path: 'payroll',
-    //     element: <Payroll />,
-    // },
     {
         name: 'Reports and Analytics',
         icon: <MdOutlineAnalytics style={iconStyle} />,
@@ -713,10 +717,28 @@ export const gmRoutes: Array<MenuDataItem> = [
     },
     {
         name: 'Content Manager',
-        icon: <GlobalOutlined style={iconStyle} />,
+        icon: <IoGlobeSharp style={iconStyle} />,
         key: 'web-settings',
         path: 'web-settings',
         element: <Branch />,
+    },
+    {
+        name: 'Core Banking',
+        label: 'Core Banking',
+        type: 'group',
+        key: 'groupings',
+        children: coreBankingRoutes,
+        icon: (
+            <FaLandmark
+                style={{
+                    ...iconStyle,
+                    color: 'black',
+                    opacity: 1,
+                }}
+            />
+        ),
+        // open: true,
+        // selected: true,
     },
     {
         name: 'Finance',
@@ -760,7 +782,7 @@ export const gmRoutes: Array<MenuDataItem> = [
     },
     {
         name: 'Payroll',
-        icon: <DollarOutlined style={iconStyle} />,
+        icon: <DollarCircleFilled style={iconStyle} />,
         key: 'payroll',
         path: 'payroll',
         element: <Payroll />,
@@ -820,5 +842,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         key: 'transport/personnel',
         path: 'transport/personnel/:personnelId/update',
         element: <Driver />,
+    },
+
+    {
+        name: 'Settings',
+        icon: <IoSettingsSharp style={iconStyle} />,
+        key: 'settings',
+        path: 'settings',
+        element: <SettingsContainer />,
     },
 ]

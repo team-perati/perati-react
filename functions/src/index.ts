@@ -4,7 +4,7 @@ const {
     onDocumentDeleted,
 } = require('firebase-functions/v2/firestore')
 const FieldValue = require('firebase-admin').firestore.FieldValue
-const { onSchedule } = require('firebase-functions/v2/scheduler')
+// const { onSchedule } = require('firebase-functions/v2/scheduler')
 const { initializeApp } = require('firebase-admin/app')
 const admin = require('firebase-admin')
 const { getFirestore } = require('firebase-admin/firestore')
@@ -1143,205 +1143,205 @@ export { calculateSavingsMetricsOnDepositCreated as calculatesavingsmetricsondep
 //     return total * hourlyRate
 // }
 // Helper function to calculate the total working hours for a trip
-function calculateTotalWorkingHours(trip: any) {
-    const timeIn = moment(trip.timeIn, 'h:mm A')
-    const timeOut = moment(trip.timeOut, 'h:mm A')
-    const startOvertime = moment(trip.startOvertime, 'h:mm A')
-    const endOvertime = moment(trip.endOvertime, 'h:mm A')
+// function calculateTotalWorkingHours(trip: any) {
+//     const timeIn = moment(trip.timeIn, 'h:mm A')
+//     const timeOut = moment(trip.timeOut, 'h:mm A')
+//     const startOvertime = moment(trip.startOvertime, 'h:mm A')
+//     const endOvertime = moment(trip.endOvertime, 'h:mm A')
 
-    // Calculate regular working hours
-    const regularWorkingHours = timeOut.diff(timeIn, 'hours', true)
+//     // Calculate regular working hours
+//     const regularWorkingHours = timeOut.diff(timeIn, 'hours', true)
 
-    // Calculate overtime hours if applicable
-    let overtimeHours = 0
-    if (endOvertime.isAfter(startOvertime)) {
-        overtimeHours = endOvertime.diff(startOvertime, 'hours', true)
-    }
+//     // Calculate overtime hours if applicable
+//     let overtimeHours = 0
+//     if (endOvertime.isAfter(startOvertime)) {
+//         overtimeHours = endOvertime.diff(startOvertime, 'hours', true)
+//     }
 
-    // Total working hours will be the sum of regular working hours and overtime hours
-    const totalWorkingHours = regularWorkingHours + overtimeHours
+//     // Total working hours will be the sum of regular working hours and overtime hours
+//     const totalWorkingHours = regularWorkingHours + overtimeHours
 
-    return totalWorkingHours
-}
+//     return totalWorkingHours
+// }
 
-function calculateDeductions(monthlyIncome: number) {
-    const deductions: any = {}
+// function calculateDeductions(monthlyIncome: number) {
+//     const deductions: any = {}
 
-    // PhilHealth
-    const philHealthEmployee = monthlyIncome * 0.045
-    const philHealthEmployer = monthlyIncome * 0.045
-    deductions.philHealth = {
-        employee: philHealthEmployee,
-        employer: philHealthEmployer,
-    }
+//     // PhilHealth
+//     const philHealthEmployee = monthlyIncome * 0.045
+//     const philHealthEmployer = monthlyIncome * 0.045
+//     deductions.philHealth = {
+//         employee: philHealthEmployee,
+//         employer: philHealthEmployer,
+//     }
 
-    // SSS
-    let sssEmployee = 0
-    let sssEmployer = 0
+//     // SSS
+//     let sssEmployee = 0
+//     let sssEmployer = 0
 
-    if (monthlyIncome < 20000) {
-        sssEmployee = monthlyIncome * 0.045
-        sssEmployer = monthlyIncome * 0.095
-    } else {
-        sssEmployer = 1900
-        sssEmployee = 900
-    }
-    deductions.sss = {
-        employee: sssEmployee,
-        employer: sssEmployer,
-    }
+//     if (monthlyIncome < 20000) {
+//         sssEmployee = monthlyIncome * 0.045
+//         sssEmployer = monthlyIncome * 0.095
+//     } else {
+//         sssEmployer = 1900
+//         sssEmployee = 900
+//     }
+//     deductions.sss = {
+//         employee: sssEmployee,
+//         employer: sssEmployer,
+//     }
 
-    // Pag Ibig
-    const pagIbigEmployee = 100
-    const pagIbigEmployer = 100
-    deductions.pagIbig = {
-        employee: pagIbigEmployee,
-        employer: pagIbigEmployer,
-    }
+//     // Pag Ibig
+//     const pagIbigEmployee = 100
+//     const pagIbigEmployer = 100
+//     deductions.pagIbig = {
+//         employee: pagIbigEmployee,
+//         employer: pagIbigEmployer,
+//     }
 
-    return deductions
-}
+//     return deductions
+// }
 // Cloud Function to generate payroll list for each payroll period
-const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
-    const releaseDate = moment().hours(0).minutes(0).seconds(0).milliseconds(0)
-    const is15th = releaseDate.get('date') === 15
-    const cutOffDate = releaseDate.clone().subtract(5, 'days')
+// const generatePayrollList = onSchedule('0 18 10,25 * *', async () => {
+//     const releaseDate = moment().hours(0).minutes(0).seconds(0).milliseconds(0)
+//     const is15th = releaseDate.get('date') === 15
+//     const cutOffDate = releaseDate.clone().subtract(5, 'days')
 
-    let startCutOffDate: any = undefined
-    if (is15th) {
-        startCutOffDate = releaseDate.clone().subtract(1, 'month').set('D', 26)
-    } else {
-        startCutOffDate = releaseDate.clone().set('D', 11)
-    }
-    // Query the shifts collection for relevant shift data
-    const personnelQ = db
-        .collection('personnel')
-        .where('status', '==', 'active')
+//     let startCutOffDate: any = undefined
+//     if (is15th) {
+//         startCutOffDate = releaseDate.clone().subtract(1, 'month').set('D', 26)
+//     } else {
+//         startCutOffDate = releaseDate.clone().set('D', 11)
+//     }
+//     // Query the shifts collection for relevant shift data
+//     const personnelQ = db
+//         .collection('personnel')
+//         .where('status', '==', 'active')
 
-    const personnelQSnapshot = await personnelQ.get()
+//     const personnelQSnapshot = await personnelQ.get()
 
-    const personnelPayslipObj: any = {}
-    const totalPayrollAmountObj: any = {}
-    const pq = personnelQSnapshot.docs.map(async (personnelSnap: any) => {
-        try {
-            const employee = personnelSnap.data()
-            if (!personnelPayslipObj[employee.partnerCode]) {
-                personnelPayslipObj[employee.partnerCode] = []
-            }
+//     const personnelPayslipObj: any = {}
+//     const totalPayrollAmountObj: any = {}
+//     const pq = personnelQSnapshot.docs.map(async (personnelSnap: any) => {
+//         try {
+//             const employee = personnelSnap.data()
+//             if (!personnelPayslipObj[employee.partnerCode]) {
+//                 personnelPayslipObj[employee.partnerCode] = []
+//             }
 
-            if (!totalPayrollAmountObj[employee.partnerCode]) {
-                totalPayrollAmountObj[employee.partnerCode] = 0
-            }
-            const employeeAttendanceQ = db
-                .collection('attendance')
-                .where('employeeId', '==', personnelSnap.id)
-                .where('timeIn', '>=', startCutOffDate.unix())
-                .where('timeIn', '<=', cutOffDate.unix())
+//             if (!totalPayrollAmountObj[employee.partnerCode]) {
+//                 totalPayrollAmountObj[employee.partnerCode] = 0
+//             }
+//             const employeeAttendanceQ = db
+//                 .collection('attendance')
+//                 .where('employeeId', '==', personnelSnap.id)
+//                 .where('timeIn', '>=', startCutOffDate.unix())
+//                 .where('timeIn', '<=', cutOffDate.unix())
 
-            const personnelQSnapshot = await employeeAttendanceQ.get()
+//             const personnelQSnapshot = await employeeAttendanceQ.get()
 
-            const attendanceLogs: any[] = []
-            let totalEmployeeHours = 0
-            // const payrollObj: any = {}
-            const dates: string[] = []
+//             const attendanceLogs: any[] = []
+//             let totalEmployeeHours = 0
+//             // const payrollObj: any = {}
+//             const dates: string[] = []
 
-            personnelQSnapshot.forEach((snap: any) => {
-                const attendanceData = snap.data()
-                const date = moment
-                    .unix(attendanceData.timeIn)
-                    .format('MM-DD-YYYY')
-                if (!dates.includes(date)) {
-                    dates.push(date)
-                }
-                // const results = calculateNetPay(attendanceData.timeIn, attendanceData.timeOut, employee.hourlyRate, 8)
-                const attendanceEntry = {
-                    attendanceId: snap.id,
-                    date,
-                    hours: calculateTotalWorkingHours(attendanceData),
-                }
-                totalEmployeeHours += attendanceEntry.hours
-                attendanceLogs.push(attendanceEntry)
-            })
-            // const numberOfDays = dates.length
-            // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
-            const totalEmployeePay = employee.monthlySalary / 2
+//             personnelQSnapshot.forEach((snap: any) => {
+//                 const attendanceData = snap.data()
+//                 const date = moment
+//                     .unix(attendanceData.timeIn)
+//                     .format('MM-DD-YYYY')
+//                 if (!dates.includes(date)) {
+//                     dates.push(date)
+//                 }
+//                 // const results = calculateNetPay(attendanceData.timeIn, attendanceData.timeOut, employee.hourlyRate, 8)
+//                 const attendanceEntry = {
+//                     attendanceId: snap.id,
+//                     date,
+//                     hours: calculateTotalWorkingHours(attendanceData),
+//                 }
+//                 totalEmployeeHours += attendanceEntry.hours
+//                 attendanceLogs.push(attendanceEntry)
+//             })
+//             // const numberOfDays = dates.length
+//             // const result = calculateNetPay(numberOfDays, employee.hourlyRate, is15th)
+//             const totalEmployeePay = employee.monthlySalary / 2
 
-            const deductions = calculateDeductions(employee.monthlySalary)
-            const pagIbigDeductions = is15th
-                ? deductions.pagIbig.employee
-                : deductions.pagIbig.employer
-            const philHealthDeductions = is15th
-                ? deductions.philHealth.employee
-                : deductions.philHealth.employer
-            const sssDeductions = is15th
-                ? deductions.sss.employee
-                : deductions.sss.employer
-            const totalDeductions =
-                pagIbigDeductions + philHealthDeductions + sssDeductions
+//             const deductions = calculateDeductions(employee.monthlySalary)
+//             const pagIbigDeductions = is15th
+//                 ? deductions.pagIbig.employee
+//                 : deductions.pagIbig.employer
+//             const philHealthDeductions = is15th
+//                 ? deductions.philHealth.employee
+//                 : deductions.philHealth.employer
+//             const sssDeductions = is15th
+//                 ? deductions.sss.employee
+//                 : deductions.sss.employer
+//             const totalDeductions =
+//                 pagIbigDeductions + philHealthDeductions + sssDeductions
 
-            const payslipObject = {
-                totalHoursRendered: totalEmployeeHours,
-                salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
-                startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
-                cutOffDate: cutOffDate.format('MM-DD-YYYY'),
-                totalPayrollAmount: is15th
-                    ? totalEmployeePay - totalDeductions
-                    : totalEmployeePay,
-                attendanceLogs,
-                hourlyRate: employee.hourlyRate,
-                employeeId: personnelSnap.id,
-                incentives: 0,
-                otherDeductions: 0,
-                lateDeductions: 0,
-                absentDeductions: 0,
-                netPay: 0,
-                totalDeductions: is15th ? totalDeductions : 0,
-                totalEmployerLiabilities: is15th ? 0 : totalDeductions,
-                philHealthDeductions,
-                sssDeductions,
-                pagIbigDeductions,
-                grossPay: 0,
-                partnerCode: employee.partnerCode,
-            }
-            totalPayrollAmountObj[employee.partnerCode] +=
-                payslipObject.totalPayrollAmount
-            personnelPayslipObj[employee.partnerCode].push(payslipObject)
-        } catch (err) {
-            console.log(err)
-        }
-    })
-    await Promise.all(pq)
+//             const payslipObject = {
+//                 totalHoursRendered: totalEmployeeHours,
+//                 salaryReleaseDate: releaseDate.format('MM-DD-YYYY'),
+//                 startCutOffDate: startCutOffDate.format('MM-DD-YYYY'),
+//                 cutOffDate: cutOffDate.format('MM-DD-YYYY'),
+//                 totalPayrollAmount: is15th
+//                     ? totalEmployeePay - totalDeductions
+//                     : totalEmployeePay,
+//                 attendanceLogs,
+//                 hourlyRate: employee.hourlyRate,
+//                 employeeId: personnelSnap.id,
+//                 incentives: 0,
+//                 otherDeductions: 0,
+//                 lateDeductions: 0,
+//                 absentDeductions: 0,
+//                 netPay: 0,
+//                 totalDeductions: is15th ? totalDeductions : 0,
+//                 totalEmployerLiabilities: is15th ? 0 : totalDeductions,
+//                 philHealthDeductions,
+//                 sssDeductions,
+//                 pagIbigDeductions,
+//                 grossPay: 0,
+//                 partnerCode: employee.partnerCode,
+//             }
+//             totalPayrollAmountObj[employee.partnerCode] +=
+//                 payslipObject.totalPayrollAmount
+//             personnelPayslipObj[employee.partnerCode].push(payslipObject)
+//         } catch (err) {
+//             console.log(err)
+//         }
+//     })
+//     await Promise.all(pq)
 
-    const keys = Object.keys(personnelPayslipObj)
-    const promised = keys.map(async (key) => {
-        const payrolEntry = {
-            salaryReleaseDate: releaseDate.unix(),
-            startCutOffDate: startCutOffDate.unix(),
-            cutOffDate: cutOffDate.unix(),
-            totalPayrollAmount: totalPayrollAmountObj[key],
-            status: 'pending',
-            payrollData: personnelPayslipObj[key],
-            partnerCode: key,
-            is15th,
-        }
+//     const keys = Object.keys(personnelPayslipObj)
+//     const promised = keys.map(async (key) => {
+//         const payrolEntry = {
+//             salaryReleaseDate: releaseDate.unix(),
+//             startCutOffDate: startCutOffDate.unix(),
+//             cutOffDate: cutOffDate.unix(),
+//             totalPayrollAmount: totalPayrollAmountObj[key],
+//             status: 'pending',
+//             payrollData: personnelPayslipObj[key],
+//             partnerCode: key,
+//             is15th,
+//         }
 
-        const id =
-            releaseDate.format('MM-DD-YYYY') + '-' + payrolEntry.partnerCode
-        await db
-            .collection('payrolls')
-            .doc(id)
-            .set(
-                {
-                    ...payrolEntry,
-                },
-                {
-                    merge: true,
-                }
-            )
-    })
-    await Promise.all(promised)
-})
-export { generatePayrollList as generatepayrolllist }
+//         const id =
+//             releaseDate.format('MM-DD-YYYY') + '-' + payrolEntry.partnerCode
+//         await db
+//             .collection('payrolls')
+//             .doc(id)
+//             .set(
+//                 {
+//                     ...payrolEntry,
+//                 },
+//                 {
+//                     merge: true,
+//                 }
+//             )
+//     })
+//     await Promise.all(promised)
+// })
+// export { generatePayrollList as generatepayrolllist }
 // function calculateLoanMetrics(loan, payment: LoanPayment) {
 //     const { amount, termMonths } = loan;
 //     const { principal, interest, paymentDate } = payment;
@@ -1373,3 +1373,47 @@ export { generatePayrollList as generatepayrolllist }
 //       loanStatus,
 //     };
 //   }
+
+
+const releasePayslip = onDocumentUpdated(
+    '/payrolls/{documentId}',
+    async (event: any) => {
+        // Grab the current value of what was written to Firestore.
+        // const monthOfLoan = moment.unix(data.creation).format('MMMM')
+        // const yearOfLoan = moment.unix(data.creation).format('YYYY')
+        const payrollId = event.params.documentId
+        const afterData = event.data.after.data()
+        if(afterData.status === 'done') {
+            
+            const payroll = afterData
+            const payrollData = payroll.data
+            payrollData.forEach(async (employeePayslip: any)=> {
+                const {id: employeeId, ...payslip} = employeePayslip
+                const employeeRef = db.collection('personnel').doc(employeeId)
+                const payslipRef = db.collection('payslips')
+                const net = employeePayslip.netPay
+
+                await employeeRef.update({
+                    salaryBalance: FieldValue.increment(net)
+                })
+                await payslipRef.add({...payslip, employeeId,
+                    end: payroll.end,
+                    start: payroll.start,
+                    creation: moment().unix(),
+                    payrollId
+                })
+
+                const attendanceLogs = employeePayslip.data
+                attendanceLogs.forEach(async (attendance: any)=> {
+                    const attendanceId = attendance.attendanceId
+                    const attRef = db.collection('attendance').doc(attendanceId)
+                    await attRef.update({
+                        paymentStatus: 'done'
+                    })
+                })
+                // atten
+            })
+        }
+    }
+)
+export { releasePayslip as releasepayslip }

@@ -66,17 +66,18 @@ import EmployeeAvatar from '../../../../app/components/EmployeeAvatar'
 import { calculateWorkTime } from './hrUtils'
 
 const MyPersonnel = () => {
-    const { currentTeamMembers, activeTeam, email, styles, hr } = useAppSelector(
-        (state) => ({
-            currentTeamMembers: state.team.currentTeamMembers,
-            activeTeam: state.team.selectedTeamData.partnerCode,
-            hr: state.team.selectedTeamData.hr,
-            email: state.auth.user.email,
-            styles: state.styles,
-            // activeTeam: state.auth.user.activeTeam,
-        }),
-        shallowEqual
-    )
+    const { currentTeamMembers, activeTeam, email, styles, hr } =
+        useAppSelector(
+            (state) => ({
+                currentTeamMembers: state.team.currentTeamMembers,
+                activeTeam: state.team.selectedTeamData.partnerCode,
+                hr: state.team.selectedTeamData.hr,
+                email: state.auth.user.email,
+                styles: state.styles,
+                // activeTeam: state.auth.user.activeTeam,
+            }),
+            shallowEqual
+        )
     // const [columns, setColumns] = useState<any[]>([])
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
@@ -516,7 +517,7 @@ const MyPersonnel = () => {
 
     const onChangeValue = (values: any, vals: any) => {
         // const currentDate = moment().format('MM-DD-YYYY')
-        
+
         const salary = currentEmployee.salary
 
         const overtimeHours = vals['overtimeHours'] || 0
@@ -529,21 +530,24 @@ const MyPersonnel = () => {
             overtimePay,
         })
         if (vals.timeIn && vals.timeOut && vals.date) {
-            
-            const date =  moment(vals.date, "MMMM DD, YYYY")
+            const date = moment(vals.date, 'MMMM DD, YYYY')
             const timeIn = moment(vals.timeIn, 'h:mmA')
-            .set('M', date.month())
-            .set('D', date.date())
+                .set('M', date.month())
+                .set('D', date.date())
             const timeOut = moment(vals.timeOut, 'h:mmA')
-            .set('M', date.month())
-            .set('D', date.date())
-            const resp = calculateWorkTime(timeIn.format("HH:mm"), timeOut.format("HH:mm"), hr)
+                .set('M', date.month())
+                .set('D', date.date())
+            const resp = calculateWorkTime(
+                timeIn.format('HH:mm'),
+                timeOut.format('HH:mm'),
+                hr
+            )
             form.setFieldsValue({
                 minutesLate: resp.minutesLate,
-                hoursRendered: parseFloat(resp.hours.toFixed(2))
+                hoursRendered: parseFloat(resp.hours.toFixed(2)),
             })
             // eslint-disable-next-line no-console
-            console.log(values, resp);
+            // console.log(values, resp)
         }
     }
 
@@ -605,14 +609,14 @@ const MyPersonnel = () => {
                             use12Hours: true,
                         }}
                     />
-                    <ProFormDigit
+                    {/* <ProFormDigit
                         label={'Hours Rendered'}
                         name="hoursRendered"
                     />
                     <ProFormDigit
                         label={'Minutes Late'}
                         name="minutesLate"
-                    />
+                    /> */}
                     <ProFormDigit label={'Salary'} name="salary" />
                     <ProFormDigit label={'Incentives'} name="incentives" />
                     <ProFormDigit

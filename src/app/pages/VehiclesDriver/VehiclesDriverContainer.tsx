@@ -8,7 +8,7 @@ import {
     // WaterMark,
 } from '@ant-design/pro-components'
 import {
-    Badge,
+    // Badge,
     Button,
     Col,
     Grid,
@@ -16,7 +16,7 @@ import {
     Menu,
     Modal,
     Row,
-    Segmented,
+    // Segmented,
     Tabs,
     Tooltip,
     Typography,
@@ -32,8 +32,8 @@ import {
     query,
     where,
     onSnapshot,
-    getDoc,
-    doc,
+    // getDoc,
+    // doc,
     getDocs,
 } from 'firebase/firestore'
 import { db } from '../../boot'
@@ -54,16 +54,14 @@ import {
     setAllVehicles,
     updateVehicleState,
 } from '../../../app/redux/vehicle/vehicle.slice'
-import { MdEventAvailable, MdOutlineEventBusy } from 'react-icons/md'
+import { MdEventAvailable } from 'react-icons/md'
 import { HiWrenchScrewdriver } from 'react-icons/hi2'
 import moment, { Moment } from 'moment'
 import { FaPrint } from 'react-icons/fa'
 import jsPDF from 'jspdf'
 import { capitalize } from '../utils'
-import {
-    checkCurrentReservation,
-    getAttendance,
-} from '../Scheduling/scheduleUtils'
+import // getAttendance,
+'../Scheduling/scheduleUtils'
 import { getUser, getVehicle } from '../../../app/redux/team/team.action'
 // import moment from 'moment'
 // import Scheduling from '../Scheduling/Scheduling'
@@ -152,22 +150,22 @@ function VehiclesDriversContainer() {
         )
         // setSelectedVehicle(data)
     }
-    const [vehicleTypes, setVehicleType] = useState('Available')
-    const handleSelectVehicleType = (type: any) => {
-        setVehicleType(type)
-    }
+    // const [vehicleTypes, setVehicleType] = useState('Available')
+    // const handleSelectVehicleType = (type: any) => {
+    //     setVehicleType(type)
+    // }
 
     const [dates, setDates] = useState<[Moment, Moment] | any[]>([])
-    const [vehicleCounts, setVehicleCounts] = useState({
-        available: 0,
-        occupied: 0,
-    })
+    // const [vehicleCounts, setVehicleCounts] = useState({
+    //     available: 0,
+    //     occupied: 0,
+    // })
     useEffect(() => {
-        if(!dates || !dates[0] || !dates[1]) return
+        if (!dates || !dates[0] || !dates[1]) return
         const main = async () => {
             // eslint-disable-next-line no-console
-            console.log('1');
-            
+            console.log('1')
+
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
             const q = query(
                 ref,
@@ -181,79 +179,79 @@ function VehiclesDriversContainer() {
                 const data = docSnap.data()
                 let driver: Personnel | undefined = undefined
                 let assistant: Personnel | undefined = undefined
-                if (
-                    !data.driver ||
-                    !data.assistant
-                ) {
+                if (!data.driver || !data.assistant) {
                     driver = await getUser(data.driverId)
                     assistant = await getUser(data.assistantId)
                 }
-                
-                let vehicle;
-                if(data.vehicleId){
+
+                let vehicle
+                if (data.vehicleId) {
                     vehicle = await getVehicle(data.vehicleId)
                 }
 
                 const date = data.date
                 const driverName = `${driver?.lastName}, ${driver?.firstName[0]}`
                 const assistantName = `${assistant?.lastName}, ${assistant?.firstName[0]}`
-                if(driver && assistant && vehicle){
+                if (driver && assistant && vehicle) {
                     if (!obj[data.date]) {
                         obj[data.date] = {
                             data: [],
                             title: date,
-                            route: vehicle.routeName
+                            route: vehicle.routeName,
                         }
                     }
                     obj[data.date].data.push({
                         driver: driverName,
                         assistant: assistantName,
                         route: vehicle.routeName,
-                        title: vehicle.title,
-                        date: data.date
+                        title: vehicle.title
+                            .replace('Unit', '')
+                            .replace('UNIT', '')
+                            .replace('unit', ''),
+                        date: data.date,
                     })
-                    
                 }
                 // return payload
             })
             await Promise.all(res)
             const datesObj: any = {}
-            Object.keys(obj).forEach(date=> {
+            Object.keys(obj).forEach((date) => {
                 const data = obj[date].data
                 const routesObj: any = {}
-                data.forEach((data: ForPrint)=> {
+                data.forEach((data: ForPrint) => {
                     const title = data.route
-                    if(!routesObj[title]){
+                    if (!routesObj[title]) {
                         routesObj[title] = []
                     }
                     routesObj[title].push(data)
                 })
 
-                Object.keys(routesObj).forEach(route=> {
-
-                    if(!datesObj[date]){
+                Object.keys(routesObj).forEach((route) => {
+                    if (!datesObj[date]) {
                         datesObj[date] = []
                     }
                     datesObj[date].push({
                         data: routesObj[route],
-                        name: route
+                        name: route,
                     })
                 })
-            // eslint-disable-next-line no-console
-                console.log(routesObj, obj[date].date)
+                // eslint-disable-next-line no-console
+                // console.log(routesObj, obj[date].date)
             })
-            
+
             // eslint-disable-next-line no-console
-            console.log(obj, datesObj)
-            
+            // console.log(obj, datesObj)
+
             const pairs: any = []
             const gofetcoFormat = 'dddd (MMM. DD)'
-            Object.keys(datesObj).forEach(date => {
-                const dateFormat = moment(date, "MMM DD, YYYY").format(gofetcoFormat)
+            Object.keys(datesObj).forEach((date) => {
+                const dateFormat = moment(date, 'MMM DD, YYYY').format(
+                    gofetcoFormat
+                )
                 pairs.push({
                     date: dateFormat,
                     data: datesObj[date],
-                    unixDate: moment(date, "MMM DD, YYYY").unix()
+                    unixDate: moment(date, 'MMM DD, YYYY').unix(),
                 })
             })
 
@@ -286,57 +284,57 @@ function VehiclesDriversContainer() {
                 let attendanceData = data.attendanceData
                 let currentReservationIndex = undefined
                 let fromReservation = false
-                if (data.reservations && data.reservations.length) {
-                    const currentReserved = checkCurrentReservation(
-                        data.reservations
-                    )
-                    // eslint-disable-next-line no-console
-                    // console.log(currentReserved, data.title);
-                    if (currentReserved) {
-                        currentDriverId = currentReserved.driverId
-                        currentAssistantId = currentReserved.assistantId
-                        currentReservationIndex = currentReserved.index
-                        status = 'occupied'
-                        fromReservation = true
-                    }
-                }
+                // if (data.reservations && data.reservations.length) {
+                //     const currentReserved = checkCurrentReservation(
+                //         data.reservations
+                //     )
+                //     // eslint-disable-next-line no-console
+                //     // console.log(currentReserved, data.title);
+                //     if (currentReserved) {
+                //         currentDriverId = currentReserved.driverId
+                //         currentAssistantId = currentReserved.assistantId
+                //         currentReservationIndex = currentReserved.index
+                //         status = 'occupied'
+                //         fromReservation = true
+                //     }
+                // }
                 let trip: any = {
                     // ...data,
                 }
-                if (currentDriverId) {
-                    const resp = await getAttendance(
-                        currentDriverId,
-                        currentAssistantId,
-                        moment().unix()
-                    )
-                    // eslint-disable-next-line no-console
-                    if (resp) {
-                        attendanceId = resp.id
-                        attendanceData = resp
-                    }
-                    const driverRef = doc(db, 'personnel', currentDriverId)
-                    const snap = await getDoc(driverRef)
-                    const driverData = snap.data()
+                // if (currentDriverId) {
+                //     const resp = await getAttendance(
+                //         currentDriverId,
+                //         currentAssistantId,
+                //         moment().unix()
+                //     )
+                //     // eslint-disable-next-line no-console
+                //     if (resp) {
+                //         attendanceId = resp.id
+                //         attendanceData = resp
+                //     }
+                //     const driverRef = doc(db, 'personnel', currentDriverId)
+                //     const snap = await getDoc(driverRef)
+                //     const driverData = snap.data()
 
-                    trip.driver = {
-                        ...driverData,
-                        id: snap.id,
-                    }
-                }
-                if (currentAssistantId) {
-                    const assistantRef = doc(
-                        db,
-                        'personnel',
-                        currentAssistantId
-                    )
-                    const snap = await getDoc(assistantRef)
-                    const assistantData = snap.data()
+                //     trip.driver = {
+                //         ...driverData,
+                //         id: snap.id,
+                //     }
+                // }
+                // if (currentAssistantId) {
+                //     const assistantRef = doc(
+                //         db,
+                //         'personnel',
+                //         currentAssistantId
+                //     )
+                //     const snap = await getDoc(assistantRef)
+                //     const assistantData = snap.data()
 
-                    trip.assistant = {
-                        ...assistantData,
-                        id: snap.id,
-                    }
-                }
+                //     trip.assistant = {
+                //         ...assistantData,
+                //         id: snap.id,
+                //     }
+                // }
                 return {
                     ...data,
                     ...trip,
@@ -390,32 +388,11 @@ function VehiclesDriversContainer() {
     }, [activeTeam])
     const [currentRoute, setCurrentRoute] = useState('')
     useEffect(() => {
-        if (vehicleTypes === 'All') {
-            setFilterVehicles(vehicles)
-            return
-        }
-
         const filtered = [...vehicles].filter(
             (vehicle) => vehicle.routeName === currentRoute
         )
-        const data = filtered.sort((a, b) => {
-            if (a.status === b.status) return 0
-            if (vehicleTypes === 'Occupied') {
-                return a.status === 'occupied' ? -1 : 1
-            } else {
-                return a.status === 'available' ? -1 : 1
-            }
-        })
-        const obj: any = {}
-        data.forEach((vehicle) => {
-            if (!obj[vehicle.status]) {
-                obj[vehicle.status] = 0
-            }
-            obj[vehicle.status] += 1
-        })
-        setVehicleCounts(obj)
-        setFilterVehicles(data)
-    }, [vehicles, vehicleTypes, currentRoute])
+        setFilterVehicles(filtered)
+    }, [vehicles, currentRoute])
     const { xs } = Grid.useBreakpoint()
 
     const dispatch = useAppDispatch()
@@ -557,6 +534,7 @@ function VehiclesDriversContainer() {
                         reservation.end.includes(end)
                     ) {
                         const vehicleTitle = vehicle.title
+                            .replace('Unit', '')
                             .replace('Unit', '')
                             .replace('unit', '')
                         if (!obj[vehicle.routeName]) {
@@ -1180,18 +1158,28 @@ function VehiclesDriversContainer() {
                                                         >
                                                             Role
                                                         </th>
-                                                        {printingSchedsV2.map((sched: any)=> (
-                                                            <th
-                                                                key={sched.date}
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'normal',
-                                                                }}
-                                                            >
-                                                                {moment.unix(sched.unixDate).format("ddd")}
-                                                            </th>
-                                                        ))}
+                                                        {printingSchedsV2.map(
+                                                            (sched: any) => (
+                                                                <th
+                                                                    key={
+                                                                        sched.date
+                                                                    }
+                                                                    style={{
+                                                                        width: 150,
+                                                                        fontWeight:
+                                                                            'normal',
+                                                                    }}
+                                                                >
+                                                                    {moment
+                                                                        .unix(
+                                                                            sched.unixDate
+                                                                        )
+                                                                        .format(
+                                                                            'ddd'
+                                                                        )}
+                                                                </th>
+                                                            )
+                                                        )}
                                                         {/* <th
                                                             style={{
                                                                 width: 150,
@@ -1521,7 +1509,7 @@ function VehiclesDriversContainer() {
                 >
                     <Layout>
                         <Layout.Sider style={siderStyle} title="Vehicles">
-                            <Segmented
+                            {/* <Segmented
                                 value={vehicleTypes}
                                 onChange={handleSelectVehicleType}
                                 style={{
@@ -1563,7 +1551,7 @@ function VehiclesDriversContainer() {
                                         value: 'Available',
                                     },
                                 ]}
-                            />
+                            /> */}
                             <Menu
                                 selectedKeys={[selectedVehicleId]}
                                 style={{ border: 'none' }}
@@ -1599,9 +1587,9 @@ function VehiclesDriversContainer() {
                                                         'No personnel assigned'
                                                     }
                                                 >
-                                                    <MdOutlineEventBusy
+                                                    <MdEventAvailable
                                                         style={{
-                                                            color: 'red',
+                                                            color: 'green',
                                                             fontSize: 20,
                                                         }}
                                                     />
@@ -1619,7 +1607,7 @@ function VehiclesDriversContainer() {
                                                     />
                                                 </Tooltip>
                                             )}
-                                            {vehicle.status === 'occupied' && (
+                                            {/* {vehicle.status === 'occupied' && (
                                                 <Tooltip title={'Occupied'}>
                                                     <MdEventAvailable
                                                         style={{
@@ -1628,7 +1616,7 @@ function VehiclesDriversContainer() {
                                                         }}
                                                     />
                                                 </Tooltip>
-                                            )}
+                                            )} */}
                                         </div>
                                         <p style={{ margin: 0, fontSize: 16 }}>
                                             {vehicle.title}

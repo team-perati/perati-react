@@ -5,6 +5,7 @@ export const VEHICLE_REPOSITORY = 'vehicles'
 export const PAYROLLS_REPOSITORY = 'payrolls'
 export const DRIVERS_REPOSITORY = 'drivers'
 export const PERSONNEL_REPOSITORY = 'personnel'
+export const PAYSLIPS_REPOSITORY = 'payslips'
 export const PERSONNEL_ATTENDANCE_REPOSITORY = 'attendance'
 export const TRIPS_REPOSITORY = 'trips'
 export const LOANS_REPOSITORY = 'loans'
@@ -266,4 +267,12 @@ export const civilStatuses = [
         label: 'Separated',
         value: 'separated',
     },
+]
+
+export const busPersonnelRoles = [
+    'driver',
+    'assistant',
+    'gasman',
+    'dispatcher',
+    'washer',
 ]

@@ -389,11 +389,11 @@ function ShiftScheduler() {
 
     const handleOpenDrawer = (event: any) => {
         // eslint-disable-next-line no-console
-        console.log(event)
+        // console.log(event)
 
         setCurrentEvent(event)
         endForm.resetFields()
-        if(event.status === 'done'){
+        if (event.status === 'done') {
             endForm.setFieldsValue({
                 ...event,
                 shiftStartTime: moment.unix(event.timeIn),
@@ -404,7 +404,7 @@ function ShiftScheduler() {
                 driverSalary: event.driver.salary,
                 assistantSalary: event.assistant.salary,
             })
-            
+
             setShort(
                 event.totalCashReceived -
                     event.cashCollected +
@@ -412,7 +412,7 @@ function ShiftScheduler() {
                     event.dispatchingCost +
                     event.totalGasCost
             )
-        }else {
+        } else {
             setShort(0)
             endForm.setFieldsValue({
                 // ...event,
@@ -425,7 +425,7 @@ function ShiftScheduler() {
                 assistantSalary: event.assistant.salary,
             })
         }
-        
+
         setTotalExpense(event.totalExpenses)
         setExpenses({
             ...event,
@@ -667,7 +667,7 @@ function ShiftScheduler() {
                 })
                 const promises = await Promise.all(res)
                 // eslint-disable-next-line no-console
-                console.log(promises, filterDates)
+                // console.log(promises, filterDates)
                 setReservations(promises)
                 setAttendanceObj(obj)
             })
@@ -687,12 +687,12 @@ function ShiftScheduler() {
     }, [reservations, newReservations, isAssigning, filterDates])
 
     // eslint-disable-next-line no-console
-    console.log(currentEvent)
+    // console.log(currentEvent)
 
     return (
         <div className="App" key={currentVehicleId}>
             <Drawer
-            destroyOnClose
+                destroyOnClose
                 open={openDrawer}
                 onClose={handleCloseDrawer}
                 extra={

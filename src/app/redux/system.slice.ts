@@ -76,8 +76,10 @@ export const initialSystemState: SystemSettings = {
     capExCategories: [],
     hr: {
         firstShiftIn: '',
-        firstShiftOut: ''
-    }
+        firstShiftOut: '',
+        officeShiftIn: '',
+        officeShiftOut: '',
+    },
 }
 
 const localImpl = new SystemLocalImplementation()
