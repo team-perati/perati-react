@@ -76,7 +76,7 @@ function PayrollContainer({
         // console.log(data)
         if (data && data.data) {
             setPayslips(data.data)
-            setIsEdit(true)
+            setIsEdit(data.status === 'done' ? false : true)
             setPayroll(data)
             setDeductions({
                 sss: data.sss,
@@ -589,7 +589,7 @@ function PayrollContainer({
     }, [deductions, payslips, isEdit])
 
     // eslint-disable-next-line no-console
-    console.log(payslips, newPayslip)
+    // console.log(payslips, newPayslip)
 
     return (
         <Modal
@@ -597,7 +597,7 @@ function PayrollContainer({
             onCancel={onCancel}
             onOk={isEdit ? handleUpdate : handleSubmit}
             okText={isEdit ? 'UPDATE' : 'SUBMIT AS DRAFT'}
-            footer={newPayslip ? undefined : false}
+            footer={!isEdit && payroll && payroll.status ==='done' ? false : newPayslip ? undefined : false}
             okButtonProps={{
                 size: 'large',
                 shape: 'round',
@@ -619,7 +619,7 @@ function PayrollContainer({
             destroyOnClose
             width={'1300px'}
             title={
-                isEdit && payroll ? (
+                isEdit || payroll ? (
                     <Typography.Title level={4} style={{ marginBottom: 0 }}>
                         Update Payroll: from{' '}
                         {moment.unix(payroll.start).format('MMMM DD')} to{' '}
@@ -632,7 +632,7 @@ function PayrollContainer({
                 )
             }
         >
-            {!isEdit && (
+            {isEdit || payroll && payroll.status === 'done' ? null : (
                 <Row gutter={[12, 12]}>
                     <Col style={{ height: '100%' }}>
                         <div style={{ height: '100%' }}>
@@ -686,6 +686,7 @@ function PayrollContainer({
             </Row>
             <Row>
                 <Checkbox
+                    disabled={payroll && payroll.status === 'done'}
                     checked={deductions.sss}
                     name="sss"
                     onChange={(e) =>
@@ -698,6 +699,7 @@ function PayrollContainer({
                     SSS Deduction
                 </Checkbox>
                 <Checkbox
+                    disabled={payroll && payroll.status === 'done'}
                     checked={deductions.pagibig}
                     name="pagibig"
                     onChange={(e) =>
@@ -710,6 +712,7 @@ function PayrollContainer({
                     Pag-IBIG Deduction
                 </Checkbox>
                 <Checkbox
+                    disabled={!isEdit && payroll && payroll.status === 'done'}
                     checked={deductions.ph}
                     name="ph"
                     onChange={(e) =>
@@ -725,7 +728,7 @@ function PayrollContainer({
             <br />
             <br />
             <EditableTable
-                withActions={true}
+                withActions={payroll && payroll.status === 'done' ? false : true}
                 title={
                     dates[0] &&
                     dates[1] && (
