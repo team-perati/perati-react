@@ -309,12 +309,12 @@ function PayrollContainer({
             endOfDay = moment.unix(endOfDay)
         }
         const main = async () => {
-            const ref = collection(db, 'trips')
+            const ref = collection(db, 'attendance')
 
             const q = query(
                 ref,
-                where('shiftStartTime', '>=', startOfDay.startOf('day').unix()),
-                where('shiftStartTime', '<=', endOfDay.endOf('day').unix()),
+                where('timeIn', '>=', startOfDay.startOf('day').unix()),
+                where('timeIn', '<=', endOfDay.endOf('day').unix()),
                 where('isRemoved', '==', false),
                 where('partnerCode', '==', activeTeam),
                 // where('tallied', '==', true),
@@ -353,8 +353,8 @@ function PayrollContainer({
                     ).data()
                     if (!assistantData) return
                     if (!driverData) return
-                    const driverSalary = attendanceData.driverSalary || 0
-                    const assistantSalary = attendanceData.assistantSalary || 0
+                    const driverSalary = attendanceData.driverSalary || driverData.salary || 0
+                    const assistantSalary = attendanceData.assistantSalary || assistantData.salary || 0
 
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
                     const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
@@ -556,9 +556,9 @@ function PayrollContainer({
                     overtimeHours,
                     amount,
                     data,
-                    sss: deductions[key].sssDeduction,
-                    pagibig: deductions[key].pagibigDeduction,
-                    ph: deductions[key].philhealthDeduction
+                    sss: deductions[key]?.sssDeduction || 0,
+                    pagibig: deductions[key]?.pagibigDeduction || 0,
+                    ph: deductions[key]?.philhealthDeduction || 0
                 }
             })
             // setTotalSalaries(totalSalaries)

@@ -31,7 +31,7 @@ import {
     deleteDoc,
     doc,
     getDoc,
-    getDocs,
+    onSnapshot,
     query,
     updateDoc,
     where,
@@ -44,17 +44,19 @@ import { shallowEqual } from 'react-redux'
 // import { isLate } from '../Borrowers/helper'
 import { Personnel } from '@/domain/entities/Transport'
 import { Attendance } from '@/domain/entities/Attendance'
+import { calculateWorkTime } from '../My/MyTeam/hrUtils'
 
 const PersonnelDashboard = () => {
     const params = useParams()
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
 
-    const { styles, userId, role } = useAppSelector(
+    const { styles, userId, role, hr } = useAppSelector(
         (state) => ({
             styles: state.styles,
             userId: state.auth.user.id,
             role: state.auth.user.role,
+            hr: state.team.selectedTeamData.hr
             // activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
@@ -62,6 +64,7 @@ const PersonnelDashboard = () => {
     React.useEffect(() => {
         const id = params.personnelId || params.userId || userId
         if (!id) return
+        let resp: () => void | undefined
         const main = async () => {
             const personnelSnap = await getDoc(
                 doc(db, PERSONNEL_REPOSITORY, id as string)
@@ -86,69 +89,79 @@ const PersonnelDashboard = () => {
                             id
                         )
                     )
-                    const snaps = await getDocs(q)
-                    const datum = snaps.docs.map((docSnap) => {
-                        const attendanceData = docSnap.data() as Attendance
-                        return {
-                            ...attendanceData,
-                            status:
-                                user.role === 'driver'
-                                    ? attendanceData.driverStatus
-                                    : user.role === 'assistant'
-                                    ? attendanceData.assistantStatus
-                                    : attendanceData.employeeStatus,
-                            isAbsent:
-                                (user.role === 'driver' &&
-                                    attendanceData.driverStatus === 'absent') ||
-                                (user.role === 'assistant' &&
-                                    attendanceData.assistantStatus ===
-                                        'absent') ||
-                                attendanceData.employeeStatus === 'absent',
-                            dateNumber: moment(
-                                docSnap.data().date,
-                                'MMM DD, YYYY'
-                            ).unix(),
-                            id: docSnap.id,
-                            incentives:
-                                user.role === 'driver'
-                                    ? attendanceData.driverIncentives
-                                    : user.role === 'assistant'
-                                    ? attendanceData.assistantIncentives
-                                    : attendanceData.incentives,
-                            salary:
-                                user.role === 'driver'
-                                    ? attendanceData.driverSalary
-                                    : user.role === 'assistant'
-                                    ? attendanceData.assistantSalary
-                                    : attendanceData.salary,
-                            overtimePay:
-                                user.role === 'driver'
-                                    ? attendanceData.driverOvertimePay
-                                    : user.role === 'assistant'
-                                    ? attendanceData.assistantOvertimePay
-                                    : attendanceData.overtimePay,
-                            overtimeHours:
-                                user.role === 'driver'
-                                    ? attendanceData.driverOvertimeHours
-                                    : user.role === 'assistant'
-                                    ? attendanceData.assistantOvertimeHours
-                                    : attendanceData.overtimeHours,
-                            // sssDeductions: user.role === 'driver' ? attendanceData.driverSss : attendanceData.assistantSss,
-                            // pagIbigDeductions: user.role === 'driver' ? attendanceData.driverPagibig : attendanceData.assistantPagibig,
-                            // philhealthDeductions: user.role === 'driver' ? attendanceData.driverPhilhealth : attendanceData.assistantPhilhealth,
-                        }
+                    resp = onSnapshot(q, async (snaps) => {
+                            const datum = snaps.docs.map((docSnap) => {
+                                const attendanceData = docSnap.data() as Attendance
+                                const workTime = calculateWorkTime(moment.unix(attendanceData.timeIn).format("HH:mm"), moment.unix(attendanceData.timeOut).format("HH:mm"), hr)
+                                const hours = user.role === 'driver' || user.role === 'assistant' ? workTime.hours : 0
+                                const minutesLate = user.role === 'driver' || user.role === 'assistant' ? workTime.minutesLate : 0
+                                return {
+                                    ...attendanceData,
+                                    status:
+                                        user.role === 'driver'
+                                            ? attendanceData.driverStatus
+                                            : user.role === 'assistant'
+                                            ? attendanceData.assistantStatus
+                                            : attendanceData.employeeStatus,
+                                    isAbsent:
+                                        (user.role === 'driver' &&
+                                            attendanceData.driverStatus === 'absent') ||
+                                        (user.role === 'assistant' &&
+                                            attendanceData.assistantStatus ===
+                                                'absent') ||
+                                        attendanceData.employeeStatus === 'absent',
+                                    dateNumber: moment(
+                                        docSnap.data().date,
+                                        'MMM DD, YYYY'
+                                    ).unix(),
+                                    id: docSnap.id,
+                                    incentives:
+                                        user.role === 'driver'
+                                            ? attendanceData.driverIncentives
+                                            : user.role === 'assistant'
+                                            ? attendanceData.assistantIncentives
+                                            : attendanceData.incentives,
+                                    salary:
+                                        user.role === 'driver'
+                                            ? attendanceData.driverSalary
+                                            : user.role === 'assistant'
+                                            ? attendanceData.assistantSalary
+                                            : attendanceData.salary,
+                                    overtimePay:
+                                        user.role === 'driver'
+                                            ? attendanceData.driverOvertimePay
+                                            : user.role === 'assistant'
+                                            ? attendanceData.assistantOvertimePay
+                                            : attendanceData.overtimePay,
+                                    overtimeHours:
+                                        user.role === 'driver'
+                                            ? attendanceData.driverOvertimeHours
+                                            : user.role === 'assistant'
+                                            ? attendanceData.assistantOvertimeHours
+                                            : attendanceData.overtimeHours,
+                                    hoursRendered: user.role !== 'driver' && user.role !== 'assistant' ? attendanceData.hoursRendered : hours,
+                                    minutesLate: user.role !== 'driver' && user.role !== 'assistant' ? attendanceData.minutesLate : minutesLate
+                                    // sssDeductions: user.role === 'driver' ? attendanceData.driverSss : attendanceData.assistantSss,
+                                    // pagIbigDeductions: user.role === 'driver' ? attendanceData.driverPagibig : attendanceData.assistantPagibig,
+                                    // philhealthDeductions: user.role === 'driver' ? attendanceData.driverPhilhealth : attendanceData.assistantPhilhealth,
+                                }
+                            })
+                            setAttendance(
+                                datum.sort(
+                                    (a: any, b: any) => b.dateNumber - a.dateNumber
+                                )
+                            )
                     })
-                    setAttendance(
-                        datum.sort(
-                            (a: any, b: any) => b.dateNumber - a.dateNumber
-                        )
-                    )
+                    return resp
                 }
             }
         }
 
         main()
-    }, [params, userId])
+        return () => {
+            resp && resp()
+        }
+    }, [params, userId, hr])
 
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
@@ -165,6 +178,7 @@ const PersonnelDashboard = () => {
             doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string),
             {
                 [`${role}Status`]: status,
+                status,
             }
         )
         message.success('Successfully updated.')
@@ -871,10 +885,14 @@ const PersonnelDashboard = () => {
                                     ) : null}
                                     <Row
                                         wrap={false}
-                                        style={{ fontSize: 'smaller' }}
+                                        style={{  }}
                                     >
-                                        <Col span={12}>Check in time</Col>
-                                        <Col span={12}>Check out time</Col>
+                                        <Col span={12}>
+                                            <span style={{fontSize: 12}}>
+                                                Check In
+                                            </span>
+                                        </Col>
+                                        <Col span={12}><span style={{fontSize: 12}}>Check Out</span></Col>
                                     </Row>
                                     <Row wrap={false}>
                                         <Col
@@ -901,28 +919,46 @@ const PersonnelDashboard = () => {
                                     <Divider style={{ margin: '8px 0' }} />
                                     <table>
                                         <tr>
-                                            <td style={{ width: 100 }}>
-                                                Salary
+                                            <td style={{ width: 150, fontWeight: 'lighter', fontSize: 12 }}>
+                                                Time Rendered
                                             </td>
-                                            <td style={{ width: 100 }}>
+                                            <td style={{ width: 100, fontWeight: 500 }}>
+                                                {att.hoursRendered
+                                                    ? att.hoursRendered
+                                                    : '---'}h
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style={{ width: 150, fontWeight: 'lighter', fontSize: 12 }}>
+                                                Late
+                                            </td>
+                                            <td style={{ width: 100, fontWeight: 500 }}>
+                                                {att.minutesLate
+                                                    ? att.minutesLate
+                                                    : '---'}m
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style={{ width: 150, fontWeight: 'lighter', fontSize: 12 }}>Salary</td>
+                                            <td style={{ width: 100, fontWeight: 500 }}>
                                                 ₱
                                                 {att.salary
                                                     ? att.salary
                                                     : '---'}
-                                            </td>
+                                            </td >
                                         </tr>
                                         <tr>
-                                            <td>Incentives</td>
-                                            <td>
+                                            <td style={{ width: 150, fontWeight: 'lighter', fontSize: 12 }}>Incentives</td>
+                                            <td style={{ width: 100, fontWeight: 500 }}>
                                                 ₱
                                                 {att.incentives
                                                     ? att.incentives
                                                     : '---'}
-                                            </td>
+                                            </td >
                                         </tr>
                                         <tr>
-                                            <td>Overtime Pay</td>
-                                            <td>
+                                            <td style={{ width: 150, fontWeight: 'lighter', fontSize: 12 }}>Overtime Pay</td>
+                                            <td style={{ width: 100, fontWeight: 500 }}>
                                                 ₱
                                                 {att.overtimePay
                                                     ? att.overtimePay

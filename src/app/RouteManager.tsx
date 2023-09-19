@@ -64,6 +64,8 @@ import {
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 import { FaLandmark } from 'react-icons/fa'
+import { SettingOutlined } from '@ant-design/icons'
+import SettingsContainer from './pages/Settings/SettingsContainer'
 // import UserRegister from './pages/Register/Registeration'
 
 const init = [
@@ -172,6 +174,13 @@ const RouteManager = () => {
                         open: true,
                         selected: true,
                     },
+                    {
+                        name: 'Settings',
+                        icon: <SettingOutlined style={iconStyle} />,
+                        key: 'settings',
+                        path: 'settings',
+                        element: <SettingsContainer />
+                    },
                 ]
                 // @ts-ignore
             } else if (userRole === 'cashier') {
@@ -189,6 +198,14 @@ const RouteManager = () => {
                         type: 'group',
                         key: 'groupings',
                         children: coreBankingRoutes,
+                    },
+                    
+                    {
+                        name: 'Settings',
+                        icon: <SettingOutlined style={iconStyle} />,
+                        key: 'settings',
+                        path: 'settings',
+                        element: <SettingsContainer />
                     },
                 ]
             } else if (userRole === 'hr_manager') {

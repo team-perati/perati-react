@@ -63,12 +63,14 @@ import Table from '../../../../app/components/Table'
 import { Member } from '../../../../domain/entities/Member'
 import { Attendance } from '@/domain/entities/Attendance'
 import EmployeeAvatar from '../../../../app/components/EmployeeAvatar'
+import { calculateWorkTime } from './hrUtils'
 
 const MyPersonnel = () => {
-    const { currentTeamMembers, activeTeam, email, styles } = useAppSelector(
+    const { currentTeamMembers, activeTeam, email, styles, hr } = useAppSelector(
         (state) => ({
             currentTeamMembers: state.team.currentTeamMembers,
             activeTeam: state.team.selectedTeamData.partnerCode,
+            hr: state.team.selectedTeamData.hr,
             email: state.auth.user.email,
             styles: state.styles,
             // activeTeam: state.auth.user.activeTeam,
@@ -360,6 +362,7 @@ const MyPersonnel = () => {
             message.error('Employee has no salary', 5)
         }
         const timeLogs: Attendance = {
+            ...data,
             timeIn: timeIn.unix(),
             partnerCode: currentEmployee.partnerCode,
             employeeId: currentEmployee.id,
@@ -512,7 +515,8 @@ const MyPersonnel = () => {
     }
 
     const onChangeValue = (values: any, vals: any) => {
-        const currentDate = moment().format('MM-DD-YYYY')
+        // const currentDate = moment().format('MM-DD-YYYY')
+        
         const salary = currentEmployee.salary
 
         const overtimeHours = vals['overtimeHours'] || 0
@@ -524,11 +528,22 @@ const MyPersonnel = () => {
         form.setFieldsValue({
             overtimePay,
         })
-        if (values.date !== currentDate) {
-            // form.setFieldsValue({
-            //     timeIn: undefined,
-            //     timeOut: undefined,
-            // })
+        if (vals.timeIn && vals.timeOut && vals.date) {
+            
+            const date =  moment(vals.date, "MMMM DD, YYYY")
+            const timeIn = moment(vals.timeIn, 'h:mmA')
+            .set('M', date.month())
+            .set('D', date.date())
+            const timeOut = moment(vals.timeOut, 'h:mmA')
+            .set('M', date.month())
+            .set('D', date.date())
+            const resp = calculateWorkTime(timeIn.format("HH:mm"), timeOut.format("HH:mm"), hr)
+            form.setFieldsValue({
+                minutesLate: resp.minutesLate,
+                hoursRendered: parseFloat(resp.hours.toFixed(2))
+            })
+            // eslint-disable-next-line no-console
+            console.log(values, resp);
         }
     }
 
@@ -589,6 +604,14 @@ const MyPersonnel = () => {
                             format: 'h:mmA',
                             use12Hours: true,
                         }}
+                    />
+                    <ProFormDigit
+                        label={'Hours Rendered'}
+                        name="hoursRendered"
+                    />
+                    <ProFormDigit
+                        label={'Minutes Late'}
+                        name="minutesLate"
                     />
                     <ProFormDigit label={'Salary'} name="salary" />
                     <ProFormDigit label={'Incentives'} name="incentives" />

@@ -275,10 +275,10 @@ function ExpensesContainer() {
         if (toSearch) {
             timeout = setTimeout(() => {
                 const filtered = [...expenses].filter((expense: Expense) => {
-                    const splittedTitle = (expense.title as string)
+                    const splittedTitle = (expense?.title as string || '')
                         .toLowerCase()
                         .replace(/ /g, '')
-                    const splittedEmail = (expense.purpose as string)
+                    const splittedEmail = (expense?.purpose as string || '')
                         .toLowerCase()
                         .replace(/ /g, '')
                     const clearedAmount = (

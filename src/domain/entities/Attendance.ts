@@ -38,6 +38,8 @@ export interface Attendance extends Actions {
     salary: number
     trip?: string
     employeeRole: string
+    hoursRendered?: number
+    minutesLate?: number    
     dispatchingCost?: number
     id?: string
     paymentStatus: 'pending' | 'paid'

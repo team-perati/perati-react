@@ -14,6 +14,10 @@ export interface SystemSettings {
     maximumLoanAmount: number
     minimumBalance: number
     maximumBalance: number
+    hr: {
+        firstShiftIn: string
+        firstShiftOut: string
+    }
     paymentFrequency: Frequency
     shareDividendFrequency: DividendFrequency
     deductionFrequency: DividendFrequency

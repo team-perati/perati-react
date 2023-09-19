@@ -74,6 +74,10 @@ export const initialSystemState: SystemSettings = {
     routeNames: [],
     collectionCategories: [],
     capExCategories: [],
+    hr: {
+        firstShiftIn: '',
+        firstShiftOut: ''
+    }
 }
 
 const localImpl = new SystemLocalImplementation()

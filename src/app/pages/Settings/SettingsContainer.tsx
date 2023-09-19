@@ -7,10 +7,11 @@ import { getSystemConfig, updateSystemConfig } from '../../redux/system.slice'
 // import DividendCalculation from './components/DividendCalculation'
 // import DeductionCalculation from './components/DeductionCalculation'
 // import LoanCompound from './components/LoanCompound'
-import Loan from './components/Loan'
+// import Loan from './components/Loan'
 // import Savings from './components/Savings'
 import { SettingsTitle } from './components/template'
-import DistributionPolicy from './components/DistributionPolicy'
+// import DistributionPolicy from './components/DistributionPolicy'
+import HR from './components/HR'
 function SettingsContainer() {
     const { notice } = useAppSelector(
         (state) => ({
@@ -55,14 +56,19 @@ function SettingsContainer() {
             {notice.show && <br />}
             <br />
             <div className="page-layout">
+                <SettingsTitle level={1}>H.R</SettingsTitle>
+                <HR />
+            </div>
+            {/* <br /> */}
+            {/* <div className="page-layout">
                 <SettingsTitle level={1}>Loan</SettingsTitle>
                 <Loan />
-            </div>
-            <br />
+            </div> */}
+            {/* <br />
             <div className="page-layout">
                 <SettingsTitle level={1}>Distribution Policy</SettingsTitle>
                 <DistributionPolicy />
-            </div>
+            </div> */}
             {/* <br />
             <br /> */}
 
