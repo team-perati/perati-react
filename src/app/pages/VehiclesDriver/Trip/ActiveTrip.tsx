@@ -327,6 +327,7 @@ const ActiveTrip = () => {
             assistantIncentives: 0,
             assistantOvertimeHours: 0,
             assistantOvertimePay: 0,
+            withAssistant: false
         }
         // eslint-disable-next-line no-console
         // console.log(payload)
