@@ -57,7 +57,8 @@
         "react-signature-canvas": "^1.0.6",
         "typescript": "*",
         "victory": "^36.6.11",
-        "web-vitals": "^2.1.4"
+        "web-vitals": "^2.1.4",
+        "xlsx": "^0.18.5"
     },
     "scripts": {
         "start": "cross-env GENERATE_SOURCEMAP=false react-app-rewired start",

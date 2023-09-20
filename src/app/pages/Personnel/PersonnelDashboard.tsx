@@ -1,8 +1,7 @@
 import {
     ArrowLeftOutlined,
-    CheckCircleFilled,
     ClockCircleOutlined,
-    CloseCircleFilled,
+    // CloseCircleFilled,
     DeleteFilled,
     EditFilled,
     // EditOutlined,
@@ -132,12 +131,7 @@ const PersonnelDashboard = () => {
                                     : 0
                             return {
                                 ...attendanceData,
-                                status:
-                                    user.role === 'driver'
-                                        ? attendanceData.driverStatus
-                                        : user.role === 'assistant'
-                                        ? attendanceData.assistantStatus
-                                        : attendanceData.employeeStatus,
+                                status: attendanceData.paymentStatus,
                                 isAbsent:
                                     (user.role === 'driver' &&
                                         attendanceData.driverStatus ===
@@ -209,25 +203,25 @@ const PersonnelDashboard = () => {
 
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
-    const handleUpdateAttendance = async (
-        att: any,
-        status: 'done' | 'absent'
-    ) => {
-        if (!personnel) return
-        let role: string = 'employee'
-        if (personnel.role === 'assistant' || personnel.role === 'driver') {
-            role = personnel.role
-        }
-        await updateDoc(
-            doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string),
-            {
-                [`${role}Status`]: status,
-                status,
-            }
-        )
-        message.success('Successfully updated.')
-        message.success(role)
-    }
+    // const handleUpdateAttendance = async (
+    //     att: any,
+    //     status: 'done' | 'absent'
+    // ) => {
+    //     if (!personnel) return
+    //     let role: string = 'employee'
+    //     if (personnel.role === 'assistant' || personnel.role === 'driver') {
+    //         role = personnel.role
+    //     }
+    //     await updateDoc(
+    //         doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string),
+    //         {
+    //             [`${role}Status`]: status,
+    //             status,
+    //         }
+    //     )
+    //     message.success('Successfully updated.')
+    //     message.success(role)
+    // }
     const [payslips, setPayslips] = useState<any[]>([])
     const [currentAttendance, setCurrentAttendance] = useState<
         Attendance | undefined
@@ -358,6 +352,7 @@ const PersonnelDashboard = () => {
                 initialValues={{
                     date: moment(),
                 }}
+                submitter={{}}
                 width={300}
                 onValuesChange={onChangeValue}
             >
@@ -472,7 +467,7 @@ const PersonnelDashboard = () => {
                 style={{
                     backgroundColor: '#272829',
                     border: 'none',
-                    borderRadius: 24,
+                    borderRadius: 12,
                 }}
             >
                 <Row gutter={[12, 12]}>
@@ -644,7 +639,7 @@ const PersonnelDashboard = () => {
                             backgroundColor: '#272829',
                             border: 'none',
                             height: '100%',
-                            borderRadius: 24,
+                            borderRadius: 12,
                         }}
                     >
                         <div>
@@ -741,7 +736,7 @@ const PersonnelDashboard = () => {
                         style={{
                             backgroundColor: '#272829',
                             border: 'none',
-                            borderRadius: 24,
+                            borderRadius: 12,
                             height: '100%',
                         }}
                     >
@@ -842,7 +837,7 @@ const PersonnelDashboard = () => {
                         style={{
                             backgroundColor: '#272829',
                             border: 'none',
-                            borderRadius: 24,
+                            borderRadius: 12,
                             height: '100%',
                         }}
                     >
@@ -909,44 +904,43 @@ const PersonnelDashboard = () => {
                     </Card>
                 </Col>
                 <Col xs={24} md={12}>
-                    <Card
-                        bordered={false}
-                        headStyle={{
-                            borderBottom: 'none',
-                        }}
-                        title={
-                            <div style={{ color: 'white' }}>
-                                <Row align={'middle'} gutter={[12, 12]}>
-                                    <Col>
-                                        <div
-                                            style={{
-                                                height: 25,
-                                                width: 10,
-                                                borderRadius: 10,
-                                                backgroundColor: styles.primary,
-                                            }}
-                                        ></div>
-                                    </Col>
-                                    <Col>
-                                        <Typography.Title
-                                            level={4}
-                                            style={{
-                                                marginBottom: 0,
-                                                color: 'white',
-                                            }}
-                                        >
-                                            Payslips
-                                        </Typography.Title>
-                                    </Col>
-                                </Row>
-                            </div>
-                        }
+                    <div
                         style={{
                             backgroundColor: '#272829',
                             border: 'none',
-                            borderRadius: 24,
+                            borderRadius: 12,
+                            padding: '16px 24px 24px',
+                            overflowY: 'scroll',
+                            maxHeight: 300,
                         }}
                     >
+                        <Row
+                            align={'middle'}
+                            gutter={[12, 12]}
+                            style={{ paddingBottom: 40 }}
+                        >
+                            <Col>
+                                <div
+                                    style={{
+                                        height: 25,
+                                        width: 10,
+                                        borderRadius: 10,
+                                        backgroundColor: styles.primary,
+                                    }}
+                                ></div>
+                            </Col>
+                            <Col>
+                                <Typography.Title
+                                    level={4}
+                                    style={{
+                                        marginBottom: 0,
+                                        color: 'white',
+                                    }}
+                                >
+                                    Payslips
+                                </Typography.Title>
+                            </Col>
+                        </Row>
                         {payslips.length ? (
                             <List
                                 size="small"
@@ -1091,7 +1085,7 @@ const PersonnelDashboard = () => {
                         ) : (
                             <Empty style={{ color: 'white' }} />
                         )}
-                    </Card>
+                    </div>
                 </Col>
             </Row>
             <br />
@@ -1132,7 +1126,7 @@ const PersonnelDashboard = () => {
                 style={{
                     backgroundColor: '#272829',
                     border: 'none',
-                    borderRadius: 24,
+                    borderRadius: 12,
                 }}
             >
                 {!attendance.length && <Empty style={{ color: 'white' }} />}
@@ -1185,7 +1179,7 @@ const PersonnelDashboard = () => {
                                     style={{
                                         backgroundColor: '#434343',
                                         border: 'none',
-                                        borderRadius: 24,
+                                        borderRadius: 12,
                                     }}
                                     bodyStyle={{
                                         color: 'white',
@@ -1480,7 +1474,7 @@ const PersonnelDashboard = () => {
                                                         </Popconfirm>
                                                     </Tooltip>
                                                 </Col>
-                                                <Col>
+                                                {/* <Col>
                                                     <Tooltip title="Mark as Absent">
                                                         <Popconfirm
                                                             title={
@@ -1508,7 +1502,7 @@ const PersonnelDashboard = () => {
                                                             </Button>
                                                         </Popconfirm>
                                                     </Tooltip>
-                                                </Col>
+                                                </Col> */}
                                                 <Col>
                                                     <Tooltip
                                                         title={
@@ -1533,7 +1527,7 @@ const PersonnelDashboard = () => {
                                                         </Button>
                                                     </Tooltip>
                                                 </Col>
-                                                <Col>
+                                                {/* <Col>
                                                     <Tooltip title="Mark as Done">
                                                         <Popconfirm
                                                             title={
@@ -1561,7 +1555,7 @@ const PersonnelDashboard = () => {
                                                             </Button>
                                                         </Popconfirm>
                                                     </Tooltip>
-                                                </Col>
+                                                </Col> */}
                                             </Row>
                                         )}
                                 </Card>

@@ -30,6 +30,7 @@ import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
+import {utils, writeFile} from 'xlsx'
 import {
     PAYROLLS_REPOSITORY,
     // PERSONNEL_ATTENDANCE_REPOSITORY,
@@ -551,7 +552,6 @@ function PayrollContainer({
                 obj['sssFinal'] -
                 obj['pagibigFinal'] -
                 obj['philhealthFinal']
-
             totalPayrollAmount += net
 
             obj['netPay'] = net
@@ -576,6 +576,251 @@ function PayrollContainer({
         setPayroll(undefined)
     }
 
+    // Helper function to map Ant Design column data to Excel headers
+    function mapAntdColumnsToExcelHeaders(columns: any[]) {
+        return columns.map((column: any) => column?.title || '');
+    }
+    
+    // Helper function to map array of objects to 2D array for Excel
+    function mapDataToExcelRows(data: any[], columns: any[]) {
+        return data.map((row) => {
+        return columns.map((column) => {
+            return row[column.dataIndex];
+        });
+        });
+    }
+    
+    // Main function to convert Ant Design table data to Excel
+    // eslint-disable-next-line no-unused-vars
+    function exportAntdTableToExcel(data: any[], columns: any[], filename = 'Export.xlsx') {
+        // Map Ant Design columns to Excel headers
+        const wsheaders = mapAntdColumnsToExcelHeaders(columns);
+    
+        // Map data to Excel rows
+        const wsdata = mapDataToExcelRows(data, columns);
+    
+        // Create worksheet
+        const ws = utils.aoa_to_sheet([wsheaders, ...wsdata]);
+    
+        // Create workbook
+        const wb = utils.book_new();
+        utils.book_append_sheet(wb, ws, 'Sheet1');
+    
+        // Write workbook to file
+        writeFile(wb, filename);
+    }
+    // eslint-disable-next-line no-console
+    // console.log(payslips, newPayslip)
+    const columns: any[] = [
+        {
+            title: 'Name',
+            dataIndex: 'name',
+            width: 200,
+        },
+        {
+            key: 'regular',
+            title: 'Regular Work',
+            children: [
+                {
+                    title: 'Rate',
+                    dataIndex: 'rate',
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                },
+                {
+                    title: 'Days',
+                    dataIndex: 'days',
+                    type: 'number',
+                    render(row: any, record: any) {
+                        return parseFloat(record.days)
+                    },
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                },
+                {
+                    title: 'Amount',
+                    dataIndex: 'amount',
+                    render(row: any, record: any) {
+                        return (
+                            parseFloat(record.rate) *
+                            parseFloat(record.days)
+                        )
+                    },
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                },
+            ],
+        },
+        {
+            title: 'Overtime',
+            key: 'ot',
+            children: [
+                {
+                    title: 'OT Hours',
+                    dataIndex: 'overtimeHours',
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                },
+                {
+                    title: 'OT Pay',
+                    dataIndex: 'overtime',
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                    render(row: any, record: any) {
+                        const overtimePayEquation = 1.25
+                        const rate = Math.round(
+                            parseFloat(record.rate) / 8
+                        )
+                        const overtimePay =
+                            rate *
+                            overtimePayEquation *
+                            parseFloat(record.overtimeHours)
+                        return overtimePay
+                    },
+                },
+            ],
+        },
+
+        {
+            title: 'Incentives',
+            dataIndex: 'incentives',
+            formItemProps: {
+                fieldProps: {
+                    type: 'number',
+                },
+            },
+        },
+        {
+            title: 'Gross Pay',
+            dataIndex: 'salary',
+            formItemProps: {
+                fieldProps: {
+                    type: 'number',
+                },
+            },
+            render(row: any, record: any) {
+                const overtimePayEquation = 1.25
+                const rate = Math.round(
+                    parseFloat(record.rate) / 8
+                )
+                const overtimePay =
+                    rate *
+                    overtimePayEquation *
+                    parseFloat(record.overtimeHours)
+                const amount =
+                    parseFloat(record.rate) *
+                    parseFloat(record.days)
+                return (
+                    amount +
+                    parseFloat(record.incentives) +
+                    overtimePay
+                )
+            },
+        },
+        {
+            key: 'deductions',
+            title: 'Deductions',
+            children: [
+                {
+                    title: 'SSS',
+                    dataIndex: 'sss',
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                    render(row: any) {
+                        if (deductions.sss)
+                            return parseFloat(row)
+                        return 0
+                    },
+                },
+                {
+                    title: 'Pagibig',
+                    dataIndex: 'pagibig',
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                    render(row: any) {
+                        if (deductions.pagibig)
+                            return parseFloat(row)
+                        return 0
+                    },
+                },
+                {
+                    title: 'PhilHealth',
+                    dataIndex: 'ph',
+                    formItemProps: {
+                        fieldProps: {
+                            type: 'number',
+                        },
+                    },
+                    render(row: any) {
+                        if (deductions.ph)
+                            return parseFloat(row)
+                        return 0
+                    },
+                },
+            ],
+        },
+        {
+            title: 'Net Pay',
+            dataIndex: 'netPay',
+            formItemProps: {
+                fieldProps: {
+                    type: 'number',
+                },
+            },
+            render(row: any, record: any) {
+                const otRate = Math.round(
+                    parseFloat(record.rate) / 8
+                )
+                const totalRegularPay =
+                    parseFloat(record.days) *
+                    parseFloat(record.rate)
+
+                const overtimePayEquation = 1.25
+
+                const overtimePay =
+                    otRate *
+                    overtimePayEquation *
+                    parseFloat(record.overtimeHours)
+
+                const gross =
+                    totalRegularPay +
+                    parseFloat(record.incentives) +
+                    overtimePay
+                let net = gross
+                if (deductions.sss) {
+                    net -= parseFloat(record.sss)
+                }
+                if (deductions.pagibig) {
+                    net -= parseFloat(record.pagibig)
+                }
+                if (deductions.ph) {
+                    net -= parseFloat(record.ph)
+                }
+                return net
+            },
+        },
+    ]
     useEffect(() => {
         const data = payslips.map((datum: any) => {
             return {
@@ -585,19 +830,26 @@ function PayrollContainer({
                 philhealthFinal: deductions.ph ? datum.ph : 0,
             }
         })
+        
         setNewPayslip(data)
-    }, [deductions, payslips, isEdit])
+    }, [deductions, payslips, isEdit, columns])
 
-    // eslint-disable-next-line no-console
-    // console.log(payslips, newPayslip)
-
+    useEffect(() => {
+        // exportAntdTableToExcel(data, columns)
+    }, [newPayslip])
     return (
         <Modal
             open={true}
             onCancel={onCancel}
             onOk={isEdit ? handleUpdate : handleSubmit}
             okText={isEdit ? 'UPDATE' : 'SUBMIT AS DRAFT'}
-            footer={!isEdit && payroll && payroll.status ==='done' ? false : newPayslip ? undefined : false}
+            footer={
+                !isEdit && payroll && payroll.status === 'done'
+                    ? false
+                    : newPayslip
+                    ? undefined
+                    : false
+            }
             okButtonProps={{
                 size: 'large',
                 shape: 'round',
@@ -632,7 +884,7 @@ function PayrollContainer({
                 )
             }
         >
-            {isEdit || payroll && payroll.status === 'done' ? null : (
+            {isEdit || (payroll && payroll.status === 'done') ? null : (
                 <Row gutter={[12, 12]}>
                     <Col style={{ height: '100%' }}>
                         <div style={{ height: '100%' }}>
@@ -728,7 +980,9 @@ function PayrollContainer({
             <br />
             <br />
             <EditableTable
-                withActions={payroll && payroll.status === 'done' ? false : true}
+                withActions={
+                    payroll && payroll.status === 'done' ? false : true
+                }
                 title={
                     dates[0] &&
                     dates[1] && (
@@ -749,221 +1003,12 @@ function PayrollContainer({
                 }
                 data={payslips}
                 columns={
-                    [
-                        {
-                            title: 'Name',
-                            dataIndex: 'name',
-                            width: 200,
-                        },
-                        {
-                            key: 'regular',
-                            title: 'Regular Work',
-                            children: [
-                                {
-                                    title: 'Rate',
-                                    dataIndex: 'rate',
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                },
-                                {
-                                    title: 'Days',
-                                    dataIndex: 'days',
-                                    type: 'number',
-                                    render(row: any, record: any) {
-                                        return parseFloat(record.days)
-                                    },
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                },
-                                {
-                                    title: 'Amount',
-                                    dataIndex: 'amount',
-                                    render(row: any, record: any) {
-                                        return (
-                                            parseFloat(record.rate) *
-                                            parseFloat(record.days)
-                                        )
-                                    },
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                },
-                            ],
-                        },
-                        {
-                            title: 'Overtime',
-                            key: 'ot',
-                            children: [
-                                {
-                                    title: 'OT Hours',
-                                    dataIndex: 'overtimeHours',
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                },
-                                {
-                                    title: 'OT Pay',
-                                    dataIndex: 'overtime',
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                    render(row: any, record: any) {
-                                        const overtimePayEquation = 1.25
-                                        const rate = Math.round(
-                                            parseFloat(record.rate) / 8
-                                        )
-                                        const overtimePay =
-                                            rate *
-                                            overtimePayEquation *
-                                            parseFloat(record.overtimeHours)
-                                        return overtimePay
-                                    },
-                                },
-                            ],
-                        },
-
-                        {
-                            title: 'Incentives',
-                            dataIndex: 'incentives',
-                            formItemProps: {
-                                fieldProps: {
-                                    type: 'number',
-                                },
-                            },
-                        },
-                        {
-                            title: 'Gross Pay',
-                            dataIndex: 'salary',
-                            formItemProps: {
-                                fieldProps: {
-                                    type: 'number',
-                                },
-                            },
-                            render(row: any, record: any) {
-                                const overtimePayEquation = 1.25
-                                const rate = Math.round(
-                                    parseFloat(record.rate) / 8
-                                )
-                                const overtimePay =
-                                    rate *
-                                    overtimePayEquation *
-                                    parseFloat(record.overtimeHours)
-                                const amount =
-                                    parseFloat(record.rate) *
-                                    parseFloat(record.days)
-                                return (
-                                    amount +
-                                    parseFloat(record.incentives) +
-                                    overtimePay
-                                )
-                            },
-                        },
-                        {
-                            key: 'deductions',
-                            title: 'Deductions',
-                            children: [
-                                {
-                                    title: 'SSS',
-                                    dataIndex: 'sss',
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                    render(row: any) {
-                                        if (deductions.sss)
-                                            return parseFloat(row)
-                                        return 0
-                                    },
-                                },
-                                {
-                                    title: 'Pagibig',
-                                    dataIndex: 'pagibig',
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                    render(row: any) {
-                                        if (deductions.pagibig)
-                                            return parseFloat(row)
-                                        return 0
-                                    },
-                                },
-                                {
-                                    title: 'PhilHealth',
-                                    dataIndex: 'ph',
-                                    formItemProps: {
-                                        fieldProps: {
-                                            type: 'number',
-                                        },
-                                    },
-                                    render(row: any) {
-                                        if (deductions.ph)
-                                            return parseFloat(row)
-                                        return 0
-                                    },
-                                },
-                            ],
-                        },
-                        {
-                            title: 'Net Pay',
-                            dataIndex: 'netPay',
-                            formItemProps: {
-                                fieldProps: {
-                                    type: 'number',
-                                },
-                            },
-                            render(row: any, record: any) {
-                                const otRate = Math.round(
-                                    parseFloat(record.rate) / 8
-                                )
-                                const totalRegularPay =
-                                    parseFloat(record.days) *
-                                    parseFloat(record.rate)
-
-                                const overtimePayEquation = 1.25
-
-                                const overtimePay =
-                                    otRate *
-                                    overtimePayEquation *
-                                    parseFloat(record.overtimeHours)
-
-                                const gross =
-                                    totalRegularPay +
-                                    parseFloat(record.incentives) +
-                                    overtimePay
-                                let net = gross
-                                if (deductions.sss) {
-                                    net -= parseFloat(record.sss)
-                                }
-                                if (deductions.pagibig) {
-                                    net -= parseFloat(record.pagibig)
-                                }
-                                if (deductions.ph) {
-                                    net -= parseFloat(record.ph)
-                                }
-                                return net
-                            },
-                        },
-                    ] as any
+                    columns
                 }
                 onChange={handleChange}
                 expandable={{
                     expandRowByClick: true,
-                    showExpandColumn: true,
+                    showExpandColumn: false,
                     // expandedRowClassName: () => 'expanded-row',
                     expandedRowRender: (record: any) => {
                         const isBusPersonnel = record.isBusPersonnel
@@ -1199,6 +1244,7 @@ function PayrollContainer({
                             </div>
                         )
                     },
+                    expandIcon: () => null,
                     rowExpandable: (record: any) =>
                         record.name !== 'Not Expandable',
                 }}

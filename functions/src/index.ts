@@ -1394,7 +1394,10 @@ const releasePayslip = onDocumentUpdated(
                 const net = employeePayslip.netPay
 
                 await employeeRef.update({
-                    salaryBalance: FieldValue.increment(net)
+                    salaryBalance: FieldValue.increment(net),
+                    sssDeduction: FieldValue.increment(employeePayslip.sssFinal),
+                    philhealthDeduction: FieldValue.increment(employeePayslip.pagibigFinal),
+                    pagibigDeduction: FieldValue.increment(employeePayslip.philhealthFinal),
                 })
                 await payslipRef.add({...payslip, employeeId,
                     end: payroll.end,

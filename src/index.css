@@ -59,9 +59,8 @@ html {
 }
 
 .hoverRow:hover {
-    cursor: pointer
+    cursor: pointer;
 }
-
 
 .ant-menu-title-content .show-onhover {
     visibility: hidden;

@@ -368,7 +368,7 @@ const MyPersonnel = () => {
             partnerCode: currentEmployee.partnerCode,
             employeeId: currentEmployee.id,
             timeOut: timeOut.unix(),
-            status: 'pending',
+            status: 'done',
             date: currentDate.format('MMM DD, YYYY'),
             creation: moment().unix(),
             modified: moment().unix(),

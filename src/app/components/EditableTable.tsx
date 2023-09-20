@@ -209,7 +209,7 @@ const EditableTable = ({
             // style={{
             //     width: 1200
             // }}
-            rowClassName={'hoverRow'}
+            // rowClassName={'hoverRow'}
             // toolBarRender={() => {
             //     if(!editableKeys.length) return []
             //     return [
