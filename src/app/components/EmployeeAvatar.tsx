@@ -45,7 +45,8 @@ export default function EmployeeAvatar({
         }`
         setDriverName(name)
     }, [employee, initials])
-    return (
+    if(!employee) return null
+    return employee.role ? (
         <Card.Meta
             className="transport"
             avatar={
@@ -136,5 +137,5 @@ export default function EmployeeAvatar({
             }
             description={<Typography.Text style={{}}>{phone}</Typography.Text>}
         />
-    )
+    ) : null
 }

@@ -48,7 +48,7 @@ import {
 import ReactSignatureCanvas from 'react-signature-canvas'
 import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 import { ref, uploadString, getDownloadURL } from 'firebase/storage'
-import { MdOutlineChangeCircle } from 'react-icons/md'
+// import { MdOutlineChangeCircle } from 'react-icons/md'
 // interface ShiftSchedulerProps {
 //     vehicle: Vehicle
 // }
@@ -240,8 +240,10 @@ function ShiftScheduler() {
         })
 
         filtered.forEach(async (res) => {
+            
             const payload: Attendance = {
                 ...res,
+                withAssistant: res.assistantId !== undefined || res.assistantId !== '',
                 date: res.date ? moment(res.date).format('MMM DD, YYYY') : '',
                 timeIn: moment(res.date).unix(),
                 timeOut: 0,
@@ -389,7 +391,7 @@ function ShiftScheduler() {
 
     const handleOpenDrawer = (event: any) => {
         // eslint-disable-next-line no-console
-        // console.log(event)
+        console.log(event)
 
         setCurrentEvent(event)
         endForm.resetFields()
@@ -422,7 +424,7 @@ function ShiftScheduler() {
                         ? moment.unix(event.timeOut)
                         : undefined,
                 driverSalary: event.driver.salary,
-                assistantSalary: event.assistant.salary,
+                assistantSalary: event?.assistant?.salary || 0,
             })
         }
 
@@ -636,6 +638,7 @@ function ShiftScheduler() {
                 const res = snaps.docs.map(async (docSnap) => {
                     const data = docSnap.data()
                     let driver = data?.driver
+                    let withAssistant = false
                     let assistant = data?.assistant
                     if (
                         data.status === 'pending' ||
@@ -643,7 +646,10 @@ function ShiftScheduler() {
                         !data.assistant
                     ) {
                         driver = await getUser(data.driverId)
-                        assistant = await getUser(data.assistantId)
+                        if(data.assistantId){
+                            withAssistant = true
+                            assistant = await getUser(data.assistantId)
+                        }
                     }
                     if (!obj[docSnap.id]) {
                         obj[docSnap.id] = {}
@@ -651,6 +657,7 @@ function ShiftScheduler() {
                     const payload = {
                         ...data,
                         driver,
+                        withAssistant,
                         assistant,
                         title: data.title,
                         id: docSnap.id,
@@ -695,23 +702,23 @@ function ShiftScheduler() {
                 destroyOnClose
                 open={openDrawer}
                 onClose={handleCloseDrawer}
-                extra={
-                    currentEvent &&
-                    currentEvent.status !== 'done' && (
-                        <Tooltip title="Change Driver/Assistant">
-                            <Button
-                                shape="circle"
-                                type="link"
-                                size="large"
-                                danger
-                            >
-                                <MdOutlineChangeCircle
-                                    style={{ fontSize: 24 }}
-                                />
-                            </Button>
-                        </Tooltip>
-                    )
-                }
+                // extra={
+                //     currentEvent &&
+                //     currentEvent.status !== 'done' && (
+                //         <Tooltip title="Change Driver/Assistant">
+                //             <Button
+                //                 shape="circle"
+                //                 type="link"
+                //                 size="large"
+                //                 danger
+                //             >
+                //                 <MdOutlineChangeCircle
+                //                     style={{ fontSize: 24 }}
+                //                 />
+                //             </Button>
+                //         </Tooltip>
+                //     )
+                // }
                 title={currentEvent ? currentEvent.title : ''}
             >
                 {currentEvent && (
@@ -1076,7 +1083,7 @@ function ShiftScheduler() {
                                     </Col>
                                 </Row>
                             </ProForm.Item>
-                            <ProForm.Item
+                            {currentEvent.withAssistant && <ProForm.Item
                                 label={
                                     <Typography.Text
                                         style={{ fontWeight: 'bolder' }}
@@ -1146,7 +1153,7 @@ function ShiftScheduler() {
                                         />
                                     </Col>
                                 </Row>
-                            </ProForm.Item>
+                            </ProForm.Item>}
 
                             <ProFormTextArea
                                 name="notes"
