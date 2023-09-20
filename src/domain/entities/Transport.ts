@@ -158,6 +158,7 @@ export interface Personnel extends Actions {
 export interface Trip extends Actions {
     id?: string
     timeIn?: string
+    withAssistant: boolean
     timeOut?: string
     startOvertime?: string
     endOvertime?: string

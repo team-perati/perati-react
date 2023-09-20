@@ -492,6 +492,7 @@ function ShiftScheduler() {
                 modifiedBy: email,
                 partnerCode: activeTeam,
                 timeIn: '',
+                withAssistant: currentEvent.withAssistant,
                 date: strt.format('ddd, MMMM DD, YYYY'),
                 driverId: currentEvent?.driver?.id as string,
                 assistantId: currentEvent?.assistant?.id as string,
@@ -561,6 +562,7 @@ function ShiftScheduler() {
                 signatureUrl: payload.signatureUrl || '',
                 driver: payload.driver,
                 assistant: payload.assistant,
+                withAssistant: payload.withAssistant,
                 status: 'done',
             }
             setCurrentEvent({
