@@ -30,7 +30,7 @@ import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
 import moment from 'moment'
-import {utils, writeFile} from 'xlsx'
+import { utils, writeFile } from 'xlsx'
 import {
     PAYROLLS_REPOSITORY,
     // PERSONNEL_ATTENDANCE_REPOSITORY,
@@ -578,36 +578,40 @@ function PayrollContainer({
 
     // Helper function to map Ant Design column data to Excel headers
     function mapAntdColumnsToExcelHeaders(columns: any[]) {
-        return columns.map((column: any) => column?.title || '');
+        return columns.map((column: any) => column?.title || '')
     }
-    
+
     // Helper function to map array of objects to 2D array for Excel
     function mapDataToExcelRows(data: any[], columns: any[]) {
         return data.map((row) => {
-        return columns.map((column) => {
-            return row[column.dataIndex];
-        });
-        });
+            return columns.map((column) => {
+                return row[column.dataIndex]
+            })
+        })
     }
-    
+
     // Main function to convert Ant Design table data to Excel
     // eslint-disable-next-line no-unused-vars
-    function exportAntdTableToExcel(data: any[], columns: any[], filename = 'Export.xlsx') {
+    function exportAntdTableToExcel(
+        data: any[],
+        columns: any[],
+        filename = 'Export.xlsx'
+    ) {
         // Map Ant Design columns to Excel headers
-        const wsheaders = mapAntdColumnsToExcelHeaders(columns);
-    
+        const wsheaders = mapAntdColumnsToExcelHeaders(columns)
+
         // Map data to Excel rows
-        const wsdata = mapDataToExcelRows(data, columns);
-    
+        const wsdata = mapDataToExcelRows(data, columns)
+
         // Create worksheet
-        const ws = utils.aoa_to_sheet([wsheaders, ...wsdata]);
-    
+        const ws = utils.aoa_to_sheet([wsheaders, ...wsdata])
+
         // Create workbook
-        const wb = utils.book_new();
-        utils.book_append_sheet(wb, ws, 'Sheet1');
-    
+        const wb = utils.book_new()
+        utils.book_append_sheet(wb, ws, 'Sheet1')
+
         // Write workbook to file
-        writeFile(wb, filename);
+        writeFile(wb, filename)
     }
     // eslint-disable-next-line no-console
     // console.log(payslips, newPayslip)
@@ -647,10 +651,7 @@ function PayrollContainer({
                     title: 'Amount',
                     dataIndex: 'amount',
                     render(row: any, record: any) {
-                        return (
-                            parseFloat(record.rate) *
-                            parseFloat(record.days)
-                        )
+                        return parseFloat(record.rate) * parseFloat(record.days)
                     },
                     formItemProps: {
                         fieldProps: {
@@ -683,9 +684,7 @@ function PayrollContainer({
                     },
                     render(row: any, record: any) {
                         const overtimePayEquation = 1.25
-                        const rate = Math.round(
-                            parseFloat(record.rate) / 8
-                        )
+                        const rate = Math.round(parseFloat(record.rate) / 8)
                         const overtimePay =
                             rate *
                             overtimePayEquation *
@@ -715,21 +714,13 @@ function PayrollContainer({
             },
             render(row: any, record: any) {
                 const overtimePayEquation = 1.25
-                const rate = Math.round(
-                    parseFloat(record.rate) / 8
-                )
+                const rate = Math.round(parseFloat(record.rate) / 8)
                 const overtimePay =
                     rate *
                     overtimePayEquation *
                     parseFloat(record.overtimeHours)
-                const amount =
-                    parseFloat(record.rate) *
-                    parseFloat(record.days)
-                return (
-                    amount +
-                    parseFloat(record.incentives) +
-                    overtimePay
-                )
+                const amount = parseFloat(record.rate) * parseFloat(record.days)
+                return amount + parseFloat(record.incentives) + overtimePay
             },
         },
         {
@@ -745,8 +736,7 @@ function PayrollContainer({
                         },
                     },
                     render(row: any) {
-                        if (deductions.sss)
-                            return parseFloat(row)
+                        if (deductions.sss) return parseFloat(row)
                         return 0
                     },
                 },
@@ -759,8 +749,7 @@ function PayrollContainer({
                         },
                     },
                     render(row: any) {
-                        if (deductions.pagibig)
-                            return parseFloat(row)
+                        if (deductions.pagibig) return parseFloat(row)
                         return 0
                     },
                 },
@@ -773,8 +762,7 @@ function PayrollContainer({
                         },
                     },
                     render(row: any) {
-                        if (deductions.ph)
-                            return parseFloat(row)
+                        if (deductions.ph) return parseFloat(row)
                         return 0
                     },
                 },
@@ -789,12 +777,9 @@ function PayrollContainer({
                 },
             },
             render(row: any, record: any) {
-                const otRate = Math.round(
-                    parseFloat(record.rate) / 8
-                )
+                const otRate = Math.round(parseFloat(record.rate) / 8)
                 const totalRegularPay =
-                    parseFloat(record.days) *
-                    parseFloat(record.rate)
+                    parseFloat(record.days) * parseFloat(record.rate)
 
                 const overtimePayEquation = 1.25
 
@@ -830,9 +815,9 @@ function PayrollContainer({
                 philhealthFinal: deductions.ph ? datum.ph : 0,
             }
         })
-        
+
         setNewPayslip(data)
-    }, [deductions, payslips, isEdit, columns])
+    }, [deductions, payslips, isEdit])
 
     useEffect(() => {
         // exportAntdTableToExcel(data, columns)
@@ -1002,9 +987,7 @@ function PayrollContainer({
                     )
                 }
                 data={payslips}
-                columns={
-                    columns
-                }
+                columns={columns}
                 onChange={handleChange}
                 expandable={{
                     expandRowByClick: true,

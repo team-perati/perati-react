@@ -240,10 +240,10 @@ function ShiftScheduler() {
         })
 
         filtered.forEach(async (res) => {
-            
             const payload: Attendance = {
                 ...res,
-                withAssistant: res.assistantId !== undefined || res.assistantId !== '',
+                withAssistant:
+                    res.assistantId !== undefined || res.assistantId !== '',
                 date: res.date ? moment(res.date).format('MMM DD, YYYY') : '',
                 timeIn: moment(res.date).unix(),
                 timeOut: 0,
@@ -648,7 +648,7 @@ function ShiftScheduler() {
                         !data.assistant
                     ) {
                         driver = await getUser(data.driverId)
-                        if(data.assistantId){
+                        if (data.assistantId) {
                             withAssistant = true
                             assistant = await getUser(data.assistantId)
                         }
@@ -1085,77 +1085,79 @@ function ShiftScheduler() {
                                     </Col>
                                 </Row>
                             </ProForm.Item>
-                            {currentEvent.withAssistant && <ProForm.Item
-                                label={
-                                    <Typography.Text
-                                        style={{ fontWeight: 'bolder' }}
-                                    >
-                                        Bus Assistant Pay
-                                    </Typography.Text>
-                                }
-                            >
-                                <Row gutter={[12, 12]}>
-                                    <Col span={12}>
-                                        <ProFormDigit
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="assistantSalary"
-                                            label="Assistant Salary"
-                                            // disabled
-                                        />
-                                    </Col>
-                                    <Col span={12}>
-                                        <ProFormDigit
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="assistantIncentives"
-                                            label="Incentives"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row gutter={[12, 12]}>
-                                    <Col xs={24} md={12}>
-                                        <ProFormDigit
-                                            // addonBefore={<div>₱</div>}
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="assistantOvertimeHours"
-                                            label="Overtime Hours"
-                                            // addonAfter={'each'}
-                                        />
-                                    </Col>
-                                    <Col xs={24} md={12}>
-                                        <ProFormDigit
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            // addonBefore={<div>₱</div>}
-                                            name="assistantOvertimePay"
-                                            label="Overtime Pay"
-                                            // addonAfter={'each'}
-                                        />
-                                    </Col>
-                                </Row>
-                            </ProForm.Item>}
+                            {currentEvent.withAssistant && (
+                                <ProForm.Item
+                                    label={
+                                        <Typography.Text
+                                            style={{ fontWeight: 'bolder' }}
+                                        >
+                                            Bus Assistant Pay
+                                        </Typography.Text>
+                                    }
+                                >
+                                    <Row gutter={[12, 12]}>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message:
+                                                            'This field is required',
+                                                    },
+                                                ]}
+                                                name="assistantSalary"
+                                                label="Assistant Salary"
+                                                // disabled
+                                            />
+                                        </Col>
+                                        <Col span={12}>
+                                            <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message:
+                                                            'This field is required',
+                                                    },
+                                                ]}
+                                                name="assistantIncentives"
+                                                label="Incentives"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={[12, 12]}>
+                                        <Col xs={24} md={12}>
+                                            <ProFormDigit
+                                                // addonBefore={<div>₱</div>}
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message:
+                                                            'This field is required',
+                                                    },
+                                                ]}
+                                                name="assistantOvertimeHours"
+                                                label="Overtime Hours"
+                                                // addonAfter={'each'}
+                                            />
+                                        </Col>
+                                        <Col xs={24} md={12}>
+                                            <ProFormDigit
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message:
+                                                            'This field is required',
+                                                    },
+                                                ]}
+                                                // addonBefore={<div>₱</div>}
+                                                name="assistantOvertimePay"
+                                                label="Overtime Pay"
+                                                // addonAfter={'each'}
+                                            />
+                                        </Col>
+                                    </Row>
+                                </ProForm.Item>
+                            )}
 
                             <ProFormTextArea
                                 name="notes"
