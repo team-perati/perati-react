@@ -457,8 +457,8 @@ function PayrollContainer({
             const overtimeHours = obj.overtimeHours
 
             const overtimePayEquation = 1.25
-            const OTrate = Math.round(rate / 8)
-            const overtimePay = OTrate * overtimePayEquation * overtimeHours
+            const OTrate = rate / 8
+            const overtimePay = Math.round(OTrate * overtimePayEquation) * overtimeHours
             const incentives = obj.incentives
             const gross = amount + incentives + overtimePay
             // obj['sssFinal'] = 0
@@ -534,8 +534,8 @@ function PayrollContainer({
             const overtimeHours = obj.overtimeHours
 
             const overtimePayEquation = 1.25
-            const OTrate = Math.round(rate / 8)
-            const overtimePay = OTrate * overtimePayEquation * overtimeHours
+            const OTrate = rate / 8
+            const overtimePay = Math.round(OTrate * overtimePayEquation) * overtimeHours
             const incentives = obj.incentives
             const gross = amount + incentives + overtimePay
             obj['sssFinal'] = 0
