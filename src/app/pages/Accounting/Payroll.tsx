@@ -92,9 +92,14 @@ function Payroll(props: PayrollInterface) {
                     }
                 })
                 // eslint-disable-next-line no-console
-                console.log(results, currentTeamMembers.find(member => member.displayName === 'Samuel Aseniero'));
-                const alls = results.data.map( async (res: any) => {
-                    if(res.assistantName!== 'Samuel Aseniero ') return false
+                console.log(
+                    results,
+                    currentTeamMembers.find(
+                        (member) => member.displayName === 'Samuel Aseniero'
+                    )
+                )
+                const alls = results.data.map(async (res: any) => {
+                    if (res.assistantName !== 'Samuel Aseniero ') return false
                     const filtered = vehicleArray.filter(
                         (vehicle) =>
                             vehicle.plate === res.plateNumber ||
@@ -172,8 +177,8 @@ function Payroll(props: PayrollInterface) {
                         assistantOvertimePay +
                         driverOvertimePay
                     // eslint-disable-next-line no-console
-                    if(!driverFiltered || !assistantFiltered) return false
-                    
+                    if (!driverFiltered || !assistantFiltered) return false
+
                     const payload: Trip = {
                         // timeIn: timeIn.unix(),
                         // timeOut: timeOut.unix(),
@@ -230,9 +235,12 @@ function Payroll(props: PayrollInterface) {
                         attendanceId: '',
                     }
 
-                    const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+                    const resp = await addDoc(
+                        collection(db, TRIPS_REPOSITORY),
+                        payload
+                    )
                     message.success(`Successfully added trip: ${title}`)
-                    
+
                     const attendanceUpdatePayload: Attendance = {
                         totalCashReceived: payload.totalCashReceived || 0,
                         totalExpenses: payload.totalExpenses || 0,
@@ -248,7 +256,8 @@ function Payroll(props: PayrollInterface) {
                         driverOvertimePay: payload.driverOvertimePay || 0,
                         driverSalary: payload.driverSalary || 0,
                         assistantIncentives: payload.assistantIncentives || 0,
-                        assistantOvertimeHours: payload.assistantOvertimeHours || 0,
+                        assistantOvertimeHours:
+                            payload.assistantOvertimeHours || 0,
                         assistantOvertimePay: payload.assistantOvertimePay || 0,
                         assistantSalary: payload.assistantSalary || 0,
                         cardRevenue: payload.cardRevenue || 0,
@@ -256,7 +265,8 @@ function Payroll(props: PayrollInterface) {
                         dispatchingCost: payload.dispatchingCost || 0,
                         timeIn: payload.shiftStartTime || 0,
                         timeOut: payload.shiftEndTime || 0,
-                        miscellaneousExpenses: payload.miscellaneousExpenses || 0,
+                        miscellaneousExpenses:
+                            payload.miscellaneousExpenses || 0,
                         partnerCode: payload.partnerCode,
                         assistantSss: payload.driver?.sss || '',
                         assistantPhilhealth: payload.driver?.philhealth || '',
@@ -268,12 +278,14 @@ function Payroll(props: PayrollInterface) {
                         vehicleId: payload.vehicleId,
                         tripId: resp.id,
                         status: 'done',
-                        paymentStatus: "pending",
+                        paymentStatus: 'pending',
                         withAssistant: false,
-                        date: moment.unix(payload.shiftStartTime).format("MMM DD, YYYY"),
+                        date: moment
+                            .unix(payload.shiftStartTime)
+                            .format('MMM DD, YYYY'),
                         creation: payload.shiftStartTime || 0,
                         modified: moment().unix(),
-                        
+
                         overtimePay: 0,
                         overtimeHours: 0,
                         incentives: 0,
@@ -283,12 +295,15 @@ function Payroll(props: PayrollInterface) {
                         assistantStatus: 'pending',
                         employeeStatus: 'pending',
                         modifiedBy: 'system-import-2',
-                        isRemoved: false
+                        isRemoved: false,
                     }
-                    await addDoc(collection(db, PERSONNEL_ATTENDANCE_REPOSITORY), attendanceUpdatePayload)
-                // eslint-disable-next-line no-console
+                    await addDoc(
+                        collection(db, PERSONNEL_ATTENDANCE_REPOSITORY),
+                        attendanceUpdatePayload
+                    )
+                    // eslint-disable-next-line no-console
                     // console.log(payload, attendanceUpdatePayload);
-                    
+
                     message.success(`Successfully added attendance: ${title}`)
                     return payload
                 })
@@ -373,8 +388,8 @@ function Payroll(props: PayrollInterface) {
         message.success('Successfully removed payroll.')
     }
 
-        // eslint-disable-next-line no-console
-        // console.log(currentTeamMembers)
+    // eslint-disable-next-line no-console
+    // console.log(currentTeamMembers)
     const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">

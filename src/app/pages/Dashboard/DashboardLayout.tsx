@@ -1151,11 +1151,15 @@ const DashboardLayout = () => {
                                             }}
                                         >
                                             Product Inventory Report: From{' '}
-                                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                            <Typography.Text
+                                                style={{ fontWeight: 'bold' }}
+                                            >
                                                 {dates[0].format('MMM DD')}
                                             </Typography.Text>{' '}
                                             to{' '}
-                                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                            <Typography.Text
+                                                style={{ fontWeight: 'bold' }}
+                                            >
                                                 {dates[1].format('MMM DD, ')}
                                             </Typography.Text>
                                             {dates[1].format('YYYY')}
@@ -1177,7 +1181,7 @@ const DashboardLayout = () => {
                     </div>
                 )}
                 <br />
-                
+
                 <Table
                     toolBarRender={false}
                     dataSource={filteredExpenses}

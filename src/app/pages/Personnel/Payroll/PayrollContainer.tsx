@@ -353,8 +353,10 @@ function PayrollContainer({
                         datum.shiftStartTime as number,
                         datum.shiftEndTime as number
                     )
-                    const date = moment.unix(datum.timeIn).format("MMMM DD, YYYY")
-                    if(!objDate.includes(date)){
+                    const date = moment
+                        .unix(datum.timeIn)
+                        .format('MMMM DD, YYYY')
+                    if (!objDate.includes(date)) {
                         objDate.push(date)
                     }
                     // eslint-disable-next-line no-console
@@ -379,7 +381,7 @@ function PayrollContainer({
                 const days = objDate.length
                 // eslint-disable-next-line no-console
                 // console.log(days, origDays, name);
-                
+
                 // const overtimePay = rate * 0.15555555 * overtime
                 // if(isDriver){
                 //     drivers.push({

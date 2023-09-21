@@ -34,7 +34,12 @@ interface PDFPrinterProps {
     dates: [Moment, Moment]
     children?: any
 }
-const PDFPrinter = ({ dataSource, title, dates, children }: PDFPrinterProps) => {
+const PDFPrinter = ({
+    dataSource,
+    title,
+    dates,
+    children,
+}: PDFPrinterProps) => {
     // const { team } = useAppSelector(
     //     (state) => ({
     //         team: state.team.selectedTeamData,
@@ -190,7 +195,7 @@ const PDFPrinter = ({ dataSource, title, dates, children }: PDFPrinterProps) => 
         // const columns = ["Category", "Supplier", "Original Quantity"]
         // @ts-ignore
         const uniqueDates = [
-        // @ts-ignore
+            // @ts-ignore
             ...new Set(
                 [...dataSource].map((expense) =>
                     moment.unix(expense.requestDate).format('MMMM DD, YYYY')
@@ -413,7 +418,7 @@ const PDFPrinter = ({ dataSource, title, dates, children }: PDFPrinterProps) => 
                 size="large"
                 type="primary"
             >
-             {children ? children : 'Print'}
+                {children ? children : 'Print'}
             </Button>
         </>
     )
