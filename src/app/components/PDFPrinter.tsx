@@ -32,8 +32,9 @@ interface PDFPrinterProps {
     dataSource: any[]
     title?: React.ReactNode
     dates: [Moment, Moment]
+    children?: any
 }
-const PDFPrinter = ({ dataSource, title, dates }: PDFPrinterProps) => {
+const PDFPrinter = ({ dataSource, title, dates, children }: PDFPrinterProps) => {
     // const { team } = useAppSelector(
     //     (state) => ({
     //         team: state.team.selectedTeamData,
@@ -409,11 +410,10 @@ const PDFPrinter = ({ dataSource, title, dates }: PDFPrinterProps) => {
             </Modal>
             <Button
                 onClick={handleShowPreviewPrint}
-                shape={'round'}
                 size="large"
                 type="primary"
             >
-                Print
+             {children ? children : 'Print'}
             </Button>
         </>
     )

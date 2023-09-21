@@ -1137,6 +1137,36 @@ const DashboardLayout = () => {
                         {filteredExpenses.length > 0 ? (
                             <InventoryChart data={filteredExpenses} />
                         ) : null}
+                        <br />
+                        <Row justify={'center'} gutter={[12, 12]}>
+                            <Col>
+                                <PDFPrinter
+                                    dates={dates}
+                                    title={
+                                        <Typography.Title
+                                            level={3}
+                                            style={{
+                                                textAlign: 'center',
+                                                marginBottom: 0,
+                                            }}
+                                        >
+                                            Product Inventory Report: From{' '}
+                                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                                {dates[0].format('MMM DD')}
+                                            </Typography.Text>{' '}
+                                            to{' '}
+                                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                                {dates[1].format('MMM DD, ')}
+                                            </Typography.Text>
+                                            {dates[1].format('YYYY')}
+                                        </Typography.Title>
+                                    }
+                                    dataSource={filteredExpenses}
+                                >
+                                    PRINT PRODUCT INVENTORY
+                                </PDFPrinter>
+                            </Col>
+                        </Row>
                     </div>
                 )}
                 {currentFilter === 'sales' && (
@@ -1147,29 +1177,7 @@ const DashboardLayout = () => {
                     </div>
                 )}
                 <br />
-                <PDFPrinter
-                    dates={dates}
-                    title={
-                        <Typography.Title
-                            level={3}
-                            style={{
-                                textAlign: 'center',
-                                marginBottom: 0,
-                            }}
-                        >
-                            Product Inventory Report: From{' '}
-                            <Typography.Text style={{ fontWeight: 'bold' }}>
-                                {dates[0].format('MMM DD')}
-                            </Typography.Text>{' '}
-                            to{' '}
-                            <Typography.Text style={{ fontWeight: 'bold' }}>
-                                {dates[1].format('MMM DD, ')}
-                            </Typography.Text>
-                            {dates[1].format('YYYY')}
-                        </Typography.Title>
-                    }
-                    dataSource={filteredExpenses}
-                />
+                
                 <Table
                     toolBarRender={false}
                     dataSource={filteredExpenses}
