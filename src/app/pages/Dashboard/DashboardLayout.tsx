@@ -659,7 +659,6 @@ const DashboardLayout = () => {
                 // eslint-disable-next-line no-console
                 // console.log(trip.modifiedBy)
                 const driverName = `${trip.driver.lastName}, ${trip.driver.firstName[0]}`
-                const assistantName = `${trip.assistant.lastName}, ${trip.assistant.firstName[0]}`
                 const x = moment
                     .unix(trip.shiftStartTime)
                     .format('ddd • MMM DD')
@@ -675,15 +674,17 @@ const DashboardLayout = () => {
                 }
                 driverEarnings[driverName] += trip.totalRevenue
 
-                if (!assistantEarnings[assistantName]) {
-                    assistantEarnings[assistantName] = 0
-                }
-                assistantEarnings[assistantName] += trip.totalRevenue
 
                 const yExpense = trip.totalExpenses || 0
                 // const tripId = doc.id
                 objArrs.push([trip.driver.displayName, trip.totalRevenue])
-                if (trip.assistant) {
+                if (trip.assistant || trip.withAssistant) {
+                    const assistantName = `${trip.assistant.lastName}, ${trip.assistant.firstName[0]}`
+                    
+                    if (!assistantEarnings[assistantName]) {
+                        assistantEarnings[assistantName] = 0
+                    }
+                    assistantEarnings[assistantName] += trip.totalRevenue
                     objArrs2.push([trip.assistant.lastName, trip.totalRevenue])
                 }
                 if (!objs[x]) {
