@@ -391,7 +391,7 @@ function ShiftScheduler() {
 
     const handleOpenDrawer = (event: any) => {
         // eslint-disable-next-line no-console
-        console.log(event)
+        // console.log(event)
 
         setCurrentEvent(event)
         endForm.resetFields()
@@ -628,6 +628,9 @@ function ShiftScheduler() {
 
         const main = () => {
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+            // eslint-disable-next-line no-console
+            // console.log(currentVehicleId);
+            
             const q = query(
                 ref,
                 where('timeIn', '>=', filterDates[0]),
@@ -656,12 +659,15 @@ function ShiftScheduler() {
                     if (!obj[docSnap.id]) {
                         obj[docSnap.id] = {}
                     }
+                    if(!driver) return false
+                    const title = data.title || `${driver?.lastName}, ${driver?.firstName[0]} - ${assistant?.lastName}, ${assistant?.firstName[0]}.`
                     const payload = {
                         ...data,
                         driver,
+                        start: moment(data.date, "MMM DD, YYYY").format(),
                         withAssistant,
                         assistant,
-                        title: data.title,
+                        title,
                         id: docSnap.id,
                         color:
                             data.status === 'pending'
@@ -677,7 +683,7 @@ function ShiftScheduler() {
                 const promises = await Promise.all(res)
                 // eslint-disable-next-line no-console
                 // console.log(promises, filterDates)
-                setReservations(promises)
+                setReservations(promises.filter(Boolean))
                 setAttendanceObj(obj)
             })
             return snap2
@@ -696,7 +702,7 @@ function ShiftScheduler() {
     }, [reservations, newReservations, isAssigning, filterDates])
 
     // eslint-disable-next-line no-console
-    // console.log(currentEvent)
+    // console.log(filterDates)
 
     return (
         <div className="App" key={currentVehicleId}>

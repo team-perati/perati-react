@@ -162,12 +162,9 @@ function NewExpense() {
                     expenseCategories: newExpenseCategories,
                 })
             )
-            await updateDoc(
-                doc(db, TEAM_REPOSITORY, activeTeam),
-                {
-                    expenseCategories: arrayRemove(key),
-                }
-            )
+            await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
+                expenseCategories: arrayRemove(key),
+            })
             message.success('Successfully delete category.')
             setExpenseCategories(newExpenseCategories)
         }

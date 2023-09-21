@@ -157,12 +157,9 @@ function NewCollection({ onClose }: NewCollectionProps) {
                     collectionCategories: newExpenseCategories,
                 })
             )
-            await updateDoc(
-                doc(db, TEAM_REPOSITORY, activeTeam),
-                {
-                    collectionCategories: arrayRemove(key),
-                }
-            )
+            await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
+                collectionCategories: arrayRemove(key),
+            })
             message.success('Successfully delete category.')
             setExpenseCategories(newExpenseCategories)
         }

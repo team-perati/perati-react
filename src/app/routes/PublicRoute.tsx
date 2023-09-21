@@ -82,7 +82,7 @@ const PublicRoute = (prop: any) => {
                 navigate('/report-issues')
                 return
             }
-            navigate(`/app/${route}/home`)
+            navigate(`/app/${route}`)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user, activeTeam])

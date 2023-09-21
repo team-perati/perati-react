@@ -5,7 +5,14 @@ export type DividendFrequency = 'monthly' | 'annually' | 'quarterly'
 export type DeductionFrequency = 'equal' | 'percentage' | 'reversePercentage'
 // | 'biweekly'
 // | 'quarterly'
-
+interface PayrollAddons {
+    title: string
+    data: number
+    value: string
+    key: string
+    isEditing: boolean
+    isChecked: boolean
+}
 export interface SystemSettings {
     shareStartDate: string
     shareDurationInDays: number
@@ -19,6 +26,10 @@ export interface SystemSettings {
         firstShiftOut?: string
         officeShiftOut?: string
         officeShiftIn?: string
+    }
+    payroll: {
+        earnings: PayrollAddons[]
+        deductions: PayrollAddons[]
     }
     paymentFrequency: Frequency
     shareDividendFrequency: DividendFrequency

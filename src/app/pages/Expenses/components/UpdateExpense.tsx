@@ -25,7 +25,10 @@ import { useAppDispatch, useAppSelector } from '../../../store'
 import { updateSystemConfig } from '../../../redux/system.slice'
 import { shallowEqual } from 'react-redux'
 import { arrayRemove, doc, updateDoc } from 'firebase/firestore'
-import { EXPENSE_REPOSITORY, TEAM_REPOSITORY } from '../../../../data/repositories/constants'
+import {
+    EXPENSE_REPOSITORY,
+    TEAM_REPOSITORY,
+} from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
 
 interface UpdateExpenseProp {
@@ -103,7 +106,7 @@ function UpdateExpense({
         setName('')
     }
 
-    const handleDeleteCategory = async(e: any, key: string) => {
+    const handleDeleteCategory = async (e: any, key: string) => {
         e.preventDefault()
         e.stopPropagation()
         const newExpenseCategories = [...expenseCategories]
@@ -115,12 +118,9 @@ function UpdateExpense({
                     expenseCategories: newExpenseCategories,
                 })
             )
-            await updateDoc(
-                doc(db, TEAM_REPOSITORY, activeTeam),
-                {
-                    expenseCategories: arrayRemove(key),
-                }
-            )
+            await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
+                expenseCategories: arrayRemove(key),
+            })
             message.success('Successfully delete category.')
         }
     }

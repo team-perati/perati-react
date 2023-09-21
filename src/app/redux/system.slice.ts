@@ -80,6 +80,10 @@ export const initialSystemState: SystemSettings = {
         officeShiftIn: '',
         officeShiftOut: '',
     },
+    payroll: {
+        earnings: [],
+        deductions: []
+    }
 }
 
 const localImpl = new SystemLocalImplementation()

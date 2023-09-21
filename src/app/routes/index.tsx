@@ -16,13 +16,16 @@ import {
     FaBook,
     FaBus,
     FaCashRegister,
-    FaLandmark,
+    // FaLandmark,
     FaPercentage,
 } from 'react-icons/fa'
-import { SiGoogleanalytics } from 'react-icons/si'
+// import { SiGoogleanalytics } from 'react-icons/si'
 import { IoGlobeSharp, IoPeopleSharp, IoSettingsSharp } from 'react-icons/io5'
-import { MdOutlineAnalytics, MdSavings } from 'react-icons/md'
-import CashierDashboard from '../pages/Cashier/CashierDashboard'
+import {
+    // MdOutlineAnalytics,
+    MdSavings,
+} from 'react-icons/md'
+// import CashierDashboard from '../pages/Cashier/CashierDashboard'
 import PersonnelContainer from '../pages/Personnel/PersonnelContainer'
 import Branch from '../pages/Settings/components/Branch'
 // import SettingsContainer from '../pages/Settings/SettingsContainer'
@@ -35,8 +38,8 @@ import ExpensesContainer from '../pages/Expenses/ExpensesContainer'
 import VehicleContainer from '../pages/VehiclesDriver/Vehicle'
 import Driver from '../pages/VehiclesDriver/Driver'
 import PersonnelDashboard from '../pages/Personnel/PersonnelDashboard'
-import FinancialReport from '../pages/Dashboard/FinancialReport'
-import DashboardLayout from '../pages/Dashboard/DashboardLayout'
+// import FinancialReport from '../pages/Dashboard/FinancialReport'
+// import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import AddMember from '../pages/Member/AddMember'
 import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 import Payroll from '../pages/Accounting/Payroll'
@@ -189,13 +192,13 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'settings/:userId',
         element: <PersonnelDashboard />,
     },
-    {
-        name: 'Home',
-        key: 'home',
-        path: 'home',
-        icon: <HomeFilled style={iconStyle} />,
-        element: <FinancialReport />,
-    },
+    // {
+    //     name: 'Home',
+    //     key: 'home',
+    //     path: 'home',
+    //     icon: <HomeFilled style={iconStyle} />,
+    //     element: <FinancialReport />,
+    // },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
@@ -210,13 +213,13 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <SiGoogleanalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    // {
+    //     name: 'Reports and Analytics',
+    //     icon: <SiGoogleanalytics style={iconStyle} />,
+    //     key: 'reports-and-analytics',
+    //     path: 'reports',
+    //     element: <DashboardLayout />,
+    // },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -292,13 +295,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'settings/:userId',
         element: <PersonnelDashboard />,
     },
-    {
-        name: 'Home',
-        key: 'home',
-        path: 'home',
-        icon: <HomeFilled style={iconStyle} />,
-        element: <FinancialReport />,
-    },
+    // {
+    //     name: 'Home',
+    //     key: 'home',
+    //     path: 'home',
+    //     icon: <HomeFilled style={iconStyle} />,
+    //     element: <FinancialReport />,
+    // },
 
     {
         name: 'Content Manager',
@@ -307,24 +310,24 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'web-settings',
         element: <Branch />,
     },
-    {
-        name: 'Core Banking',
-        label: 'Core Banking',
-        type: 'group',
-        key: 'groupings',
-        children: coreBankingRoutes,
-        icon: (
-            <FaLandmark
-                style={{
-                    ...iconStyle,
-                    color: 'black',
-                    opacity: 1,
-                }}
-            />
-        ),
-        // open: true,
-        // selected: true,
-    },
+    // {
+    //     name: 'Core Banking',
+    //     label: 'Core Banking',
+    //     type: 'group',
+    //     key: 'groupings',
+    //     children: coreBankingRoutes,
+    //     icon: (
+    //         <FaLandmark
+    //             style={{
+    //                 ...iconStyle,
+    //                 color: 'black',
+    //                 opacity: 1,
+    //             }}
+    //         />
+    //     ),
+    //     // open: true,
+    //     // selected: true,
+    // },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
@@ -371,13 +374,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <SiGoogleanalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    // {
+    //     name: 'Reports and Analytics',
+    //     icon: <SiGoogleanalytics style={iconStyle} />,
+    //     key: 'reports-and-analytics',
+    //     path: 'reports',
+    //     element: <DashboardLayout />,
+    // },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -492,13 +495,13 @@ export const cashierRoutes: Array<MenuDataItem> = [
         path: 'settings/:userId',
         element: <PersonnelDashboard />,
     },
-    {
-        name: 'Home',
-        icon: <HomeFilled style={iconStyle} />,
-        key: 'home',
-        path: 'home',
-        element: <CashierDashboard />,
-    },
+    // {
+    //     name: 'Home',
+    //     icon: <HomeFilled style={iconStyle} />,
+    //     key: 'home',
+    //     path: 'home',
+    //     element: <CashierDashboard />,
+    // },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -568,13 +571,13 @@ export const treasurerRoutes: Array<MenuDataItem> = [
 ]
 
 export const itRoutes: Array<MenuDataItem> = [
-    {
-        name: 'Home',
-        icon: <HomeFilled style={iconStyle} />,
-        key: 'home',
-        path: 'home',
-        element: <FinancialReport />,
-    },
+    // {
+    //     name: 'Home',
+    //     icon: <HomeFilled style={iconStyle} />,
+    //     key: 'home',
+    //     path: 'home',
+    //     element: <FinancialReport />,
+    // },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
@@ -636,13 +639,13 @@ export const itRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <MdOutlineAnalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    // {
+    //     name: 'Reports and Analytics',
+    //     icon: <MdOutlineAnalytics style={iconStyle} />,
+    //     key: 'reports-and-analytics',
+    //     path: 'reports',
+    //     element: <DashboardLayout />,
+    // },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -694,13 +697,13 @@ export const itRoutes: Array<MenuDataItem> = [
     },
 ]
 export const gmRoutes: Array<MenuDataItem> = [
-    {
-        name: 'Home',
-        icon: <HomeFilled style={iconStyle} />,
-        key: 'home',
-        path: 'home',
-        element: <FinancialReport />,
-    },
+    // {
+    //     name: 'Home',
+    //     icon: <HomeFilled style={iconStyle} />,
+    //     key: 'home',
+    //     path: 'home',
+    //     element: <FinancialReport />,
+    // },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
@@ -722,24 +725,24 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'web-settings',
         element: <Branch />,
     },
-    {
-        name: 'Core Banking',
-        label: 'Core Banking',
-        type: 'group',
-        key: 'groupings',
-        children: coreBankingRoutes,
-        icon: (
-            <FaLandmark
-                style={{
-                    ...iconStyle,
-                    color: 'black',
-                    opacity: 1,
-                }}
-            />
-        ),
-        // open: true,
-        // selected: true,
-    },
+    // {
+    //     name: 'Core Banking',
+    //     label: 'Core Banking',
+    //     type: 'group',
+    //     key: 'groupings',
+    //     children: coreBankingRoutes,
+    //     icon: (
+    //         <FaLandmark
+    //             style={{
+    //                 ...iconStyle,
+    //                 color: 'black',
+    //                 opacity: 1,
+    //             }}
+    //         />
+    //     ),
+    //     // open: true,
+    //     // selected: true,
+    // },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
@@ -787,13 +790,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <MdOutlineAnalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    // {
+    //     name: 'Reports and Analytics',
+    //     icon: <MdOutlineAnalytics style={iconStyle} />,
+    //     key: 'reports-and-analytics',
+    //     path: 'reports',
+    //     element: <DashboardLayout />,
+    // },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
