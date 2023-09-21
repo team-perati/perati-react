@@ -332,11 +332,11 @@ function PayrollContainer({
                 // let employeeHours: any = {}
                 let total = 0
                 const data = employeeObj[key]
-                let days = data ? data.length : 0
-                if (days === 13) {
-                    // eslint-disable-next-line no-console
-                    // console.log(data)
-                }
+                // const origDays = data ? data.length : 0
+                // if (days === 13) {
+                //     // eslint-disable-next-line no-console
+                //     // console.log(data)
+                // }
                 let name = ''
                 let url = ''
                 // let isDriver = false
@@ -347,11 +347,16 @@ function PayrollContainer({
                 let amount = 0
                 let incentives = 0
                 let overtimeHours = 0
+                const objDate: any = []
                 data.forEach((datum: any) => {
                     const [hours] = calculateTime(
                         datum.shiftStartTime as number,
                         datum.shiftEndTime as number
                     )
+                    const date = moment.unix(datum.timeIn).format("MMMM DD, YYYY")
+                    if(!objDate.includes(date)){
+                        objDate.push(date)
+                    }
                     // eslint-disable-next-line no-console
                     // console.log(key, hours, extraHours);
 
@@ -371,7 +376,10 @@ function PayrollContainer({
                     // totalExtraHours += extraHours
                     // isDriver = datum.driver
                 })
-
+                const days = objDate.length
+                // eslint-disable-next-line no-console
+                // console.log(days, origDays, name);
+                
                 // const overtimePay = rate * 0.15555555 * overtime
                 // if(isDriver){
                 //     drivers.push({

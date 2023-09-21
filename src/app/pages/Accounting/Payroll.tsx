@@ -172,7 +172,7 @@ function Payroll(props: PayrollInterface) {
                         driverOvertimePay
                     if(!driverFiltered || !assistantFiltered) return false
                     // eslint-disable-next-line no-console
-                    console.log(driverFiltered, assistantFiltered);
+                    // console.log(driverFiltered, assistantFiltered);
                     
                     const payload: Trip = {
                         // timeIn: timeIn.unix(),
@@ -294,7 +294,7 @@ function Payroll(props: PayrollInterface) {
                 })
                 const promised = await Promise.all(alls.filter(Boolean))
                 // eslint-disable-next-line no-console
-                console.log(promised, );
+                // console.log(promised, );
             },
         }) // object with { data, errors, meta }
         // const rows = results.data // array of objects
@@ -304,6 +304,8 @@ function Payroll(props: PayrollInterface) {
     }
     useEffect(() => {
         // generatePayrollList()
+        // attendanceScript()
+        // tripScript()
         const main = () => {
             const payrollRef = collection(db, PAYROLLS_REPOSITORY)
             const q = query(
@@ -371,6 +373,8 @@ function Payroll(props: PayrollInterface) {
         message.success('Successfully removed payroll.')
     }
 
+        // eslint-disable-next-line no-console
+        // console.log(currentTeamMembers)
     const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout">
@@ -470,7 +474,7 @@ function Payroll(props: PayrollInterface) {
                         </Row>
                     </ProCard>
                 </Col>
-                {/* <Col xs={12} lg={6}>
+                <Col xs={12} lg={6}>
                     <ProCard
                         style={{
                             maxHeight: 100,
@@ -515,7 +519,7 @@ function Payroll(props: PayrollInterface) {
                             </Col>
                         </Row>
                     </ProCard>
-                </Col> */}
+                </Col>
             </Row>
             {showPayroll.show && (
                 <PayrollContainer
