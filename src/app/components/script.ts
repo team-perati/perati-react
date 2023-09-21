@@ -2,7 +2,6 @@ import {
     collection,
     getDocs,
     query,
-    // updateDoc,
     where,
 } from 'firebase/firestore'
 import { db } from '../boot'
@@ -172,9 +171,7 @@ export const deductionScript = async (
         // eslint-disable-next-line no-console
         console.log(data, tripId)
         // await updateDoc(docSnap.ref, {
-        //     sssDeduction: 473,
-        //     pagibigDeduction: 100,
-        //     philhealthDeduction: 200,
+        //     salaryBalance: 0,
         // })
         message.success('Updated')
     })

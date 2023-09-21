@@ -42,7 +42,6 @@ import {
 } from '@ant-design/pro-components'
 import { GiBookPile } from 'react-icons/gi'
 import { Trip } from '@/domain/entities/Transport'
-import { attendanceScript, tripScript } from '../../../app/components/script'
 import { Attendance } from '@/domain/entities/Attendance'
 
 interface PayrollInterface {}
