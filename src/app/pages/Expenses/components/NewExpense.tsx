@@ -28,6 +28,7 @@ import { Expense } from '../../../../domain/entities/SystemSettings'
 import { shallowEqual } from 'react-redux'
 import {
     addDoc,
+    arrayRemove,
     arrayUnion,
     collection,
     doc,
@@ -149,7 +150,7 @@ function NewExpense() {
         setName('')
     }
 
-    const handleDeleteCategory = (e: any, key: string) => {
+    const handleDeleteCategory = async (e: any, key: string) => {
         e.preventDefault()
         e.stopPropagation()
         const newExpenseCategories = [...expenseCategories]
@@ -160,6 +161,12 @@ function NewExpense() {
                 updateSystemConfig({
                     expenseCategories: newExpenseCategories,
                 })
+            )
+            await updateDoc(
+                doc(db, TEAM_REPOSITORY, activeTeam),
+                {
+                    expenseCategories: arrayRemove(name.toLowerCase()),
+                }
             )
             message.success('Successfully delete category.')
             setExpenseCategories(newExpenseCategories)
