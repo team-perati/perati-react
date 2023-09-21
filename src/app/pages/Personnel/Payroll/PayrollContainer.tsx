@@ -427,9 +427,7 @@ function PayrollContainer({
                     pagibigFinal: 0,
                 }
             })
-            setPayslips(
-                employees.sort((a: any, b: any) => a.name.localeCompare(b.name))
-            )
+            setPayslips(employees)
         }
         main()
     }, [dates, activeTeam, hr, data])
@@ -824,9 +822,6 @@ function PayrollContainer({
         setNewPayslip(data)
     }, [deductions, payslips, isEdit])
 
-    useEffect(() => {
-        // exportAntdTableToExcel(data, columns)
-    }, [newPayslip])
     return (
         <Modal
             open={true}

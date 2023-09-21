@@ -1,4 +1,10 @@
-import { collection, getDocs, query, where } from 'firebase/firestore'
+import {
+    collection,
+    getDocs,
+    query,
+    // updateDoc,
+    where,
+} from 'firebase/firestore'
 import { db } from '../boot'
 import {
     EXPENSE_REPOSITORY,
@@ -146,6 +152,31 @@ export const attendanceScript = async (
         console.log(data, tripId)
         // await deleteDoc(docSnap.ref)
         message.success('Deleted')
+    })
+}
+
+export const deductionScript = async (
+    partnerCode?: string,
+    start?: number,
+    end?: number
+) => {
+    const ref = collection(db, PERSONNEL_REPOSITORY)
+
+    const q = query(ref, where('partnerCode', '==', 'orotsco'))
+    const snapshots = await getDocs(q)
+    // eslint-disable-next-line no-console
+    console.log(snapshots.size)
+    snapshots.forEach(async (docSnap) => {
+        const data = docSnap.data()
+        const tripId = docSnap.id
+        // eslint-disable-next-line no-console
+        console.log(data, tripId)
+        // await updateDoc(docSnap.ref, {
+        //     sssDeduction: 473,
+        //     pagibigDeduction: 100,
+        //     philhealthDeduction: 200,
+        // })
+        message.success('Updated')
     })
 }
 export const expenseScript = async (
