@@ -2,6 +2,7 @@ import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../boot'
 import {
     EXPENSE_REPOSITORY,
+    PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
 } from '../../data/repositories/constants'
@@ -113,7 +114,28 @@ export const tripScript = async (
 ) => {
     const ref = collection(db, TRIPS_REPOSITORY)
 
-    const q = query(ref, where('modifiedBy', '==', 'system-import'))
+    const q = query(ref, where('modifiedBy', '==', 'system-import-2'))
+    const snapshots = await getDocs(q)
+    // eslint-disable-next-line no-console
+    console.log(snapshots.size)
+    snapshots.forEach(async (docSnap) => {
+        const data = docSnap.data()
+        const tripId = docSnap.id
+        // eslint-disable-next-line no-console
+        console.log(data, tripId)
+        // await deleteDoc(docSnap.ref)
+        message.success('Deleted')
+    })
+}
+
+export const attendanceScript = async (
+    partnerCode?: string,
+    start?: number,
+    end?: number
+) => {
+    const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+
+    const q = query(ref, where('modifiedBy', '==', 'system-import-2'))
     const snapshots = await getDocs(q)
     // eslint-disable-next-line no-console
     console.log(snapshots.size)

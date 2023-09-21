@@ -77,4 +77,5 @@ export interface Attendance extends Actions {
     driverStatus: 'pending' | 'done' | 'absent'
     assistantStatus: 'pending' | 'done' | 'absent'
     employeeStatus: 'pending' | 'done' | 'absent'
+    miscellaneousExpenses?: number
 }

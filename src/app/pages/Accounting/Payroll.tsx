@@ -4,6 +4,7 @@ import { db } from '../../../app/boot'
 import Papa from 'papaparse'
 import {
     PAYROLLS_REPOSITORY,
+    PERSONNEL_ATTENDANCE_REPOSITORY,
     TRIPS_REPOSITORY,
 } from '../../../data/repositories/constants'
 import {
@@ -41,7 +42,8 @@ import {
 } from '@ant-design/pro-components'
 import { GiBookPile } from 'react-icons/gi'
 import { Trip } from '@/domain/entities/Transport'
-import { tripScript } from '../../../app/components/script'
+import { attendanceScript, tripScript } from '../../../app/components/script'
+import { Attendance } from '@/domain/entities/Attendance'
 
 interface PayrollInterface {}
 
@@ -91,7 +93,7 @@ function Payroll(props: PayrollInterface) {
                 })
                 // eslint-disable-next-line no-console
                 // console.log(results);
-                results.data.forEach(async (res: any) => {
+                const alls = results.data.map( async (res: any) => {
                     const filtered = vehicleArray.filter(
                         (vehicle) =>
                             vehicle.plate === res.plateNumber ||
@@ -132,7 +134,7 @@ function Payroll(props: PayrollInterface) {
                     const timeIn = moment(res.shiftStartTime, 'HH:mm')
                         .set('M', date.month())
                         .set('D', date.date())
-                    const timeOut = moment(res.shiftEndTimeV2, 'HH:mm')
+                    const timeOut = moment(res.shiftEndTime, 'HH:mm')
                         .set('M', date.month())
                         .set('D', date.date())
 
@@ -168,6 +170,10 @@ function Payroll(props: PayrollInterface) {
                         assistantIncentives +
                         assistantOvertimePay +
                         driverOvertimePay
+                    if(!driverFiltered || !assistantFiltered) return false
+                    // eslint-disable-next-line no-console
+                    console.log(driverFiltered, assistantFiltered);
+                    
                     const payload: Trip = {
                         // timeIn: timeIn.unix(),
                         // timeOut: timeOut.unix(),
@@ -200,12 +206,13 @@ function Payroll(props: PayrollInterface) {
                         cashCollected,
                         creation: timeIn.unix(),
                         modified: timeIn.unix(),
-                        modifiedBy: 'system-import',
+                        modifiedBy: 'system-import-2',
                         isRemoved: false,
                         title,
                         totalRoundTrips: 0,
                         driverId: driverFiltered.id,
-                        assistantId: assistantFiltered.id,
+                        assistantId: assistantFiltered?.id,
+                        withAssistant: assistantFiltered !== undefined,
                         notes: '',
                         amountCollected: 0,
                         hours: 0,
@@ -221,15 +228,73 @@ function Payroll(props: PayrollInterface) {
                         shiftHistory: [],
                         overtimeHours: 0,
                         attendanceId: '',
-                        withAssistant: false,
                     }
-                    // await addDoc(collection(db, TRIPS_REPOSITORY), payload)
-                    message.success(`Successfully added for: ${title}`)
-                    // return payload
-                })
-                // const promised = await Promise.all(newData)
+
+                    const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
+                    message.success(`Successfully added trip: ${title}`)
+                    
+                    const attendanceUpdatePayload: Attendance = {
+                        totalCashReceived: payload.totalCashReceived || 0,
+                        totalExpenses: payload.totalExpenses || 0,
+                        totalGasConsumed: payload.totalGasConsumed || 0,
+                        totalGasCost: payload.totalGasCost || 0,
+                        totalPassengers: payload.totalPassengers || 0,
+                        totalRevenue: payload.totalRevenue || 0,
+                        totalRoundTrips: payload.totalRoundTrips || 0,
+                        assistantId: payload.assistantId,
+                        driverId: payload.driverId,
+                        driverIncentives: payload.driverIncentives || 0,
+                        driverOvertimeHours: payload.driverOvertimeHours || 0,
+                        driverOvertimePay: payload.driverOvertimePay || 0,
+                        driverSalary: payload.driverSalary || 0,
+                        assistantIncentives: payload.assistantIncentives || 0,
+                        assistantOvertimeHours: payload.assistantOvertimeHours || 0,
+                        assistantOvertimePay: payload.assistantOvertimePay || 0,
+                        assistantSalary: payload.assistantSalary || 0,
+                        cardRevenue: payload.cardRevenue || 0,
+                        cashCollected: payload.cashCollected || 0,
+                        dispatchingCost: payload.dispatchingCost || 0,
+                        timeIn: payload.shiftStartTime || 0,
+                        timeOut: payload.shiftEndTime || 0,
+                        miscellaneousExpenses: payload.miscellaneousExpenses || 0,
+                        partnerCode: payload.partnerCode,
+                        assistantSss: payload.driver?.sss || '',
+                        assistantPhilhealth: payload.driver?.philhealth || '',
+                        assistantPagibig: payload.driver?.pagibig || '',
+                        driverSss: payload.driver?.sss || '',
+                        driverPhilhealth: payload.driver?.philhealth || '',
+                        driverPagibig: payload.driver?.pagibig || '',
+                        signatureUrl: payload.signatureUrl || '',
+                        vehicleId: payload.vehicleId,
+                        tripId: resp.id,
+                        status: 'done',
+                        paymentStatus: "pending",
+                        withAssistant: false,
+                        date: moment.unix(payload.shiftStartTime).format("MMM DD, YYYY"),
+                        creation: payload.shiftStartTime || 0,
+                        modified: moment().unix(),
+                        
+                        overtimePay: 0,
+                        overtimeHours: 0,
+                        incentives: 0,
+                        salary: 0,
+                        employeeRole: '',
+                        driverStatus: 'pending',
+                        assistantStatus: 'pending',
+                        employeeStatus: 'pending',
+                        modifiedBy: 'system-import-2',
+                        isRemoved: false
+                    }
+                    await addDoc(collection(db, PERSONNEL_ATTENDANCE_REPOSITORY), attendanceUpdatePayload)
                 // eslint-disable-next-line no-console
-                // console.log(promised);
+                    // console.log(payload, attendanceUpdatePayload);
+                    
+                    message.success(`Successfully added attendance: ${title}`)
+                    return payload
+                })
+                const promised = await Promise.all(alls.filter(Boolean))
+                // eslint-disable-next-line no-console
+                console.log(promised, );
             },
         }) // object with { data, errors, meta }
         // const rows = results.data // array of objects
@@ -365,7 +430,7 @@ function Payroll(props: PayrollInterface) {
             </ModalForm>
             {/* <Importer /> */}
             <Row>
-                <Col xs={12} lg={8}>
+                <Col xs={12} lg={6}>
                     <ProCard
                         style={{
                             maxHeight: 100,
@@ -405,7 +470,7 @@ function Payroll(props: PayrollInterface) {
                         </Row>
                     </ProCard>
                 </Col>
-                {/* <Col xs={12} lg={8}>
+                {/* <Col xs={12} lg={6}>
                     <ProCard
                         style={{
                             maxHeight: 100,
