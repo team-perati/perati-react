@@ -85,13 +85,14 @@ function HR() {
     }
 
     useEffect(() => {
+        if(!hr) return
         setValues({
-            firstShiftIn: hr.firstShiftIn
+            firstShiftIn: hr?.firstShiftIn
                 ? moment(hr.firstShiftIn, 'HH:mm')
                 : undefined,
             firstShiftOut: hr.firstShiftIn
                 ? moment(hr.firstShiftOut, 'HH:mm')
-                : undefined,
+                : undefined,    
             officeShiftIn: hr.officeShiftIn
                 ? moment(hr.officeShiftIn, 'HH:mm')
                 : undefined,

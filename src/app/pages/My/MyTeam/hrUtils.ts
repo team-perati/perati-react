@@ -23,7 +23,7 @@ export function calculateWorkTime(
     // Calculate the number of minutes late for clocking in.
     // If the employee clocked in early, this will be negative.
     let minutesLate = 0
-    if (hrSettings) {
+    if (hrSettings && hrSettings.firstShiftIn) {
         const expectedTimeIn = moment(
             isBusPersonnel ? hrSettings.firstShiftIn : hrSettings.officeShiftIn,
             format
