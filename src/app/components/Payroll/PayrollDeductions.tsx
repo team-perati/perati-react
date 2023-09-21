@@ -71,7 +71,7 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
     ])
     const handleDeleteDeductions = (key: string | number) => {
         // eslint-disable-next-line no-console
-        console.log(key, deductions)
+        // console.log(key, deductions)
 
         const newDeductions = [...deductions]
         const deductionIdx = newDeductions.findIndex(
@@ -105,7 +105,7 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
     const [expandedKeys, setExpandedKeys] = useState<any>(['deduction'])
     const onSelect: TreeProps['onCheck'] = (selectedKeys, info) => {
         // eslint-disable-next-line no-console
-        console.log('selected', selectedKeys, info)
+        // console.log('selected', selectedKeys, info)
         const key = info.node.key
         // @ts-ignore
         setExpandedKeys([...new Set([...expandedKeys, ...selectedKeys])])
@@ -122,10 +122,10 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
         }
     }
     // eslint-disable-next-line no-console
-    console.log( deductions)
+    // console.log( deductions)
     const handleSave = (data: any) => {
         // eslint-disable-next-line no-console
-        console.log(data, deductions)
+        // console.log(data, deductions)
         let newDeductions = [...deductions]
         const idx = newDeductions.findIndex(
             (deduction) => deduction.key === data.key

@@ -89,7 +89,7 @@ function PayrollSettings() {
 
     const handleDeductionsChange = (data: any) => {
         // eslint-disable-next-line no-console
-        console.log(data);
+        // console.log(data);
         setPayrollSettings({
             ...payrollSettings,
             deductions: data
@@ -98,7 +98,7 @@ function PayrollSettings() {
 
     const handleAdditionalsChange = (data: any) => {
         // eslint-disable-next-line no-console
-        console.log(data);
+        // console.log(data);
         setPayrollSettings({
             ...payrollSettings,
             earnings: data
