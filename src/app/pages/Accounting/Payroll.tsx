@@ -92,8 +92,9 @@ function Payroll(props: PayrollInterface) {
                     }
                 })
                 // eslint-disable-next-line no-console
-                // console.log(results);
+                console.log(results, currentTeamMembers.find(member => member.displayName === 'Samuel Aseniero'));
                 const alls = results.data.map( async (res: any) => {
+                    if(res.assistantName!== 'Samuel Aseniero ') return false
                     const filtered = vehicleArray.filter(
                         (vehicle) =>
                             vehicle.plate === res.plateNumber ||
@@ -112,7 +113,7 @@ function Payroll(props: PayrollInterface) {
                             driverFiltered = member
                         }
                         if (
-                            (member.displayName === res.assistantName ||
+                            (member.displayName === res.assistantName.trim() ||
                                 member.displayName.includes(
                                     res.assistantName
                                 )) &&
@@ -170,9 +171,8 @@ function Payroll(props: PayrollInterface) {
                         assistantIncentives +
                         assistantOvertimePay +
                         driverOvertimePay
-                    if(!driverFiltered || !assistantFiltered) return false
                     // eslint-disable-next-line no-console
-                    // console.log(driverFiltered, assistantFiltered);
+                    if(!driverFiltered || !assistantFiltered) return false
                     
                     const payload: Trip = {
                         // timeIn: timeIn.unix(),

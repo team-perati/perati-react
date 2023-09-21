@@ -690,10 +690,9 @@ function PayrollContainer({
                     },
                     render(row: any, record: any) {
                         const overtimePayEquation = 1.25
-                        const rate = Math.round(parseFloat(record.rate) / 8)
+                        const rate = parseFloat(record.rate) / 8
                         const overtimePay =
-                            rate *
-                            overtimePayEquation *
+                            Math.round(rate * overtimePayEquation) *
                             parseFloat(record.overtimeHours)
                         return overtimePay
                     },
@@ -720,10 +719,9 @@ function PayrollContainer({
             },
             render(row: any, record: any) {
                 const overtimePayEquation = 1.25
-                const rate = Math.round(parseFloat(record.rate) / 8)
+                const rate = parseFloat(record.rate) / 8
                 const overtimePay =
-                    rate *
-                    overtimePayEquation *
+                    Math.round(rate * overtimePayEquation) *
                     parseFloat(record.overtimeHours)
                 const amount = parseFloat(record.rate) * parseFloat(record.days)
                 return amount + parseFloat(record.incentives) + overtimePay
@@ -783,15 +781,14 @@ function PayrollContainer({
                 },
             },
             render(row: any, record: any) {
-                const otRate = Math.round(parseFloat(record.rate) / 8)
+                const otRate = parseFloat(record.rate) / 8
                 const totalRegularPay =
                     parseFloat(record.days) * parseFloat(record.rate)
 
                 const overtimePayEquation = 1.25
 
                 const overtimePay =
-                    otRate *
-                    overtimePayEquation *
+                    Math.round(otRate * overtimePayEquation) *
                     parseFloat(record.overtimeHours)
 
                 const gross =
