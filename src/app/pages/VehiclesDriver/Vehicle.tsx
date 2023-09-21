@@ -260,7 +260,7 @@ const VehicleContainer = () => {
             newExpenseCategories.splice(keyIdx, 1)
 
             await updateDoc(doc(db, TEAM_REPOSITORY, activeTeam), {
-                routeNames: arrayRemove(name),
+                routeNames: arrayRemove(key),
             })
             dispatch(
                 updateSystemConfig({

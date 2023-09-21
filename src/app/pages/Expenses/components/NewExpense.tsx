@@ -165,7 +165,7 @@ function NewExpense() {
             await updateDoc(
                 doc(db, TEAM_REPOSITORY, activeTeam),
                 {
-                    expenseCategories: arrayRemove(name.toLowerCase()),
+                    expenseCategories: arrayRemove(key),
                 }
             )
             message.success('Successfully delete category.')

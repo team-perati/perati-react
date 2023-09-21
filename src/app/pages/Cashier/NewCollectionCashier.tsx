@@ -155,7 +155,7 @@ function NewCollectionCashier({ onClose }: NewCollectionProps) {
             await updateDoc(
                 doc(db, TEAM_REPOSITORY, activeTeam),
                 {
-                    collectionCategories: arrayRemove(name.toLowerCase()),
+                    collectionCategories: arrayRemove(key),
                 }
             )
             message.success('Successfully delete category.')

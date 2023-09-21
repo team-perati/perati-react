@@ -170,7 +170,7 @@ function NewCapEx({ onClose }: NewCapExProps) {
             await updateDoc(
                 doc(db, TEAM_REPOSITORY, selectedTeamData.partnerCode),
                 {
-                    capExCategories: arrayRemove(name.toLowerCase()),
+                    capExCategories: arrayRemove(key),
                 }
             )
             // dispatch(
