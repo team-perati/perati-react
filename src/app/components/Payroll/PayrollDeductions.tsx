@@ -22,6 +22,8 @@ const defaultKeys = [
     'sssDeduction',
     'pagibigDeduction',
     'philhealthDeduction',
+    'fareShortage',
+    'late',
     'deductions',
 ]
 
@@ -100,16 +102,22 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
             },
         ])
     }
-    
+    const [expandedKeys, setExpandedKeys] = useState<any>(['deduction'])
     const onSelect: TreeProps['onCheck'] = (selectedKeys, info) => {
         // eslint-disable-next-line no-console
         console.log('selected', selectedKeys, info)
         const key = info.node.key
+        // @ts-ignore
+        setExpandedKeys([...new Set([...expandedKeys, ...selectedKeys])])
         // if(defaultKeys.includes(key as string)) return
-        const newDeductions = [...deductions]
+        let newDeductions = [...deductions]
         const idx = newDeductions.findIndex(deduction => deduction.key === key)
         if(idx>=0) {
-            newDeductions[idx].isChecked = info.checked   
+            let obj = {
+                ...newDeductions[idx]
+            }
+            obj.isChecked = info.checked   
+            newDeductions[idx] = obj
             setDeductions(newDeductions)
         }
     }
@@ -118,15 +126,20 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
     const handleSave = (data: any) => {
         // eslint-disable-next-line no-console
         console.log(data, deductions)
-        const newDeductions = [...deductions]
+        let newDeductions = [...deductions]
         const idx = newDeductions.findIndex(
             (deduction) => deduction.key === data.key
         )
         if (idx >= 0) {
-            newDeductions[idx].title = data.value
-            newDeductions[idx].value = data.value
-            newDeductions[idx].data = data.data
-            newDeductions[idx].isEditing = false
+            let obj = {
+                ...newDeductions[idx]
+            }
+            obj.title = data.value
+            obj.isChecked = data.isChecked
+            obj.value = data.value
+            obj.data = data.data
+            obj.isEditing = false
+            newDeductions[idx]=obj
             setDeductions(newDeductions)
             setCurrentEditing(undefined)
         }
@@ -163,13 +176,22 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
         onChange(deductions)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [deductions])
+
+    useEffect(() => {
+        const keys: any = ['deduction']
+        data.forEach(datum=> {
+            if(datum.isChecked){
+                keys.push(datum.key)
+            }
+        })
+        setExpandedKeys(keys)
+    }, [data])
     return (
         <Tree
             checkable
-            selectable={false}
             showLine
             switcherIcon={<DownOutlined />}
-            defaultExpandedKeys={['0-0-0']}
+            checkedKeys={expandedKeys}
             onCheck={onSelect}
             treeData={defaultData}
             titleRender={(node: any) => {

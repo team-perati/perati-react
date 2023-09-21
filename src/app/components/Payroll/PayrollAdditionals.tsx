@@ -34,10 +34,11 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
                 </Typography.Text>
             ),
             key: 'earnings',
-            selectable: false,
+            // selectable: false,
             children: [],
         },
     ])
+    const [expandedKeys, setExpandedKeys] = useState<any>(['earnings'])
     const [currentEditing, setCurrentEditing] = useState<any | undefined>(
         undefined
     )
@@ -80,10 +81,16 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
         // eslint-disable-next-line no-console
         console.log('selected', selectedKeys, info)
         const key = info.node.key
-        const newEarnings = [...earnings]
+        let newEarnings = [...earnings]
+        // @ts-ignore
+        setExpandedKeys([...new Set([...expandedKeys, ...selectedKeys])])
         const idx = newEarnings.findIndex(earning => earning.key === key)
         if(idx>=0) {
-            newEarnings[idx].isChecked = info.checked   
+            let obj = {
+                ...newEarnings[idx]
+            }
+            obj.isChecked = info.checked   
+            newEarnings[idx] = obj
             setEarnings(newEarnings)
         }
     }
@@ -92,15 +99,20 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
     const handleSave = (data: any) => {
         // eslint-disable-next-line no-console
         console.log(data, earnings)
-        const newEarnings = [...earnings]
+        let newEarnings = [...earnings]
         const idx = newEarnings.findIndex(
             (deduction) => deduction.key === data.key
         )
         if (idx >= 0) {
-            newEarnings[idx].title = data.value
-            newEarnings[idx].value = data.value
-            newEarnings[idx].data = data.data
-            newEarnings[idx].isEditing = false
+            let obj = {
+                ...newEarnings[idx]
+            }
+            obj.title = data.value
+            obj.isChecked = data.isChecked
+            obj.value = data.value
+            obj.data = data.data
+            obj.isEditing = false
+            newEarnings[idx] = obj
             setEarnings(newEarnings)
             setCurrentEditing(undefined)
         }
@@ -114,7 +126,7 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
                     </Typography.Text>
                 ),
                 key: 'earnings',
-                selectable: false,
+                // selectable: false,
                 children: [
                     ...earnings,
                     {
@@ -138,13 +150,23 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
         onChange(earnings)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [earnings])
+    useEffect(() => {
+        const keys: any = []
+        data.forEach(datum=> {
+            if(datum.isChecked){
+                keys.push(datum.key)
+            }
+        })
+        setExpandedKeys(keys)
+    }, [data])
     return (
         <Tree
             checkable
-            selectable={false}
+            // selectable={false}
             showLine
             switcherIcon={<DownOutlined />}
-            defaultExpandedKeys={['0-0-0']}
+            checkedKeys={expandedKeys}
+            // defaultExpandedKeys={['deduction']}
             onCheck={onSelect}
             treeData={defaultData}
             titleRender={(node: any) => {

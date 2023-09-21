@@ -50,13 +50,14 @@ function PayrollContainer({
     onCancel: () => void
     data: any
 }) {
-    const { activeTeam, teamName, hr, email } = useAppSelector(
+    const { activeTeam, teamName, hr, email, payrollSettings } = useAppSelector(
         (state) => ({
             // styles: state.styles,
             // // totalExpenses:
             email: state.auth.user.email,
             teamName: state.team.selectedTeamData.name,
             hr: state.team.selectedTeamData.hr,
+            payrollSettings: state.team.selectedTeamData.payroll,
             //     totalCollection:
             //         state.team.selectedTeamData?.financialPerformance?.totalCollection || 0,
             // expenses: state.expense.expenses,
@@ -72,7 +73,7 @@ function PayrollContainer({
     // const [, setTotalSalaries] = useState(0)
     useEffect(() => {
         // eslint-disable-next-line no-console
-        // console.log(data)
+        console.log(payrollSettings)
         if (data && data.data) {
             setPayslips(data.data)
             setIsEdit(data.status === 'done' ? false : true)
@@ -430,7 +431,7 @@ function PayrollContainer({
             setPayslips(employees)
         }
         main()
-    }, [dates, activeTeam, hr, data])
+    }, [dates, activeTeam, hr, data, payrollSettings])
     const [open, setOpen] = useState(false)
     const dateRef = useRef(null)
     const [deductions, setDeductions] = useState({

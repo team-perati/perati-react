@@ -29,27 +29,43 @@ function PayrollSettings() {
         earnings: [],
         deductions: [
             {
-                title: 'SSS',
-                value: 'SSS',
-                key: 'sssDeduction',
-                data: 473,
-                isChecked: true,
+                title: 'Fare Shortage(For PAO)',
+                value: 'Fare Shortage(For PAO)',
+                key: 'fareShortage',
+                data: 0,
+                isChecked: false,
+                isEditing: false
+            },
+            {
+                title: 'Late',
+                value: 'Late',
+                key: 'late',
+                data: 0,
+                isChecked: false,
                 isEditing: false
             },
             {
                 title: 'Pag-IBIG',
                 value: 'Pag-IBIG',
                 key: 'pagibigDeduction',
-                data: 100,
-                isChecked: true,
+                data: 0,
+                isChecked: false,
                 isEditing: false
             },
             {
                 title: 'PhilHealth',
                 value: 'PhilHealth',
                 key: 'philhealthDeduction',
-                data: 200,
-                isChecked: true,
+                data: 0,
+                isChecked: false,
+                isEditing: false
+            },
+            {
+                title: 'SSS',
+                value: 'SSS',
+                key: 'sssDeduction',
+                data: 0,
+                isChecked: false,
                 isEditing: false
             },
         ]
