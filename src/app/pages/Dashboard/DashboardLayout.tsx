@@ -80,6 +80,8 @@ import {
     VictoryLine,
 } from 'victory'
 import { calculateDates } from './FinancialReport'
+// import { utils, writeFile } from 'xlsx'
+import PDFPrinter from '../../../app/components/PDFPrinter'
 // import { PhoneInput } from 'react-international-phone'
 
 // Get an instance of PhoneNumberUtil
@@ -496,34 +498,36 @@ const DashboardLayout = () => {
             setSelectedCategories(copies)
         }
     }
-    
+
     function getStartOfMonthUnix(formattedDate: string) {
         const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
         return startDate
     }
     useEffect(() => {
         // eslint-disable-next-line no-console
-        console.log(qFilter);
-        if(typeof qFilter === 'number'){
+        console.log(qFilter)
+        if (typeof qFilter === 'number') {
             const dates = getQuarterDates(qFilter)
             setDates(dates)
             return
         }
 
         const dates = calculateDates(1)
-        const endOfDay = qFilter === 'lastMonth'
-        ? moment.unix(dates.end)
-        : moment().endOf('day')// Today
+        const endOfDay =
+            qFilter === 'lastMonth'
+                ? moment.unix(dates.end)
+                : moment().endOf('day') // Today
 
-    const startOfDay = qFilter === 'today'
-        ? moment().startOf('day')
-        : qFilter === 'week'
-        ? moment().subtract(7, 'days').startOf('day')
-        : qFilter === 'month'
-        ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
-        : qFilter === 'lastMonth'
-        ? moment.unix(dates.start)
-        : moment().subtract(31, 'days').startOf('day')
+        const startOfDay =
+            qFilter === 'today'
+                ? moment().startOf('day')
+                : qFilter === 'week'
+                ? moment().subtract(7, 'days').startOf('day')
+                : qFilter === 'month'
+                ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
+                : qFilter === 'lastMonth'
+                ? moment.unix(dates.start)
+                : moment().subtract(31, 'days').startOf('day')
         setDates([startOfDay, endOfDay])
     }, [qFilter])
 
@@ -552,7 +556,20 @@ const DashboardLayout = () => {
         }
         main()
     }, [activeTeam, dates])
+    // const print = (filteredExpenses: any[]) => {
+    // const data = filteredExpenses
 
+    //       // Create a worksheet
+    //       const ws = utils.json_to_sheet(data, {
+    //       });
+
+    //       // Create a workbook
+    //       const wb = utils.book_new();
+    //       utils.book_append_sheet(wb, ws, 'Sheet1');
+
+    //       // Write workbook to disk
+    //       writeFile(wb, 'output.xlsx');
+    // }
     useEffect(() => {
         const obj = {
             inventory: capExCategories,
@@ -674,13 +691,12 @@ const DashboardLayout = () => {
                 }
                 driverEarnings[driverName] += trip.totalRevenue
 
-
                 const yExpense = trip.totalExpenses || 0
                 // const tripId = doc.id
                 objArrs.push([trip.driver.displayName, trip.totalRevenue])
                 if (trip.assistant || trip.withAssistant) {
                     const assistantName = `${trip.assistant.lastName}, ${trip.assistant.firstName[0]}`
-                    
+
                     if (!assistantEarnings[assistantName]) {
                         assistantEarnings[assistantName] = 0
                     }
@@ -820,7 +836,9 @@ const DashboardLayout = () => {
     }
 
     const { xs } = Grid.useBreakpoint()
-    
+    // eslint-disable-next-line no-console
+    console.log(filteredExpenses)
+
     const [open, setOpen] = useState(false)
     const ref = useRef(null)
     return (
@@ -888,13 +906,12 @@ const DashboardLayout = () => {
             <Row justify={'center'}>
                 <Col>
                     <ProFormDateRangePicker
-                        
                         fieldProps={{
                             size: 'large',
                             value: dates,
                             ref: ref,
                             open: open,
-                            format: "MMMM DD",
+                            format: 'MMMM DD',
                             onOpenChange: (val) => setOpen(val),
                             onChange: (vals: any, format) => {
                                 // eslint-disable-next-line no-console
@@ -919,7 +936,6 @@ const DashboardLayout = () => {
                         size="large"
                         onChange={onQFilter}
                         options={[
-                            
                             {
                                 value: 'today',
                                 label: 'Today',
@@ -1131,6 +1147,29 @@ const DashboardLayout = () => {
                     </div>
                 )}
                 <br />
+                <PDFPrinter
+                    dates={dates}
+                    title={
+                        <Typography.Title
+                            level={3}
+                            style={{
+                                textAlign: 'center',
+                                marginBottom: 0,
+                            }}
+                        >
+                            Product Inventory Report: From{' '}
+                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                {dates[0].format('MMM DD')}
+                            </Typography.Text>{' '}
+                            to{' '}
+                            <Typography.Text style={{ fontWeight: 'bold' }}>
+                                {dates[1].format('MMM DD, ')}
+                            </Typography.Text>
+                            {dates[1].format('YYYY')}
+                        </Typography.Title>
+                    }
+                    dataSource={filteredExpenses}
+                />
                 <Table
                     toolBarRender={false}
                     dataSource={filteredExpenses}
@@ -1220,7 +1259,7 @@ const DashboardLayout = () => {
                                     <Row gutter={[12, 12]} justify={'center'}>
                                         <Col>{text}</Col>
                                         {record.isCapEx &&
-                                        record.remainingQuantity >= 1 ? (
+                                        record.remainingQuantity >= 0 ? (
                                             <Col>
                                                 <Tooltip title="Product usage">
                                                     <Button

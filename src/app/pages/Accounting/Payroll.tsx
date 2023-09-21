@@ -221,7 +221,7 @@ function Payroll(props: PayrollInterface) {
                         shiftHistory: [],
                         overtimeHours: 0,
                         attendanceId: '',
-                        withAssistant: false
+                        withAssistant: false,
                     }
                     // await addDoc(collection(db, TRIPS_REPOSITORY), payload)
                     message.success(`Successfully added for: ${title}`)

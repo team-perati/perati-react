@@ -364,7 +364,7 @@ const EditableTable = ({
                 // rowExpandable: (record: any) => {
                 //     // eslint-disable-next-line no-console
                 //     console.log(record);
-                    
+
                 //     return record.name !== 'Not Expandable'
                 // },
             }}

@@ -987,7 +987,6 @@ function PayrollContainer({
                 data={payslips}
                 columns={columns}
                 onChange={handleChange}
-                
             />
             <br />
             <br />
