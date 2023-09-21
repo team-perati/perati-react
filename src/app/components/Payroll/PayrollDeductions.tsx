@@ -190,6 +190,7 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
         <Tree
             checkable
             showLine
+            defaultExpandAll
             switcherIcon={<DownOutlined />}
             checkedKeys={expandedKeys}
             onCheck={onSelect}

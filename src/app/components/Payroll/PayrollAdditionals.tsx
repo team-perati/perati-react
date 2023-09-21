@@ -166,6 +166,7 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
             showLine
             switcherIcon={<DownOutlined />}
             checkedKeys={expandedKeys}
+            defaultExpandAll
             // defaultExpandedKeys={['deduction']}
             onCheck={onSelect}
             treeData={defaultData}
