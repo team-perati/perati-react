@@ -40,7 +40,7 @@ import jsPDF from 'jspdf'
 import { ProFormDateRangePicker, WaterMark } from '@ant-design/pro-components'
 import { FaPrint } from 'react-icons/fa'
 import Table from '../../../app/components/Table'
-function calculateDates(monthsBehind: number) {
+export function calculateDates(monthsBehind: number) {
     const currentDate = moment()
     const targetDate = moment(currentDate).subtract(monthsBehind, 'months')
 

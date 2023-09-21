@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 
@@ -22,7 +22,7 @@ import {
 import // ProFormDateRangePicker,
 // ProFormSelect,
 '@ant-design/pro-components'
-import moment from 'moment'
+import moment, { Moment } from 'moment'
 import {
     arrayUnion,
     collection,
@@ -61,6 +61,7 @@ import { MinusOutlined } from '@ant-design/icons'
 import {
     ProForm,
     ProFormDatePicker,
+    ProFormDateRangePicker,
     ProFormDigit,
     ProFormTextArea,
 } from '@ant-design/pro-components'
@@ -78,6 +79,7 @@ import {
     VictoryVoronoiContainer,
     VictoryLine,
 } from 'victory'
+import { calculateDates } from './FinancialReport'
 // import { PhoneInput } from 'react-international-phone'
 
 // Get an instance of PhoneNumberUtil
@@ -456,7 +458,7 @@ const DashboardLayout = () => {
     // const { xs } = Grid.useBreakpoint()
     // const [open, setOpen] = useState(false)
     // const ref = useRef(null)
-    const [dates, setDates] = useState<any[]>([
+    const [dates, setDates] = useState<[Moment, Moment]>([
         moment().startOf('month'),
         moment().endOf('day'),
     ])
@@ -494,9 +496,35 @@ const DashboardLayout = () => {
             setSelectedCategories(copies)
         }
     }
+    
+    function getStartOfMonthUnix(formattedDate: string) {
+        const startDate = moment(formattedDate, 'MMMM YYYY').startOf('month')
+        return startDate
+    }
     useEffect(() => {
-        const dates = getQuarterDates(qFilter)
-        setDates(dates)
+        // eslint-disable-next-line no-console
+        console.log(qFilter);
+        if(typeof qFilter === 'number'){
+            const dates = getQuarterDates(qFilter)
+            setDates(dates)
+            return
+        }
+
+        const dates = calculateDates(1)
+        const endOfDay = qFilter === 'lastMonth'
+        ? moment.unix(dates.end)
+        : moment().endOf('day')// Today
+
+    const startOfDay = qFilter === 'today'
+        ? moment().startOf('day')
+        : qFilter === 'week'
+        ? moment().subtract(7, 'days').startOf('day')
+        : qFilter === 'month'
+        ? getStartOfMonthUnix(moment().format('MMMM YYYY'))
+        : qFilter === 'lastMonth'
+        ? moment.unix(dates.start)
+        : moment().subtract(31, 'days').startOf('day')
+        setDates([startOfDay, endOfDay])
     }, [qFilter])
 
     const [expenses, setExpenses] = useState<Expense[]>([])
@@ -791,6 +819,9 @@ const DashboardLayout = () => {
     }
 
     const { xs } = Grid.useBreakpoint()
+    
+    const [open, setOpen] = useState(false)
+    const ref = useRef(null)
     return (
         <div className="page-layout-wide">
             <Modal
@@ -855,11 +886,55 @@ const DashboardLayout = () => {
             </Modal>
             <Row justify={'center'}>
                 <Col>
+                    <ProFormDateRangePicker
+                        
+                        fieldProps={{
+                            size: 'large',
+                            value: dates,
+                            ref: ref,
+                            open: open,
+                            format: "MMMM DD",
+                            onOpenChange: (val) => setOpen(val),
+                            onChange: (vals: any, format) => {
+                                // eslint-disable-next-line no-console
+                                // console.log(vals, format, ref.current)
+                                if (!vals) {
+                                    return
+                                }
+                                setDates(vals)
+                                // setCurrentFilter('')
+                                setOpen(false)
+                                if (ref.current) {
+                                    // @ts-ignore
+                                    ref.current.blur()
+                                }
+                            },
+                        }}
+                    />
+                </Col>
+                <Col>
                     <Segmented
                         value={qFilter}
                         size="large"
                         onChange={onQFilter}
                         options={[
+                            
+                            {
+                                value: 'today',
+                                label: 'Today',
+                            },
+                            {
+                                value: 'week',
+                                label: 'Last 7 days',
+                            },
+                            {
+                                value: 'month',
+                                label: 'Current Month',
+                            },
+                            {
+                                value: 'lastMonth',
+                                label: 'Last Month',
+                            },
                             {
                                 value: 1,
                                 label: 'Q1',

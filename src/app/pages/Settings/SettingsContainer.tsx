@@ -12,6 +12,7 @@ import { getSystemConfig, updateSystemConfig } from '../../redux/system.slice'
 import { SettingsTitle } from './components/template'
 // import DistributionPolicy from './components/DistributionPolicy'
 import HR from './components/HR'
+import PDFPrinter from '../../../app/components/PDFPrinter'
 function SettingsContainer() {
     const { notice } = useAppSelector(
         (state) => ({
@@ -43,6 +44,7 @@ function SettingsContainer() {
 
     return (
         <>
+        
             {notice.show && (
                 <Alert
                     type={'info'}
@@ -57,6 +59,8 @@ function SettingsContainer() {
             <br />
             <div className="page-layout">
                 <SettingsTitle level={1}>H.R</SettingsTitle>
+                <PDFPrinter />
+
                 <HR />
             </div>
             {/* <br /> */}
