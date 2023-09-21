@@ -1,7 +1,8 @@
 import type { ProColumns } from '@ant-design/pro-components'
 import { EditableProTable } from '@ant-design/pro-components'
-import { Typography } from 'antd'
+import { Col, Row, Statistic, Table, Typography } from 'antd'
 import { ExpandableConfig } from 'antd/lib/table/interface'
+import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 // import { shallowEqual } from 'react-redux';
 // import { useAppSelector } from '../store';
@@ -121,7 +122,252 @@ const EditableTable = ({
     return (
         <EditableProTable<DataSourceType>
             summary={summary}
-            expandable={expandable}
+            expandable={{
+                expandRowByClick: editableKeys.length ? false : true,
+                showExpandColumn: false,
+                // expandedRowClassName: () => 'expanded-row',
+                expandedRowRender: (record: any) => {
+                    const isBusPersonnel = record.isBusPersonnel
+                    const busColumns = [
+                        {
+                            title: 'No.',
+                            dataIndex: 'rowNumber',
+                            key: 'rowNumber',
+                            render: (text: any, record: any, index: any) =>
+                                index + 1,
+                            // The render function displays the row number (index + 1) for each row
+                        },
+                        {
+                            title: 'Date',
+                            dataIndex: 'date',
+                            key: 'date',
+                            render(value: any, record: any) {
+                                // const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
+                                return (
+                                    <div>
+                                        <span>
+                                            {moment(
+                                                value,
+                                                'MMM DD, YYYY'
+                                            ).format('ddd • MM/DD • ')}
+                                            {moment
+                                                .unix(record.timeIn)
+                                                .format('h:mmA-')}
+                                            {moment
+                                                .unix(record.timeOut)
+                                                .format('h:mmA')}
+                                        </span>
+                                    </div>
+                                )
+                            },
+                        },
+                        // {
+                        //     title: 'Name',
+                        //     dataIndex: 'name',
+                        //     key: 'name',
+                        // },
+                        {
+                            title: 'Partner',
+                            dataIndex: 'partnerName',
+                            key: 'partnerName',
+                        },
+                        {
+                            title: 'Title',
+                            dataIndex: 'title',
+                            key: 'title',
+                        },
+                        {
+                            title: 'Incentives',
+                            dataIndex: 'incentives',
+                            key: 'incentives',
+                            render(value: any) {
+                                return (
+                                    <Statistic
+                                        prefix={'₱'}
+                                        value={value}
+                                        precision={2}
+                                        prefixCls="₱"
+                                    />
+                                )
+                            },
+                        },
+                        {
+                            title: 'Overtime Pay/Hours',
+                            dataIndex: 'overtimePay',
+                            key: 'overtimePay',
+                            render(value: any, record: any) {
+                                return (
+                                    <Row>
+                                        <Col span={24}>
+                                            <Statistic
+                                                prefix={'₱'}
+                                                value={value}
+                                                valueRender={(node) => {
+                                                    return (
+                                                        <Typography.Text>
+                                                            {node} /{' '}
+                                                            {
+                                                                record.overtimeHours
+                                                            }
+                                                            h
+                                                        </Typography.Text>
+                                                    )
+                                                }}
+                                                precision={2}
+                                                prefixCls="₱"
+                                            />
+                                        </Col>
+                                    </Row>
+                                )
+                            },
+                        },
+                        {
+                            title: 'Fare Revenue',
+                            dataIndex: 'revenue',
+                            key: 'revenue',
+                            render(value: any) {
+                                return (
+                                    <Statistic
+                                        prefix={'₱'}
+                                        value={value}
+                                        precision={2}
+                                        prefixCls="₱"
+                                    />
+                                )
+                            },
+                        },
+                        {
+                            title: 'Cash Remittance',
+                            dataIndex: 'cashReceived',
+                            key: 'cashReceived',
+                            render(value: any) {
+                                return (
+                                    <Statistic
+                                        prefix={'₱'}
+                                        value={value}
+                                        precision={2}
+                                        prefixCls="₱"
+                                    />
+                                )
+                            },
+                        },
+                    ]
+                    const employeeColumns = [
+                        {
+                            title: 'No.',
+                            dataIndex: 'rowNumber',
+                            key: 'rowNumber',
+                            render: (text: any, record: any, index: any) =>
+                                index + 1,
+                            // The render function displays the row number (index + 1) for each row
+                        },
+                        {
+                            title: 'Date',
+                            dataIndex: 'date',
+                            key: 'date',
+                            render(value: any, record: any) {
+                                // const [hours, extraHours] = calculateTime(record.shiftStartTime as number, record.shiftEndTime as number)
+                                return (
+                                    <div>
+                                        <span>
+                                            {moment(
+                                                value,
+                                                'MMM DD, YYYY'
+                                            ).format('ddd • MM/DD • ')}
+                                            {moment
+                                                .unix(record.timeIn)
+                                                .format('h:mmA-')}
+                                            {moment
+                                                .unix(record.timeOut)
+                                                .format('h:mmA')}
+                                        </span>
+                                    </div>
+                                )
+                            },
+                        },
+                        {
+                            title: 'Hours Rendered',
+                            dataIndex: 'hoursRendered',
+                            key: 'hoursRendered',
+                        },
+                        {
+                            title: 'Minutes Late',
+                            dataIndex: 'minutesLate',
+                            key: 'minutesLate',
+                        },
+                        {
+                            title: 'Incentives',
+                            dataIndex: 'incentives',
+                            key: 'incentives',
+                            render(value: any) {
+                                return (
+                                    <Statistic
+                                        prefix={'₱'}
+                                        value={value}
+                                        precision={2}
+                                        prefixCls="₱"
+                                    />
+                                )
+                            },
+                        },
+                        {
+                            title: 'Overtime Pay/Hours',
+                            dataIndex: 'overtimePay',
+                            key: 'overtimePay',
+
+                            render(value: any, record: any) {
+                                return (
+                                    <Row>
+                                        <Col span={24}>
+                                            <Statistic
+                                                prefix={'₱'}
+                                                value={value}
+                                                valueRender={(node) => {
+                                                    return (
+                                                        <Typography.Text>
+                                                            {node} /{' '}
+                                                            {
+                                                                record.overtimeHours
+                                                            }
+                                                            h
+                                                        </Typography.Text>
+                                                    )
+                                                }}
+                                                precision={2}
+                                                prefixCls="₱"
+                                            />
+                                        </Col>
+                                    </Row>
+                                )
+                            },
+                        },
+                    ]
+
+                    const columns = isBusPersonnel
+                        ? busColumns
+                        : employeeColumns
+                    return (
+                        <div>
+                            <Table
+                                bordered
+                                pagination={{
+                                    pageSize: 100,
+                                }}
+                                rowClassName={'expanded-row'}
+                                dataSource={record.data}
+                                columns={columns}
+                            />
+                        </div>
+                    )
+                },
+                expandIcon: () => null,
+                // rowExpandable: (record: any) => {
+                //     // eslint-disable-next-line no-console
+                //     console.log(record);
+                    
+                //     return record.name !== 'Not Expandable'
+                // },
+            }}
             columns={[
                 ...columns,
                 {
@@ -209,7 +455,7 @@ const EditableTable = ({
             // style={{
             //     width: 1200
             // }}
-            // rowClassName={'hoverRow'}
+            rowClassName={'hoverRow'}
             // toolBarRender={() => {
             //     if(!editableKeys.length) return []
             //     return [
