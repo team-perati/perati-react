@@ -45,6 +45,8 @@ import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/Mem
 import Payroll from '../pages/Accounting/Payroll'
 import ProductsContainer from '../pages/Products/ProductsContainer'
 import SettingsContainer from '../pages/Settings/SettingsContainer'
+import DashboardLayout from '../pages/Dashboard/DashboardLayout'
+import { SiGoogleanalytics } from 'react-icons/si'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -213,13 +215,13 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    // {
-    //     name: 'Reports and Analytics',
-    //     icon: <SiGoogleanalytics style={iconStyle} />,
-    //     key: 'reports-and-analytics',
-    //     path: 'reports',
-    //     element: <DashboardLayout />,
-    // },
+    {
+        name: 'Reports and Analytics',
+        icon: <SiGoogleanalytics style={iconStyle} />,
+        key: 'reports-and-analytics',
+        path: 'reports',
+        element: <DashboardLayout />,
+    },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -374,13 +376,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    // {
-    //     name: 'Reports and Analytics',
-    //     icon: <SiGoogleanalytics style={iconStyle} />,
-    //     key: 'reports-and-analytics',
-    //     path: 'reports',
-    //     element: <DashboardLayout />,
-    // },
+    {
+        name: 'Reports and Analytics',
+        icon: <SiGoogleanalytics style={iconStyle} />,
+        key: 'reports-and-analytics',
+        path: 'reports',
+        element: <DashboardLayout />,
+    },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -639,13 +641,13 @@ export const itRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    // {
-    //     name: 'Reports and Analytics',
-    //     icon: <MdOutlineAnalytics style={iconStyle} />,
-    //     key: 'reports-and-analytics',
-    //     path: 'reports',
-    //     element: <DashboardLayout />,
-    // },
+    {
+        name: 'Reports and Analytics',
+        icon: <SiGoogleanalytics style={iconStyle} />,
+        key: 'reports-and-analytics',
+        path: 'reports',
+        element: <DashboardLayout />,
+    },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -790,13 +792,13 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    // {
-    //     name: 'Reports and Analytics',
-    //     icon: <MdOutlineAnalytics style={iconStyle} />,
-    //     key: 'reports-and-analytics',
-    //     path: 'reports',
-    //     element: <DashboardLayout />,
-    // },
+    {
+        name: 'Reports and Analytics',
+        icon: <SiGoogleanalytics style={iconStyle} />,
+        key: 'reports-and-analytics',
+        path: 'reports',
+        element: <DashboardLayout />,
+    },
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
