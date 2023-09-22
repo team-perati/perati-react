@@ -124,6 +124,7 @@ function VehiclesDriversContainer() {
             },
         })
     }
+    // eslint-disable-next-line no-unused-vars
     const handleViewScheduling = (e: any) => {
         e.preventDefault()
         e.stopPropagation()
@@ -1306,8 +1307,8 @@ function VehiclesDriversContainer() {
                         </Row>
                     </ProCard>
                 </Col>
-                <Col xs={12} md={6} lg={4}>
-                    <ProCard
+                {/* <Col xs={12} md={6} lg={4}> */}
+                    {/* <ProCard
                         hoverable
                         style={{
                             maxHeight: 100,
@@ -1350,8 +1351,8 @@ function VehiclesDriversContainer() {
                                 </Button>
                             </Col>
                         </Row>
-                    </ProCard>
-                </Col>
+                    </ProCard> */}
+                {/* </Col> */}
                 <Col xs={12} md={6} lg={4}>
                     <ProCard
                         hoverable

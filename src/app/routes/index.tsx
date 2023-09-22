@@ -54,6 +54,14 @@ export const iconStyle = {
     fontSize: 16,
 }
 
+
+const ProductInventory = {
+    name: 'Product Inventory',
+    icon: <FaCashRegister style={iconStyle} />,
+    key: 'products',
+    path: 'products',
+    element: <ProductsContainer />,
+}
 export const coreBankingRoutes: Array<MenuDataItem> = [
     {
         name: 'Loans',
@@ -377,13 +385,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    {
-        name: 'Products',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'products',
-        path: 'products',
-        element: <ProductsContainer />,
-    },
+    ProductInventory,
     {
         name: 'Reports and Analytics',
         icon: <SiGoogleanalytics style={iconStyle} />,
@@ -623,13 +625,7 @@ export const itRoutes: Array<MenuDataItem> = [
     //     path: 'hr',
     //     element: <PersonnelContainer />,
     // },
-    {
-        name: 'Products',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'products',
-        path: 'products',
-        element: <ProductsContainer />,
-    },
+    ProductInventory,
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
@@ -767,13 +763,7 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'hr',
         element: <PersonnelContainer />,
     },
-    {
-        name: 'Products',
-        icon: <FaCashRegister style={iconStyle} />,
-        key: 'products',
-        path: 'products',
-        element: <ProductsContainer />,
-    },
+    ProductInventory,
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
