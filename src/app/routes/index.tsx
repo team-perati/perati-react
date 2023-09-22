@@ -48,6 +48,7 @@ import ProductsContainer from '../pages/Products/ProductsContainer'
 import SettingsContainer from '../pages/Settings/SettingsContainer'
 import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import { SiGoogleanalytics } from 'react-icons/si'
+import ChangePassword from '../pages/My/ChangePassword'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -105,7 +106,7 @@ export const hrRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     {
         name: 'Human Resource',
@@ -201,7 +202,7 @@ export const acRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     // {
     //     name: 'Home',
@@ -288,7 +289,7 @@ export const defaultRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     {
         name: 'Home',
@@ -304,7 +305,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     {
         name: 'Home',
@@ -505,7 +506,7 @@ export const cashierRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     // {
     //     name: 'Home',
@@ -571,7 +572,7 @@ export const treasurerRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     {
         name: 'Home',
@@ -595,7 +596,7 @@ export const itRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     {
         // name: 'My Account',
@@ -715,7 +716,7 @@ export const gmRoutes: Array<MenuDataItem> = [
         // icon: <DollarOutlined style={iconStyle} />,
         // key: 'settings-userid',
         path: 'settings/:userId',
-        element: <PersonnelDashboard />,
+        element: <ChangePassword />,
     },
     {
         // name: 'My Account',
