@@ -16,6 +16,7 @@ import {
     FaBook,
     FaBus,
     FaCashRegister,
+    FaLandmark,
     // FaLandmark,
     FaPercentage,
 } from 'react-icons/fa'
@@ -312,24 +313,24 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'web-settings',
         element: <Branch />,
     },
-    // {
-    //     name: 'Core Banking',
-    //     label: 'Core Banking',
-    //     type: 'group',
-    //     key: 'groupings',
-    //     children: coreBankingRoutes,
-    //     icon: (
-    //         <FaLandmark
-    //             style={{
-    //                 ...iconStyle,
-    //                 color: 'black',
-    //                 opacity: 1,
-    //             }}
-    //         />
-    //     ),
-    //     // open: true,
-    //     // selected: true,
-    // },
+    {
+        name: 'Core Banking',
+        label: 'Core Banking',
+        type: 'group',
+        key: 'groupings',
+        children: coreBankingRoutes,
+        icon: (
+            <FaLandmark
+                style={{
+                    ...iconStyle,
+                    color: 'black',
+                    opacity: 1,
+                }}
+            />
+        ),
+        // open: true,
+        // selected: true,
+    },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
@@ -727,24 +728,24 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'web-settings',
         element: <Branch />,
     },
-    // {
-    //     name: 'Core Banking',
-    //     label: 'Core Banking',
-    //     type: 'group',
-    //     key: 'groupings',
-    //     children: coreBankingRoutes,
-    //     icon: (
-    //         <FaLandmark
-    //             style={{
-    //                 ...iconStyle,
-    //                 color: 'black',
-    //                 opacity: 1,
-    //             }}
-    //         />
-    //     ),
-    //     // open: true,
-    //     // selected: true,
-    // },
+    {
+        name: 'Core Banking',
+        label: 'Core Banking',
+        type: 'group',
+        key: 'groupings',
+        children: coreBankingRoutes,
+        icon: (
+            <FaLandmark
+                style={{
+                    ...iconStyle,
+                    color: 'black',
+                    opacity: 1,
+                }}
+            />
+        ),
+        // open: true,
+        // selected: true,
+    },
     {
         name: 'Finance',
         icon: <FaBook style={iconStyle} />,
