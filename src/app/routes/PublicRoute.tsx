@@ -70,19 +70,28 @@ const PublicRoute = (prop: any) => {
             //     return
             // }
             // @ts-ignore
-            // if (user.role === 'chairman') {
-            //     navigate(`/teams/${activeTeam}/dashboard`, {
-            //         replace: true,
-            //     })
-            //     return
-            // }
+            
             // @ts-ignore
             const route = getUserRoute(user.role)
             if (route === 'err') {
                 navigate('/report-issues')
                 return
             }
-            navigate(`/app/${route}`)
+            if (user.role === 'chairman') {
+                navigate(`/app/${route}/home`, {
+                    replace: true,
+                })
+                return
+            }
+            if (user.role === "general_manager") {
+                navigate(`/app/${route}/home`, {
+                    replace: true,
+                })
+                return
+            }
+            navigate(`/app/${route}`, {
+                replace: true,
+            })
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loggedIn, user, activeTeam])

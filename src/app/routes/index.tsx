@@ -38,7 +38,7 @@ import ExpensesContainer from '../pages/Expenses/ExpensesContainer'
 import VehicleContainer from '../pages/VehiclesDriver/Vehicle'
 import Driver from '../pages/VehiclesDriver/Driver'
 import PersonnelDashboard from '../pages/Personnel/PersonnelDashboard'
-// import FinancialReport from '../pages/Dashboard/FinancialReport'
+import FinancialReport from '../pages/Dashboard/FinancialReport'
 // import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import AddMember from '../pages/Member/AddMember'
 import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
@@ -295,13 +295,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'settings/:userId',
         element: <PersonnelDashboard />,
     },
-    // {
-    //     name: 'Home',
-    //     key: 'home',
-    //     path: 'home',
-    //     icon: <HomeFilled style={iconStyle} />,
-    //     element: <FinancialReport />,
-    // },
+    {
+        name: 'Home',
+        key: 'home',
+        path: 'home',
+        icon: <HomeFilled style={iconStyle} />,
+        element: <FinancialReport />,
+    },
 
     {
         name: 'Content Manager',
@@ -697,13 +697,13 @@ export const itRoutes: Array<MenuDataItem> = [
     },
 ]
 export const gmRoutes: Array<MenuDataItem> = [
-    // {
-    //     name: 'Home',
-    //     icon: <HomeFilled style={iconStyle} />,
-    //     key: 'home',
-    //     path: 'home',
-    //     element: <FinancialReport />,
-    // },
+    {
+        name: 'Home',
+        icon: <HomeFilled style={iconStyle} />,
+        key: 'home',
+        path: 'home',
+        element: <FinancialReport />,
+    },
     {
         // name: 'My Account',
         // icon: <DollarOutlined style={iconStyle} />,
