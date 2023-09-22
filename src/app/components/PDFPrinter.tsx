@@ -6,7 +6,7 @@ import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
-import moment, { Moment } from 'moment'
+import moment from 'moment'
 import { SiGoogleanalytics } from 'react-icons/si'
 import { MdToday } from 'react-icons/md'
 import { capitalize } from '../pages/utils'
@@ -31,13 +31,13 @@ import { capitalize } from '../pages/utils'
 interface PDFPrinterProps {
     dataSource: any[]
     title?: React.ReactNode
-    dates: [Moment, Moment]
+    name?: string
     children?: any
 }
 const PDFPrinter = ({
     dataSource,
     title,
-    dates,
+    name,
     children,
 }: PDFPrinterProps) => {
     // const { team } = useAppSelector(
@@ -136,9 +136,7 @@ const PDFPrinter = ({
             })
 
             pdf.save(
-                `${teamName}-inventory report for ${dates[0].format(
-                    'MM-DD-YYYY'
-                )} to ${dates[1].format('MM-DD-YYYY')}.pdf`
+                `${teamName}-inventory report as of ${moment().format("ddd, MMM DD, YYYY")}.pdf`
             )
             setLoading(false)
         }

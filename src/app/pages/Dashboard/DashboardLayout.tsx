@@ -87,7 +87,7 @@ import PDFPrinter from '../../../app/components/PDFPrinter'
 // Get an instance of PhoneNumberUtil
 // const phoneUtil = PhoneNumberUtil.getInstance();
 
-type FinanceFilter = 'inventory' | 'sales' | 'expenses'
+export type FinanceFilter = 'inventory' | 'sales' | 'expenses'
 const DashboardLayout = () => {
     const {
         activeTeam,
@@ -1141,7 +1141,6 @@ const DashboardLayout = () => {
                         <Row justify={'center'} gutter={[12, 12]}>
                             <Col>
                                 <PDFPrinter
-                                    dates={dates}
                                     title={
                                         <Typography.Title
                                             level={3}

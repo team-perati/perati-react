@@ -271,7 +271,6 @@ function MemberReceivableReport() {
                 </Col>
                 <Col xs={12} md={6}>
                     <ProCard
-                        bordered
                         style={{
                             borderRadius: 0,
                             height: '100%',

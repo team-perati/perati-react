@@ -167,7 +167,6 @@ const MembersReceivableTable = ({
                         // addonBefore={xs ? null : <>Search name</>}
                         size="large"
                         style={{
-                            borderRadius: 20,
                         }}
                     />
                 </Col>

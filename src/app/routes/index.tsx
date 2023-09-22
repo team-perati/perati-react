@@ -378,6 +378,13 @@ export const protectedRoutes: Array<MenuDataItem> = [
         element: <Payroll />,
     },
     {
+        name: 'Products',
+        icon: <FaCashRegister style={iconStyle} />,
+        key: 'products',
+        path: 'products',
+        element: <ProductsContainer />,
+    },
+    {
         name: 'Reports and Analytics',
         icon: <SiGoogleanalytics style={iconStyle} />,
         key: 'reports-and-analytics',
