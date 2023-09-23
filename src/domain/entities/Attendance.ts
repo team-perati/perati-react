@@ -25,6 +25,9 @@ export interface Attendance extends Actions {
     employeeId?: string
     start?: string
     end?: string
+    isAssistantHalfDay: boolean
+    isDriverHalfDay: boolean
+    isEmployeeHalfDay: boolean
     timeIn: number
     timeOut: number
     rfid?: string

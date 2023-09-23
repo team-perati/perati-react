@@ -328,6 +328,9 @@ const ActiveTrip = () => {
             assistantOvertimeHours: 0,
             assistantOvertimePay: 0,
             withAssistant: false,
+            isAssistantHalfDay: false,
+            isDriverHalfDay: false,
+            isEmployeeHalfDay: false
         }
         // eslint-disable-next-line no-console
         // console.log(payload)

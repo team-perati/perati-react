@@ -31,6 +31,7 @@ import moment from 'moment'
 import { utils, writeFile } from 'xlsx'
 import {
     PAYROLLS_REPOSITORY,
+    PERSONNEL_ATTENDANCE_REPOSITORY,
     // PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
     busPersonnelRoles,
@@ -96,7 +97,7 @@ function PayrollContainer({
             endOfDay = moment.unix(endOfDay)
         }
         const main = async () => {
-            const ref = collection(db, 'attendance')
+            const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
 
             const q = query(
                 ref,
@@ -163,6 +164,9 @@ function PayrollContainer({
                         assistantData.salary ||
                         0
 
+                    const driverRate = driverData.salary
+                    const assistantRate = assistantData.salary
+                    
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
                     const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
                     // if (driverSalary) {
@@ -201,7 +205,7 @@ function PayrollContainer({
                         name: assistantName,
                         partnerName: driverName,
                         salary: assistantSalary,
-                        rate: assistantSalary,
+                        rate: assistantRate,
                         id: assistantId,
                         title: attendanceData?.title || '',
                         date: attendanceData.date,
@@ -224,6 +228,7 @@ function PayrollContainer({
                         sss: 0,
                         ph: 0,
                         pagibig: 0,
+                        isHalfDay: attendanceData.isAssistantHalfDay
                     })
                     if (!employeeObj[driverId]) {
                         employeeObj[driverId] = []
@@ -234,7 +239,7 @@ function PayrollContainer({
                         name: driverName,
                         partnerName: assistantName,
                         salary: driverSalary,
-                        rate: driverSalary,
+                        rate: driverRate,
                         id: driverId,
                         title: attendanceData?.title || '',
                         date: attendanceData.date,
@@ -256,6 +261,7 @@ function PayrollContainer({
                         sss: 0,
                         ph: 0,
                         pagibig: 0,
+                        isHalfDay: attendanceData.isDriverHalfDay || false
                     })
 
                     return true
@@ -301,7 +307,7 @@ function PayrollContainer({
                     employeeObj[employeeId].push({
                         attendanceId,
                         name: employeeName,
-                        salary: employeeData.salary,
+                        salary: attendanceData.salary,
                         rate: employeeData.salary,
                         id: employeeId,
                         title: attendanceData?.title || '',
@@ -322,6 +328,7 @@ function PayrollContainer({
                         sss: 0,
                         ph: 0,
                         pagibig: 0,
+                        isHalfDay: attendanceData?.isEmployeeHalfDay || false
                     })
                 }
             })
@@ -348,6 +355,7 @@ function PayrollContainer({
                 let amount = 0
                 let incentives = 0
                 let overtimeHours = 0
+                let daysLength = 0
                 const objDate: any = []
                 data.forEach((datum: any) => {
                     const [hours] = calculateTime(
@@ -359,6 +367,11 @@ function PayrollContainer({
                         .format('MMMM DD, YYYY')
                     if (!objDate.includes(date)) {
                         objDate.push(date)
+                        if(datum.isHalfDay){
+                            daysLength += 0.5
+                        }else {
+                            daysLength += 1
+                        }
                     }
                     // eslint-disable-next-line no-console
                     // console.log(key, hours, extraHours);
@@ -379,7 +392,7 @@ function PayrollContainer({
                     // totalExtraHours += extraHours
                     // isDriver = datum.driver
                 })
-                const days = objDate.length
+                const days = daysLength
                 // eslint-disable-next-line no-console
                 // console.log(days, origDays, name);
 

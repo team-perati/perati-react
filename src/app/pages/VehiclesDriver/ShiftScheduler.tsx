@@ -34,7 +34,6 @@ import { db, storage } from '../../../app/boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     TRIPS_REPOSITORY,
-    VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
 import EmployeeAvatar from '../../../app/components/EmployeeAvatar'
 import { Personnel, Trip } from '../../../domain/entities/Transport'
@@ -243,8 +242,7 @@ function ShiftScheduler() {
         filtered.forEach(async (res) => {
             const payload: Attendance = {
                 ...res,
-                withAssistant:
-                    res.assistantId !== undefined || res.assistantId !== '',
+                withAssistant: res.assistantId !== undefined || res.assistantId !== '',
                 date: res.date ? moment(res.date).format('MMM DD, YYYY') : '',
                 timeIn: moment(res.date).unix(),
                 timeOut: 0,
@@ -294,6 +292,9 @@ function ShiftScheduler() {
                 driverStatus: 'pending',
                 assistantStatus: 'pending',
                 employeeStatus: 'pending',
+                isAssistantHalfDay: false,
+                isDriverHalfDay: false,
+                isEmployeeHalfDay: false
             }
 
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
@@ -392,9 +393,12 @@ function ShiftScheduler() {
 
     const handleOpenDrawer = (event: any) => {
         // eslint-disable-next-line no-console
-        // console.log(event)
+        console.log(event, reservations.filter(res => res.id === event.id))
 
-        setCurrentEvent(event)
+        setCurrentEvent({
+            ...event,
+            withAssistant: event.assistant !== undefined,
+        })
         endForm.resetFields()
         if (event.status === 'done') {
             endForm.setFieldsValue({
@@ -404,8 +408,6 @@ function ShiftScheduler() {
                     event.status === 'done'
                         ? moment.unix(event.timeOut)
                         : undefined,
-                driverSalary: event.driver.salary,
-                assistantSalary: event.assistant.salary,
             })
 
             setShort(
@@ -421,7 +423,7 @@ function ShiftScheduler() {
                 // ...event,
                 shiftStartTime: moment.unix(event.timeIn),
                 shiftEndTime:
-                    event.status === 'done'
+                    moment.isMoment(moment.unix(event.timeOut))
                         ? moment.unix(event.timeOut)
                         : undefined,
                 driverSalary: event.driver.salary,
@@ -493,7 +495,7 @@ function ShiftScheduler() {
                 modifiedBy: email,
                 partnerCode: activeTeam,
                 timeIn: '',
-                withAssistant: currentEvent.withAssistant,
+                withAssistant: currentEvent.assistant && currentEvent.assistantId !== '' && currentEvent.assistantId !== undefined ? true: false,
                 date: strt.format('ddd, MMMM DD, YYYY'),
                 driverId: currentEvent?.driver?.id as string,
                 assistantId: currentEvent?.assistant?.id as string,
@@ -554,9 +556,9 @@ function ShiftScheduler() {
                 timeOut: payload.shiftEndTime || 0,
                 miscellaneousExpenses: payload.miscellaneousExpenses || 0,
                 partnerCode: payload.partnerCode,
-                assistantSss: currentEvent?.driver?.sss || '',
-                assistantPhilhealth: currentEvent?.driver?.philhealth || '',
-                assistantPagibig: currentEvent?.driver?.pagibig || '',
+                assistantSss: currentEvent?.assistant?.sss || '',
+                assistantPhilhealth: currentEvent?.assistant?.philhealth || '',
+                assistantPagibig: currentEvent?.assistant?.pagibig || '',
                 driverSss: currentEvent?.driver?.sss || '',
                 driverPhilhealth: currentEvent?.driver?.philhealth || '',
                 driverPagibig: currentEvent?.driver?.pagibig || '',
@@ -564,6 +566,8 @@ function ShiftScheduler() {
                 driver: payload.driver,
                 assistant: payload.assistant,
                 withAssistant: payload.withAssistant,
+                isAssistantHalfDay: payload.isAssistantHalfDay,
+                isDriverHalfDay: payload.isDriverHalfDay,
                 status: 'done',
             }
             setCurrentEvent({
@@ -586,17 +590,17 @@ function ShiftScheduler() {
             // console.log(payload)
             await addDoc(collection(db, TRIPS_REPOSITORY), payload)
 
-            await updateDoc(
-                doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
-                {
-                    // ...values,
-                    status: 'available',
-                    currentDriverId: '',
-                    currentAssistantId: '',
-                    modified: moment().unix(),
-                    modifiedBy: email,
-                }
-            )
+            // await updateDoc(
+            //     doc(db, VEHICLE_REPOSITORY, vehicle?.id as string),
+            //     {
+            //         // ...values,
+            //         status: 'available',
+            //         currentDriverId: '',
+            //         currentAssistantId: '',
+            //         modified: moment().unix(),
+            //         modifiedBy: email,
+            //     }
+            // )
             message.success('Successfully end trip')
         } catch (err) {
             // eslint-disable-next-line no-console
@@ -644,7 +648,7 @@ function ShiftScheduler() {
                 const res = snaps.docs.map(async (docSnap) => {
                     const data = docSnap.data()
                     let driver = data?.driver
-                    let withAssistant = false
+                    let withAssistant = data?.withAssistant
                     let assistant = data?.assistant
                     if (
                         data.status === 'pending' ||
@@ -1123,6 +1127,10 @@ function ShiftScheduler() {
                                 >
                                     <ProFormCheckbox 
                                         name={"isAssistantHalfDay"}
+                                        // fieldProps={currentEvent.status === 'done' ? {
+                                        //     // @ts-ignore
+                                        //     checked: currentEvent?.isAssistantHalfDay || false
+                                        // } : undefined}
                                     >
                                         PAO is Half Day
                                     </ProFormCheckbox>

@@ -207,4 +207,7 @@ export interface Trip extends Actions {
     assistantOvertimeHours: number
     assistantOvertimePay: number
     attendanceId?: string
+    isAssistantHalfDay: boolean
+    isDriverHalfDay: boolean
+    isEmployeeHalfDay: boolean
 }

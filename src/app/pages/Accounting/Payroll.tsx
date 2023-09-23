@@ -232,6 +232,9 @@ function Payroll(props: PayrollInterface) {
                         shiftHistory: [],
                         overtimeHours: 0,
                         attendanceId: '',
+                        isAssistantHalfDay: res.isAssistantHalfDay,
+                        isDriverHalfDay: res.isDriverHalfDay,
+                        isEmployeeHalfDay: res.isEmployeeHalfDay
                     }
 
                     const resp = await addDoc(
@@ -255,8 +258,7 @@ function Payroll(props: PayrollInterface) {
                         driverOvertimePay: payload.driverOvertimePay || 0,
                         driverSalary: payload.driverSalary || 0,
                         assistantIncentives: payload.assistantIncentives || 0,
-                        assistantOvertimeHours:
-                            payload.assistantOvertimeHours || 0,
+                        assistantOvertimeHours: payload.assistantOvertimeHours || 0,
                         assistantOvertimePay: payload.assistantOvertimePay || 0,
                         assistantSalary: payload.assistantSalary || 0,
                         cardRevenue: payload.cardRevenue || 0,
@@ -264,8 +266,7 @@ function Payroll(props: PayrollInterface) {
                         dispatchingCost: payload.dispatchingCost || 0,
                         timeIn: payload.shiftStartTime || 0,
                         timeOut: payload.shiftEndTime || 0,
-                        miscellaneousExpenses:
-                            payload.miscellaneousExpenses || 0,
+                        miscellaneousExpenses: payload.miscellaneousExpenses || 0,
                         partnerCode: payload.partnerCode,
                         assistantSss: payload.driver?.sss || '',
                         assistantPhilhealth: payload.driver?.philhealth || '',
@@ -275,6 +276,9 @@ function Payroll(props: PayrollInterface) {
                         driverPagibig: payload.driver?.pagibig || '',
                         signatureUrl: payload.signatureUrl || '',
                         vehicleId: payload.vehicleId,
+                        isAssistantHalfDay: payload.isAssistantHalfDay,
+                        isDriverHalfDay: payload.isDriverHalfDay,
+                        isEmployeeHalfDay: payload.isEmployeeHalfDay || false,
                         tripId: resp.id,
                         status: 'done',
                         paymentStatus: 'pending',
