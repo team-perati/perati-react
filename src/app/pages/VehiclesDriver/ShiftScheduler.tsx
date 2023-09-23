@@ -41,6 +41,7 @@ import { Personnel, Trip } from '../../../domain/entities/Transport'
 import { getUser } from '../../../app/redux/team/team.action'
 import {
     ProForm,
+    ProFormCheckbox,
     ProFormDateTimePicker,
     ProFormDigit,
     ProFormTextArea,
@@ -760,24 +761,37 @@ function ShiftScheduler() {
                                 // const pendingCashCollected =
                                 //     vehicle?.temporaryShiftDetails?.cashCollected || 0
                                 // const pendingCashReceived = vehicle?.temporaryShiftDetails?.totalCashReceived
+                                
+                                const driverSalary = vals['driverSalary'] || 0
+                                const assistantSalary =
+                                    vals['assistantSalary'] || 0
+                                if(typeof vals['isAssistantHalfDay'] === 'boolean' &&  currentEvent.driver && currentEvent.driver.salary){
+                                    endForm.setFieldsValue({
+                                        driverSalary: vals['isDriverHalfDay'] ? currentEvent.driver.salary / 2 : currentEvent.driver.salary,
+                                        // driverSalary: currentEvent.driver.salary / 2,
+                                    })
+                                }
+                                if(typeof vals['isAssistantHalfDay'] === 'boolean' && currentEvent.assistant && currentEvent.assistant.salary){
+                                    endForm.setFieldsValue({
+                                        assistantSalary: vals['isAssistantHalfDay'] ? currentEvent.assistant.salary / 2 : currentEvent.assistant.salary,
+                                    })
+                                }
+                                // if(vals[])
                                 const cashCollected = vals['cashCollected'] || 0
                                 const cardRevenue = vals['cardRevenue'] || 0
                                 const totalCashReceived =
                                     vals['totalCashReceived'] || 0
-                                const driverSalary = vals['driverSalary'] || 0
                                 const driverOvertimeHours =
                                     vals['driverOvertimeHours'] || 0
                                 const overtimePayEquation = 1.25
                                 const driverOvertimePay = Math.round(
                                     (driverSalary / 8) *
-                                        overtimePayEquation *
+                                        overtimePayEquation) *
                                         driverOvertimeHours
-                                )
+                                
                                 endForm.setFieldsValue({
                                     driverOvertimePay,
                                 })
-                                const assistantSalary =
-                                    vals['assistantSalary'] || 0
                                 const assistantOvertimeHours =
                                     vals['assistantOvertimeHours'] || 0
                                 const assistantOvertimePay =
@@ -796,7 +810,6 @@ function ShiftScheduler() {
                                 //     vals['dailyQuotaIncentives'] || 0
                                 const miscellaneousExpenses =
                                     vals['miscellaneousExpenses'] || 0
-
                                 const driverIncentives =
                                     vals['driverIncentives'] || 0
                                 const assistantIncentives =
@@ -1029,6 +1042,13 @@ function ShiftScheduler() {
                                     </Typography.Text>
                                 }
                             >
+                                
+                                <ProFormCheckbox 
+                                    name={"isDriverHalfDay"}
+                                    bordered
+                                >
+                                    Driver is Half Day
+                                </ProFormCheckbox>
                                 <Row gutter={[12, 12]}>
                                     <Col span={12}>
                                         <ProFormDigit
@@ -1101,6 +1121,11 @@ function ShiftScheduler() {
                                         </Typography.Text>
                                     }
                                 >
+                                    <ProFormCheckbox 
+                                        name={"isAssistantHalfDay"}
+                                    >
+                                        PAO is Half Day
+                                    </ProFormCheckbox>
                                     <Row gutter={[12, 12]}>
                                         <Col span={12}>
                                             <ProFormDigit
@@ -1162,6 +1187,7 @@ function ShiftScheduler() {
                                             />
                                         </Col>
                                     </Row>
+                                    
                                 </ProForm.Item>
                             )}
 
