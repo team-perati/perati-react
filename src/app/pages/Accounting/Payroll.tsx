@@ -94,12 +94,12 @@ function Payroll(props: PayrollInterface) {
                     }
                 })
                 // eslint-disable-next-line no-console
-                console.log(
-                    results,
-                    currentTeamMembers.find(
-                        (member) => member.displayName === 'Samuel Aseniero'
-                    )
-                )
+                // console.log(
+                //     results,
+                //     currentTeamMembers.find(
+                //         (member) => member.displayName === 'Samuel Aseniero'
+                //     )
+                // )
                 const alls = results.data.map(async (res: any) => {
                     if (res.assistantName !== 'Samuel Aseniero ') return false
                     const filtered = vehicleArray.filter(

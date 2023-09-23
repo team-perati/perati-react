@@ -470,7 +470,7 @@ function PayrollContainer({
         if (!deductionReady) return
         if (data.data) return
         // eslint-disable-next-line no-console
-        console.log(data, deductionObj, deductions)
+        // console.log(data, deductionObj, deductions)
         let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
         let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
         const obj: any = {}
