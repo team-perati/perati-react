@@ -3,13 +3,31 @@ import InventoryChart from '../../../app/components/InventoryChart'
 import PDFPrinter from '../../../app/components/PDFPrinter'
 import { useAppSelector } from '../../../app/store'
 import { Expense } from '@/domain/entities/SystemSettings'
-import { Row, Col, Button, Tag, Typography, Statistic, Tooltip, Modal, message } from 'antd'
+import {
+    Row,
+    Col,
+    Button,
+    Tag,
+    Typography,
+    Statistic,
+    Tooltip,
+    Modal,
+    message,
+} from 'antd'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { MinusOutlined } from '@ant-design/icons'
 import moment from 'moment'
-import { ProForm, ProFormDatePicker, ProFormDigit, ProFormTextArea } from '@ant-design/pro-components'
-import { EXPENSE_REPOSITORY, TEAM_REPOSITORY } from '../../../data/repositories/constants'
+import {
+    ProForm,
+    ProFormDatePicker,
+    ProFormDigit,
+    ProFormTextArea,
+} from '@ant-design/pro-components'
+import {
+    EXPENSE_REPOSITORY,
+    TEAM_REPOSITORY,
+} from '../../../data/repositories/constants'
 import { updateDoc, arrayUnion, increment, doc } from 'firebase/firestore'
 import { db } from '../../../app/boot'
 import Table from '../../../app/components/Table'
@@ -39,18 +57,16 @@ function ProductsContainer() {
         }),
         shallowEqual
     )
-    const [, setFilteredChart] = useState<
-    ExpenseCharting['chart']
->([])
+    const [, setFilteredChart] = useState<ExpenseCharting['chart']>([])
     // const [currentFilter, setCurrentFilter] = useState<FinanceFilter>('sales')
-    const [expenses,setExpenses ] = useState<Expense[]>([])
+    const [expenses, setExpenses] = useState<Expense[]>([])
     const [filteredExpenses, setFilteredExpenses] = useState<Expense[]>([])
     const [selectedCategories, setSelectedCategories] = useState<string[]>([])
     const [categories, setCategories] = useState<string[]>([])
-    const [chartExpense,setChartExpense ] = useState<ExpenseCharting['chart']>(
+    const [chartExpense, setChartExpense] = useState<ExpenseCharting['chart']>(
         []
     )
-    
+
     // const selectFilter = (filter: FinanceFilter) => {
     //     setCurrentFilter(filter)
     // }
@@ -58,14 +74,13 @@ function ProductsContainer() {
     //     moment().startOf('month'),
     //     moment().endOf('day'),
     // ])
-    
+
     useEffect(() => {
         const main = async () => {
             // eslint-disable-next-line no-console
             // console.log(dates[0].unix(), dates[1].unix());
-            
-            const resp = await capExScript(
-                activeTeam)
+
+            const resp = await capExScript(activeTeam)
             setExpenses(resp.data)
             setChartExpense(resp.chart)
             // eslint-disable-next-line no-console
@@ -139,7 +154,7 @@ function ProductsContainer() {
         setCategories(obj[currentFilter])
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ expenses, selectedCategories, chartExpense])
+    }, [expenses, selectedCategories, chartExpense])
     const onSelectCategory = (category: string) => {
         if (category === 'all') {
             setSelectedCategories([])
@@ -170,14 +185,14 @@ function ProductsContainer() {
             data,
         })
     }
-    
+
     const closeProductUsage = () => {
         setProductInventory({
             open: false,
             data: undefined,
         })
     }
-    
+
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const onFinishWriteOff = async (data: any) => {
@@ -230,70 +245,69 @@ function ProductsContainer() {
         }
     }
 
-
-    return <div className='page-layout-wide'>
-        
-    <Modal
-    title={
-        productInventory.data
-            ? `Inventory write-down: ${productInventory.data?.category}`
-            : undefined
-    }
-    open={productInventory.open}
-    onCancel={closeProductUsage}
-    footer={null}
-    confirmLoading={loading}
->
-    <ProForm form={form} onFinish={onFinishWriteOff}>
-        <Row gutter={[12, 12]}>
-            <Col span={12}>
-                <ProFormDatePicker
-                    rules={[
-                        {
-                            required: true,
-                            message: 'This field is required',
-                        },
-                    ]}
-                    name="date"
-                    label="Date"
-                    fieldProps={{
-                        format: 'MMMM DD, YYYY',
-                        style: {
-                            width: '100%',
-                        },
-                    }}
-                />
-            </Col>
-            <Col span={12}>
-                <ProFormDigit
-                    rules={[
-                        {
-                            required: true,
-                            message: 'This field is required',
-                        },
-                    ]}
-                    name="numberOfProductsReduced"
-                    label="No. of Products Reduced/Used"
-                    max={
-                        productInventory?.data?.remainingQuantity ||
-                        0
-                    }
-                />
-            </Col>
-        </Row>
-        <ProFormTextArea
-            rules={[
-                {
-                    required: true,
-                    message: 'This field is required',
-                },
-            ]}
-            name="notes"
-            label="Notes"
-        />
-    </ProForm>
-</Modal>
-        <div>
+    return (
+        <div className="page-layout-wide">
+            <Modal
+                title={
+                    productInventory.data
+                        ? `Inventory write-down: ${productInventory.data?.category}`
+                        : undefined
+                }
+                open={productInventory.open}
+                onCancel={closeProductUsage}
+                footer={null}
+                confirmLoading={loading}
+            >
+                <ProForm form={form} onFinish={onFinishWriteOff}>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDatePicker
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                                name="date"
+                                label="Date"
+                                fieldProps={{
+                                    format: 'MMMM DD, YYYY',
+                                    style: {
+                                        width: '100%',
+                                    },
+                                }}
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'This field is required',
+                                    },
+                                ]}
+                                name="numberOfProductsReduced"
+                                label="No. of Products Reduced/Used"
+                                max={
+                                    productInventory?.data?.remainingQuantity ||
+                                    0
+                                }
+                            />
+                        </Col>
+                    </Row>
+                    <ProFormTextArea
+                        rules={[
+                            {
+                                required: true,
+                                message: 'This field is required',
+                            },
+                        ]}
+                        name="notes"
+                        label="Notes"
+                    />
+                </ProForm>
+            </Modal>
+            <div>
                 <Row
                     gutter={[3, 3]}
                     style={{
@@ -366,141 +380,136 @@ function ProductsContainer() {
                         )
                     })}
                 </Row>
-                        {filteredExpenses.length > 0 ? (
-                            <InventoryChart data={filteredExpenses} />
-                        ) : null}
-                        <br />
-                        <Row justify={'center'} gutter={[12, 12]}>
-                            <Col>
-                                <PDFPrinter
-                                    dataSource={filteredExpenses}                             >
-                                    PRINT PRODUCT INVENTORY
-                                </PDFPrinter>
-                            </Col>
-                        </Row>
-                    </div>
+                {filteredExpenses.length > 0 ? (
+                    <InventoryChart data={filteredExpenses} />
+                ) : null}
+                <br />
+                <Row justify={'center'} gutter={[12, 12]}>
+                    <Col>
+                        <PDFPrinter dataSource={filteredExpenses}>
+                            PRINT PRODUCT INVENTORY
+                        </PDFPrinter>
+                    </Col>
+                </Row>
+            </div>
 
-                    
-                <Table
-                    toolBarRender={false}
-                    dataSource={filteredExpenses}
-                    columns={[
-                        {
-                            title: 'Date',
-                            dataIndex: 'requestDate',
-                            width: 100,
-                            sorter: (a, b) => b.requestDate - a.requestDate,
-                            render: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                return `${moment
-                                    .unix(text)
-                                    .format('MMM DD, YYYY')}`
-                            },
+            <Table
+                toolBarRender={false}
+                dataSource={filteredExpenses}
+                columns={[
+                    {
+                        title: 'Date',
+                        dataIndex: 'requestDate',
+                        width: 100,
+                        sorter: (a, b) => b.requestDate - a.requestDate,
+                        render: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return `${moment.unix(text).format('MMM DD, YYYY')}`
                         },
-                        {
-                            title: 'Category',
-                            dataIndex: 'category',
-                            width: 150,
-                            // onFilter: (value: string, record: any) =>
-                            //     record.role.indexOf(value) === 0,
-                            sorter: (a: Expense, b: Expense) =>
-                                a.category.localeCompare(b.category),
-                            // specify the condition of filtering result
-                            // here is that finding the name started with `value`
-                            // render: (text: string) => {
-                            //     return <div>{text}</div>
-                            // },
+                    },
+                    {
+                        title: 'Category',
+                        dataIndex: 'category',
+                        width: 150,
+                        // onFilter: (value: string, record: any) =>
+                        //     record.role.indexOf(value) === 0,
+                        sorter: (a: Expense, b: Expense) =>
+                            a.category.localeCompare(b.category),
+                        // specify the condition of filtering result
+                        // here is that finding the name started with `value`
+                        // render: (text: string) => {
+                        //     return <div>{text}</div>
+                        // },
+                    },
+                    {
+                        title: 'Supplier',
+                        dataIndex: 'title',
+                        width: 150,
+                    },
+                    {
+                        title: 'Amount',
+                        dataIndex: 'amount',
+                        sorter: (a, b) => b.amount - a.amount,
+                        render: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Statistic
+                                    value={text}
+                                    prefix={
+                                        <Typography.Text>₱</Typography.Text>
+                                    }
+                                    prefixCls={'₱'}
+                                    precision={2}
+                                />
+                            )
                         },
-                        {
-                            title: 'Supplier',
-                            dataIndex: 'title',
-                            width: 150,
-                        },
-                        {
-                            title: 'Amount',
-                            dataIndex: 'amount',
-                            sorter: (a, b) => b.amount - a.amount,
-                            render: (
-                                text: any
-                                // record: MemberReceivable,
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                return (
-                                    <Statistic
-                                        value={text}
-                                        prefix={
-                                            <Typography.Text>₱</Typography.Text>
-                                        }
-                                        prefixCls={'₱'}
-                                        precision={2}
-                                    />
-                                )
-                            },
-                        },
-                        {
-                            title: 'Remaining Quantity',
-                            dataIndex: 'remainingQuantity',
-                            // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
-                            // defaultSortOrder: "descend"
+                    },
+                    {
+                        title: 'Remaining Quantity',
+                        dataIndex: 'remainingQuantity',
+                        // sorter: (a, b) => a.referenceNumber.localeCompare(b.referenceNumber),
+                        // defaultSortOrder: "descend"
 
-                            render: (
-                                text: any,
-                                record: any
-                                // index: number,
-                                // action: ProCoreActionType
-                            ) => {
-                                return (
-                                    <Row gutter={[12, 12]} justify={'center'}>
-                                        <Col>{text}</Col>
-                                        {record.isCapEx &&
-                                        record.remainingQuantity >= 0 ? (
-                                            <Col>
-                                                <Tooltip title="Product usage">
-                                                    <Button
-                                                        danger
-                                                        size="small"
-                                                        onClick={() =>
-                                                            showProductUsage(
-                                                                record
-                                                            )
-                                                        }
-                                                    >
-                                                        <MinusOutlined />
-                                                    </Button>
-                                                </Tooltip>
-                                            </Col>
-                                        ) : null}
-                                    </Row>
-                                )
-                            },
+                        render: (
+                            text: any,
+                            record: any
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return (
+                                <Row gutter={[12, 12]} justify={'center'}>
+                                    <Col>{text}</Col>
+                                    {record.isCapEx &&
+                                    record.remainingQuantity >= 0 ? (
+                                        <Col>
+                                            <Tooltip title="Product usage">
+                                                <Button
+                                                    danger
+                                                    size="small"
+                                                    onClick={() =>
+                                                        showProductUsage(record)
+                                                    }
+                                                >
+                                                    <MinusOutlined />
+                                                </Button>
+                                            </Tooltip>
+                                        </Col>
+                                    ) : null}
+                                </Row>
+                            )
                         },
-                        {
-                            title: 'Purpose',
-                            dataIndex: 'purpose',
-                            width: 200,
-                            render(text) {
-                                return (
-                                    <Typography.Paragraph
-                                        ellipsis={{
-                                            rows: 1,
-                                            expandable: true,
-                                            symbol: 'More',
-                                        }}
-                                        style={{ maxWidth: 200 }}
-                                    >
-                                        {text}
-                                    </Typography.Paragraph>
-                                )
-                            },
+                    },
+                    {
+                        title: 'Purpose',
+                        dataIndex: 'purpose',
+                        width: 200,
+                        render(text) {
+                            return (
+                                <Typography.Paragraph
+                                    ellipsis={{
+                                        rows: 1,
+                                        expandable: true,
+                                        symbol: 'More',
+                                    }}
+                                    style={{ maxWidth: 200 }}
+                                >
+                                    {text}
+                                </Typography.Paragraph>
+                            )
                         },
-                    ]}
-                />
-    </div>
+                    },
+                ]}
+            />
+        </div>
+    )
 }
 
 export default ProductsContainer

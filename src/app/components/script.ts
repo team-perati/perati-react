@@ -173,14 +173,13 @@ export const deductionScript = async (
 }
 
 export const capExScript = async (partnerCode: string) => {
-    
     const ref = collection(db, EXPENSE_REPOSITORY)
     let q = query(
-            ref,
-            where('isCapEx', '==', true),
-            where('partnerCode', '==', partnerCode),
-            where('isRemoved', '==', false)
-        )
+        ref,
+        where('isCapEx', '==', true),
+        where('partnerCode', '==', partnerCode),
+        where('isRemoved', '==', false)
+    )
     const snapshots = await getDocs(q)
     // const yearlyExpense: any = {}
     const totallyExpense: any = {}

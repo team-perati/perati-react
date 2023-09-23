@@ -25,51 +25,55 @@ function PayrollSettings() {
         shallowEqual
     )
 
-    const [payrollSettings, setPayrollSettings] = useState<SystemSettings['payroll']>(payroll || {
-        earnings: [],
-        deductions: [
-            {
-                title: 'Fare Shortage(For PAO)',
-                value: 'Fare Shortage(For PAO)',
-                key: 'fareShortage',
-                data: 0,
-                isChecked: false,
-                isEditing: false
-            },
-            {
-                title: 'Late Deductions',
-                value: 'Late Deductions',
-                key: 'late',
-                data: 0,
-                isChecked: false,
-                isEditing: false
-            },
-            {
-                title: 'Pag-IBIG',
-                value: 'Pag-IBIG',
-                key: 'pagibigDeduction',
-                data: 0,
-                isChecked: false,
-                isEditing: false
-            },
-            {
-                title: 'PhilHealth',
-                value: 'PhilHealth',
-                key: 'philhealthDeduction',
-                data: 0,
-                isChecked: false,
-                isEditing: false
-            },
-            {
-                title: 'SSS',
-                value: 'SSS',
-                key: 'sssDeduction',
-                data: 0,
-                isChecked: false,
-                isEditing: false
-            },
-        ]
-    })
+    const [payrollSettings, setPayrollSettings] = useState<
+        SystemSettings['payroll']
+    >(
+        payroll || {
+            earnings: [],
+            deductions: [
+                {
+                    title: 'Fare Shortage(For PAO)',
+                    value: 'Fare Shortage(For PAO)',
+                    key: 'fareShortage',
+                    data: 0,
+                    isChecked: false,
+                    isEditing: false,
+                },
+                {
+                    title: 'Late Deductions',
+                    value: 'Late Deductions',
+                    key: 'late',
+                    data: 0,
+                    isChecked: false,
+                    isEditing: false,
+                },
+                {
+                    title: 'Pag-IBIG',
+                    value: 'Pag-IBIG',
+                    key: 'pagibigDeduction',
+                    data: 0,
+                    isChecked: false,
+                    isEditing: false,
+                },
+                {
+                    title: 'PhilHealth',
+                    value: 'PhilHealth',
+                    key: 'philhealthDeduction',
+                    data: 0,
+                    isChecked: false,
+                    isEditing: false,
+                },
+                {
+                    title: 'SSS',
+                    value: 'SSS',
+                    key: 'sssDeduction',
+                    data: 0,
+                    isChecked: false,
+                    isEditing: false,
+                },
+            ],
+        }
+    )
 
     const dispatch = useAppDispatch()
     const handleSave = async () => {
@@ -92,7 +96,7 @@ function PayrollSettings() {
         // console.log(data);
         setPayrollSettings({
             ...payrollSettings,
-            deductions: data
+            deductions: data,
         })
     }
 
@@ -101,21 +105,26 @@ function PayrollSettings() {
         // console.log(data);
         setPayrollSettings({
             ...payrollSettings,
-            earnings: data
+            earnings: data,
         })
-        
     }
     useEffect(() => {
-        if(!payroll) return
+        if (!payroll) return
         setPayrollSettings(payroll)
     }, [payroll])
     return (
         <div>
             <div className={'settings-card'}>
                 <div className={'settings-card-content'}>
-                    <PayrollAdditionals data={payrollSettings.earnings} onChange={handleAdditionalsChange} />
+                    <PayrollAdditionals
+                        data={payrollSettings.earnings}
+                        onChange={handleAdditionalsChange}
+                    />
                     <Divider />
-                    <PayrollDeductions data={payrollSettings.deductions} onChange={handleDeductionsChange} />
+                    <PayrollDeductions
+                        data={payrollSettings.deductions}
+                        onChange={handleDeductionsChange}
+                    />
                 </div>
 
                 <div className={'settings-card-footer'}>

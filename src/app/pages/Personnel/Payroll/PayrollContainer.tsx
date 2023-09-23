@@ -73,7 +73,7 @@ function PayrollContainer({
     const [newPayslip, setNewPayslip] = useState<any>(undefined)
     const [isEdit, setIsEdit] = useState(false)
     // const [, setTotalSalaries] = useState(0)
-   
+
     const [open, setOpen] = useState(false)
     const [deductionReady, setDeductionReady] = useState(false)
     const dateRef = useRef(null)
@@ -105,10 +105,10 @@ function PayrollContainer({
             const incentives = obj.incentives
             const gross = amount + incentives + overtimePay
 
-            let net = gross 
+            let net = gross
             let totalDeduction = 0
-            deductions.forEach(deduction => {
-                if(deduction.isChecked){
+            deductions.forEach((deduction) => {
+                if (deduction.isChecked) {
                     net -= deduction.data
                     totalDeduction += deduction.data
                 }
@@ -175,13 +175,12 @@ function PayrollContainer({
                 Math.round(OTrate * overtimePayEquation) * overtimeHours
             const incentives = obj.incentives
             const gross = amount + incentives + overtimePay
-            
-            let net =
-                gross
-                
+
+            let net = gross
+
             let totalDeduction = 0
-            deductions.forEach(deduction => {
-                if(deduction.isChecked){
+            deductions.forEach((deduction) => {
+                if (deduction.isChecked) {
                     net -= deduction.data
                     totalDeduction += deduction.data
                 }
@@ -252,14 +251,16 @@ function PayrollContainer({
     }
     // eslint-disable-next-line no-console
     // console.log(deductionObj, deductions)
-    
+
     useEffect(() => {
         const data = payslips.map((datum: any) => {
             return {
                 ...datum,
                 sssFinal: deductionObj.sssDeduction ? datum.sss : 0,
                 pagibigFinal: deductionObj.pagibigDeduction ? datum.pagibig : 0,
-                philhealthFinal: deductionObj.philhealthDeduction ? datum.ph : 0,
+                philhealthFinal: deductionObj.philhealthDeduction
+                    ? datum.ph
+                    : 0,
             }
         })
 
@@ -267,9 +268,9 @@ function PayrollContainer({
     }, [deductionObj, payslips, isEdit])
     const [columns, setColumns] = useState<any>([])
     useEffect(() => {
-        if(deductions){
+        if (deductions) {
             const deductionObj: any = {}
-            const cols = deductions.map(deduction=> {
+            const cols = deductions.map((deduction) => {
                 deductionObj[deduction.key] = deduction.isChecked
                 return {
                     title: deduction.title,
@@ -323,7 +324,10 @@ function PayrollContainer({
                             title: 'Amount',
                             dataIndex: 'amount',
                             render(row: any, record: any) {
-                                return parseFloat(record.rate) * parseFloat(record.days)
+                                return (
+                                    parseFloat(record.rate) *
+                                    parseFloat(record.days)
+                                )
                             },
                             formItemProps: {
                                 fieldProps: {
@@ -365,7 +369,7 @@ function PayrollContainer({
                         },
                     ],
                 },
-        
+
                 {
                     title: 'Incentives',
                     dataIndex: 'incentives',
@@ -389,17 +393,17 @@ function PayrollContainer({
                         const overtimePay =
                             Math.round(rate * overtimePayEquation) *
                             parseFloat(record.overtimeHours)
-                        const amount = parseFloat(record.rate) * parseFloat(record.days)
-                        return amount + parseFloat(record.incentives) + overtimePay
+                        const amount =
+                            parseFloat(record.rate) * parseFloat(record.days)
+                        return (
+                            amount + parseFloat(record.incentives) + overtimePay
+                        )
                     },
                 },
                 {
                     key: 'deductions',
                     title: 'Deductions',
-                    children: [
-                        ...newCols,
-                        
-                    ],
+                    children: [...newCols],
                 },
                 {
                     title: 'Net Pay',
@@ -413,20 +417,20 @@ function PayrollContainer({
                         const otRate = parseFloat(record.rate) / 8
                         const totalRegularPay =
                             parseFloat(record.days) * parseFloat(record.rate)
-        
+
                         const overtimePayEquation = 1.25
-        
+
                         const overtimePay =
                             Math.round(otRate * overtimePayEquation) *
                             parseFloat(record.overtimeHours)
-        
+
                         const gross =
                             totalRegularPay +
                             parseFloat(record.incentives) +
                             overtimePay
                         let net = gross
-                        deductions.forEach(deduction => {
-                            if(deduction.isChecked){
+                        deductions.forEach((deduction) => {
+                            if (deduction.isChecked) {
                                 net -= deduction.data
                             }
                         })
@@ -448,25 +452,29 @@ function PayrollContainer({
             setDeductionReady(true)
         }
     }, [deductions])
-    
+
     useEffect(() => {
-        if(!payrollSettings || !payrollSettings.deductions) return
+        if (!payrollSettings || !payrollSettings.deductions) return
         setDeductionReady(false)
-        const deductables: any = payrollSettings.deductions.filter(deduction => deduction.isChecked)
-        setDeductions(deductables.map((deduct: any) => ({
-            ...deduct,
-            isChecked: false
-        })))
+        const deductables: any = payrollSettings.deductions.filter(
+            (deduction) => deduction.isChecked
+        )
+        setDeductions(
+            deductables.map((deduct: any) => ({
+                ...deduct,
+                isChecked: false,
+            }))
+        )
     }, [payrollSettings])
     useEffect(() => {
-        if(!deductionReady) return
-        if(data.data) return
+        if (!deductionReady) return
+        if (data.data) return
         // eslint-disable-next-line no-console
         console.log(data, deductionObj, deductions)
         let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
         let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
         const obj: any = {}
-        deductions.forEach(deduction => {
+        deductions.forEach((deduction) => {
             obj[deduction.key] = deduction.data
         })
         if (!startOfDay || !endOfDay) return
@@ -496,7 +504,7 @@ function PayrollContainer({
             // let assistantSalaries = 0
             // let employeeSalaries = 0
             // const data: any = []
-            
+
             const deductions: any = {}
             const resp = snapshot.docs.map(async (dc) => {
                 const attendanceData = dc.data() as Attendance
@@ -547,7 +555,7 @@ function PayrollContainer({
 
                     const driverRate = driverData.salary
                     const assistantRate = assistantData.salary
-                    
+
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
                     const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
                     // if (driverSalary) {
@@ -561,20 +569,36 @@ function PayrollContainer({
                     if (!deductions[driverId]) {
                         deductions[driverId] = {
                             ...obj,
-                            sssDeduction: driverData.sssDeduction || obj.sssDeduction || 0,
+                            sssDeduction:
+                                driverData.sssDeduction ||
+                                obj.sssDeduction ||
+                                0,
                             philhealthDeduction:
-                                driverData.philhealthDeduction || obj.philhealthDeduction || 0,
-                            pagibigDeduction: driverData.pagibigDeduction || obj.pagibigDeduction || 0,
+                                driverData.philhealthDeduction ||
+                                obj.philhealthDeduction ||
+                                0,
+                            pagibigDeduction:
+                                driverData.pagibigDeduction ||
+                                obj.pagibigDeduction ||
+                                0,
                             role: 'driver',
                         }
                     }
                     if (!deductions[assistantId]) {
                         deductions[assistantId] = {
                             ...obj,
-                            sssDeduction: assistantData.sssDeduction || obj.sssDeduction || 0,
+                            sssDeduction:
+                                assistantData.sssDeduction ||
+                                obj.sssDeduction ||
+                                0,
                             philhealthDeduction:
-                                assistantData.philhealthDeduction || obj.philhealthDeduction || 0,
-                            pagibigDeduction: assistantData.pagibigDeduction || obj.pagibigDeduction || 0,
+                                assistantData.philhealthDeduction ||
+                                obj.philhealthDeduction ||
+                                0,
+                            pagibigDeduction:
+                                assistantData.pagibigDeduction ||
+                                obj.pagibigDeduction ||
+                                0,
                             role: 'assistant',
                         }
                     }
@@ -608,11 +632,17 @@ function PayrollContainer({
                         revenue: attendanceData.totalRevenue,
                         cashReceived: attendanceData.totalCashReceived,
                         ...obj,
-                        sssDeduction: assistantData.sssDeduction || obj.sssDeduction || 0,
+                        sssDeduction:
+                            assistantData.sssDeduction || obj.sssDeduction || 0,
                         philhealthDeduction:
-                            assistantData.philhealthDeduction || obj.philhealthDeduction || 0,
-                        pagibigDeduction: assistantData.pagibigDeduction || obj.pagibigDeduction || 0,
-                        isHalfDay: attendanceData.isAssistantHalfDay
+                            assistantData.philhealthDeduction ||
+                            obj.philhealthDeduction ||
+                            0,
+                        pagibigDeduction:
+                            assistantData.pagibigDeduction ||
+                            obj.pagibigDeduction ||
+                            0,
+                        isHalfDay: attendanceData.isAssistantHalfDay,
                     })
                     if (!employeeObj[driverId]) {
                         employeeObj[driverId] = []
@@ -643,11 +673,17 @@ function PayrollContainer({
                         cashReceived: attendanceData.totalCashReceived,
                         incentives: attendanceData.driverIncentives || 0,
                         ...obj,
-                        sssDeduction: driverData.sssDeduction || obj.sssDeduction || 0,
+                        sssDeduction:
+                            driverData.sssDeduction || obj.sssDeduction || 0,
                         philhealthDeduction:
-                            driverData.philhealthDeduction || obj.philhealthDeduction || 0,
-                        pagibigDeduction: driverData.pagibigDeduction || obj.pagibigDeduction || 0,
-                        isHalfDay: attendanceData.isDriverHalfDay || false
+                            driverData.philhealthDeduction ||
+                            obj.philhealthDeduction ||
+                            0,
+                        pagibigDeduction:
+                            driverData.pagibigDeduction ||
+                            obj.pagibigDeduction ||
+                            0,
+                        isHalfDay: attendanceData.isDriverHalfDay || false,
                     })
 
                     return true
@@ -680,12 +716,19 @@ function PayrollContainer({
 
                     if (!deductions[employeeId]) {
                         deductions[employeeId] = {
-                            
                             ...obj,
-                            sssDeduction: employeeData.sssDeduction || obj.sssDeduction || 0,
+                            sssDeduction:
+                                employeeData.sssDeduction ||
+                                obj.sssDeduction ||
+                                0,
                             philhealthDeduction:
-                            employeeData.philhealthDeduction || obj.philhealthDeduction || 0,
-                            pagibigDeduction: employeeData.pagibigDeduction || obj.pagibigDeduction || 0,
+                                employeeData.philhealthDeduction ||
+                                obj.philhealthDeduction ||
+                                0,
+                            pagibigDeduction:
+                                employeeData.pagibigDeduction ||
+                                obj.pagibigDeduction ||
+                                0,
                             role: employeeData.role,
                         }
                     }
@@ -713,11 +756,17 @@ function PayrollContainer({
                         minutesLate: workTime.minutesLate,
                         hoursRendered: workTime.hours,
                         ...obj,
-                        sssDeduction: employeeData.sssDeduction || obj.sssDeduction || 0,
+                        sssDeduction:
+                            employeeData.sssDeduction || obj.sssDeduction || 0,
                         philhealthDeduction:
-                        employeeData.philhealthDeduction || obj.philhealthDeduction || 0,
-                        pagibigDeduction: employeeData.pagibigDeduction || obj.pagibigDeduction || 0,
-                        isHalfDay: attendanceData?.isEmployeeHalfDay || false
+                            employeeData.philhealthDeduction ||
+                            obj.philhealthDeduction ||
+                            0,
+                        pagibigDeduction:
+                            employeeData.pagibigDeduction ||
+                            obj.pagibigDeduction ||
+                            0,
+                        isHalfDay: attendanceData?.isEmployeeHalfDay || false,
                     })
                 }
             })
@@ -756,9 +805,9 @@ function PayrollContainer({
                         .format('MMMM DD, YYYY')
                     if (!objDate.includes(date)) {
                         objDate.push(date)
-                        if(datum.isHalfDay){
+                        if (datum.isHalfDay) {
                             daysLength += 0.5
-                        }else {
+                        } else {
                             daysLength += 1
                         }
                     }
@@ -834,8 +883,16 @@ function PayrollContainer({
             setPayslips(employees)
         }
         main()
-
-    }, [dates, activeTeam, hr, data, deductionReady, payrollSettings, deductionObj, deductions])
+    }, [
+        dates,
+        activeTeam,
+        hr,
+        data,
+        deductionReady,
+        payrollSettings,
+        deductionObj,
+        deductions,
+    ])
     useEffect(() => {
         if (data && data.data) {
             setPayslips(data.data)
@@ -853,7 +910,7 @@ function PayrollContainer({
     }, [data])
     // eslint-disable-next-line no-console
     // console.log(columns);
-    
+
     return (
         <Modal
             open={true}
@@ -962,20 +1019,20 @@ function PayrollContainer({
                                 disabled={payroll && payroll.status === 'done'}
                                 checked={deduction.isChecked}
                                 name={key}
-                                onChange={(e) =>
-                                    {
-                                        const deducts = [...deductions]
-                                        const idx = deducts.findIndex(deductable => deductable.key === key)
-                                        if(idx >= 0) {
-                                            const obj = {
-                                                ...deducts[idx],
-                                                isChecked: e.target.checked
-                                            }
-                                            deducts[idx] = obj
-                                            setDeductions(deducts)
+                                onChange={(e) => {
+                                    const deducts = [...deductions]
+                                    const idx = deducts.findIndex(
+                                        (deductable) => deductable.key === key
+                                    )
+                                    if (idx >= 0) {
+                                        const obj = {
+                                            ...deducts[idx],
+                                            isChecked: e.target.checked,
                                         }
+                                        deducts[idx] = obj
+                                        setDeductions(deducts)
                                     }
-                                }
+                                }}
                             >
                                 {deduction.title}
                             </Checkbox>
@@ -1025,7 +1082,6 @@ function PayrollContainer({
             <br />
             <br />
             <EditableTable
-                
                 withActions={
                     payroll && payroll.status === 'done' ? false : true
                 }

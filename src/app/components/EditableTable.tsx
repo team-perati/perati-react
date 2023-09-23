@@ -125,7 +125,7 @@ const EditableTable = ({
             expandable={{
                 expandRowByClick: editableKeys.length ? false : true,
                 showExpandColumn: false,
-                
+
                 expandedRowClassName: () => 'expanded-row',
                 expandedRowRender: (record: any) => {
                     const isBusPersonnel = record.isBusPersonnel

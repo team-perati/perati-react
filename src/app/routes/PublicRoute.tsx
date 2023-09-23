@@ -70,7 +70,7 @@ const PublicRoute = (prop: any) => {
             //     return
             // }
             // @ts-ignore
-            
+
             // @ts-ignore
             const route = getUserRoute(user.role)
             if (route === 'err') {

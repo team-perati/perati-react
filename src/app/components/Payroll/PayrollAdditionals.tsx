@@ -22,9 +22,8 @@ const defaultKeys = ['earnings']
 interface PayrollDeductionsProps {
     onChange: (data: any) => void
     data: any[]
-
 }
-function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
+function PayrollAdditionals({ onChange, data }: PayrollDeductionsProps) {
     const [earnings, setEarnings] = useState<any[]>(data)
     const [defaultData, setDefault] = useState<DataNode[]>([
         {
@@ -63,7 +62,7 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
             value: '',
             key: id,
             isEditing: true,
-            isChecked: false
+            isChecked: false,
         })
         setEarnings([
             ...earnings,
@@ -73,7 +72,7 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
                 value: '',
                 key: id,
                 isEditing: true,
-                isChecked: false
+                isChecked: false,
             },
         ])
     }
@@ -84,12 +83,12 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
         let newEarnings = [...earnings]
         // @ts-ignore
         setExpandedKeys([...new Set([...expandedKeys, ...selectedKeys])])
-        const idx = newEarnings.findIndex(earning => earning.key === key)
-        if(idx>=0) {
+        const idx = newEarnings.findIndex((earning) => earning.key === key)
+        if (idx >= 0) {
             let obj = {
-                ...newEarnings[idx]
+                ...newEarnings[idx],
             }
-            obj.isChecked = info.checked   
+            obj.isChecked = info.checked
             newEarnings[idx] = obj
             setEarnings(newEarnings)
         }
@@ -105,7 +104,7 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
         )
         if (idx >= 0) {
             let obj = {
-                ...newEarnings[idx]
+                ...newEarnings[idx],
             }
             obj.title = data.value
             obj.isChecked = data.isChecked
@@ -152,8 +151,8 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
     }, [earnings])
     useEffect(() => {
         const keys: any = []
-        data.forEach(datum=> {
-            if(datum.isChecked){
+        data.forEach((datum) => {
+            if (datum.isChecked) {
                 keys.push(datum.key)
             }
         })

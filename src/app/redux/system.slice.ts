@@ -82,8 +82,8 @@ export const initialSystemState: SystemSettings = {
     },
     payroll: {
         earnings: [],
-        deductions: []
-    }
+        deductions: [],
+    },
 }
 
 const localImpl = new SystemLocalImplementation()

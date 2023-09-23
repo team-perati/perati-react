@@ -55,7 +55,6 @@ export const iconStyle = {
     fontSize: 16,
 }
 
-
 const ProductInventory = {
     name: 'Product Inventory',
     icon: <FaCashRegister style={iconStyle} />,

@@ -153,7 +153,7 @@ function TripContainer() {
             withAssistant: false,
             isAssistantHalfDay: false,
             isDriverHalfDay: false,
-            isEmployeeHalfDay: false
+            isEmployeeHalfDay: false,
         }
         const resp = await addDoc(collection(db, TRIPS_REPOSITORY), payload)
         if (payload.vehicleId && payload.status === 'active') {

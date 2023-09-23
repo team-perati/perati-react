@@ -34,12 +34,7 @@ interface PDFPrinterProps {
     name?: string
     children?: any
 }
-const PDFPrinter = ({
-    dataSource,
-    title,
-    name,
-    children,
-}: PDFPrinterProps) => {
+const PDFPrinter = ({ dataSource, title, name, children }: PDFPrinterProps) => {
     // const { team } = useAppSelector(
     //     (state) => ({
     //         team: state.team.selectedTeamData,
@@ -136,7 +131,9 @@ const PDFPrinter = ({
             })
 
             pdf.save(
-                `${teamName}-inventory report as of ${moment().format("ddd, MMM DD, YYYY")}.pdf`
+                `${teamName}-inventory report as of ${moment().format(
+                    'ddd, MMM DD, YYYY'
+                )}.pdf`
             )
             setLoading(false)
         }

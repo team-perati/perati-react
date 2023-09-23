@@ -242,7 +242,8 @@ function ShiftScheduler() {
         filtered.forEach(async (res) => {
             const payload: Attendance = {
                 ...res,
-                withAssistant: res.assistantId !== undefined || res.assistantId !== '',
+                withAssistant:
+                    res.assistantId !== undefined || res.assistantId !== '',
                 date: res.date ? moment(res.date).format('MMM DD, YYYY') : '',
                 timeIn: moment(res.date).unix(),
                 timeOut: 0,
@@ -294,7 +295,7 @@ function ShiftScheduler() {
                 employeeStatus: 'pending',
                 isAssistantHalfDay: false,
                 isDriverHalfDay: false,
-                isEmployeeHalfDay: false
+                isEmployeeHalfDay: false,
             }
 
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
@@ -393,7 +394,10 @@ function ShiftScheduler() {
 
     const handleOpenDrawer = (event: any) => {
         // eslint-disable-next-line no-console
-        console.log(event, reservations.filter(res => res.id === event.id))
+        console.log(
+            event,
+            reservations.filter((res) => res.id === event.id)
+        )
 
         setCurrentEvent({
             ...event,
@@ -422,10 +426,9 @@ function ShiftScheduler() {
             endForm.setFieldsValue({
                 // ...event,
                 shiftStartTime: moment.unix(event.timeIn),
-                shiftEndTime:
-                    moment.isMoment(moment.unix(event.timeOut))
-                        ? moment.unix(event.timeOut)
-                        : undefined,
+                shiftEndTime: moment.isMoment(moment.unix(event.timeOut))
+                    ? moment.unix(event.timeOut)
+                    : undefined,
                 driverSalary: event.driver.salary,
                 assistantSalary: event?.assistant?.salary || 0,
             })
@@ -495,7 +498,12 @@ function ShiftScheduler() {
                 modifiedBy: email,
                 partnerCode: activeTeam,
                 timeIn: '',
-                withAssistant: currentEvent.assistant && currentEvent.assistantId !== '' && currentEvent.assistantId !== undefined ? true: false,
+                withAssistant:
+                    currentEvent.assistant &&
+                    currentEvent.assistantId !== '' &&
+                    currentEvent.assistantId !== undefined
+                        ? true
+                        : false,
                 date: strt.format('ddd, MMMM DD, YYYY'),
                 driverId: currentEvent?.driver?.id as string,
                 assistantId: currentEvent?.assistant?.id as string,
@@ -635,7 +643,7 @@ function ShiftScheduler() {
             const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
             // eslint-disable-next-line no-console
             // console.log(currentVehicleId);
-            
+
             const q = query(
                 ref,
                 where('timeIn', '>=', filterDates[0]),
@@ -664,12 +672,14 @@ function ShiftScheduler() {
                     if (!obj[docSnap.id]) {
                         obj[docSnap.id] = {}
                     }
-                    if(!driver) return false
-                    const title = data.title || `${driver?.lastName}, ${driver?.firstName[0]} - ${assistant?.lastName}, ${assistant?.firstName[0]}.`
+                    if (!driver) return false
+                    const title =
+                        data.title ||
+                        `${driver?.lastName}, ${driver?.firstName[0]} - ${assistant?.lastName}, ${assistant?.firstName[0]}.`
                     const payload = {
                         ...data,
                         driver,
-                        start: moment(data.date, "MMM DD, YYYY").format(),
+                        start: moment(data.date, 'MMM DD, YYYY').format(),
                         withAssistant,
                         assistant,
                         title,
@@ -765,19 +775,35 @@ function ShiftScheduler() {
                                 // const pendingCashCollected =
                                 //     vehicle?.temporaryShiftDetails?.cashCollected || 0
                                 // const pendingCashReceived = vehicle?.temporaryShiftDetails?.totalCashReceived
-                                
+
                                 const driverSalary = vals['driverSalary'] || 0
                                 const assistantSalary =
                                     vals['assistantSalary'] || 0
-                                if(typeof vals['isAssistantHalfDay'] === 'boolean' &&  currentEvent.driver && currentEvent.driver.salary){
+                                if (
+                                    typeof vals['isAssistantHalfDay'] ===
+                                        'boolean' &&
+                                    currentEvent.driver &&
+                                    currentEvent.driver.salary
+                                ) {
                                     endForm.setFieldsValue({
-                                        driverSalary: vals['isDriverHalfDay'] ? currentEvent.driver.salary / 2 : currentEvent.driver.salary,
+                                        driverSalary: vals['isDriverHalfDay']
+                                            ? currentEvent.driver.salary / 2
+                                            : currentEvent.driver.salary,
                                         // driverSalary: currentEvent.driver.salary / 2,
                                     })
                                 }
-                                if(typeof vals['isAssistantHalfDay'] === 'boolean' && currentEvent.assistant && currentEvent.assistant.salary){
+                                if (
+                                    typeof vals['isAssistantHalfDay'] ===
+                                        'boolean' &&
+                                    currentEvent.assistant &&
+                                    currentEvent.assistant.salary
+                                ) {
                                     endForm.setFieldsValue({
-                                        assistantSalary: vals['isAssistantHalfDay'] ? currentEvent.assistant.salary / 2 : currentEvent.assistant.salary,
+                                        assistantSalary: vals[
+                                            'isAssistantHalfDay'
+                                        ]
+                                            ? currentEvent.assistant.salary / 2
+                                            : currentEvent.assistant.salary,
                                     })
                                 }
                                 // if(vals[])
@@ -788,11 +814,11 @@ function ShiftScheduler() {
                                 const driverOvertimeHours =
                                     vals['driverOvertimeHours'] || 0
                                 const overtimePayEquation = 1.25
-                                const driverOvertimePay = Math.round(
-                                    (driverSalary / 8) *
-                                        overtimePayEquation) *
-                                        driverOvertimeHours
-                                
+                                const driverOvertimePay =
+                                    Math.round(
+                                        (driverSalary / 8) * overtimePayEquation
+                                    ) * driverOvertimeHours
+
                                 endForm.setFieldsValue({
                                     driverOvertimePay,
                                 })
@@ -1046,9 +1072,8 @@ function ShiftScheduler() {
                                     </Typography.Text>
                                 }
                             >
-                                
-                                <ProFormCheckbox 
-                                    name={"isDriverHalfDay"}
+                                <ProFormCheckbox
+                                    name={'isDriverHalfDay'}
                                     bordered
                                 >
                                     Driver is Half Day
@@ -1125,8 +1150,8 @@ function ShiftScheduler() {
                                         </Typography.Text>
                                     }
                                 >
-                                    <ProFormCheckbox 
-                                        name={"isAssistantHalfDay"}
+                                    <ProFormCheckbox
+                                        name={'isAssistantHalfDay'}
                                         // fieldProps={currentEvent.status === 'done' ? {
                                         //     // @ts-ignore
                                         //     checked: currentEvent?.isAssistantHalfDay || false
@@ -1195,7 +1220,6 @@ function ShiftScheduler() {
                                             />
                                         </Col>
                                     </Row>
-                                    
                                 </ProForm.Item>
                             )}
 

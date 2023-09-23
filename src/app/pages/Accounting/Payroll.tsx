@@ -18,6 +18,8 @@ import {
     Upload,
     message,
     Popconfirm,
+    Dropdown,
+    Menu,
 } from 'antd'
 import {
     collection,
@@ -43,6 +45,7 @@ import {
 import { GiBookPile } from 'react-icons/gi'
 import { Trip } from '@/domain/entities/Transport'
 import { Attendance } from '@/domain/entities/Attendance'
+import { HiEllipsisVertical } from 'react-icons/hi2'
 
 interface PayrollInterface {}
 
@@ -234,7 +237,7 @@ function Payroll(props: PayrollInterface) {
                         attendanceId: '',
                         isAssistantHalfDay: res.isAssistantHalfDay,
                         isDriverHalfDay: res.isDriverHalfDay,
-                        isEmployeeHalfDay: res.isEmployeeHalfDay
+                        isEmployeeHalfDay: res.isEmployeeHalfDay,
                     }
 
                     const resp = await addDoc(
@@ -258,7 +261,8 @@ function Payroll(props: PayrollInterface) {
                         driverOvertimePay: payload.driverOvertimePay || 0,
                         driverSalary: payload.driverSalary || 0,
                         assistantIncentives: payload.assistantIncentives || 0,
-                        assistantOvertimeHours: payload.assistantOvertimeHours || 0,
+                        assistantOvertimeHours:
+                            payload.assistantOvertimeHours || 0,
                         assistantOvertimePay: payload.assistantOvertimePay || 0,
                         assistantSalary: payload.assistantSalary || 0,
                         cardRevenue: payload.cardRevenue || 0,
@@ -266,7 +270,8 @@ function Payroll(props: PayrollInterface) {
                         dispatchingCost: payload.dispatchingCost || 0,
                         timeIn: payload.shiftStartTime || 0,
                         timeOut: payload.shiftEndTime || 0,
-                        miscellaneousExpenses: payload.miscellaneousExpenses || 0,
+                        miscellaneousExpenses:
+                            payload.miscellaneousExpenses || 0,
                         partnerCode: payload.partnerCode,
                         assistantSss: payload.driver?.sss || '',
                         assistantPhilhealth: payload.driver?.philhealth || '',
@@ -623,6 +628,20 @@ function Payroll(props: PayrollInterface) {
                         },
                     },
                     {
+                        title: 'Total Deductions',
+                        dataIndex: 'totalPayrollDeduction',
+                        // width: 200,
+
+                        render: (
+                            text: any
+                            // record: MemberReceivable,
+                            // index: number,
+                            // action: ProCoreActionType
+                        ) => {
+                            return text ? `₱${parseFloat(text).toFixed(2)}` : 0
+                        },
+                    },
+                    {
                         title: 'Status',
                         dataIndex: 'status',
                         render: (text) => (
@@ -647,7 +666,7 @@ function Payroll(props: PayrollInterface) {
                                 <Row gutter={[12, 12]}>
                                     <Col>
                                         <Button
-                                            type="primary"
+                                            type="link"
                                             size="small"
                                             onClick={() =>
                                                 handleShowPayroll(row)
@@ -656,42 +675,52 @@ function Payroll(props: PayrollInterface) {
                                             View
                                         </Button>
                                     </Col>
-                                    <Col>
-                                        {row.status === 'pending' && (
-                                            <Popconfirm
-                                                title={
-                                                    "You can't undo! Are you sure?"
-                                                }
-                                                onConfirm={() =>
-                                                    deletePayroll(row.id)
+                                    {row.status === 'pending' && (
+                                        <Col>
+                                            <Dropdown
+                                                trigger={['click']}
+                                                overlay={
+                                                    <Menu>
+                                                        <Popconfirm
+                                                            title={
+                                                                "You can't undo! Are you sure you want to approve?"
+                                                            }
+                                                            onConfirm={() =>
+                                                                approvePayroll(
+                                                                    row.id
+                                                                )
+                                                            }
+                                                        >
+                                                            <Menu.Item>
+                                                                Approve
+                                                            </Menu.Item>
+                                                        </Popconfirm>
+                                                        <Popconfirm
+                                                            title={
+                                                                "You can't undo! Are you sure you want to delete?"
+                                                            }
+                                                            onConfirm={() =>
+                                                                deletePayroll(
+                                                                    row.id
+                                                                )
+                                                            }
+                                                        >
+                                                            <Menu.Item>
+                                                                Delete
+                                                            </Menu.Item>
+                                                        </Popconfirm>
+                                                    </Menu>
                                                 }
                                             >
                                                 <Button
-                                                    danger
+                                                    type="link"
                                                     size="small"
-                                                    type="primary"
                                                 >
-                                                    Delete
+                                                    More
                                                 </Button>
-                                            </Popconfirm>
-                                        )}
-                                    </Col>
-                                    <Col>
-                                        {row.status === 'pending' && (
-                                            <Popconfirm
-                                                title={
-                                                    "You can't undo! Are you sure?"
-                                                }
-                                                onConfirm={() =>
-                                                    approvePayroll(row.id)
-                                                }
-                                            >
-                                                <Button danger size="small">
-                                                    Approve
-                                                </Button>
-                                            </Popconfirm>
-                                        )}
-                                    </Col>
+                                            </Dropdown>
+                                        </Col>
+                                    )}
                                 </Row>
                             )
                         },

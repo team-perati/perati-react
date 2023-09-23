@@ -18,17 +18,13 @@ import { DataNode } from 'antd/lib/tree'
 import React, { useEffect, useState } from 'react'
 import { randomId } from '../../pages/utils'
 import { BiCheck } from 'react-icons/bi'
-const defaultKeys = [
-    'fareShortage',
-    'late',
-    'deductions',
-]
+const defaultKeys = ['fareShortage', 'late', 'deductions']
 
 interface PayrollDeductionsProps {
     onChange: (data: any) => void
     data: any[]
 }
-function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
+function PayrollDeductions({ onChange, data }: PayrollDeductionsProps) {
     const [deductions, setDeductions] = useState<any[]>(data)
     const [currentEditing, setCurrentEditing] = useState<any | undefined>(
         undefined
@@ -108,12 +104,14 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
         setExpandedKeys([...new Set([...expandedKeys, ...selectedKeys])])
         // if(defaultKeys.includes(key as string)) return
         let newDeductions = [...deductions]
-        const idx = newDeductions.findIndex(deduction => deduction.key === key)
-        if(idx>=0) {
+        const idx = newDeductions.findIndex(
+            (deduction) => deduction.key === key
+        )
+        if (idx >= 0) {
             let obj = {
-                ...newDeductions[idx]
+                ...newDeductions[idx],
             }
-            obj.isChecked = info.checked   
+            obj.isChecked = info.checked
             newDeductions[idx] = obj
             setDeductions(newDeductions)
         }
@@ -129,14 +127,14 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
         )
         if (idx >= 0) {
             let obj = {
-                ...newDeductions[idx]
+                ...newDeductions[idx],
             }
             obj.title = data.value
             obj.isChecked = data.isChecked
             obj.value = data.value
             obj.data = data.data
             obj.isEditing = false
-            newDeductions[idx]=obj
+            newDeductions[idx] = obj
             setDeductions(newDeductions)
             setCurrentEditing(undefined)
         }
@@ -176,8 +174,8 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
 
     useEffect(() => {
         const keys: any = ['deduction']
-        data.forEach(datum=> {
-            if(datum.isChecked){
+        data.forEach((datum) => {
+            if (datum.isChecked) {
                 keys.push(datum.key)
             }
         })

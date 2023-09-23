@@ -330,7 +330,7 @@ const ActiveTrip = () => {
             withAssistant: false,
             isAssistantHalfDay: false,
             isDriverHalfDay: false,
-            isEmployeeHalfDay: false
+            isEmployeeHalfDay: false,
         }
         // eslint-disable-next-line no-console
         // console.log(payload)
