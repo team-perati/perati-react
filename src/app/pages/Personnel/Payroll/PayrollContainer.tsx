@@ -459,9 +459,9 @@ function PayrollContainer({
     }, [payrollSettings.deductions])
     useEffect(() => {
         if(!deductionReady) return
-        if(data) return
+        if(data.data) return
         // eslint-disable-next-line no-console
-        console.log(payrollSettings, deductionObj, deductions)
+        console.log(data, deductionObj, deductions)
         let startOfDay = moment.isMoment(dates[0]) ? dates[0].unix() : dates[0]
         let endOfDay = moment.isMoment(dates[1]) ? dates[1].unix() : dates[1]
         const obj: any = {}
@@ -841,6 +841,7 @@ function PayrollContainer({
             setIsEdit(data.status === 'done' ? false : true)
             setPayroll(data)
             setDeductions(data.deductions || [])
+            setDeductionReady(true)
             // setDeductions({
             //     sssDeduction: data.sss,
             //     pagibigDeduction: data.pagibig,
