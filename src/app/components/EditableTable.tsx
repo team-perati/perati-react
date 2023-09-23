@@ -125,7 +125,8 @@ const EditableTable = ({
             expandable={{
                 expandRowByClick: editableKeys.length ? false : true,
                 showExpandColumn: false,
-                // expandedRowClassName: () => 'expanded-row',
+                
+                expandedRowClassName: () => 'expanded-row',
                 expandedRowRender: (record: any) => {
                     const isBusPersonnel = record.isBusPersonnel
                     const busColumns = [
@@ -401,7 +402,7 @@ const EditableTable = ({
             bordered
             headerTitle={title}
             scroll={{
-                x: 960,
+                x: 2000,
             }}
             // rowSelection={{
             //     onChange(selectedRowKeys, rows, info) {

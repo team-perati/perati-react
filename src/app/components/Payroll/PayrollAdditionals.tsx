@@ -30,7 +30,7 @@ function PayrollAdditionals({onChange, data}: PayrollDeductionsProps) {
         {
             title: (
                 <Typography.Text style={{ fontWeight: 'bolder' }}>
-                    Additional Earnings
+                    Enable Additional Earnings
                 </Typography.Text>
             ),
             key: 'earnings',

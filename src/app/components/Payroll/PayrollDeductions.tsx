@@ -19,9 +19,6 @@ import React, { useEffect, useState } from 'react'
 import { randomId } from '../../pages/utils'
 import { BiCheck } from 'react-icons/bi'
 const defaultKeys = [
-    'sssDeduction',
-    'pagibigDeduction',
-    'philhealthDeduction',
     'fareShortage',
     'late',
     'deductions',
@@ -149,7 +146,7 @@ function PayrollDeductions({onChange, data}: PayrollDeductionsProps) {
             {
                 title: (
                     <Typography.Text style={{ fontWeight: 'bolder' }}>
-                        Deductions
+                        Enable Deductions
                     </Typography.Text>
                 ),
                 key: 'deductions',

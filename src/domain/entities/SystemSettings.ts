@@ -1,3 +1,4 @@
+import { PayrollAddons } from './Payroll'
 import { Actions } from './default/actions'
 
 export type Frequency = 'monthly' | 'yearly'
@@ -5,14 +6,6 @@ export type DividendFrequency = 'monthly' | 'annually' | 'quarterly'
 export type DeductionFrequency = 'equal' | 'percentage' | 'reversePercentage'
 // | 'biweekly'
 // | 'quarterly'
-interface PayrollAddons {
-    title: string
-    data: number
-    value: string
-    key: string
-    isEditing: boolean
-    isChecked: boolean
-}
 export interface SystemSettings {
     shareStartDate: string
     shareDurationInDays: number

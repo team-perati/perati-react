@@ -37,8 +37,8 @@ function PayrollSettings() {
                 isEditing: false
             },
             {
-                title: 'Late',
-                value: 'Late',
+                title: 'Late Deductions',
+                value: 'Late Deductions',
                 key: 'late',
                 data: 0,
                 isChecked: false,

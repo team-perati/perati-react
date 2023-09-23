@@ -1,10 +1,10 @@
 
 .expanded-row {
-    background-color: #f0f0f0;
+    background-color: rgba(3, 67, 101, 0.1);
 }
 
-tr.ant-table-expanded-row > td, tr.ant-table-expanded-row:hover > td {
+/* tr.ant-table-expanded-row > td, tr.ant-table-expanded-row:hover > td {
     background-color: #f0f0f0;
     padding-top:12px
-}
+} */
 
