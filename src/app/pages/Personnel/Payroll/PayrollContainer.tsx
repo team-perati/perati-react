@@ -450,13 +450,14 @@ function PayrollContainer({
     }, [deductions])
     
     useEffect(() => {
+        if(!payrollSettings || !payrollSettings.deductions) return
         setDeductionReady(false)
         const deductables: any = payrollSettings.deductions.filter(deduction => deduction.isChecked)
         setDeductions(deductables.map((deduct: any) => ({
             ...deduct,
             isChecked: false
         })))
-    }, [payrollSettings.deductions])
+    }, [payrollSettings])
     useEffect(() => {
         if(!deductionReady) return
         if(data.data) return
