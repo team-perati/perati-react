@@ -909,7 +909,7 @@ function PayrollContainer({
         }
     }, [data])
     // eslint-disable-next-line no-console
-    // console.log(columns);
+    console.log(payslips);
 
     return (
         <Modal

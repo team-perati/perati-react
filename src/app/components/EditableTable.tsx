@@ -117,7 +117,7 @@ const EditableTable = ({
     }
 
     useEffect(() => {
-        setDataSource(data)
+        setDataSource(data.sort((a, b) => a.name.localeCompare(b.name)))
     }, [data])
     return (
         <EditableProTable<DataSourceType>
