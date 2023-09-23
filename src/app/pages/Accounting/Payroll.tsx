@@ -53,10 +53,11 @@ function Payroll(props: PayrollInterface) {
     const [data, setData] = useState<any>([])
     // eslint-disable-next-line no-unused-vars
     const [totalShiftHours, setTotalShiftHours] = useState(8)
-    const { styles, activeTeam, vehicles, currentTeamMembers } = useAppSelector(
+    const { styles, activeTeam, vehicles, currentTeamMembers, partnerCode } = useAppSelector(
         (state) => ({
             styles: state.styles,
             email: state.auth.user.email,
+            partnerCode: state.auth.user.partnerCode,
             currentTeamMembers: state.team.currentTeamMembers,
             activeTeam: state.team.selectedTeamData.partnerCode,
             totalPersonnel: state.team.selectedTeamData.totalPersonnel,
@@ -497,7 +498,7 @@ function Payroll(props: PayrollInterface) {
                         </Row>
                     </ProCard>
                 </Col>
-                <Col xs={12} lg={6}>
+                {partnerCode === 'perati'  ? <Col xs={12} lg={6}>
                     <ProCard
                         style={{
                             maxHeight: 100,
@@ -542,7 +543,7 @@ function Payroll(props: PayrollInterface) {
                             </Col>
                         </Row>
                     </ProCard>
-                </Col>
+                </Col> : null}
             </Row>
             {showPayroll.show && (
                 <PayrollContainer
