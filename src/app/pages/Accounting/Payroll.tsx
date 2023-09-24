@@ -53,18 +53,19 @@ function Payroll(props: PayrollInterface) {
     const [data, setData] = useState<any>([])
     // eslint-disable-next-line no-unused-vars
     const [totalShiftHours, setTotalShiftHours] = useState(8)
-    const { styles, activeTeam, vehicles, currentTeamMembers, partnerCode } = useAppSelector(
-        (state) => ({
-            styles: state.styles,
-            email: state.auth.user.email,
-            partnerCode: state.auth.user.partnerCode,
-            currentTeamMembers: state.team.currentTeamMembers,
-            activeTeam: state.team.selectedTeamData.partnerCode,
-            totalPersonnel: state.team.selectedTeamData.totalPersonnel,
-            vehicles: state.vehicle.vehicles.entities,
-        }),
-        shallowEqual
-    )
+    const { styles, activeTeam, vehicles, currentTeamMembers, partnerCode } =
+        useAppSelector(
+            (state) => ({
+                styles: state.styles,
+                email: state.auth.user.email,
+                partnerCode: state.auth.user.partnerCode,
+                currentTeamMembers: state.team.currentTeamMembers,
+                activeTeam: state.team.selectedTeamData.partnerCode,
+                totalPersonnel: state.team.selectedTeamData.totalPersonnel,
+                vehicles: state.vehicle.vehicles.entities,
+            }),
+            shallowEqual
+        )
 
     const [showPayroll, setShowPayroll] = useState({
         show: false,
@@ -498,52 +499,54 @@ function Payroll(props: PayrollInterface) {
                         </Row>
                     </ProCard>
                 </Col>
-                {partnerCode === 'perati'  ? <Col xs={12} lg={6}>
-                    <ProCard
-                        style={{
-                            maxHeight: 100,
-                            cursor: 'pointer',
-                        }}
-                        bodyStyle={{
-                            maxHeight: 100,
-                            padding: 16,
-                            maxWidth: 200,
-                        }}
-                        // onClick={handleShowPayroll}
-                    >
-                        <Row justify={'center'} align={'middle'}>
-                            <Col>
-                                <GiBookPile
-                                    style={{
-                                        fontSize: xs ? 16 : 28,
-                                        color: styles.primary,
-                                    }}
-                                />
-                            </Col>
-                        </Row>
-                        <Row justify={'center'} align={'middle'}>
-                            <Col>
-                                <Upload
-                                    onChange={handleChange}
-                                    showUploadList={false}
-                                    customRequest={() => null}
-                                >
-                                    <Button
+                {partnerCode === 'perati' ? (
+                    <Col xs={12} lg={6}>
+                        <ProCard
+                            style={{
+                                maxHeight: 100,
+                                cursor: 'pointer',
+                            }}
+                            bodyStyle={{
+                                maxHeight: 100,
+                                padding: 16,
+                                maxWidth: 200,
+                            }}
+                            // onClick={handleShowPayroll}
+                        >
+                            <Row justify={'center'} align={'middle'}>
+                                <Col>
+                                    <GiBookPile
                                         style={{
+                                            fontSize: xs ? 16 : 28,
                                             color: styles.primary,
-                                            fontSize: xs ? 16 : 20,
-                                            padding: 0,
                                         }}
-                                        type={'text'}
-                                        // onClick={handleShowPayroll}
+                                    />
+                                </Col>
+                            </Row>
+                            <Row justify={'center'} align={'middle'}>
+                                <Col>
+                                    <Upload
+                                        onChange={handleChange}
+                                        showUploadList={false}
+                                        customRequest={() => null}
                                     >
-                                        Import Payroll
-                                    </Button>
-                                </Upload>
-                            </Col>
-                        </Row>
-                    </ProCard>
-                </Col> : null}
+                                        <Button
+                                            style={{
+                                                color: styles.primary,
+                                                fontSize: xs ? 16 : 20,
+                                                padding: 0,
+                                            }}
+                                            type={'text'}
+                                            // onClick={handleShowPayroll}
+                                        >
+                                            Import Payroll
+                                        </Button>
+                                    </Upload>
+                                </Col>
+                            </Row>
+                        </ProCard>
+                    </Col>
+                ) : null}
             </Row>
             {showPayroll.show && (
                 <PayrollContainer

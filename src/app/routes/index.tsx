@@ -49,6 +49,7 @@ import SettingsContainer from '../pages/Settings/SettingsContainer'
 import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import { SiGoogleanalytics } from 'react-icons/si'
 import ChangePassword from '../pages/My/ChangePassword'
+import PerformanceContainer from '../pages/Performance/PerformanceContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -61,6 +62,22 @@ const ProductInventory = {
     key: 'products',
     path: 'products',
     element: <ProductsContainer />,
+}
+
+const ReportsAnalytics = {
+    name: 'Reports and Analytics',
+    icon: <SiGoogleanalytics style={iconStyle} />,
+    key: 'reports-and-analytics',
+    path: 'reports',
+    element: <DashboardLayout />,
+}
+
+const PerformanceSnapshot = {
+    name: 'Performance Snapshot',
+    icon: <SiGoogleanalytics style={iconStyle} />,
+    key: 'performance',
+    path: 'performance',
+    element: <PerformanceContainer />,
 }
 export const coreBankingRoutes: Array<MenuDataItem> = [
     {
@@ -224,13 +241,7 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <SiGoogleanalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    PerformanceSnapshot,
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -385,14 +396,9 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
+    PerformanceSnapshot,
     ProductInventory,
-    {
-        name: 'Reports and Analytics',
-        icon: <SiGoogleanalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    ReportsAnalytics,
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -645,13 +651,7 @@ export const itRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <SiGoogleanalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    PerformanceSnapshot,
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
@@ -790,13 +790,7 @@ export const gmRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    {
-        name: 'Reports and Analytics',
-        icon: <SiGoogleanalytics style={iconStyle} />,
-        key: 'reports-and-analytics',
-        path: 'reports',
-        element: <DashboardLayout />,
-    },
+    PerformanceSnapshot,
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,

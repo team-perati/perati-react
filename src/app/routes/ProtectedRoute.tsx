@@ -345,6 +345,7 @@ function ProtectedRoute(props: any) {
             )}
             <ProLayout
                 id={'protectedRouteLayout'}
+                siderWidth={250}
                 // pathname={location.pathname}
                 title={currentPage}
                 layout="mix"

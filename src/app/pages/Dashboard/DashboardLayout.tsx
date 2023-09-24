@@ -1444,25 +1444,6 @@ const DashboardLayout = () => {
                     />
                     <VictoryScatter size={({ active }) => (active ? 5 : 3)} />
                 </VictoryGroup>
-                {/* <VictoryGroup
-                        color="red"
-                        labels={({ datum }) => `₱${(datum.y || 0).toFixed(2)}`}
-                        labelComponent={
-                            <VictoryTooltip style={{ fontSize: 14 }} />
-                        }
-                        data={expenseHistData}
-                    >
-                        <VictoryLine
-                            style={{
-                                data: { stroke: 'red' },
-                                parent: { border: '1px solid #ccc' },
-                            }}
-
-                        />
-                        <VictoryScatter
-                            size={({ active }) => (active ? 5 : 3)}
-                        />
-                    </VictoryGroup> */}
 
                 <VictoryBar
                     style={{
@@ -1474,16 +1455,6 @@ const DashboardLayout = () => {
                     }}
                     data={revenueHistData}
                 />
-                {/* <VictoryBar
-                        style={{
-                            data: {
-                                fill: 'red',
-                                width: 40,
-                                display: 'none',
-                            },
-                        }}
-                        data={expenseHistData}
-                    /> */}
                 <VictoryLegend
                     x={110}
                     y={40}
@@ -1508,145 +1479,6 @@ const DashboardLayout = () => {
                     tickFormat={(t) => `₱${t}`}
                 />
             </VictoryChart>
-            {/* 
-            {revenueHistData.length ? (
-                
-            ) : null}
-            <Divider />
-            <Row>
-                <Col xs={24} lg={8}></Col>
-                <Col xs={24} lg={8}></Col>
-                <Col xs={24} lg={8}></Col>
-            </Row>
-            <Row>
-                <Col xs={24} lg={8}>
-                    <Typography.Title level={3} style={{ textAlign: 'center' }}>
-                        Overall Revenue
-                    </Typography.Title>
-                    <VictoryContainer
-                        title="Overall Revenue"
-                        height={400}
-                        width={400}
-                    >
-                        <VictoryPie
-                            colorScale={['tomato', 'orange', 'gold', 'navy']}
-                            data={data.revenue}
-                            standalone={false}
-                            style={{
-                                labels: {
-                                    fill: 'white',
-                                    fontWeight: 'bold',
-                                    fontSize: 'larger',
-                                },
-                            }}
-                            innerRadius={68}
-                            labelRadius={80}
-                        />
-
-                        <VictoryLegend
-                            standalone={false} 
-                            y={0}
-                            x={50}
-                            orientation="horizontal"
-                            gutter={12}
-                            colorScale={['tomato', 'orange', 'gold', 'navy']}
-                            style={{ labels: { fontSize: 16 } }}
-                            data={data.revenue.map((data) => ({
-                                name: data.x,
-                            }))}
-                        />
-                        <VictoryLabel
-                            textAnchor="middle"
-                            style={{ fontSize: 20 }}
-                            x={200}
-                            y={200}
-                            text={`₱${(data.totalRevenue || 0).toFixed(2)}`}
-                        />
-                    </VictoryContainer>
-                </Col>
-                <Col xs={24} lg={8}>
-                    <Typography.Title level={3} style={{ textAlign: 'center' }}>
-                        Overall Expense
-                    </Typography.Title>
-                    <VictoryContainer height={400} width={400}>
-                        <VictoryPie
-                            colorScale={['tomato', 'orange', 'gold', 'navy']}
-                            data={data.expense}
-                            standalone={false}
-                            style={{
-                                labels: { fill: 'white', fontWeight: 'bold' },
-                            }}
-                            innerRadius={68}
-                            labelRadius={80}
-                        />
-
-                        <VictoryLegend
-                            standalone={false} 
-                            y={0}
-                            x={0}
-                            orientation="horizontal"
-                            gutter={12}
-                            style={{ labels: { fontSize: 16 } }}
-                            colorScale={['tomato', 'orange', 'gold', 'navy']}
-                            data={data.expense.map((expense) => ({
-                                name: expense.x,
-                            }))}
-                        />
-                        <VictoryLabel
-                            textAnchor="middle"
-                            style={{ fontSize: 20 }}
-                            x={200}
-                            y={200}
-                            text={`₱${data.totalExpense || 0}`}
-                        />
-                    </VictoryContainer>
-                </Col>
-                <Col xs={24} lg={8}>
-                    <div style={{ height: '100%' }}>
-                        <Typography.Title
-                            level={3}
-                            style={{ textAlign: 'center', marginBottom: -20 }}
-                        >
-                            Overall Profit Margins
-                        </Typography.Title>
-                        <VictoryContainer width={400} height={400}>
-                            <VictoryPie
-                                standalone={false}
-                                animate={{ duration: 1000 }}
-                                data={datum.data}
-                                innerRadius={120}
-                                cornerRadius={25}
-                                labels={() => null}
-                                style={{
-                                    data: {
-                                        fill: ({ datum }) => {
-                                            const color =
-                                                datum.y > 60
-                                                    ? 'green'
-                                                    : datum.y > 30
-                                                    ? 'yellow'
-                                                    : 'red'
-                                            return datum.x === 1
-                                                ? color
-                                                : 'transparent'
-                                        },
-                                    },
-                                }}
-                            />
-
-                            <VictoryLabel
-                                textAnchor="middle"
-                                verticalAnchor="middle"
-                                x={200}
-                                y={200}
-                                text={`${Math.round(datum.percent)}%`}
-                                style={{ fontSize: 45 }}
-                            />
-                        </VictoryContainer>
-                    </div>
-                    
-                </Col>
-            </Row> */}
         </div>
     )
 }

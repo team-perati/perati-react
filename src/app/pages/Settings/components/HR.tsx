@@ -11,7 +11,7 @@ function HR() {
 
     const { styles, hr, partnerCode, email } = useAppSelector(
         (state) => ({
-            partnerCode: state.auth.user.partnerCode,
+            partnerCode: state.team.selectedTeamData.partnerCode,
             email: state.auth.user.email,
             shareDividendFrequency: state.systemConfig.shareDividendFrequency,
             uniformLoanInterest: state.systemConfig.uniformLoanInterest,
@@ -58,6 +58,14 @@ function HR() {
 
     const handleSave = async () => {
         setLoading(true)
+        // eslint-disable-next-line no-console
+        console.log(partnerCode, {
+            firstShiftIn: values.firstShiftIn?.format('HH:mm') || '',
+            firstShiftOut: values.firstShiftOut?.format('HH:mm') || '',
+            officeShiftIn: values.officeShiftIn?.format('HH:mm') || '',
+            officeShiftOut: values.officeShiftOut?.format('HH:mm') || '',
+        })
+
         await dispatch(
             updateTeam({
                 // shareDividendFrequency: value,
@@ -101,6 +109,8 @@ function HR() {
                 : undefined,
         })
     }, [hr])
+    // eslint-disable-next-line no-console
+    console.log(hr)
 
     return (
         <>
