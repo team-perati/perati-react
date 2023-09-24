@@ -46,7 +46,7 @@ import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/Mem
 import Payroll from '../pages/Accounting/Payroll'
 import ProductsContainer from '../pages/Products/ProductsContainer'
 import SettingsContainer from '../pages/Settings/SettingsContainer'
-import DashboardLayout from '../pages/Dashboard/DashboardLayout'
+// import DashboardLayout from '../pages/Dashboard/DashboardLayout'
 import { SiGoogleanalytics } from 'react-icons/si'
 import ChangePassword from '../pages/My/ChangePassword'
 import PerformanceContainer from '../pages/Performance/PerformanceContainer'
@@ -64,13 +64,13 @@ const ProductInventory = {
     element: <ProductsContainer />,
 }
 
-const ReportsAnalytics = {
-    name: 'Reports and Analytics',
-    icon: <SiGoogleanalytics style={iconStyle} />,
-    key: 'reports-and-analytics',
-    path: 'reports',
-    element: <DashboardLayout />,
-}
+// const ReportsAnalytics = {
+//     name: 'Reports and Analytics',
+//     icon: <SiGoogleanalytics style={iconStyle} />,
+//     key: 'reports-and-analytics',
+//     path: 'reports',
+//     element: <DashboardLayout />,
+// }
 
 const PerformanceSnapshot = {
     name: 'Performance Snapshot',
@@ -398,7 +398,6 @@ export const protectedRoutes: Array<MenuDataItem> = [
     },
     PerformanceSnapshot,
     ProductInventory,
-    ReportsAnalytics,
     {
         name: 'Vehicle Dispatch',
         icon: <FaBus style={iconStyle} />,
