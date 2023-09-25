@@ -644,23 +644,39 @@ function PerformanceContainer() {
             <Typography.Title level={3} style={{ marginBottom: 0 }}>
                 Expense Metrics
             </Typography.Title>
-            <PeratiChart
-                data={[
-                    {
-                        item: 'Driver',
-                        percent: (data.totalDriverSalary / data.totalSalaryExpense) || 0
-                    },
-                    {
-                        item: 'PAO',
-                        percent: (data.totalAssistantSalary / data.totalSalaryExpense) || 0
-                    },
-                    {
-                        item: 'Office Staff',
-                        percent: (data.totalOfficeStaffSalary / data.totalSalaryExpense) || 0
-                    },
+            <Row>
+                <Col span={12}>
+                    
+            <br />
+            <br />
+                <PeratiChart
+                    title={
+                        <div style={{marginBottom: -80, textAlign: 'center'}}>
+                            <Statistic 
+                                title={<Typography.Title level={4}>Total Salary Expense</Typography.Title>}
+                                value={data.totalSalaryExpense}
+                                prefix={'₱'}
+                                precision={2}
+                            />
+                        </div>}
+                    data={[
+                        {
+                            item: 'Driver',
+                            percent: (data.totalDriverSalary / data.totalSalaryExpense) || 0
+                        },
+                        {
+                            item: 'PAO',
+                            percent: (data.totalAssistantSalary / data.totalSalaryExpense) || 0
+                        },
+                        {
+                            item: 'Office Staff',
+                            percent: (data.totalOfficeStaffSalary / data.totalSalaryExpense) || 0
+                        },
 
-                ]}
-            />
+                    ]}
+                />
+                </Col>
+            </Row>
             {/* <DashboardMetric value={data.punctualityRate || 0} suffix='%' title={"Average Late"} description='Percentage of employees who arrived on time.' /> */}
         </div>
     )
