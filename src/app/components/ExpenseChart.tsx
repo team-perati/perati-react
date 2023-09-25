@@ -15,8 +15,11 @@ export interface ChartProps {
         item: string
         percent: number
     }[]
+    title?: any
+    legendTitle?: any
+    level?: 1 | 2 | 3 | 4 | 5 | undefined
 }
-function PeratiChart({ data }: ChartProps) {
+function PeratiChart({ data, title, legendTitle, level }: ChartProps) {
     // const data = [
     // 	{ item: "A", percent: 0.4 },
     // 	{ item: "B", percent: 0.21 },
@@ -54,52 +57,55 @@ function PeratiChart({ data }: ChartProps) {
         setColors(colors)
     }, [dataArrs])
     return (
-        <Chart
-            height={400}
-            data={dataArrs}
-            scale={cols}
-            interactions={['element-active']}
-            autoFit
-        >
-            <Legend
-                title={{
-                    text: 'Expense Breakdown',
-                }}
-                slidable
-                position="left"
-                layout="vertical"
-                offsetX={12}
-                offsetY={20}
-            />
-            <Coordinate type="theta" radius={0.6} />
-            <Tooltip visible={false} />
-            <Axis visible={false} />
-            <Interval
-                position="percent"
-                adjust="stack"
-                color="item"
-                style={{
-                    lineWidth: 1,
-                    stroke: '#fff',
-                }}
-                label={[
-                    'item',
-                    (item) => {
-                        return {
-                            offset: 20,
-                            content: (data) => {
-                                return `${data.item}\n ${(
-                                    data.percent * 100
-                                ).toFixed(2)}%`
-                            },
-                            style: {
-                                fill: colors[item],
-                            },
-                        }
-                    },
-                ]}
-            />
-        </Chart>
+        <div>
+            {title}
+            <Chart
+                height={400}
+                data={dataArrs}
+                scale={cols}
+                interactions={['element-active']}
+                autoFit
+            >
+                <Legend
+                    title={{
+                        text: legendTitle || 'Expense Breakdown',
+                    }}
+                    slidable
+                    position="left"
+                    layout="vertical"
+                    offsetX={12}
+                    offsetY={20}
+                />
+                <Coordinate type="theta" radius={0.6} />
+                <Tooltip visible={false} />
+                <Axis visible={false} />
+                <Interval
+                    position="percent"
+                    adjust="stack"
+                    color="item"
+                    style={{
+                        lineWidth: 1,
+                        stroke: '#fff',
+                    }}
+                    label={[
+                        'item',
+                        (item) => {
+                            return {
+                                offset: 20,
+                                content: (data) => {
+                                    return `${data.item}\n ${(
+                                        data.percent * 100
+                                    ).toFixed(2)}%`
+                                },
+                                style: {
+                                    fill: colors[item],
+                                },
+                            }
+                        },
+                    ]}
+                />
+            </Chart>
+        </div>
     )
 }
 

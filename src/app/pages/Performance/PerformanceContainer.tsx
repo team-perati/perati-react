@@ -22,7 +22,8 @@ import DashboardMetric from '../../../app/components/DashboardMetric'
 //     VictoryAxis,
 //     VictoryLabel,
 // } from 'victory'
-import { Chart, Interaction, Interval, Tooltip } from 'bizcharts'
+import {  Chart,  Geom,  Interaction, Interval, Tooltip } from 'bizcharts'
+import PeratiChart from '../../../app/components/ExpenseChart'
 // import { Axis } from 'victory'
 
 function PerformanceContainer() {
@@ -39,7 +40,16 @@ function PerformanceContainer() {
         averageGasCostPerVehicle: 0,
         totalOvertimeCost: 0,
         totalOvertimeHours: 0,
+        totalSalaryExpense: 0,
+        totalDriverSalary: 0,
+        totalAssistantSalary: 0,
+        totalOfficeStaffSalary: 0,
+        totalCardRevenue: 0,
+        totalCashRevenue: 0,
+        totalRevenue: 0
     })
+
+    const [datum, setDatum] = useState<any[]>([])
     const {
         hr,
         // shareDividendFrequency,
@@ -71,7 +81,7 @@ function PerformanceContainer() {
     const ref = useRef(null)
     // const [revenueHistData, setRevenueHistData] = useState<any>([])
     const [expenseHistData, setExpenseHistData] = useState<any>([])
-
+    
     useEffect(() => {
         if (!dates.start) return
         if (!dates.end) return
@@ -90,6 +100,11 @@ function PerformanceContainer() {
             const objs: any = {}
             const objsExpenses: any = {}
             const reps: any = []
+            const reps2: {
+                category: string
+                type: string
+                value: number
+            }[] = []
             let totalLateness = 0
             let totalLate = 0
             let totalPunctual = 0
@@ -97,7 +112,10 @@ function PerformanceContainer() {
             let totalRevenueForPunctual = 0
             let totalHoursRendered = 0
             let totalMiscExpenses = 0
+            let totalCardRevenue = 0
+            let totalCashRevenue = 0
             let totalGasCost = 0
+            let totalRevenue = 0
             let vehicleIds: any = []
             let attendanceArray = snapshots.docs.map((docSnap) => {
                 const attendanceData = docSnap.data() as Attendance
@@ -111,12 +129,32 @@ function PerformanceContainer() {
                     .unix(attendanceData.timeIn)
                     .format('ddd • MMM DD')
                 const y = attendanceData.totalRevenue || 0
+                totalRevenue += y
                 const yExpense = attendanceData.totalExpenses || 0
                 totalGasCost += attendanceData.totalGasCost || 0
+                totalCardRevenue += attendanceData.cardRevenue || 0
+                totalCashRevenue += attendanceData.cashCollected || 0
+                reps2.push({
+                    category: x,
+                    type: "Card",
+                    value: attendanceData.cardRevenue || 0
+                })
+                reps2.push({
+                    category: x,
+                    type: "Cash",
+                    value: attendanceData.cashCollected || 0
+                })
                 reps.push({
-                    name: 'Revenue',
+                    name: 'Fare Revenue',
                     month: x,
-                    value: attendanceData.totalRevenue || 0,
+                    type: "cash",
+                    value: attendanceData.cashCollected || 0,
+                })
+                reps.push({
+                    name: 'Fare Revenue',
+                    month: x,
+                    type: 'card',
+                    value: attendanceData.cardRevenue || 0,
                 })
                 reps.push({
                     name: 'Expense',
@@ -184,7 +222,10 @@ function PerformanceContainer() {
             // let attendanceRate = attendedRecords / attendanceArray.length;
 
             // 3. Total Salary Expense
-            // let totalSalaryExpense = attendanceArray.reduce((acc, record) => acc + record.salary, 0);
+            let totalSalaryExpense = attendanceArray.reduce((acc, record) => acc + (record.salary || 0) + (record.driverSalary || 0) + (record.assistantSalary || 0), 0);
+            let totalDriverSalary = attendanceArray.reduce((acc, record) => acc + (record.driverSalary || 0) , 0);
+            let totalAssistantSalary = attendanceArray.reduce((acc, record) => acc + (record.assistantSalary || 0), 0);
+            let totalOfficeStaffSalary = attendanceArray.reduce((acc, record) => acc + (record.salary || 0), 0);
 
             // 4. Average Overtime Pay
             let totalOvertimePay = attendanceArray.reduce(
@@ -216,7 +257,15 @@ function PerformanceContainer() {
                 averageGasCostPerVehicle,
                 totalOvertimeCost: totalOvertimePay,
                 totalOvertimeHours,
+                totalSalaryExpense,
+                totalDriverSalary,
+                totalAssistantSalary,
+                totalOfficeStaffSalary,
+                totalCardRevenue,
+                totalCashRevenue,
+                totalRevenue
             })
+
 
             // const revenueArr = Object.keys(objs).map((key) => {
             //     return { x: key, y: objs[key] }
@@ -226,6 +275,7 @@ function PerformanceContainer() {
             //     return { x: key, y: objsExpenses[key] }
             // })
             const combinedData: any = {}
+            const combinedData2: any = {}
 
             reps.forEach(
                 (entry: { name: string; month: string; value: number }) => {
@@ -242,8 +292,24 @@ function PerformanceContainer() {
                         ) / 10
                 }
             )
+            reps2.forEach(
+                (entry: { category: string; type: string; value: number }) => {
+                    const key = `${entry.category}-${entry.type}`
+                    if (!combinedData2[key]) {
+                        combinedData2[key] = entry
+                    }
+                    combinedData2[key].value =
+                        Math.round(
+                            (combinedData2[key].value +
+                                entry.value +
+                                Number.EPSILON) *
+                                10
+                        ) / 10
+                }
+            )
             // eslint-disable-next-line no-console
             // console.log(combinedData);
+            setDatum(Object.values(combinedData2))
 
             setExpenseHistData(Object.values(combinedData))
         }
@@ -383,10 +449,12 @@ function PerformanceContainer() {
             <Typography.Title level={3} style={{ marginBottom: 0 }}>
                 Operational Metrics
             </Typography.Title>
-
+            
             <Row justify={'center'}>
                 <Col span={12}>
-                    <Chart
+                    <Row>
+                        <Col span={24}>
+                        <Chart
                         height={400}
                         padding="auto"
                         data={expenseHistData}
@@ -405,6 +473,8 @@ function PerformanceContainer() {
                         <Tooltip shared />
                         <Interaction type="active-region" />
                     </Chart>
+                        </Col>
+                    </Row>
                 </Col>
                 <Col span={12}>
                     <Card
@@ -486,7 +556,7 @@ function PerformanceContainer() {
                             </Col>
                         </Row>
                         <Row wrap={false}>
-                            {/* <Col span={12}>
+                            <Col span={12}>
                                 <Statistic
                                     style={{
                                         border: '1px solid #f3f3f3',
@@ -494,13 +564,13 @@ function PerformanceContainer() {
                                     }}
                                     title={
                                         <p className="dashboard-title">
-                                            Total Overtime Cost
+                                            Total Driver Salary
                                         </p>
                                     }
                                     className="dashboard-title"
-                                    value={data.totalOvertimeCost}
+                                    value={data.totalSalaryExpense}
                                 />
-                            </Col> */}
+                            </Col>
                             <Col span={12}>
                                 <Statistic
                                     style={{
@@ -510,7 +580,7 @@ function PerformanceContainer() {
                                     prefix={'₱'}
                                     title={
                                         <p className="dashboard-title">
-                                            Miscellaneous Expenses
+                                            Total Miscellaneous Expenses
                                         </p>
                                     }
                                     className="dashboard-title"
@@ -522,6 +592,74 @@ function PerformanceContainer() {
                     </Card>
                 </Col>
             </Row>
+            <br />
+            <br />
+            <Row align='middle'>
+                <Col span={12}>
+                    
+                    <PeratiChart
+                        title={
+                            <div style={{marginBottom: -80, textAlign: 'center'}}>
+                                <Statistic 
+                                    title={<Typography.Title level={5}>Total Fare Revenue</Typography.Title>}
+                                    value={data.totalRevenue}
+                                    precision={2}
+                                />
+                            </div>
+                        }
+                        level={3}
+                            legendTitle={"Fare Revenue Breakdown"}
+                            data={[
+                                {
+                                    item: 'Card Revenue',
+                                    percent: (data.totalCardRevenue / data.totalRevenue) || 0
+                                },
+                                {
+                                    item: 'Cash Revenue',
+                                    percent: (data.totalCashRevenue / data.totalRevenue) || 0
+                                },
+
+                            ]}
+                    />
+                </Col>
+                <Col span={12}>
+                    <Chart height={400} data={datum} autoFit padding={'auto'}>
+                        <Tooltip shared />
+                        <Geom 
+                            type="interval" 
+                            position="category*value" 
+                            color={['type', ['#5555ff', '#3434ff',]]}
+                            adjust={[
+                            {
+                                type: 'stack'
+                            }
+                            ]}
+                        />
+                    </Chart>
+                </Col>
+            </Row>
+            <br />
+            <br />
+            <Typography.Title level={3} style={{ marginBottom: 0 }}>
+                Expense Metrics
+            </Typography.Title>
+            <PeratiChart
+                data={[
+                    {
+                        item: 'Driver',
+                        percent: (data.totalDriverSalary / data.totalSalaryExpense) || 0
+                    },
+                    {
+                        item: 'PAO',
+                        percent: (data.totalAssistantSalary / data.totalSalaryExpense) || 0
+                    },
+                    {
+                        item: 'Office Staff',
+                        percent: (data.totalOfficeStaffSalary / data.totalSalaryExpense) || 0
+                    },
+
+                ]}
+            />
             {/* <DashboardMetric value={data.punctualityRate || 0} suffix='%' title={"Average Late"} description='Percentage of employees who arrived on time.' /> */}
         </div>
     )

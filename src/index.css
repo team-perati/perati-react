@@ -76,7 +76,7 @@ html {
     padding: 12px 8px !important;
 }
 .chat-item:hover {
-    background-color: #e4e4e4;
+    background-color: #5555ff;
     cursor: pointer;
 }
 
