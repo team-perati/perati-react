@@ -603,6 +603,7 @@ function PerformanceContainer() {
                                 <Statistic 
                                     title={<Typography.Title level={5}>Total Fare Revenue</Typography.Title>}
                                     value={data.totalRevenue}
+                                    prefix={'₱'}
                                     precision={2}
                                 />
                             </div>
