@@ -601,7 +601,7 @@ function PerformanceContainer() {
                         title={
                             <div style={{marginBottom: -80, textAlign: 'center'}}>
                                 <Statistic 
-                                    title={<Typography.Title level={5}>Total Fare Revenue</Typography.Title>}
+                                    title={<Typography.Title level={4}>Total Fare Revenue</Typography.Title>}
                                     value={data.totalRevenue}
                                     prefix={'₱'}
                                     precision={2}
