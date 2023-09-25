@@ -41,7 +41,7 @@ function DashboardMetric({
             }
             width={300}
             height={250}
-            // value={value / 100}
+            value={value / 100}
             // @ts-ignore
             // min={0}
             // max={100}
@@ -63,9 +63,6 @@ function DashboardMetric({
                 // content: {
                 //     content: '内容'
                 // },
-            }}
-            meter={{
-                steps: 100,
             }}
             percent={Math.round((value + Number.EPSILON) * 10) / 10}
         />

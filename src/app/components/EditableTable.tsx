@@ -403,6 +403,7 @@ const EditableTable = ({
             headerTitle={title}
             scroll={{
                 x: 2000,
+                y: 600
             }}
             // rowSelection={{
             //     onChange(selectedRowKeys, rows, info) {

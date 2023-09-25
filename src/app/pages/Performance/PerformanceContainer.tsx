@@ -4,7 +4,7 @@ import { PERSONNEL_ATTENDANCE_REPOSITORY } from '../../../data/repositories/cons
 import { Attendance } from '../../../domain/entities/Attendance'
 import { ProFormDateRangePicker } from '@ant-design/pro-components'
 import { Card, Col, Row, Statistic, Typography } from 'antd'
-import { collection, getDocs, limit, query, where } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import React, { useEffect, useRef, useState } from 'react'
 import { shallowEqual } from 'react-redux'
 import { calculateWorkTime } from '../My/MyTeam/hrUtils'
@@ -84,7 +84,6 @@ function PerformanceContainer() {
                 where('isRemoved', '==', false),
                 where('partnerCode', '==', activeTeam),
                 where('status', '==', 'done'),
-                limit(50)
             )
             const snapshots = await getDocs(q)
 

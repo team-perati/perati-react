@@ -293,6 +293,7 @@ function PayrollContainer({
                     title: 'Name',
                     dataIndex: 'name',
                     width: 200,
+                    fixed: 'left'
                 },
                 {
                     key: 'regular',
@@ -505,6 +506,9 @@ function PayrollContainer({
             // let employeeSalaries = 0
             // const data: any = []
 
+            // eslint-disable-next-line no-console
+            console.log(snapshot.size);
+            
             const deductions: any = {}
             const resp = snapshot.docs.map(async (dc) => {
                 const attendanceData = dc.data() as Attendance
@@ -515,57 +519,119 @@ function PayrollContainer({
                 //     attendanceData.timeIn
                 // )
                 // eslint-disable-next-line no-console
-                // console.log(attendanceData.shiftEndTime, attendanceData.timeOut)
+                console.log(attendanceData.driverName, attendanceData)
 
                 const timeIn =
                     attendanceData.shiftStartTime || attendanceData.timeIn
                 const timeOut =
                     attendanceData.shiftEndTime || attendanceData.timeOut
-                if (attendanceData.driverId && attendanceData.assistantId) {
+                if (attendanceData.driverId) {
+                    
+                    const ref = doc(
+                        db,
+                        PERSONNEL_REPOSITORY,
+                        attendanceData.driverId
+                    )
+                    const driverId = attendanceData.driverId
+
+
+                    const driverData = (await getDoc(ref)).data() as Personnel
+                    if (!driverData) return
+
+                    const driverSalary =
+                        attendanceData.driverSalary || driverData.salary || 0
+                    const driverRate = driverData.salary
+                    const driverName = `${driverData.lastName}, ${driverData.firstName}`
+                    
                     const workTime = calculateWorkTime(
                         moment.unix(timeIn).format('HH:mm'),
                         moment.unix(timeOut).format('HH:mm'),
                         hr,
                         true
                     )
-                    const ref = doc(
-                        db,
-                        PERSONNEL_REPOSITORY,
-                        attendanceData.driverId
-                    )
-                    const assistantRef = doc(
-                        db,
-                        PERSONNEL_REPOSITORY,
-                        attendanceData.assistantId
-                    )
+                    let assistantName = ''
+                    if(attendanceData.assistantId){
+                        const assistantRef = doc(
+                            db,
+                            PERSONNEL_REPOSITORY,
+                            attendanceData.assistantId
+                        )
+                        const assistantData: any = (
+                            await getDoc(assistantRef)
+                        ).data()
+                        if (!assistantData) return
+                        const assistantSalary =
+                            attendanceData.assistantSalary ||
+                            assistantData.salary ||
+                            0
 
-                    const driverData = (await getDoc(ref)).data() as Personnel
+                        const assistantRate = assistantData.salary
 
-                    const assistantData: any = (
-                        await getDoc(assistantRef)
-                    ).data()
-                    if (!assistantData) return
-                    if (!driverData) return
-                    const driverSalary =
-                        attendanceData.driverSalary || driverData.salary || 0
-                    const assistantSalary =
-                        attendanceData.assistantSalary ||
-                        assistantData.salary ||
-                        0
+                        assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
+                        const assistantId = attendanceData.assistantId
+                        
+                        if (!deductions[assistantId]) {
+                            deductions[assistantId] = {
+                                ...obj,
+                                sssDeduction:
+                                    assistantData.sssDeduction ||
+                                    obj.sssDeduction ||
+                                    0,
+                                philhealthDeduction:
+                                    assistantData.philhealthDeduction ||
+                                    obj.philhealthDeduction ||
+                                    0,
+                                pagibigDeduction:
+                                    assistantData.pagibigDeduction ||
+                                    obj.pagibigDeduction ||
+                                    0,
+                                role: 'assistant',
+                            }
+                        }
 
-                    const driverRate = driverData.salary
-                    const assistantRate = assistantData.salary
-
-                    const driverName = `${driverData.lastName}, ${driverData.firstName}`
-                    const assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
-                    // if (driverSalary) {
-                    //     driverSalaries += driverSalary
-                    // }
-                    // if (assistantSalary) {
-                    //     assistantSalaries += assistantSalary
-                    // }
-                    const driverId = attendanceData.driverId
-                    const assistantId = attendanceData.assistantId
+                        if (!employeeObj[assistantId]) {
+                            employeeObj[assistantId] = []
+                        }
+                        employeeObj[assistantId].push({
+                            attendanceId,
+                            name: assistantName,
+                            partnerName: driverName,
+                            salary: assistantSalary,
+                            rate: assistantRate,
+                            id: assistantId,
+                            title: attendanceData?.title || '',
+                            date: attendanceData.date,
+                            driver: false,
+                            shareDeduction:
+                                assistantData.monthlyShareCapitalDeductions || 0,
+                            accidentBond:
+                                assistantData.bondFundAgainstAccident || 0,
+                            url: assistantData.idUrl,
+                            overtimeHours:
+                                attendanceData?.assistantOvertimeHours || 0,
+                            overtimePay: attendanceData?.assistantOvertimePay || 0,
+                            incentives: attendanceData.assistantIncentives || 0,
+                            timeIn,
+                            timeOut,
+                            minutesLate: workTime.minutesLate,
+                            hoursRendered: workTime.hours,
+                            revenue: attendanceData.totalRevenue,
+                            cashReceived: attendanceData.totalCashReceived,
+                            ...obj,
+                            sssDeduction:
+                                assistantData.sssDeduction || obj.sssDeduction || 0,
+                            philhealthDeduction:
+                                assistantData.philhealthDeduction ||
+                                obj.philhealthDeduction ||
+                                0,
+                            pagibigDeduction:
+                                assistantData.pagibigDeduction ||
+                                obj.pagibigDeduction ||
+                                0,
+                            isHalfDay: attendanceData.isAssistantHalfDay || false,
+                        })
+                    }
+                    
                     if (!deductions[driverId]) {
                         deductions[driverId] = {
                             ...obj,
@@ -584,66 +650,7 @@ function PayrollContainer({
                             role: 'driver',
                         }
                     }
-                    if (!deductions[assistantId]) {
-                        deductions[assistantId] = {
-                            ...obj,
-                            sssDeduction:
-                                assistantData.sssDeduction ||
-                                obj.sssDeduction ||
-                                0,
-                            philhealthDeduction:
-                                assistantData.philhealthDeduction ||
-                                obj.philhealthDeduction ||
-                                0,
-                            pagibigDeduction:
-                                assistantData.pagibigDeduction ||
-                                obj.pagibigDeduction ||
-                                0,
-                            role: 'assistant',
-                        }
-                    }
 
-                    if (!employeeObj[assistantId]) {
-                        employeeObj[assistantId] = []
-                    }
-                    employeeObj[assistantId].push({
-                        attendanceId,
-                        name: assistantName,
-                        partnerName: driverName,
-                        salary: assistantSalary,
-                        rate: assistantRate,
-                        id: assistantId,
-                        title: attendanceData?.title || '',
-                        date: attendanceData.date,
-                        driver: false,
-                        shareDeduction:
-                            assistantData.monthlyShareCapitalDeductions || 0,
-                        accidentBond:
-                            assistantData.bondFundAgainstAccident || 0,
-                        url: assistantData.idUrl,
-                        overtimeHours:
-                            attendanceData?.assistantOvertimeHours || 0,
-                        overtimePay: attendanceData?.assistantOvertimePay || 0,
-                        incentives: attendanceData.assistantIncentives || 0,
-                        timeIn,
-                        timeOut,
-                        minutesLate: workTime.minutesLate,
-                        hoursRendered: workTime.hours,
-                        revenue: attendanceData.totalRevenue,
-                        cashReceived: attendanceData.totalCashReceived,
-                        ...obj,
-                        sssDeduction:
-                            assistantData.sssDeduction || obj.sssDeduction || 0,
-                        philhealthDeduction:
-                            assistantData.philhealthDeduction ||
-                            obj.philhealthDeduction ||
-                            0,
-                        pagibigDeduction:
-                            assistantData.pagibigDeduction ||
-                            obj.pagibigDeduction ||
-                            0,
-                        isHalfDay: attendanceData.isAssistantHalfDay,
-                    })
                     if (!employeeObj[driverId]) {
                         employeeObj[driverId] = []
                     }
@@ -685,6 +692,7 @@ function PayrollContainer({
                             0,
                         isHalfDay: attendanceData.isDriverHalfDay || false,
                     })
+
 
                     return true
                 }
