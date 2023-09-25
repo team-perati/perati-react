@@ -542,6 +542,7 @@ function ShiftScheduler() {
             }
 
             const attendanceUpdatePayload: any = {
+                currentOdometer: payload.currentOdometer,
                 totalCashReceived: payload.totalCashReceived || 0,
                 totalExpenses: payload.totalExpenses || 0,
                 totalGasConsumed: payload.totalGasConsumed || 0,
@@ -1019,6 +1020,13 @@ function ShiftScheduler() {
                                             // addonBefore={<div>₱</div>}
                                             name="totalGasCost"
                                             label="Gas Cost"
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                         />
                                     </Col>
                                     <Col xs={24} md={12}>
@@ -1026,6 +1034,13 @@ function ShiftScheduler() {
                                             // addonAfter={'Liter'}
                                             name="totalGasConsumed"
                                             label="Gas Equivalent in Liters"
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
                                         />
                                     </Col>
                                 </Row>
@@ -1058,6 +1073,16 @@ function ShiftScheduler() {
                                             name="miscellaneousExpenses"
                                             label="Miscellaneous Expenses"
                                             // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="currentOdometer"
+                                            label="Current Odometer of Vehicle in KM"
                                         />
                                     </Col>
                                 </Row>

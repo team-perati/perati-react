@@ -210,4 +210,5 @@ export interface Trip extends Actions {
     isAssistantHalfDay: boolean
     isDriverHalfDay: boolean
     isEmployeeHalfDay: boolean
+    currentOdometer?: number
 }
