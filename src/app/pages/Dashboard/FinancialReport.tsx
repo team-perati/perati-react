@@ -419,28 +419,14 @@ function FinancialReport() {
                         trip?.driver?.displayName ||
                         trip?.driver?.firstName ||
                         ''
-
-                    const assistantSalary = trip.assistantSalary || 0
-                    const assistantName =
-                        trip?.assistant?.displayName ||
-                        trip?.assistant?.firstName ||
-                        ''
-
-                    const assistantOvertimePay = trip.assistantOvertimePay || 0
-                    const assistantOvertimeHours =
-                        trip.assistantOvertimeHours || 0
                     const driverOvertimePay = trip.driverOvertimePay || 0
                     const driverOvertimeHours = trip.driverOvertimeHours || 0
-                    const assistantIncentives = trip.assistantIncentives || 0
                     const driverIncentives = trip.driverIncentives || 0
 
                     totalCashReceived += trip?.totalCashReceived || 0
                     totalDriverOvertimeHours += driverOvertimeHours
                     totalDriverOvertimePay += driverOvertimePay
-                    totalAssistantOvertimeHours += assistantOvertimeHours
-                    totalAssistantOvertimePay += assistantOvertimePay
                     totalDriverIncentives += driverIncentives
-                    totalAssistantIncentives += assistantIncentives
                     // eslint-disable-next-line no-console
                     // console.log(trip.totalCashReceived)
                     if (!driversObj[driverId]) {
@@ -472,43 +458,60 @@ function FinancialReport() {
                     })
                     // -----------------------
 
-                    if (!assistantsObj[trip.assistant?.id as string]) {
-                        assistantsObj[trip.assistant?.id as string] = {
+                    if(assistantId){
+                        
+
+                        const assistantSalary = trip.assistantSalary || 0
+                        const assistantName =
+                            trip?.assistant?.displayName ||
+                            trip?.assistant?.firstName ||
+                            ''
+
+                        const assistantOvertimePay = trip.assistantOvertimePay || 0
+                        const assistantOvertimeHours =
+                            trip.assistantOvertimeHours || 0
+                        const assistantIncentives = trip.assistantIncentives || 0
+                        totalAssistantOvertimeHours += assistantOvertimeHours
+                        totalAssistantOvertimePay += assistantOvertimePay
+                        totalAssistantIncentives += assistantIncentives
+                        if (!assistantsObj[assistantId]) {
+                            assistantsObj[assistantId] = {
+                                title: assistantName,
+                                overtimePay: assistantOvertimePay,
+                                overtimeHours: assistantOvertimeHours,
+                                incentives: assistantIncentives,
+                                rate: assistantSalary,
+                                totalDays: 1,
+                                salary: assistantSalary,
+                                data: [],
+                            }
+                        }
+                        assistantsObj[assistantId as string]['totalDays'] += 1
+                        assistantsObj[assistantId]['salary'] +=
+                            assistantSalary
+
+                        assistantsObj[assistantId as string]['overtimePay'] +=
+                            assistantOvertimePay
+                        assistantsObj[assistantId as string]['overtimeHours'] +=
+                            assistantOvertimeHours
+                        assistantsObj[assistantId as string]['incentives'] +=
+                            assistantIncentives
+
+                        assistantsObj[assistantId]['data'].push({
+                            salary: assistantSalary,
                             title: assistantName,
                             overtimePay: assistantOvertimePay,
                             overtimeHours: assistantOvertimeHours,
                             incentives: assistantIncentives,
                             rate: assistantSalary,
-                            totalDays: 1,
-                            salary: assistantSalary,
-                            data: [],
+                        })
+
+                        if (assistantSalary) {
+                            assistantSalaries += assistantSalary
                         }
                     }
-                    assistantsObj[assistantId as string]['totalDays'] += 1
-                    assistantsObj[trip.assistant?.id as string]['salary'] +=
-                        assistantSalary
-
-                    assistantsObj[assistantId as string]['overtimePay'] +=
-                        assistantOvertimePay
-                    assistantsObj[assistantId as string]['overtimeHours'] +=
-                        assistantOvertimeHours
-                    assistantsObj[assistantId as string]['incentives'] +=
-                        assistantIncentives
-
-                    assistantsObj[trip.assistant?.id as string]['data'].push({
-                        salary: assistantSalary,
-                        title: assistantName,
-                        overtimePay: assistantOvertimePay,
-                        overtimeHours: assistantOvertimeHours,
-                        incentives: assistantIncentives,
-                        rate: assistantSalary,
-                    })
-
                     if (driverSalary) {
                         driverSalaries += driverSalary
-                    }
-                    if (assistantSalary) {
-                        assistantSalaries += assistantSalary
                     }
                     const ref = doc(db, VEHICLE_REPOSITORY, trip.vehicleId)
                     const vehicleSnap = await getDoc(ref)
