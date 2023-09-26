@@ -117,6 +117,7 @@ function PerformanceContainer() {
             let totalGasCost = 0
             let totalRevenue = 0
             let vehicleIds: any = []
+            // let totalCashReceived  = 0
             let attendanceArray = snapshots.docs.map((docSnap) => {
                 const attendanceData = docSnap.data() as Attendance
                 // if(attendanceData.trip && attendanceData.status === 'pending'){
@@ -124,13 +125,21 @@ function PerformanceContainer() {
                 if (!vehicleIds.includes(attendanceData.vehicleId)) {
                     vehicleIds.push(attendanceData.vehicleId)
                 }
-
+                // totalCashReceived += attendanceData.totalCashReceived || 0
                 const x = moment
                     .unix(attendanceData.timeIn)
                     .format('ddd • MMM DD')
-                const y = attendanceData.totalRevenue || 0
+                const y = (attendanceData.cashCollected || 0) + (attendanceData.cardRevenue || 0)
                 totalRevenue += y
-                const yExpense = attendanceData.totalExpenses || 0
+                const yExpense = (attendanceData.totalGasCost || 0) + 
+                (attendanceData.dispatchingCost || 0) + 
+                (attendanceData.driverIncentives || 0) + 
+                (attendanceData.assistantIncentives || 0) + 
+                (attendanceData.miscellaneousExpenses || 0) + 
+                (attendanceData.driverSalary || 0) + 
+                (attendanceData.assistantSalary || 0) + 
+                (attendanceData.assistantOvertimePay || 0) + 
+                (attendanceData.driverOvertimePay || 0) 
                 totalGasCost += attendanceData.totalGasCost || 0
                 totalCardRevenue += attendanceData.cardRevenue || 0
                 totalCashRevenue += attendanceData.cashCollected || 0
@@ -147,15 +156,15 @@ function PerformanceContainer() {
                 reps.push({
                     name: 'Fare Revenue',
                     month: x,
-                    type: "cash",
-                    value: attendanceData.cashCollected || 0,
+                    // type: "cash",
+                    value: y,
                 })
-                reps.push({
-                    name: 'Fare Revenue',
-                    month: x,
-                    type: 'card',
-                    value: attendanceData.cardRevenue || 0,
-                })
+                // reps.push({
+                //     name: 'Fare Revenue',
+                //     month: x,
+                //     type: 'card',
+                //     value: attendanceData.cardRevenue || 0,
+                // })
                 reps.push({
                     name: 'Expense',
                     month: x,
@@ -191,7 +200,7 @@ function PerformanceContainer() {
                     totalLateness += work.minutesLate
                     if (work.minutesLate > 0) {
                         // eslint-disable-next-line no-console
-                        console.log(attendanceData?.totalRevenue)
+                        // console.log(attendanceData?.totalRevenue)
 
                         totalLate += 1
                         totalRevenueForLate += attendanceData?.totalRevenue || 0
@@ -244,6 +253,8 @@ function PerformanceContainer() {
                 totalHoursRendered / attendanceArray.length
             let averageOvertimePay = totalOvertimePay / attendanceArray.length
             // eslint-disable-next-line no-console
+            // console.log(totalCashReceived);
+            
             setData({
                 punctualityRate,
                 averageLateness,
@@ -263,7 +274,8 @@ function PerformanceContainer() {
                 totalOfficeStaffSalary,
                 totalCardRevenue,
                 totalCashRevenue,
-                totalRevenue
+                totalRevenue,
+                // totalCashReceived
             })
 
 
@@ -281,30 +293,24 @@ function PerformanceContainer() {
                 (entry: { name: string; month: string; value: number }) => {
                     const key = `${entry.name}-${entry.month}`
                     if (!combinedData[key]) {
-                        combinedData[key] = entry
+                        combinedData[key] = {
+                            ...entry,
+                            value: 0
+                        }
                     }
-                    combinedData[key].value =
-                        Math.round(
-                            (combinedData[key].value +
-                                entry.value +
-                                Number.EPSILON) *
-                                10
-                        ) / 10
+                    combinedData[key].value += entry.value
                 }
             )
             reps2.forEach(
                 (entry: { category: string; type: string; value: number }) => {
                     const key = `${entry.category}-${entry.type}`
                     if (!combinedData2[key]) {
-                        combinedData2[key] = entry
+                        combinedData2[key] = {
+                            ...entry,
+                            value: 0
+                        }
                     }
-                    combinedData2[key].value =
-                        Math.round(
-                            (combinedData2[key].value +
-                                entry.value +
-                                Number.EPSILON) *
-                                10
-                        ) / 10
+                    combinedData2[key].value += entry.value
                 }
             )
             // eslint-disable-next-line no-console
@@ -568,6 +574,7 @@ function PerformanceContainer() {
                                         </p>
                                     }
                                     prefix={'₱'}
+                                    precision={2}
                                     className="dashboard-title"
                                     value={data.totalSalaryExpense}
                                 />
