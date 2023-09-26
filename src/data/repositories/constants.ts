@@ -134,7 +134,7 @@ export const positions = [
     },
     {
         value: 'assistant',
-        label: 'Conductor',
+        label: 'Assistant',
     },
     {
         value: 'cashier',

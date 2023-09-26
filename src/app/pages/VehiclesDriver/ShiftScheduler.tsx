@@ -1444,7 +1444,7 @@ function ShiftScheduler() {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Conductor
+                                                                            Assistant
                                                                             Salary
                                                                         </Typography.Text>
                                                                     </td>
@@ -1475,7 +1475,7 @@ function ShiftScheduler() {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Conductor
+                                                                            Assistant
                                                                             Incentives
                                                                         </Typography.Text>
                                                                     </td>
@@ -1506,7 +1506,7 @@ function ShiftScheduler() {
                                                                                 color: 'white',
                                                                             }}
                                                                         >
-                                                                            Conductor
+                                                                            Assistant
                                                                             Overtime
                                                                             Pay
                                                                         </Typography.Text>

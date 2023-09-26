@@ -353,7 +353,7 @@ function TripContainer() {
                                                 textTransform: 'capitalize',
                                             }}
                                         >
-                                            Conductor
+                                            Assistant
                                         </span>
                                     </div>
                                 </div>
@@ -540,8 +540,8 @@ function TripContainer() {
                             style={{
                                 width: '100%',
                             }}
-                            placeholder={'Select Conductor'}
-                            label={'Conductor'}
+                            placeholder={'Select Assistant'}
+                            label={'Assistant'}
                             name={'assistantId'}
                             options={assistants.map((driver) => ({
                                 value: driver.id,

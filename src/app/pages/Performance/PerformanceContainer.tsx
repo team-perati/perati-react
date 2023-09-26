@@ -229,7 +229,7 @@ function PerformanceContainer() {
 
             // 4. Average Overtime Pay
             let totalOvertimePay = attendanceArray.reduce(
-                (acc, record) => acc + record.overtimePay,
+                (acc, record) => acc + record.overtimePay + (record.driverOvertimePay || 0) + (record.assistantOvertimePay || 0),
                 0
             )
             let totalOvertimeHours = attendanceArray.reduce(
@@ -564,9 +564,10 @@ function PerformanceContainer() {
                                     }}
                                     title={
                                         <p className="dashboard-title">
-                                            Total Driver Salary
+                                            Total Salary Cost
                                         </p>
                                     }
+                                    prefix={'₱'}
                                     className="dashboard-title"
                                     value={data.totalSalaryExpense}
                                 />

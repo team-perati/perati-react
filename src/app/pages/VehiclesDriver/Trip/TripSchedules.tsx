@@ -207,7 +207,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                 message.error('Driver has no salary')
             }
             if (assistantData && !assistantData.salary) {
-                message.error('Conductor has no salary')
+                message.error('Assistant has no salary')
             }
             // eslint-disable-next-line no-console
             // console.log(vehicle, additionals)
@@ -687,7 +687,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                     color: 'white',
                                                                                 }}
                                                                             >
-                                                                                Conductor
+                                                                                Assistant
                                                                                 Salary
                                                                             </Typography.Text>
                                                                         </td>
@@ -718,7 +718,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                     color: 'white',
                                                                                 }}
                                                                             >
-                                                                                Conductor
+                                                                                Assistant
                                                                                 Incentives
                                                                             </Typography.Text>
                                                                         </td>
@@ -749,7 +749,7 @@ const TripSchedules = ({ status }: TripSchedulesProps) => {
                                                                                     color: 'white',
                                                                                 }}
                                                                             >
-                                                                                Conductor
+                                                                                Assistant
                                                                                 Overtime
                                                                                 Pay
                                                                             </Typography.Text>

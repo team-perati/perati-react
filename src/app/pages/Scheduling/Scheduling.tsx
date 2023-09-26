@@ -222,7 +222,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                 message.error('Driver has no salary')
             }
             if (assistantData && !assistantData.salary) {
-                message.error('Conductor has no salary')
+                message.error('Assistant has no salary')
             }
             endForm.setFieldsValue({
                 notes: vehicle?.temporaryShiftDetails?.notes || '',
@@ -798,7 +798,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     <ProForm.Item
                         label={
                             <Typography.Text style={{ fontWeight: 'bolder' }}>
-                                Current Driver/Conductor
+                                Current Driver/Assistant
                             </Typography.Text>
                         }
                     >
@@ -838,8 +838,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                     fieldProps={{
                                         showSearch: true,
                                     }}
-                                    placeholder={'Select Conductor'}
-                                    label={'Conductor'}
+                                    placeholder={'Select Assistant'}
+                                    label={'Assistant'}
                                     name={'previousAssistantId'}
                                     options={assistants.map((driver) => ({
                                         value: driver.id,
@@ -862,7 +862,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                     <ProForm.Item
                         label={
                             <Typography.Text style={{ fontWeight: 'bolder' }}>
-                                New Driver/Conductor
+                                New Driver/Assistant
                             </Typography.Text>
                         }
                     >
@@ -902,8 +902,8 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                     fieldProps={{
                                         showSearch: true,
                                     }}
-                                    placeholder={'Select Conductor'}
-                                    label={'Conductor'}
+                                    placeholder={'Select Assistant'}
+                                    label={'Assistant'}
                                     name={'currentAssistantId'}
                                     options={assistants.map((driver) => ({
                                         value: driver.id,
@@ -1453,7 +1453,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Conductor
+                                                                    Assistant
                                                                     Salary
                                                                 </Typography.Text>
                                                             </td>
@@ -1484,7 +1484,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Conductor
+                                                                    Assistant
                                                                     Incentives
                                                                 </Typography.Text>
                                                             </td>
@@ -1515,7 +1515,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Conductor
+                                                                    Assistant
                                                                     Overtime Pay
                                                                 </Typography.Text>
                                                             </td>
@@ -1902,7 +1902,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                         {sched.status === 'available'
                                             ? 'Assign'
                                             : 'Change'}{' '}
-                                        Driver/Conductor
+                                        Driver/Assistant
                                     </Menu.Item>
                                     {/* {sched.currentDriverId && (
                                         <Menu.Item

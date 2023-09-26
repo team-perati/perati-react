@@ -198,7 +198,7 @@ const ActiveTrip = () => {
             message.error('Driver has no salary')
         }
         if (assistantData && !assistantData.salary) {
-            message.error('Conductor has no salary')
+            message.error('Assistant has no salary')
         }
         endForm.setFieldsValue({
             notes: data?.activeTrip?.notes,
@@ -823,7 +823,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="assistantSalary"
-                                label="Conductor Salary"
+                                label="Assistant Salary"
                             />
                         </Col>
                     </Row>
@@ -1158,7 +1158,7 @@ const ActiveTrip = () => {
                                                 </Row>
                                                 <Row>
                                                     <Typography.Text style={{}}>
-                                                        Conductor
+                                                        Assistant
                                                     </Typography.Text>
                                                 </Row>
 

@@ -871,7 +871,7 @@ const ViewEndTripDetails = ({
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Conductor
+                                                                    Assistant
                                                                     Salary
                                                                 </Typography.Text>
                                                             </td>
@@ -902,7 +902,7 @@ const ViewEndTripDetails = ({
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Conductor
+                                                                    Assistant
                                                                     Incentives
                                                                 </Typography.Text>
                                                             </td>
@@ -933,7 +933,7 @@ const ViewEndTripDetails = ({
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Conductor
+                                                                    Assistant
                                                                     Overtime Pay
                                                                 </Typography.Text>
                                                             </td>

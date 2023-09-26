@@ -1368,7 +1368,7 @@ const DashboardLayout = () => {
                     <Row justify={'center'}>
                         <Col>
                             <Typography.Title style={{ marginBottom: 0 }}>
-                                Conductor's KPI
+                                Assistant's KPI
                             </Typography.Title>
                         </Col>
                     </Row>

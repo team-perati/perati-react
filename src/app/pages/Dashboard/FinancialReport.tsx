@@ -35,7 +35,7 @@ import { shallowEqual } from 'react-redux'
 import moment from 'moment'
 import { formatNumberWithCommas } from '../../../app/components/utils'
 import { Trip, Vehicle } from '../../../domain/entities/Transport'
-import { capitalize } from '../utils'
+// import { capitalize } from '../utils'
 import jsPDF from 'jspdf'
 import { ProFormDateRangePicker, WaterMark } from '@ant-design/pro-components'
 import { FaPrint } from 'react-icons/fa'
@@ -699,72 +699,72 @@ function FinancialReport() {
         data: [],
         total: 0,
     })
-    const handleShowCostOfSaleBreakdown = (
-        type: 'assistant' | 'driver' | 'all'
-    ) => {
-        let personnel =
-            type === 'driver' ? costOfSales.drivers : costOfSales.assistants
+    // const handleShowCostOfSaleBreakdown = (
+    //     type: 'assistant' | 'driver' | 'all'
+    // ) => {
+    //     let personnel =
+    //         type === 'driver' ? costOfSales.drivers : costOfSales.assistants
 
-        let total =
-            type === 'driver'
-                ? costOfSales.driverSalaries
-                : costOfSales.assistantSalaries
-        let totalOvertimeHours =
-            type === 'driver'
-                ? costOfSales.totalDriverOvertimeHours
-                : costOfSales.totalAssistantOvertimeHours
-        let totalOvertimePay =
-            type === 'driver'
-                ? costOfSales.totalDriverOvertimePay
-                : costOfSales.totalAssistantOvertimePay
-        let totalIncentives =
-            type === 'driver'
-                ? costOfSales.totalDriverIncentives
-                : costOfSales.totalDriverIncentives
-        let totalDaysPresent =
-            type === 'driver'
-                ? costOfSales.totalDriverDaysPresent
-                : costOfSales.totalAssistantDaysPresent
-        if (type === 'all') {
-            personnel = [...costOfSales.drivers, ...costOfSales.assistants]
-            total = costOfSales.driverSalaries + costOfSales.assistantSalaries
-            totalOvertimeHours =
-                costOfSales.totalDriverOvertimeHours +
-                costOfSales.totalAssistantOvertimeHours
-            totalOvertimePay =
-                costOfSales.totalDriverOvertimePay +
-                costOfSales.totalAssistantOvertimePay
-            totalIncentives =
-                costOfSales.totalDriverIncentives +
-                costOfSales.totalAssistantIncentives
-            totalDaysPresent =
-                costOfSales.totalDriverDaysPresent +
-                costOfSales.totalAssistantDaysPresent
-        }
+    //     let total =
+    //         type === 'driver'
+    //             ? costOfSales.driverSalaries
+    //             : costOfSales.assistantSalaries
+    //     let totalOvertimeHours =
+    //         type === 'driver'
+    //             ? costOfSales.totalDriverOvertimeHours
+    //             : costOfSales.totalAssistantOvertimeHours
+    //     let totalOvertimePay =
+    //         type === 'driver'
+    //             ? costOfSales.totalDriverOvertimePay
+    //             : costOfSales.totalAssistantOvertimePay
+    //     let totalIncentives =
+    //         type === 'driver'
+    //             ? costOfSales.totalDriverIncentives
+    //             : costOfSales.totalDriverIncentives
+    //     let totalDaysPresent =
+    //         type === 'driver'
+    //             ? costOfSales.totalDriverDaysPresent
+    //             : costOfSales.totalAssistantDaysPresent
+    //     if (type === 'all') {
+    //         personnel = [...costOfSales.drivers, ...costOfSales.assistants]
+    //         total = costOfSales.driverSalaries + costOfSales.assistantSalaries
+    //         totalOvertimeHours =
+    //             costOfSales.totalDriverOvertimeHours +
+    //             costOfSales.totalAssistantOvertimeHours
+    //         totalOvertimePay =
+    //             costOfSales.totalDriverOvertimePay +
+    //             costOfSales.totalAssistantOvertimePay
+    //         totalIncentives =
+    //             costOfSales.totalDriverIncentives +
+    //             costOfSales.totalAssistantIncentives
+    //         totalDaysPresent =
+    //             costOfSales.totalDriverDaysPresent +
+    //             costOfSales.totalAssistantDaysPresent
+    //     }
 
-        setCostOfSaleBreakdown({
-            open: true,
-            data: personnel,
-            total,
-            type,
-            label: `${capitalize(type)} Salaries`,
-            totalOvertimeHours,
-            totalOvertimePay,
-            totalIncentives,
-            totalDaysPresent,
-            // totalAssistantOvertimeHours: costOfSales.totalAssistantOvertimeHours,
-            // totalAssistantOvertimePay: costOfSales.totalAssistantOvertimePay,
-        })
-    }
-    const handleShowGas = () => {
-        const gas = costOfSales.gas
-        const total = costOfSales.totalGastCost
-        setGasBreakdown({
-            open: true,
-            data: gas,
-            total,
-        })
-    }
+    //     setCostOfSaleBreakdown({
+    //         open: true,
+    //         data: personnel,
+    //         total,
+    //         type,
+    //         label: `${capitalize(type)} Salaries`,
+    //         totalOvertimeHours,
+    //         totalOvertimePay,
+    //         totalIncentives,
+    //         totalDaysPresent,
+    //         // totalAssistantOvertimeHours: costOfSales.totalAssistantOvertimeHours,
+    //         // totalAssistantOvertimePay: costOfSales.totalAssistantOvertimePay,
+    //     })
+    // }
+    // const handleShowGas = () => {
+    //     const gas = costOfSales.gas
+    //     const total = costOfSales.totalGastCost
+    //     setGasBreakdown({
+    //         open: true,
+    //         data: gas,
+    //         total,
+    //     })
+    // }
     const handleCancelGas = () => {
         setGasBreakdown({
             open: false,
@@ -785,39 +785,39 @@ function FinancialReport() {
             totalDaysPresent: 0,
         })
     }
-    const handleShowBreakdown = (
-        label: string,
-        type: 'expense' | 'revenue',
-        data?: any[],
-        total?: number
-    ) => {
-        const obj =
-            type === 'expense'
-                ? reports.expenseBreakdown
-                : reports.revenueBreakdown
-        const expObj =
-            type === 'expense'
-                ? reports.expenseReport
-                : reports.collectionReport
+    // const handleShowBreakdown = (
+    //     label: string,
+    //     type: 'expense' | 'revenue',
+    //     data?: any[],
+    //     total?: number
+    // ) => {
+    //     const obj =
+    //         type === 'expense'
+    //             ? reports.expenseBreakdown
+    //             : reports.revenueBreakdown
+    //     const expObj =
+    //         type === 'expense'
+    //             ? reports.expenseReport
+    //             : reports.collectionReport
 
-        if (data && total) {
-            setOpenbreakdown({
-                open: true,
-                data,
-                label,
-                type,
-                total,
-            })
-            return
-        }
-        setOpenbreakdown({
-            open: true,
-            data: obj[label] ? obj[label] : [],
-            label,
-            type,
-            total: expObj[label],
-        })
-    }
+    //     if (data && total) {
+    //         setOpenbreakdown({
+    //             open: true,
+    //             data,
+    //             label,
+    //             type,
+    //             total,
+    //         })
+    //         return
+    //     }
+    //     setOpenbreakdown({
+    //         open: true,
+    //         data: obj[label] ? obj[label] : [],
+    //         label,
+    //         type,
+    //         total: expObj[label],
+    //     })
+    // }
 
     const handleCancelBreakdown = () => {
         setOpenbreakdown({
@@ -1505,26 +1505,26 @@ function FinancialReport() {
                                                         <tr>
                                                             <td
                                                                 className=""
-                                                                onClick={() =>
-                                                                    handleShowBreakdown(
-                                                                        revenue.label,
-                                                                        'revenue'
-                                                                    )
-                                                                }
+                                                                // onClick={() =>
+                                                                //     handleShowBreakdown(
+                                                                //         revenue.label,
+                                                                //         'revenue'
+                                                                //     )
+                                                                // }
                                                                 style={{
                                                                     textAlign:
                                                                         'left',
                                                                     ...cellStyle,
                                                                     textTransform:
                                                                         'capitalize',
-                                                                    cursor: 'pointer',
+                                                                    // cursor: 'pointer',
                                                                 }}
                                                             >
-                                                                <Typography.Link>
+                                                                {/* <Typography.Link> */}
                                                                     {
                                                                         revenue.label
                                                                     }
-                                                                </Typography.Link>
+                                                                {/* </Typography.Link> */}
                                                             </td>
                                                             <td
                                                                 style={{
@@ -1558,31 +1558,31 @@ function FinancialReport() {
                                                 ] && (
                                                     <tr>
                                                         <td
-                                                            onClick={() =>
-                                                                handleShowBreakdown(
-                                                                    `Fare Revenue(cash): ${moment
-                                                                        .unix(
-                                                                            reports.start
-                                                                        )
-                                                                        .format(
-                                                                            'MMMM DD'
-                                                                        )} to ${moment
-                                                                        .unix(
-                                                                            reports.end
-                                                                        )
-                                                                        .format(
-                                                                            'MMMM DD, YYYY'
-                                                                        )}`,
-                                                                    'revenue',
-                                                                    costOfSales.cashCollections,
-                                                                    costOfSales.cashRevenue
-                                                                )
-                                                            }
+                                                            // onClick={() =>
+                                                            //     handleShowBreakdown(
+                                                            //         `Fare Revenue(cash): ${moment
+                                                            //             .unix(
+                                                            //                 reports.start
+                                                            //             )
+                                                            //             .format(
+                                                            //                 'MMMM DD'
+                                                            //             )} to ${moment
+                                                            //             .unix(
+                                                            //                 reports.end
+                                                            //             )
+                                                            //             .format(
+                                                            //                 'MMMM DD, YYYY'
+                                                            //             )}`,
+                                                            //         'revenue',
+                                                            //         costOfSales.cashCollections,
+                                                            //         costOfSales.cashRevenue
+                                                            //     )
+                                                            // }
                                                         >
-                                                            <Typography.Link>
+                                                            {/* <Typography.Link> */}
                                                                 Fare
                                                                 Revenue(cash)
-                                                            </Typography.Link>
+                                                            {/* </Typography.Link> */}
                                                         </td>
                                                         <td
                                                             style={{
@@ -1606,31 +1606,31 @@ function FinancialReport() {
                                                 ] && (
                                                     <tr>
                                                         <td
-                                                            onClick={() =>
-                                                                handleShowBreakdown(
-                                                                    `Fare Revenue(card): ${moment
-                                                                        .unix(
-                                                                            reports.start
-                                                                        )
-                                                                        .format(
-                                                                            'MMMM DD'
-                                                                        )} to ${moment
-                                                                        .unix(
-                                                                            reports.end
-                                                                        )
-                                                                        .format(
-                                                                            'MMMM DD, YYYY'
-                                                                        )}`,
-                                                                    'revenue',
-                                                                    costOfSales.cards,
-                                                                    costOfSales.cardRevenue
-                                                                )
-                                                            }
+                                                            // onClick={() =>
+                                                            //     handleShowBreakdown(
+                                                            //         `Fare Revenue(card): ${moment
+                                                            //             .unix(
+                                                            //                 reports.start
+                                                            //             )
+                                                            //             .format(
+                                                            //                 'MMMM DD'
+                                                            //             )} to ${moment
+                                                            //             .unix(
+                                                            //                 reports.end
+                                                            //             )
+                                                            //             .format(
+                                                            //                 'MMMM DD, YYYY'
+                                                            //             )}`,
+                                                            //         'revenue',
+                                                            //         costOfSales.cards,
+                                                            //         costOfSales.cardRevenue
+                                                            //     )
+                                                            // }
                                                         >
-                                                            <Typography.Link>
+                                                            {/* <Typography.Link> */}
                                                                 Fare
                                                                 Revenue(card)
-                                                            </Typography.Link>
+                                                            {/* </Typography.Link> */}
                                                         </td>
                                                         <td
                                                             style={{
@@ -1737,15 +1737,15 @@ function FinancialReport() {
                                                             'capitalize',
                                                     }}
                                                 >
-                                                    <Typography.Link
+                                                    {/* <Typography.Link
                                                         onClick={() =>
                                                             handleShowCostOfSaleBreakdown(
                                                                 'all'
                                                             )
                                                         }
-                                                    >
+                                                    > */}
                                                         Salaries
-                                                    </Typography.Link>
+                                                    {/* </Typography.Link> */}
                                                 </td>
                                                 <td
                                                     style={{
@@ -1762,7 +1762,7 @@ function FinancialReport() {
                                                     )}
                                                 </td>
                                             </tr>
-                                            <tr>
+                                            {/* <tr>
                                                 <td
                                                     style={{
                                                         textAlign: 'left',
@@ -1793,8 +1793,8 @@ function FinancialReport() {
                                                         ).toFixed(2)
                                                     )}
                                                 </td>
-                                            </tr>
-                                            <tr>
+                                            </tr> */}
+                                            {/* <tr>
                                                 <td
                                                     style={{
                                                         textAlign: 'left',
@@ -1825,7 +1825,7 @@ function FinancialReport() {
                                                         ).toFixed(2)
                                                     )}
                                                 </td>
-                                            </tr>
+                                            </tr> */}
                                             <tr>
                                                 <td
                                                     style={{
@@ -1833,13 +1833,13 @@ function FinancialReport() {
                                                         ...cellStyle,
                                                     }}
                                                 >
-                                                    <Typography.Link
+                                                    {/* <Typography.Link
                                                         onClick={() =>
                                                             handleShowGas()
                                                         }
-                                                    >
+                                                    > */}
                                                         Gasoline
-                                                    </Typography.Link>
+                                                    {/* </Typography.Link> */}
                                                 </td>
                                                 <td
                                                     style={{
@@ -2058,26 +2058,26 @@ function FinancialReport() {
                                                     return (
                                                         <tr>
                                                             <td
-                                                                onClick={() =>
-                                                                    handleShowBreakdown(
-                                                                        expense.label,
-                                                                        'expense'
-                                                                    )
-                                                                }
+                                                                // onClick={() =>
+                                                                //     handleShowBreakdown(
+                                                                //         expense.label,
+                                                                //         'expense'
+                                                                //     )
+                                                                // }
                                                                 style={{
                                                                     textAlign:
                                                                         'left',
                                                                     ...cellStyle,
                                                                     textTransform:
                                                                         'capitalize',
-                                                                    cursor: 'pointer',
+                                                                    // cursor: 'pointer',
                                                                 }}
                                                             >
-                                                                <Typography.Link>
+                                                                {/* <Typography.Link> */}
                                                                     {
                                                                         expense.label
                                                                     }
-                                                                </Typography.Link>
+                                                                {/* </Typography.Link> */}
                                                             </td>
                                                             <td
                                                                 style={{

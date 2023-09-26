@@ -117,7 +117,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
             message.error('Driver has no salary')
         }
         if (assistantData && !assistantData.salary) {
-            message.error('Conductor has no salary')
+            message.error('Assistant has no salary')
         }
         endForm.setFieldsValue({
             notes: trip.notes,
@@ -526,8 +526,8 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                 style={{
                                     width: '100%',
                                 }}
-                                placeholder={'Select Conductor'}
-                                label={'Conductor'}
+                                placeholder={'Select Assistant'}
+                                label={'Assistant'}
                                 name={'assistantId'}
                                 options={assistants.map((driver) => ({
                                     value: driver.id,
@@ -831,7 +831,7 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                                                         )
                                                     }
                                                 >
-                                                    Change Driver/Conductor
+                                                    Change Driver/Assistant
                                                 </Menu.Item>
                                                 <Menu.Item
                                                     key="under-maintenance"
