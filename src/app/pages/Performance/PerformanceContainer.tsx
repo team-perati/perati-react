@@ -401,7 +401,7 @@ function PerformanceContainer() {
                                     precision={2}
                                     prefix={'₱'}
                                     className="dashboard-title"
-                                    value={data.averageRevenueForPunctual}
+                                    value={data.averageRevenueForPunctual || 0}
                                 />
                             </Col>
                         </Row>
