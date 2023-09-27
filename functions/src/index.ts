@@ -1395,15 +1395,13 @@ const releasePayslip = onDocumentUpdated(
 
                 await employeeRef.update({
                     salaryBalance: FieldValue.increment(net),
-                    sssDeduction: FieldValue.increment(employeePayslip.sssFinal),
-                    philhealthDeduction: FieldValue.increment(employeePayslip.pagibigFinal),
-                    pagibigDeduction: FieldValue.increment(employeePayslip.philhealthFinal),
                 })
                 await payslipRef.add({...payslip, employeeId,
                     end: payroll.end,
                     start: payroll.start,
                     creation: moment().unix(),
-                    payrollId
+                    payrollId,
+                    status: "pending"
                 })
 
                 const attendanceLogs = employeePayslip.data

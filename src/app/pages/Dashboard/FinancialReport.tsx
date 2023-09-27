@@ -458,19 +458,19 @@ function FinancialReport() {
                     })
                     // -----------------------
 
-                    if(assistantId){
-                        
-
+                    if (assistantId) {
                         const assistantSalary = trip.assistantSalary || 0
                         const assistantName =
                             trip?.assistant?.displayName ||
                             trip?.assistant?.firstName ||
                             ''
 
-                        const assistantOvertimePay = trip.assistantOvertimePay || 0
+                        const assistantOvertimePay =
+                            trip.assistantOvertimePay || 0
                         const assistantOvertimeHours =
                             trip.assistantOvertimeHours || 0
-                        const assistantIncentives = trip.assistantIncentives || 0
+                        const assistantIncentives =
+                            trip.assistantIncentives || 0
                         totalAssistantOvertimeHours += assistantOvertimeHours
                         totalAssistantOvertimePay += assistantOvertimePay
                         totalAssistantIncentives += assistantIncentives
@@ -487,8 +487,7 @@ function FinancialReport() {
                             }
                         }
                         assistantsObj[assistantId as string]['totalDays'] += 1
-                        assistantsObj[assistantId]['salary'] +=
-                            assistantSalary
+                        assistantsObj[assistantId]['salary'] += assistantSalary
 
                         assistantsObj[assistantId as string]['overtimePay'] +=
                             assistantOvertimePay
@@ -1521,9 +1520,7 @@ function FinancialReport() {
                                                                 }}
                                                             >
                                                                 {/* <Typography.Link> */}
-                                                                    {
-                                                                        revenue.label
-                                                                    }
+                                                                {revenue.label}
                                                                 {/* </Typography.Link> */}
                                                             </td>
                                                             <td
@@ -1558,30 +1555,29 @@ function FinancialReport() {
                                                 ] && (
                                                     <tr>
                                                         <td
-                                                            // onClick={() =>
-                                                            //     handleShowBreakdown(
-                                                            //         `Fare Revenue(cash): ${moment
-                                                            //             .unix(
-                                                            //                 reports.start
-                                                            //             )
-                                                            //             .format(
-                                                            //                 'MMMM DD'
-                                                            //             )} to ${moment
-                                                            //             .unix(
-                                                            //                 reports.end
-                                                            //             )
-                                                            //             .format(
-                                                            //                 'MMMM DD, YYYY'
-                                                            //             )}`,
-                                                            //         'revenue',
-                                                            //         costOfSales.cashCollections,
-                                                            //         costOfSales.cashRevenue
-                                                            //     )
-                                                            // }
+                                                        // onClick={() =>
+                                                        //     handleShowBreakdown(
+                                                        //         `Fare Revenue(cash): ${moment
+                                                        //             .unix(
+                                                        //                 reports.start
+                                                        //             )
+                                                        //             .format(
+                                                        //                 'MMMM DD'
+                                                        //             )} to ${moment
+                                                        //             .unix(
+                                                        //                 reports.end
+                                                        //             )
+                                                        //             .format(
+                                                        //                 'MMMM DD, YYYY'
+                                                        //             )}`,
+                                                        //         'revenue',
+                                                        //         costOfSales.cashCollections,
+                                                        //         costOfSales.cashRevenue
+                                                        //     )
+                                                        // }
                                                         >
                                                             {/* <Typography.Link> */}
-                                                                Fare
-                                                                Revenue(cash)
+                                                            Fare Revenue(cash)
                                                             {/* </Typography.Link> */}
                                                         </td>
                                                         <td
@@ -1606,30 +1602,29 @@ function FinancialReport() {
                                                 ] && (
                                                     <tr>
                                                         <td
-                                                            // onClick={() =>
-                                                            //     handleShowBreakdown(
-                                                            //         `Fare Revenue(card): ${moment
-                                                            //             .unix(
-                                                            //                 reports.start
-                                                            //             )
-                                                            //             .format(
-                                                            //                 'MMMM DD'
-                                                            //             )} to ${moment
-                                                            //             .unix(
-                                                            //                 reports.end
-                                                            //             )
-                                                            //             .format(
-                                                            //                 'MMMM DD, YYYY'
-                                                            //             )}`,
-                                                            //         'revenue',
-                                                            //         costOfSales.cards,
-                                                            //         costOfSales.cardRevenue
-                                                            //     )
-                                                            // }
+                                                        // onClick={() =>
+                                                        //     handleShowBreakdown(
+                                                        //         `Fare Revenue(card): ${moment
+                                                        //             .unix(
+                                                        //                 reports.start
+                                                        //             )
+                                                        //             .format(
+                                                        //                 'MMMM DD'
+                                                        //             )} to ${moment
+                                                        //             .unix(
+                                                        //                 reports.end
+                                                        //             )
+                                                        //             .format(
+                                                        //                 'MMMM DD, YYYY'
+                                                        //             )}`,
+                                                        //         'revenue',
+                                                        //         costOfSales.cards,
+                                                        //         costOfSales.cardRevenue
+                                                        //     )
+                                                        // }
                                                         >
                                                             {/* <Typography.Link> */}
-                                                                Fare
-                                                                Revenue(card)
+                                                            Fare Revenue(card)
                                                             {/* </Typography.Link> */}
                                                         </td>
                                                         <td
@@ -1744,7 +1739,7 @@ function FinancialReport() {
                                                             )
                                                         }
                                                     > */}
-                                                        Salaries
+                                                    Salaries
                                                     {/* </Typography.Link> */}
                                                 </td>
                                                 <td
@@ -1838,7 +1833,7 @@ function FinancialReport() {
                                                             handleShowGas()
                                                         }
                                                     > */}
-                                                        Gasoline
+                                                    Gasoline
                                                     {/* </Typography.Link> */}
                                                 </td>
                                                 <td
@@ -2074,9 +2069,7 @@ function FinancialReport() {
                                                                 }}
                                                             >
                                                                 {/* <Typography.Link> */}
-                                                                    {
-                                                                        expense.label
-                                                                    }
+                                                                {expense.label}
                                                                 {/* </Typography.Link> */}
                                                             </td>
                                                             <td

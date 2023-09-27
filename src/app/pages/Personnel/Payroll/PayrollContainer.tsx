@@ -293,7 +293,7 @@ function PayrollContainer({
                     title: 'Name',
                     dataIndex: 'name',
                     width: 200,
-                    fixed: 'left'
+                    fixed: 'left',
                 },
                 {
                     key: 'regular',
@@ -507,8 +507,8 @@ function PayrollContainer({
             // const data: any = []
 
             // eslint-disable-next-line no-console
-            console.log(snapshot.size);
-            
+            console.log(snapshot.size)
+
             const deductions: any = {}
             const resp = snapshot.docs.map(async (dc) => {
                 const attendanceData = dc.data() as Attendance
@@ -526,14 +526,12 @@ function PayrollContainer({
                 const timeOut =
                     attendanceData.shiftEndTime || attendanceData.timeOut
                 if (attendanceData.driverId) {
-                    
                     const ref = doc(
                         db,
                         PERSONNEL_REPOSITORY,
                         attendanceData.driverId
                     )
                     const driverId = attendanceData.driverId
-
 
                     const driverData = (await getDoc(ref)).data() as Personnel
                     if (!driverData) return
@@ -542,7 +540,7 @@ function PayrollContainer({
                         attendanceData.driverSalary || driverData.salary || 0
                     const driverRate = driverData.salary
                     const driverName = `${driverData.lastName}, ${driverData.firstName}`
-                    
+
                     const workTime = calculateWorkTime(
                         moment.unix(timeIn).format('HH:mm'),
                         moment.unix(timeOut).format('HH:mm'),
@@ -550,7 +548,7 @@ function PayrollContainer({
                         true
                     )
                     let assistantName = ''
-                    if(attendanceData.assistantId){
+                    if (attendanceData.assistantId) {
                         const assistantRef = doc(
                             db,
                             PERSONNEL_REPOSITORY,
@@ -569,7 +567,7 @@ function PayrollContainer({
 
                         assistantName = `${assistantData.lastName}, ${assistantData.firstName}`
                         const assistantId = attendanceData.assistantId
-                        
+
                         if (!deductions[assistantId]) {
                             deductions[assistantId] = {
                                 ...obj,
@@ -603,13 +601,15 @@ function PayrollContainer({
                             date: attendanceData.date,
                             driver: false,
                             shareDeduction:
-                                assistantData.monthlyShareCapitalDeductions || 0,
+                                assistantData.monthlyShareCapitalDeductions ||
+                                0,
                             accidentBond:
                                 assistantData.bondFundAgainstAccident || 0,
                             url: assistantData.idUrl,
                             overtimeHours:
                                 attendanceData?.assistantOvertimeHours || 0,
-                            overtimePay: attendanceData?.assistantOvertimePay || 0,
+                            overtimePay:
+                                attendanceData?.assistantOvertimePay || 0,
                             incentives: attendanceData.assistantIncentives || 0,
                             timeIn,
                             timeOut,
@@ -619,7 +619,9 @@ function PayrollContainer({
                             cashReceived: attendanceData.totalCashReceived,
                             ...obj,
                             sssDeduction:
-                                assistantData.sssDeduction || obj.sssDeduction || 0,
+                                assistantData.sssDeduction ||
+                                obj.sssDeduction ||
+                                0,
                             philhealthDeduction:
                                 assistantData.philhealthDeduction ||
                                 obj.philhealthDeduction ||
@@ -628,10 +630,11 @@ function PayrollContainer({
                                 assistantData.pagibigDeduction ||
                                 obj.pagibigDeduction ||
                                 0,
-                            isHalfDay: attendanceData.isAssistantHalfDay || false,
+                            isHalfDay:
+                                attendanceData.isAssistantHalfDay || false,
                         })
                     }
-                    
+
                     if (!deductions[driverId]) {
                         deductions[driverId] = {
                             ...obj,
@@ -692,7 +695,6 @@ function PayrollContainer({
                             0,
                         isHalfDay: attendanceData.isDriverHalfDay || false,
                     })
-
 
                     return true
                 }

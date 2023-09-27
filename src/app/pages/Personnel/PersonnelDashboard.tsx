@@ -58,6 +58,7 @@ import {
     ProFormDigit,
     ProForm,
 } from '@ant-design/pro-components'
+import { formatNumberWithCommas } from '../../../app/components/utils'
 
 const PersonnelDashboard = () => {
     const params = useParams()
@@ -969,14 +970,140 @@ const PersonnelDashboard = () => {
                                                             <tr>
                                                                 <td
                                                                     style={{
+                                                                        width: 100,
+                                                                        fontWeight:
+                                                                            'lighter',
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                >
+                                                                    Gross Pay
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 80,
+                                                                        fontWeight: 500,
+                                                                        textAlign:
+                                                                            'right',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {(
+                                                                        (item.rate ||
+                                                                            0) *
+                                                                            (item.days ||
+                                                                                0) +
+                                                                        (item.incentives ||
+                                                                            0) +
+                                                                        (item.overtime ||
+                                                                            0)
+                                                                    ).toFixed(
+                                                                        2
+                                                                    )}
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 12,
+                                                                    }}
+                                                                ></td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 100,
+                                                                        fontWeight:
+                                                                            'lighter',
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                >
+                                                                    Total
+                                                                    Deduction
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 80,
+                                                                        fontWeight: 500,
+                                                                        textAlign:
+                                                                            'right',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {(
+                                                                        item.totalDeduction ||
+                                                                        0
+                                                                    ).toFixed(
+                                                                        2
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td
+                                                                    style={{
+                                                                        width: 100,
+                                                                        fontWeight:
+                                                                            'lighter',
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                >
+                                                                    Net Pay
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 80,
+                                                                        fontWeight: 500,
+                                                                        textAlign:
+                                                                            'right',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {(
+                                                                        item.netPay ||
+                                                                        0
+                                                                    ).toFixed(
+                                                                        2
+                                                                    )}
+                                                                </td>
+
+                                                                <td
+                                                                    style={{
+                                                                        width: 12,
+                                                                    }}
+                                                                ></td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 100,
+                                                                        fontWeight:
+                                                                            'lighter',
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                >
+                                                                    Rounded
+                                                                    Total
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 80,
+                                                                        fontWeight: 500,
+                                                                        textAlign:
+                                                                            'right',
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {formatNumberWithCommas(
+                                                                        `${Math.round(
+                                                                            item.netPay ||
+                                                                                0
+                                                                        )}`
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                            {/* <tr>
+                                                                <td
+                                                                    style={{
                                                                         width: 150,
                                                                         fontWeight:
                                                                             'lighter',
                                                                         fontSize: 12,
                                                                     }}
                                                                 >
-                                                                    Days
-                                                                    Rendered
+                                                                    Basic
                                                                 </td>
                                                                 <td
                                                                     style={{
@@ -984,13 +1111,11 @@ const PersonnelDashboard = () => {
                                                                         fontWeight: 500,
                                                                     }}
                                                                 >
-                                                                    {item.days
-                                                                        ? item.days
-                                                                        : '---'}
-                                                                    d
+                                                                    ₱{(item.rate || 0) * (item.days || 0)}
+
                                                                 </td>
-                                                            </tr>
-                                                            <tr>
+                                                            </tr> */}
+                                                            {/* <tr>
                                                                 <td
                                                                     style={{
                                                                         width: 150,
@@ -1033,12 +1158,58 @@ const PersonnelDashboard = () => {
                                                                     ₱
                                                                     {item.overtime
                                                                         ? item.overtime
-                                                                        : '---'}
+                                                                        : 0}
                                                                     /
                                                                     {item.overtimeHours
                                                                         ? item.overtimeHours
-                                                                        : '---'}
+                                                                        : 0}
                                                                     h
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td
+                                                                    style={{
+                                                                        width: 150,
+                                                                        fontWeight:
+                                                                            'lighter',
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                >
+                                                                    Gross Pay
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 100,
+                                                                        fontWeight: 500,
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {item.salary
+                                                                        ? item.salary
+                                                                        : '---'}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td
+                                                                    style={{
+                                                                        width: 150,
+                                                                        fontWeight:
+                                                                            'lighter',
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                >
+                                                                    Total Deductions
+                                                                </td>
+                                                                <td
+                                                                    style={{
+                                                                        width: 100,
+                                                                        fontWeight: 500,
+                                                                    }}
+                                                                >
+                                                                    ₱
+                                                                    {item.totalDeduction
+                                                                        ? item.totalDeduction
+                                                                        : '---'}
                                                                 </td>
                                                             </tr>
                                                             <tr>
@@ -1063,7 +1234,7 @@ const PersonnelDashboard = () => {
                                                                         ? item.netPay
                                                                         : '---'}
                                                                 </td>
-                                                            </tr>
+                                                            </tr> */}
                                                         </table>
                                                     </div>
                                                 }

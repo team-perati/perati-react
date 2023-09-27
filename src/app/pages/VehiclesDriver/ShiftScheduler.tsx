@@ -419,7 +419,7 @@ function ShiftScheduler() {
                     event.cashCollected +
                     event.miscellaneousExpenses +
                     event.dispatchingCost
-                    // event.totalGasCost
+                // event.totalGasCost
             )
         } else {
             setShort(0)
