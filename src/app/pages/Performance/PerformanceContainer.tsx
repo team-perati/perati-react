@@ -259,7 +259,7 @@ function PerformanceContainer() {
             let totalOvertimePay = attendanceArray.reduce(
                 (acc, record) =>
                     acc +
-                    record.overtimePay +
+                    (record.overtimePay || 0) +
                     (record.driverOvertimePay || 0) +
                     (record.assistantOvertimePay || 0),
                 0
@@ -478,7 +478,7 @@ function PerformanceContainer() {
                 Operational Metrics
             </Typography.Title>
 
-            <Row justify={'center'}>
+            <Row align='middle' justify={'center'}>
                 <Col span={12}>
                     <Row>
                         <Col span={24}>
@@ -619,6 +619,31 @@ function PerformanceContainer() {
                                 />
                             </Col>
                         </Row>
+                        <PeratiChart
+                        legendTitle={"Salary Cost Breakdown"}
+                        legendPosition='left-top'
+                        legendY={80}
+                        data={[
+                            {
+                                item: 'Driver',
+                                percent:
+                                    data.totalDriverSalary /
+                                        data.totalSalaryExpense || 0,
+                            },
+                            {
+                                item: 'PAO',
+                                percent:
+                                    data.totalAssistantSalary /
+                                        data.totalSalaryExpense || 0,
+                            },
+                            {
+                                item: 'Office Staff',
+                                percent:
+                                    data.totalOfficeStaffSalary /
+                                        data.totalSalaryExpense || 0,
+                            },
+                        ]}
+                    />
                     </Card>
                 </Col>
             </Row>
@@ -682,7 +707,7 @@ function PerformanceContainer() {
             </Row>
             <br />
             <br />
-            <Typography.Title level={3} style={{ marginBottom: 0 }}>
+            {/* <Typography.Title level={3} style={{ marginBottom: 0 }}>
                 Expense Metrics
             </Typography.Title>
             <Row>
@@ -731,7 +756,7 @@ function PerformanceContainer() {
                         ]}
                     />
                 </Col>
-            </Row>
+            </Row> */}
             {/* <DashboardMetric value={data.punctualityRate || 0} suffix='%' title={"Average Late"} description='Percentage of employees who arrived on time.' /> */}
         </div>
     )

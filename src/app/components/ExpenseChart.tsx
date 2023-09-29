@@ -8,6 +8,7 @@ import {
     getTheme,
     Legend,
 } from 'bizcharts'
+import { LegendCfg } from 'bizcharts/lib/interface'
 // import { expenseScript } from "./script";
 
 export interface ChartProps {
@@ -17,9 +18,13 @@ export interface ChartProps {
     }[]
     title?: any
     legendTitle?: any
+    legendX?: number
+legendY?: number
+legendPosition?: LegendCfg['position']
     level?: 1 | 2 | 3 | 4 | 5 | undefined
 }
-function PeratiChart({ data, title, legendTitle, level }: ChartProps) {
+function PeratiChart({ data, title, legendTitle, level, legendX,legendPosition,
+    legendY }: ChartProps) {
     // const data = [
     // 	{ item: "A", percent: 0.4 },
     // 	{ item: "B", percent: 0.21 },
@@ -71,10 +76,10 @@ function PeratiChart({ data, title, legendTitle, level }: ChartProps) {
                         text: legendTitle || 'Expense Breakdown',
                     }}
                     slidable
-                    position="left"
+                    position={legendPosition || 'left'}
                     layout="vertical"
-                    offsetX={12}
-                    offsetY={20}
+                    offsetX={ legendX ||12}
+                    offsetY={legendY || 20}
                 />
                 <Coordinate type="theta" radius={0.6} />
                 <Tooltip visible={false} />
