@@ -54,7 +54,7 @@ import { cleanString } from '../../../app/components/script'
 //     data?: Vehicle
 // }
 
-const VehicleContainer = () => {
+const VehicleContainer = ({isUpdate}: {isUpdate?: boolean}) => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const { styles, activeTeam, email, data, selectedVehicleId, routeNames } =
@@ -114,7 +114,10 @@ const VehicleContainer = () => {
         // console.log(datum)
 
         setLoading(true)
+        if (!isUpdate) return
         if (!data) return
+        console.log(data);
+        
         try {
             const ref = doc(db, VEHICLE_REPOSITORY, data.id as string)
 
@@ -141,6 +144,7 @@ const VehicleContainer = () => {
             return
         }
         if (!data) return
+        if (!isUpdate) return
 
         form.resetFields()
         form.setFieldsValue({
@@ -155,7 +159,7 @@ const VehicleContainer = () => {
         })
         setSelectedCategory(data.routeName)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data, selectedVehicleId])
+    }, [data, selectedVehicleId, isUpdate])
 
     const dispatch = useAppDispatch()
     useEffect(() => {
@@ -286,7 +290,7 @@ const VehicleContainer = () => {
         <div style={{ paddingTop: 24, width: 400 }}>
             <Card
                 title={
-                    !data && (
+                    !isUpdate && (
                         <Row>
                             <Col span={8}>
                                 <Button
@@ -306,7 +310,7 @@ const VehicleContainer = () => {
             >
                 <ProForm<Vehicle>
                     form={form}
-                    onFinish={data ? handleUpdate : handleFinish}
+                    onFinish={isUpdate ? handleUpdate : handleFinish}
                     // initialValues={{
                     //     ...memberStateInitialValues,
                     //     startDate: moment(),

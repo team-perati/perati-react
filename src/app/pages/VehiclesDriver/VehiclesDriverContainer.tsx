@@ -1665,7 +1665,7 @@ function VehiclesDriversContainer() {
                                 <TripSchedules status="done" />
                             )}
                             {currentTab === 'Vehicle settings' && (
-                                <VehicleContainer />
+                                <VehicleContainer isUpdate />
                             )}
                         </Layout.Content>
                     </Layout>
