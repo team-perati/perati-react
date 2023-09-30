@@ -47,7 +47,7 @@ function PerformanceContainer() {
         totalCardRevenue: 0,
         totalCashRevenue: 0,
         totalRevenue: 0,
-        totalTrips: 0
+        totalTrips: 0,
     })
 
     const [datum, setDatum] = useState<any[]>([])
@@ -118,14 +118,16 @@ function PerformanceContainer() {
             let totalGasCost = 0
             let totalRevenue = 0
             let vehicleIds: any = []
+            let totalTrips = 0
             // let totalCashReceived  = 0
             let attendanceArray = snapshots.docs.map((docSnap) => {
                 const attendanceData = docSnap.data() as Attendance
                 // if(attendanceData.trip && attendanceData.status === 'pending'){
                 totalMiscExpenses += attendanceData.miscellaneousExpenses || 0
-                if (!vehicleIds.includes(attendanceData.vehicleId)) {
-                    vehicleIds.push(attendanceData.vehicleId)
-                }
+                // if (!tripIds.includes(attendanceData.tripId)) {
+                //     tripIds.push(attendanceData.tripId)
+                // }
+                totalTrips += 1
                 // totalCashReceived += attendanceData.totalCashReceived || 0
                 const x = moment
                     .unix(attendanceData.timeIn)
@@ -228,9 +230,10 @@ function PerformanceContainer() {
             let averageRevenueForLate = totalRevenueForLate / totalLate
             let averageRevenueForPunctual =
                 totalRevenueForPunctual / totalPunctual
+            // eslint-disable-next-line no-console
+            console.log(totalGasCost, vehicleIds.length)
 
-            let averageGasCostPerVehicle = totalGasCost / vehicleIds.length
-            let totalTrips = vehicleIds.length
+            let averageGasCostPerVehicle = (totalGasCost || 0) / totalTrips
             // 2. Attendance Rate
             // let attendedRecords = attendanceArray.filter(record => record.status === 'done').length;
             // let attendanceRate = attendedRecords / attendanceArray.length;
@@ -300,7 +303,7 @@ function PerformanceContainer() {
                 totalCardRevenue,
                 totalCashRevenue,
                 totalRevenue,
-                totalTrips
+                totalTrips,
                 // totalCashReceived
             })
 
@@ -481,7 +484,7 @@ function PerformanceContainer() {
                 Operational Metrics
             </Typography.Title>
 
-            <Row align='middle' justify={'center'}>
+            <Row align="middle" justify={'center'}>
                 <Col span={12}>
                     <Row>
                         <Col span={24}>
@@ -622,7 +625,7 @@ function PerformanceContainer() {
                                 />
                             </Col>
                         </Row>
-                        
+
                         <Row wrap={false}>
                             <Col span={12}>
                                 <Statistic
@@ -635,45 +638,41 @@ function PerformanceContainer() {
                                             Total Shifts
                                         </p>
                                     }
-                                    prefix={'₱'}
-                                    precision={2}
+                                    // prefix={'₱'}
                                     className="dashboard-title"
                                     value={data.totalTrips}
                                 />
                             </Col>
-                            <Col span={12}>
-                            </Col>
+                            <Col span={12}></Col>
                         </Row>
                         <PeratiChart
-                        legendTitle={"Salary Cost Breakdown"}
-                        legendPosition='left-top'
-                        legendY={80}
-                        data={[
-                            {
-                                item: 'Driver',
-                                percent:
-                                    data.totalDriverSalary /
-                                        data.totalSalaryExpense || 0,
-                            },
-                            {
-                                item: 'PAO',
-                                percent:
-                                    data.totalAssistantSalary /
-                                        data.totalSalaryExpense || 0,
-                            },
-                            {
-                                item: 'Office Staff',
-                                percent:
-                                    data.totalOfficeStaffSalary /
-                                        data.totalSalaryExpense || 0,
-                            },
-                        ]}
-                    />
+                            legendTitle={'Salary Cost Breakdown'}
+                            legendPosition="left-top"
+                            legendY={80}
+                            data={[
+                                {
+                                    item: 'Driver',
+                                    percent:
+                                        data.totalDriverSalary /
+                                            data.totalSalaryExpense || 0,
+                                },
+                                {
+                                    item: 'PAO',
+                                    percent:
+                                        data.totalAssistantSalary /
+                                            data.totalSalaryExpense || 0,
+                                },
+                                {
+                                    item: 'Office Staff',
+                                    percent:
+                                        data.totalOfficeStaffSalary /
+                                            data.totalSalaryExpense || 0,
+                                },
+                            ]}
+                        />
                     </Card>
                 </Col>
             </Row>
-            <br />
-            <br />
             <Row align="middle">
                 <Col span={12}>
                     <PeratiChart

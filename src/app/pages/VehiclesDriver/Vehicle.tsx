@@ -54,7 +54,7 @@ import { cleanString } from '../../../app/components/script'
 //     data?: Vehicle
 // }
 
-const VehicleContainer = ({isUpdate}: {isUpdate?: boolean}) => {
+const VehicleContainer = ({ isUpdate }: { isUpdate?: boolean }) => {
     const [form] = ProForm.useForm()
     const [loading, setLoading] = useState(false)
     const { styles, activeTeam, email, data, selectedVehicleId, routeNames } =
@@ -116,8 +116,8 @@ const VehicleContainer = ({isUpdate}: {isUpdate?: boolean}) => {
         setLoading(true)
         if (!isUpdate) return
         if (!data) return
-        console.log(data);
-        
+        console.log(data)
+
         try {
             const ref = doc(db, VEHICLE_REPOSITORY, data.id as string)
 

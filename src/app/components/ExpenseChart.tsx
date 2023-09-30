@@ -19,12 +19,19 @@ export interface ChartProps {
     title?: any
     legendTitle?: any
     legendX?: number
-legendY?: number
-legendPosition?: LegendCfg['position']
+    legendY?: number
+    legendPosition?: LegendCfg['position']
     level?: 1 | 2 | 3 | 4 | 5 | undefined
 }
-function PeratiChart({ data, title, legendTitle, level, legendX,legendPosition,
-    legendY }: ChartProps) {
+function PeratiChart({
+    data,
+    title,
+    legendTitle,
+    level,
+    legendX,
+    legendPosition,
+    legendY,
+}: ChartProps) {
     // const data = [
     // 	{ item: "A", percent: 0.4 },
     // 	{ item: "B", percent: 0.21 },
@@ -78,7 +85,7 @@ function PeratiChart({ data, title, legendTitle, level, legendX,legendPosition,
                     slidable
                     position={legendPosition || 'left'}
                     layout="vertical"
-                    offsetX={ legendX ||12}
+                    offsetX={legendX || 12}
                     offsetY={legendY || 20}
                 />
                 <Coordinate type="theta" radius={0.6} />
