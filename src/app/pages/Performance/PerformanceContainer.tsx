@@ -47,6 +47,7 @@ function PerformanceContainer() {
         totalCardRevenue: 0,
         totalCashRevenue: 0,
         totalRevenue: 0,
+        totalTrips: 0
     })
 
     const [datum, setDatum] = useState<any[]>([])
@@ -229,6 +230,7 @@ function PerformanceContainer() {
                 totalRevenueForPunctual / totalPunctual
 
             let averageGasCostPerVehicle = totalGasCost / vehicleIds.length
+            let totalTrips = vehicleIds.length
             // 2. Attendance Rate
             // let attendedRecords = attendanceArray.filter(record => record.status === 'done').length;
             // let attendanceRate = attendedRecords / attendanceArray.length;
@@ -298,6 +300,7 @@ function PerformanceContainer() {
                 totalCardRevenue,
                 totalCashRevenue,
                 totalRevenue,
+                totalTrips
                 // totalCashReceived
             })
 
@@ -617,6 +620,28 @@ function PerformanceContainer() {
                                     precision={2}
                                     value={data.totalMiscExpenses}
                                 />
+                            </Col>
+                        </Row>
+                        
+                        <Row wrap={false}>
+                            <Col span={12}>
+                                <Statistic
+                                    style={{
+                                        border: '1px solid #f3f3f3',
+                                        padding: 6,
+                                    }}
+                                    title={
+                                        <p className="dashboard-title">
+                                            Total Shifts
+                                        </p>
+                                    }
+                                    prefix={'₱'}
+                                    precision={2}
+                                    className="dashboard-title"
+                                    value={data.totalTrips}
+                                />
+                            </Col>
+                            <Col span={12}>
                             </Col>
                         </Row>
                         <PeratiChart
