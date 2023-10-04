@@ -31,22 +31,22 @@ function PayrollSettings() {
         payroll || {
             earnings: [],
             deductions: [
-                {
-                    title: 'Fare Shortage(For PAO)',
-                    value: 'Fare Shortage(For PAO)',
-                    key: 'fareShortage',
-                    data: 0,
-                    isChecked: false,
-                    isEditing: false,
-                },
-                {
-                    title: 'Late Deductions',
-                    value: 'Late Deductions',
-                    key: 'late',
-                    data: 0,
-                    isChecked: false,
-                    isEditing: false,
-                },
+                // {
+                //     title: 'Fare Shortage(For PAO)',
+                //     value: 'Fare Shortage(For PAO)',
+                //     key: 'fareShortage',
+                //     data: 0,
+                //     isChecked: false,
+                //     isEditing: false,
+                // },
+                // {
+                //     title: 'Late Deductions',
+                //     value: 'Late Deductions',
+                //     key: 'late',
+                //     data: 0,
+                //     isChecked: false,
+                //     isEditing: false,
+                // },
                 {
                     title: 'Pag-IBIG',
                     value: 'Pag-IBIG',
