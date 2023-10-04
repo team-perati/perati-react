@@ -20,6 +20,7 @@ import {
     Popconfirm,
     Dropdown,
     Menu,
+    Statistic,
 } from 'antd'
 import {
     collection,
@@ -628,7 +629,15 @@ function Payroll(props: PayrollInterface) {
                             // index: number,
                             // action: ProCoreActionType
                         ) => {
-                            return `₱${parseFloat(text).toFixed(2)}`
+                            // return `₱${parseFloat(text).toFixed(2)}`
+                            return (
+                                <Statistic
+                                    prefix={'₱'}
+                                    value={text}
+                                    precision={2}
+                                    prefixCls="₱"
+                                />
+                            )
                         },
                     },
                     {
@@ -642,7 +651,14 @@ function Payroll(props: PayrollInterface) {
                             // index: number,
                             // action: ProCoreActionType
                         ) => {
-                            return text ? `₱${parseFloat(text).toFixed(2)}` : 0
+                            return (
+                                <Statistic
+                                    prefix={'₱'}
+                                    value={text}
+                                    precision={2}
+                                    prefixCls="₱"
+                                />
+                            )
                         },
                     },
                     {
