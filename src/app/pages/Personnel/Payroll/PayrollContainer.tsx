@@ -415,6 +415,9 @@ function PayrollContainer({
                         },
                     },
                     render(row: any, record: any) {
+                        // eslint-disable-next-line no-console
+                        console.log(record);
+                        
                         const otRate = parseFloat(record.rate) / 8
                         const totalRegularPay =
                             parseFloat(record.days) * parseFloat(record.rate)
@@ -431,8 +434,11 @@ function PayrollContainer({
                             overtimePay
                         let net = gross
                         deductions.forEach((deduction) => {
-                            if (deduction.isChecked) {
-                                net -= deduction.data
+                        // eslint-disable-next-line no-console
+                            console.log(record[deduction.key]);
+                            
+                            if (deduction.isChecked && record[deduction.key]) {
+                                net -= record[deduction.key]
                             }
                         })
                         // if (deductionObj['sssDeduction']) {
