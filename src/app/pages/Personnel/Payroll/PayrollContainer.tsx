@@ -108,9 +108,9 @@ function PayrollContainer({
             let net = gross
             let totalDeduction = 0
             deductions.forEach((deduction) => {
-                if (deduction.isChecked) {
-                    net -= deduction.data
-                    totalDeduction += deduction.data
+                if (deduction.isChecked && payslip[deduction.key]) {
+                    net -= payslip[deduction.key]
+                    totalDeduction += payslip[deduction.key]
                 }
             })
             totalPayrollAmount += net
@@ -180,9 +180,9 @@ function PayrollContainer({
 
             let totalDeduction = 0
             deductions.forEach((deduction) => {
-                if (deduction.isChecked) {
-                    net -= deduction.data
-                    totalDeduction += deduction.data
+                if (deduction.isChecked && payslip[deduction.key]) {
+                    net -= payslip[deduction.key]
+                    totalDeduction += payslip[deduction.key]
                 }
             })
             totalPayrollAmount += net
@@ -302,6 +302,10 @@ function PayrollContainer({
                         {
                             title: 'Rate',
                             dataIndex: 'rate',
+                            type: 'number',
+                            render(row: any, record: any) {
+                                return parseFloat(record.rate)
+                            },
                             formItemProps: {
                                 fieldProps: {
                                     type: 'number',
@@ -416,7 +420,7 @@ function PayrollContainer({
                     },
                     render(row: any, record: any) {
                         // eslint-disable-next-line no-console
-                        console.log(record);
+                        // console.log(record);
                         
                         const otRate = parseFloat(record.rate) / 8
                         const totalRegularPay =
@@ -434,9 +438,6 @@ function PayrollContainer({
                             overtimePay
                         let net = gross
                         deductions.forEach((deduction) => {
-                        // eslint-disable-next-line no-console
-                            console.log(record[deduction.key]);
-                            
                             if (deduction.isChecked && record[deduction.key]) {
                                 net -= record[deduction.key]
                             }
@@ -513,7 +514,7 @@ function PayrollContainer({
             // const data: any = []
 
             // eslint-disable-next-line no-console
-            console.log(snapshot.size)
+            // console.log(snapshot.size)
 
             const deductions: any = {}
             const resp = snapshot.docs.map(async (dc) => {
@@ -525,7 +526,7 @@ function PayrollContainer({
                 //     attendanceData.timeIn
                 // )
                 // eslint-disable-next-line no-console
-                console.log(attendanceData.driverName, attendanceData)
+                // console.log(attendanceData.driverName, attendanceData)
 
                 const timeIn =
                     attendanceData.shiftStartTime || attendanceData.timeIn
@@ -925,7 +926,7 @@ function PayrollContainer({
         }
     }, [data])
     // eslint-disable-next-line no-console
-    console.log(payslips)
+    // console.log(payslips)
 
     return (
         <Modal
