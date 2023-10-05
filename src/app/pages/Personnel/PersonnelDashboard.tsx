@@ -30,6 +30,7 @@ import {
     message,
     Comment,
     Popconfirm,
+    Statistic,
 } from 'antd'
 import {
     collection,
@@ -950,8 +951,22 @@ const PersonnelDashboard = () => {
                                 bordered
                                 renderItem={(item, idx) => {
                                     // eslint-disable-next-line no-console
-                                    // console.log(item);
-
+                                    console.log(item)
+                                    // eslint-disable-next-line no-unused-vars
+                                    let totalDeductions = 0
+                                    if (item.deductions) {
+                                        item.deductions.forEach(
+                                            (deduction: any) => {
+                                                if (
+                                                    deduction.isChecked &&
+                                                    item[deduction.key]
+                                                ) {
+                                                    totalDeductions +=
+                                                        item[deduction.key]
+                                                }
+                                            }
+                                        )
+                                    }
                                     return (
                                         <List.Item>
                                             <Comment
@@ -1005,34 +1020,129 @@ const PersonnelDashboard = () => {
                                                                         width: 12,
                                                                     }}
                                                                 ></td>
-                                                                <td
-                                                                    style={{
-                                                                        width: 100,
-                                                                        fontWeight:
-                                                                            'lighter',
-                                                                        fontSize: 12,
+
+                                                                <Tooltip
+                                                                    trigger={[
+                                                                        'click',
+                                                                    ]}
+                                                                    open={
+                                                                        totalDeductions >
+                                                                        0
+                                                                            ? undefined
+                                                                            : false
+                                                                    }
+                                                                    overlayInnerStyle={{
+                                                                        backgroundColor:
+                                                                            'black',
                                                                     }}
+                                                                    overlay={
+                                                                        <div
+                                                                            style={{
+                                                                                width: '200px',
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Title
+                                                                                level={
+                                                                                    5
+                                                                                }
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                Deductions
+                                                                            </Typography.Title>
+                                                                            <table
+                                                                                style={{
+                                                                                    width: '100%',
+                                                                                }}
+                                                                            >
+                                                                                {item.deductions &&
+                                                                                    item.deductions.map(
+                                                                                        (
+                                                                                            deduction: any
+                                                                                        ) => {
+                                                                                            if (
+                                                                                                !deduction.isChecked
+                                                                                            )
+                                                                                                return null
+                                                                                            return (
+                                                                                                <tr
+                                                                                                    key={
+                                                                                                        deduction.key
+                                                                                                    }
+                                                                                                >
+                                                                                                    <td
+                                                                                                        style={{
+                                                                                                            fontSize: 12,
+                                                                                                        }}
+                                                                                                    >
+                                                                                                        {
+                                                                                                            deduction.title
+                                                                                                        }
+                                                                                                    </td>
+                                                                                                    <td
+                                                                                                        style={{
+                                                                                                            textAlign:
+                                                                                                                'right',
+                                                                                                        }}
+                                                                                                    >
+                                                                                                        <Statistic
+                                                                                                            value={
+                                                                                                                item[
+                                                                                                                    deduction
+                                                                                                                        .key
+                                                                                                                ]
+                                                                                                            }
+                                                                                                            precision={
+                                                                                                                2
+                                                                                                            }
+                                                                                                            prefixCls="₱"
+                                                                                                            prefix="₱"
+                                                                                                        />
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            )
+                                                                                        }
+                                                                                    )}
+                                                                            </table>
+                                                                        </div>
+                                                                    }
                                                                 >
-                                                                    Total
-                                                                    Deduction
-                                                                </td>
+                                                                    <td
+                                                                        style={{
+                                                                            fontWeight:
+                                                                                'lighter',
+                                                                            fontSize: 12,
+                                                                            textDecoration:
+                                                                                'underline',
+                                                                            cursor: 'pointer',
+                                                                        }}
+                                                                    >
+                                                                        Total
+                                                                        Deduction
+                                                                    </td>
+                                                                </Tooltip>
+
                                                                 <td
                                                                     style={{
-                                                                        width: 80,
                                                                         fontWeight: 500,
                                                                         textAlign:
                                                                             'right',
                                                                     }}
                                                                 >
-                                                                    ₱
-                                                                    {(
-                                                                        item.totalDeduction ||
-                                                                        0
-                                                                    ).toFixed(
-                                                                        2
-                                                                    )}
+                                                                    <Statistic
+                                                                        value={
+                                                                            totalDeductions
+                                                                        }
+                                                                        precision={
+                                                                            2
+                                                                        }
+                                                                        prefixCls="₱"
+                                                                        prefix="₱"
+                                                                    />
                                                                 </td>
                                                             </tr>
+
                                                             <tr>
                                                                 <td
                                                                     style={{

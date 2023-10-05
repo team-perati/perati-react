@@ -421,7 +421,7 @@ function PayrollContainer({
                     render(row: any, record: any) {
                         // eslint-disable-next-line no-console
                         // console.log(record);
-                        
+
                         const otRate = parseFloat(record.rate) / 8
                         const totalRegularPay =
                             parseFloat(record.days) * parseFloat(record.rate)
