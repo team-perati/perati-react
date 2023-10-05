@@ -1114,8 +1114,12 @@ const PersonnelDashboard = () => {
                                                                                 'lighter',
                                                                             fontSize: 12,
                                                                             textDecoration:
-                                                                                'underline',
-                                                                            cursor: 'pointer',
+                                                                            totalDeductions >
+                                                                            0
+                                                                                ? 'underline' : undefined,
+                                                                            cursor: totalDeductions >
+                                                                            0
+                                                                                ? 'pointer' : undefined,
                                                                         }}
                                                                     >
                                                                         Total
