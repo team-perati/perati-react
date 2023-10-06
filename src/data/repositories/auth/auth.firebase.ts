@@ -8,12 +8,17 @@ import {
 import { app, auth, currentAuth, db } from '../../../app/boot'
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { firebaseAdd, getErrorMessage } from '../default'
-import { USERS_REPOSITORY } from '../constants'
+import {
+    MEMBERS_REPOSITORY,
+    PERSONNEL_REPOSITORY,
+    USERS_REPOSITORY,
+} from '../constants'
 import { message } from 'antd'
 export class AuthFirebaseImplementation implements AuthRepository {
     async getUser(id: string): Promise<undefined | User> {
         const docData = (await getDoc(doc(db, USERS_REPOSITORY, id))).data()
         if (!docData) return undefined
+
         const payload: User = {
             firstName: docData.firstName || '',
             lastName: docData.lastName || '',
@@ -27,7 +32,22 @@ export class AuthFirebaseImplementation implements AuthRepository {
             dontShowWelcomeMessage: docData.dontShowWelcomeMessage,
             id,
         }
-        return payload
+        if (docData.role && docData.role !== 'regular_member') {
+            const personnelData = (
+                await getDoc(doc(db, PERSONNEL_REPOSITORY, id))
+            ).data()
+            return {
+                ...payload,
+                ...personnelData,
+            }
+        }
+        const memberData = (
+            await getDoc(doc(db, MEMBERS_REPOSITORY, id))
+        ).data()
+        return {
+            ...payload,
+            ...memberData,
+        }
     }
     setStorage(key: string, data: any) {
         localStorage.setItem(key, JSON.stringify(data))
@@ -86,23 +106,13 @@ export class AuthFirebaseImplementation implements AuthRepository {
         }
         return await new Promise((res, rej) => {
             auth.onAuthStateChanged(
-                async function (user) {
+                async (user) => {
                     if (user) {
                         const authuser = auth.currentUser
                         if (!authuser) return
-                        const docSnap = await getDoc(
-                            doc(db, USERS_REPOSITORY, authuser.uid)
-                        )
-                        const docData = docSnap.data()
-
-                        if (!docData) return
-                        const payload: any = {
-                            ...docData,
-                            displayName: docData.displayName,
-                            id: docSnap.id,
-                        }
+                        const user = await this.getUser(authuser.uid)
                         // res(payload)
-                        callback && callback(payload)
+                        callback && callback(user)
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
                     } else {

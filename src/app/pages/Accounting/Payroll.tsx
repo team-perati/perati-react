@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import { useAppSelector } from '../../../app/store'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import Papa from 'papaparse'
 import {
     PAYROLLS_REPOSITORY,

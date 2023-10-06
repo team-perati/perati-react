@@ -11,7 +11,7 @@ import {
     Table as AntTable,
     Statistic,
 } from 'antd'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import { updateExpenseState } from '../../../app/redux/expense/expense.slice'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
 import html2canvas from 'html2canvas'

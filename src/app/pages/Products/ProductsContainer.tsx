@@ -29,7 +29,7 @@ import {
     TEAM_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { updateDoc, arrayUnion, increment, doc } from 'firebase/firestore'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import Table from '../../../app/components/Table'
 
 function ProductsContainer() {

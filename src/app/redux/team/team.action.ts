@@ -11,7 +11,7 @@ import {
 } from '../../../data/repositories/constants'
 import { message } from 'antd'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import { Personnel, Vehicle } from '@/domain/entities/Transport'
 const localImpl = new TeamFirebaseImplementation()
 

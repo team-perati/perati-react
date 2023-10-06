@@ -36,7 +36,7 @@ import {
     query,
     where,
 } from 'firebase/firestore'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 import { checkForDuplicates, createPeerMentorPairs } from './suggestUtil'

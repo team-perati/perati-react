@@ -115,6 +115,13 @@ export const coreBankingRoutes: Array<MenuDataItem> = [
         path: 'receivable/new-member',
         element: <AddMember />,
     },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'receivable/update-member/:uid',
+        path: 'receivable/update-member/:uid',
+        element: <AddMember />,
+    },
 ]
 export const hrRoutes: Array<MenuDataItem> = [
     {

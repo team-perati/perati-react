@@ -7,8 +7,8 @@ import {
     ProFormText,
     ProFormTextArea,
 } from '@ant-design/pro-components'
-import { useState } from 'react'
-import { Button, Card, Col, Row, Typography, message } from 'antd'
+import { useEffect, useState } from 'react'
+import { Button, Card, Col, Grid, Row, Typography, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../../store'
 import { capitalize, randomId } from '../utils'
 import { Member } from '../../../domain/entities/Member'
@@ -19,8 +19,13 @@ import { addTeamMember } from '../../redux/team/team.action'
 import { CoopMember, TeamMember } from '../../../domain/entities/Team'
 import { updateTeamState } from '../../redux/team/team.slice'
 import { ArrowLeftOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
-import { civilStatuses } from '../../../data/repositories/constants'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import {
+    MEMBERS_REPOSITORY,
+    civilStatuses,
+} from '../../../data/repositories/constants'
+import { doc, updateDoc } from 'firebase/firestore'
+import { db } from '../../boot'
 
 export const teamRoleOptions = [
     {
@@ -48,6 +53,7 @@ export const getRoleValue = (role: string) => {
 }
 
 function AddMember() {
+    const [changed, setChanged] = useState<any>(undefined)
     const { styles, email, activeTeam, team, currentTeamMembers } =
         useAppSelector(
             (state) => ({
@@ -59,7 +65,7 @@ function AddMember() {
             }),
             shallowEqual
         )
-    const [isEdit] = useState(false)
+    const [isEdit, setIsEdit] = useState(false)
     const dispatch = useAppDispatch()
     const [emailRequired, setEmailRequired] = useState(true)
     const [loading, setLoading] = useState(false)
@@ -69,6 +75,10 @@ function AddMember() {
     }
     const handleFinish = async (values: any) => {
         setLoading(true)
+        if (isEdit) {
+            handleUpdate(values)
+            return
+        }
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const payload: Member = {
             ...memberStateInitialValues,
@@ -78,8 +88,8 @@ function AddMember() {
             displayName: capitalize(`${values.firstName} ${values.lastName}`),
             modified: moment().unix(),
             modifiedBy: email,
-            accountNumber: `${moment().year()}C${formatNumberWithLeadingZeros(
-                team.totalMembers
+            accountNumber: `${moment().year()}-${formatNumberWithLeadingZeros(
+                team.totalMembers + 1
             )}`,
             status: 'accepted',
             dateAccepted: moment().unix(),
@@ -89,6 +99,7 @@ function AddMember() {
             role: 'regular_member',
             memberShares: values.initialShare,
             currentSavingsBalance: values.initialSavings,
+            birthdate: moment(values.birthdate, 'MMM DD, YYYY').unix(),
             dateOfBirth: moment(values.birthdate, 'MMM DD, YYYY').unix(),
         }
         // eslint-disable-next-line no-console
@@ -106,14 +117,36 @@ function AddMember() {
                 currentTeamMembers: [...currentTeamMembers, payload],
             })
         )
-        navigate(-1)
+        navigate('receivable')
         // onFinish && onFinish()
+    }
+
+    const handleUpdate = async (values: any) => {
+        const payload: Member = {
+            ...values,
+            name: capitalize(`${values.firstName} ${values.lastName}`),
+            displayName: capitalize(`${values.firstName} ${values.lastName}`),
+            modified: moment().unix(),
+            modifiedBy: email,
+            birthdate: moment(values.birthdate, 'MMM DD, YYYY').unix(),
+            dateOfBirth: moment(values.birthdate, 'MMM DD, YYYY').unix(),
+        }
+
+        await updateDoc(
+            doc(db, MEMBERS_REPOSITORY, params.uid as string),
+            payload as any
+        )
+        message.success('Successfully updated')
+        setLoading(false)
+        navigate(-1)
     }
 
     const onValuesChange = (val: any) => {
         const keys = Object.keys(val)
         const key = keys[0]
-
+        if (!changed) {
+            setChanged(true)
+        }
         if (key && key === 'sendEmail') {
             const value = val[key]
             if (value.length) {
@@ -125,6 +158,26 @@ function AddMember() {
     }
 
     const navigate = useNavigate()
+    const params = useParams()
+    const location = useLocation()
+    useEffect(() => {
+        // eslint-disable-next-line no-console
+        console.log(params)
+        if (params.uid) return setIsEdit(true)
+        setIsEdit(false)
+    }, [params])
+    useEffect(() => {
+        // eslint-disable-next-line no-console
+        console.log(location)
+        if (!isEdit || !location.state) return
+
+        form.setFieldsValue({
+            ...location.state,
+            birthdate: moment.unix(location.state.birthdate),
+        })
+    }, [location, isEdit, form])
+
+    const { xs } = Grid.useBreakpoint()
     return (
         <div
             style={{
@@ -244,6 +297,7 @@ function AddMember() {
                                                     type: 'email',
                                                 },
                                             ]}
+                                            disabled={isEdit}
                                             label={'Email'}
                                             name="email"
                                         />
@@ -330,7 +384,7 @@ function AddMember() {
                                     </Col>
                                 </Row>
                             </ProForm.Item>
-                            <Button
+                            {/* <Button
                                 htmlType="submit"
                                 size="large"
                                 loading={loading}
@@ -343,11 +397,79 @@ function AddMember() {
                                 }}
                             >
                                 Submit
-                            </Button>
+                            </Button> */}
                         </ProForm>
                     </Card>
+
+                    {changed && (
+                        <Row
+                            justify={'end'}
+                            align={'middle'}
+                            wrap={xs}
+                            style={{
+                                position: 'sticky',
+                                bottom: 10,
+                                backgroundColor: styles.primary,
+                                padding: '12px 24px',
+                            }}
+                        >
+                            <Col>
+                                <Row gutter={[12, 12]}>
+                                    <Col>
+                                        <Button
+                                            size="large"
+                                            loading={loading}
+                                            style={{
+                                                border: 'none',
+                                            }}
+                                            onClick={() => {
+                                                if (!isEdit) {
+                                                    return form.resetFields()
+                                                }
+                                                form.setFieldsValue({
+                                                    ...location.state,
+                                                    birthdate: moment.unix(
+                                                        location.state.birthdate
+                                                    ),
+                                                })
+                                            }}
+                                            danger
+                                        >
+                                            Reset
+                                        </Button>
+                                    </Col>
+                                    <Col>
+                                        {/* {currentTeamPermission.role === 'viewer' ||
+                                currentTeamPermission.status !== 'accepted' ? (
+                                    <Button disabled>Save</Button>
+                                ) : ( */}
+                                        <Button
+                                            size="large"
+                                            loading={loading}
+                                            onClick={() => {
+                                                form.validateFields().then(
+                                                    () => {
+                                                        form.submit()
+                                                    }
+                                                )
+                                            }}
+                                            style={{
+                                                width: xs ? 125 : 150,
+                                                border: 'none',
+                                            }}
+                                            type="primary"
+                                        >
+                                            {isEdit ? 'Save Changes' : 'Submit'}
+                                        </Button>
+                                        {/* )} */}
+                                    </Col>
+                                </Row>
+                            </Col>
+                        </Row>
+                    )}
                 </Col>
             </Row>
+
             <br />
             <br />
             <br />

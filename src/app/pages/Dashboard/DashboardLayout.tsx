@@ -34,7 +34,7 @@ import {
     updateDoc,
     where,
 } from 'firebase/firestore'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import {
     EXPENSE_REPOSITORY,
     // PERSONNEL_REPOSITORY,

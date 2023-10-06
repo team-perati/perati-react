@@ -1,24 +1,25 @@
-const {
+import {
     onDocumentCreated,
     onDocumentUpdated,
     onDocumentDeleted,
-} = require('firebase-functions/v2/firestore')
-const FieldValue = require('firebase-admin').firestore.FieldValue
+} from 'firebase-functions/v2/firestore'
 // const { onSchedule } = require('firebase-functions/v2/scheduler')
-const { initializeApp } = require('firebase-admin/app')
-const admin = require('firebase-admin')
-const { getFirestore } = require('firebase-admin/firestore')
-const logger = require('firebase-functions/logger')
-const moment = require('moment')
-const { onRequest } = require('firebase-functions/v2/https')
-const axios = require('axios');
+import { initializeApp } from 'firebase-admin/app'
+// const admin = require('firebase-admin')
+import admin from 'firebase-admin'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+// import functions from 'firebase-functions'
+import moment from 'moment'
+import { onRequest } from 'firebase-functions/v2/https'
+import axios from 'axios'
+import * as logger from 'firebase-functions/logger'
 initializeApp()
-// import * as logger from "firebase-functions/logger";
 const auth = admin.auth()
 const db = getFirestore()
 db.settings({
-    ignoreUndefinedProperties:true
+    ignoreUndefinedProperties: true,
 })
+// const { logger } = functions
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
 
@@ -27,15 +28,23 @@ db.settings({
 //   response.send("Hello from Firebase!");
 // });
 export const unionbankredirect2 = onRequest((req: any, res: any) => {
-  logger.info(req.body, {structuredData: true});
-  res.send("Hello from Firebase!");
-});
-function compareObjects(beforeObject: any, afterObject: any, title: string, referenceId: string) {
-    const changedObject: any = {};
+    logger.info(req.body, { structuredData: true })
+    res.send('Hello from Firebase!')
+})
+function compareObjects(
+    beforeObject: any,
+    afterObject: any,
+    title: string,
+    referenceId: string
+) {
+    const changedObject: any = {}
 
     for (const key in afterObject) {
-        if (!Object.hasOwnProperty.call(beforeObject, key)  || beforeObject[key] !== afterObject[key]) {
-            changedObject[key] = afterObject[key];
+        if (
+            !Object.hasOwnProperty.call(beforeObject, key) ||
+            beforeObject[key] !== afterObject[key]
+        ) {
+            changedObject[key] = afterObject[key]
         }
     }
 
@@ -44,31 +53,30 @@ function compareObjects(beforeObject: any, afterObject: any, title: string, refe
         partnerCode: beforeObject?.partnerCode || '',
         modifiedBy: afterObject?.modifiedBy || '',
         title,
-        referenceId
-    };
+        referenceId,
+    }
 }
 export const unionbankredirect = onRequest((req: any, res: any) => {
-      logger.info(req.body, {structuredData: true});
+    logger.info(req.body, { structuredData: true })
     //   res.send("Hello from Firebase!");
-        const config = {
-            method: 'post',
-            url: 'https://api-uat.unionbankph.com/partners/sb/partners/v1/oauth2/token?grant_type=password&client_id=01a9dae7-7dc0-46dc-ba58-8df86850ccec&username=jdelacruzsb&password=password&scope=account_info',
-            headers: { 
-                'Accept': 'text/html', 
-                'Content-Type': 'application/x-www-form-urlencoded', 
-            }
-        };
-        
-        axios(config)
+    const config = {
+        method: 'post',
+        url: 'https://api-uat.unionbankph.com/partners/sb/partners/v1/oauth2/token?grant_type=password&client_id=01a9dae7-7dc0-46dc-ba58-8df86850ccec&username=jdelacruzsb&password=password&scope=account_info',
+        headers: {
+            Accept: 'text/html',
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+    }
+
+    axios(config)
         .then(function (response: any) {
-            res.send(JSON.stringify(response.data));
+            res.send(JSON.stringify(response.data))
         })
         .catch(function (error: any) {
-            res.send(error);
-        });
-      
-    });
-    
+            res.send(error)
+        })
+})
+
 const registeremployeerfid = onRequest(async (req: any, res: any) => {
     // Check for POST request
     if (req.method !== 'POST') {
@@ -134,15 +142,15 @@ const calculateExpense = onDocumentCreated(
         // const amount = data.amount
         // const name =
         //     data.type === 'payable' ? 'totalExpense' : 'totalCollection'
-        if(data.isCapEx){
+        if (data.isCapEx) {
             return db
                 .collection('team')
                 .doc(data.partnerCode)
                 .update({
-                    [`product.${data.category}`] : FieldValue.arrayUnion({
+                    [`product.${data.category}`]: FieldValue.arrayUnion({
                         date: data.requestDate,
-                        total: data.quantity
-                    })
+                        total: data.quantity,
+                    }),
                 })
         }
         // return db
@@ -153,6 +161,7 @@ const calculateExpense = onDocumentCreated(
         //         [`summary.${monthly}.${data.category}`]: FieldValue.increment(amount),
         //         [`summary.${monthly}.${name}`]: FieldValue.increment(amount),
         //     })
+        return null
     }
 )
 export { calculateExpense as calculateexpense }
@@ -165,24 +174,32 @@ const calculateExpenseMetricOnUpdate = onDocumentUpdated(
         // Grab the current value of what was written to Firestore.
         // const monthOfLoan = moment.unix(data.creation).format('MMMM')
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
-        const previousMonth = moment.unix(beforeData.requestDate).format('MMM-YYYY')
+        const previousMonth = moment
+            .unix(beforeData.requestDate)
+            .format('MMM-YYYY')
         const previousAmount = beforeData.amount
         const previousCategory = beforeData.category
         const previousName =
             beforeData.type === 'payable' ? 'totalExpense' : 'totalCollection'
-                
 
-        const afterMonth = moment.unix(beforeData.requestDate).format('MMM-YYYY')
+        const afterMonth = moment
+            .unix(beforeData.requestDate)
+            .format('MMM-YYYY')
         const afterAmount = afterData.amount
         const afterCategory = afterData.category
         const afterName =
-                afterData.type === 'payable' ? 'totalExpense' : 'totalCollection'
+            afterData.type === 'payable' ? 'totalExpense' : 'totalCollection'
 
         const newAmount = event.data.after.data().amount
         const prevAmount = beforeData.amount
         const name =
             beforeData.type === 'payable' ? 'totalExpense' : 'totalCollection'
-        const changes = compareObjects(beforeData, afterData, 'Finance',event.params.documentId)
+        const changes = compareObjects(
+            beforeData,
+            afterData,
+            'Finance',
+            event.params.documentId
+        )
         await db.collection('notifications').add(changes)
         return db
             .collection('team')
@@ -191,11 +208,15 @@ const calculateExpenseMetricOnUpdate = onDocumentUpdated(
                 [`financialPerformance.${name}`]: FieldValue.increment(
                     newAmount - prevAmount
                 ),
-                [`summary.${previousMonth}.${previousCategory}`]: FieldValue.increment(-previousAmount),
-                [`summary.${previousMonth}.${previousName}`]: FieldValue.increment(-previousAmount),
-                
-                [`summary.${afterMonth}.${afterCategory}`]: FieldValue.increment(afterAmount),
-                [`summary.${afterMonth}.${afterName}`]: FieldValue.increment(afterAmount),
+                [`summary.${previousMonth}.${previousCategory}`]:
+                    FieldValue.increment(-previousAmount),
+                [`summary.${previousMonth}.${previousName}`]:
+                    FieldValue.increment(-previousAmount),
+
+                [`summary.${afterMonth}.${afterCategory}`]:
+                    FieldValue.increment(afterAmount),
+                [`summary.${afterMonth}.${afterName}`]:
+                    FieldValue.increment(afterAmount),
             })
     }
 )
@@ -219,7 +240,9 @@ const calculateExpenseMetricOnDelete = onDocumentDeleted(
                 [`financialPerformance.${name}`]: FieldValue.increment(
                     -data.amount
                 ),
-                [`summary.${monthly}.${data.category}`]: FieldValue.increment(-amount),
+                [`summary.${monthly}.${data.category}`]: FieldValue.increment(
+                    -amount
+                ),
                 [`summary.${monthly}.${name}`]: FieldValue.increment(-amount),
             })
     }
@@ -354,7 +377,7 @@ export { calculateExpenseMetricOnDelete as calculateexpensemetricondelete }
 //                         [`transportPerformance.totalExpense`]:
 //                             FieldValue.increment(afterTripData.totalExpenses),
 //                         [`transportPerformance.totalShiftSchedule`]:
-                            
+
 //                             FieldValue.increment(1),
 //                         [`transportPerformance.totalDispatchingCost`]:
 //                             FieldValue.increment(afterTripData.dispatchingCost),
@@ -397,7 +420,7 @@ export { calculateExpenseMetricOnDelete as calculateexpensemetricondelete }
 //                         ),
 //                         totalShift: FieldValue.increment(1),
 //                         totalDriverAssistantAllowance: FieldValue.increment(afterTripData.driverAllowance + afterTripData.assistantAllowance),
-                            
+
 //                     })
 //             } catch (err) {
 //                 logger.log(err)
@@ -539,6 +562,7 @@ const calculateLoanMetricOnUpdate = onDocumentUpdated(
                         FieldValue.increment(totalInterest),
                 })
         }
+        return null
     }
 )
 export { calculateLoanMetricOnUpdate as calculateloanmetriconupdate }
@@ -696,6 +720,8 @@ const calculateLoanPaymentOnUpdate = onDocumentUpdated(
                     totalPrincipalPaid: FieldValue.increment(principal),
                 })
         }
+
+        return null
     }
 )
 export { calculateLoanPaymentOnUpdate as calculateloanpaymentonupdate }
@@ -797,7 +823,12 @@ const calculateShareMetricOnUpdate = onDocumentUpdated(
         const afterData = event.data.after.data()
         const beforeData = event.data.before.data()
 
-        const changes = compareObjects(beforeData, afterData, "Shares Account", event.params.documentId)
+        const changes = compareObjects(
+            beforeData,
+            afterData,
+            'Shares Account',
+            event.params.documentId
+        )
         await db.collection('notifications').add(changes)
 
         const beforeTypeOfShare =
@@ -825,6 +856,7 @@ const calculateShareMetricOnUpdate = onDocumentUpdated(
                         FieldValue.increment(newAmount - prevAmount),
                 })
         }
+        return null
     }
 )
 export { calculateShareMetricOnUpdate as calculatesharemetriconupdate }
@@ -918,7 +950,7 @@ exports.onpersonnelupdate = onDocumentUpdated(
         const afterData = event.data.after.data()
         const beforeData = event.data.before.data()
 
-        if(afterData.isRemoved){
+        if (afterData.isRemoved) {
             return db
                 .collection('team')
                 .doc(event.data.data().partnerCode)
@@ -926,22 +958,26 @@ exports.onpersonnelupdate = onDocumentUpdated(
                     totalPersonnel: FieldValue.increment(-1),
                 })
         }
-        
-        const changes = compareObjects(beforeData, afterData, "Employee", event.params.documentId)
+
+        const changes = compareObjects(
+            beforeData,
+            afterData,
+            'Employee',
+            event.params.documentId
+        )
         return db.collection('notifications').add(changes)
     }
 )
 
-
 exports.oncreatemember = onDocumentCreated(
     '/members/{documentId}',
     async (event: any) => {
-        const personnelData = event.data.data()
+        const memberData = event.data.data()
         const id = event.params.documentId
-        logger.info('Employee creation', personnelData)
-        const { displayName, email, partnerCode } = personnelData
+        logger.info('Member creation', memberData)
+        const { displayName, email, partnerCode } = memberData
         const password = partnerCode.toUpperCase() + moment().format('YYYY')
-        logger.info('Employee creation', personnelData, `${password}`)
+        logger.info('Member creation', memberData, `${password}`)
         try {
             await auth.createUser({
                 uid: id,
@@ -950,12 +986,15 @@ exports.oncreatemember = onDocumentCreated(
                 displayName,
                 emailVerified: true,
             })
+            await db.collection('users').doc(id).set(memberData, {
+                merge: true,
+            })
         } catch (err) {
             logger.info('Error creating user on personnel creation', err)
         }
         return db
             .collection('team')
-            .doc(personnelData.partnerCode)
+            .doc(memberData.partnerCode)
             .update({
                 totalMembers: FieldValue.increment(1),
             })
@@ -968,7 +1007,7 @@ exports.onupdatemembers = onDocumentUpdated(
         const afterData = event.data.after.data()
         const beforeData = event.data.before.data()
 
-        if(afterData.isRemoved){
+        if (afterData.isRemoved) {
             await db
                 .collection('team')
                 .doc(event.data.data().partnerCode)
@@ -976,8 +1015,13 @@ exports.onupdatemembers = onDocumentUpdated(
                     totalMembers: FieldValue.increment(-1),
                 })
         }
-        
-        const changes = compareObjects(beforeData, afterData, "Employee", event.params.documentId)
+
+        const changes = compareObjects(
+            beforeData,
+            afterData,
+            'Employee',
+            event.params.documentId
+        )
         return db.collection('notifications').add(changes)
     }
 )
@@ -1374,7 +1418,6 @@ export { calculateSavingsMetricsOnDepositCreated as calculatesavingsmetricsondep
 //     };
 //   }
 
-
 const releasePayslip = onDocumentUpdated(
     '/payrolls/{documentId}',
     async (event: any) => {
@@ -1383,12 +1426,11 @@ const releasePayslip = onDocumentUpdated(
         // const yearOfLoan = moment.unix(data.creation).format('YYYY')
         const payrollId = event.params.documentId
         const afterData = event.data.after.data()
-        if(afterData.status === 'done') {
-            
+        if (afterData.status === 'done') {
             const payroll = afterData
             const payrollData = payroll.data
-            payrollData.forEach(async (employeePayslip: any)=> {
-                const {id: employeeId, ...payslip} = employeePayslip
+            payrollData.forEach(async (employeePayslip: any) => {
+                const { id: employeeId, ...payslip } = employeePayslip
                 const employeeRef = db.collection('personnel').doc(employeeId)
                 const payslipRef = db.collection('payslips')
                 const net = employeePayslip.netPay
@@ -1396,20 +1438,22 @@ const releasePayslip = onDocumentUpdated(
                 await employeeRef.update({
                     salaryBalance: FieldValue.increment(net),
                 })
-                await payslipRef.add({...payslip, employeeId,
+                await payslipRef.add({
+                    ...payslip,
+                    employeeId,
                     end: payroll.end,
                     start: payroll.start,
                     creation: moment().unix(),
                     payrollId,
-                    status: "pending"
+                    status: 'pending',
                 })
 
                 const attendanceLogs = employeePayslip.data
-                attendanceLogs.forEach(async (attendance: any)=> {
+                attendanceLogs.forEach(async (attendance: any) => {
                     const attendanceId = attendance.attendanceId
                     const attRef = db.collection('attendance').doc(attendanceId)
                     await attRef.update({
-                        paymentStatus: 'done'
+                        paymentStatus: 'done',
                     })
                 })
                 // atten

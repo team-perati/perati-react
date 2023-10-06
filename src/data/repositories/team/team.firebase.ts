@@ -166,7 +166,7 @@ export class TeamFirebaseImplementation implements TeamRepository {
     ): Promise<boolean> {
         // payload = firebaseAdd(payload)
         await updateDoc(doc(db, PERSONNEL_REPOSITORY, memberId), {
-            isRemoved: true,
+            isRemoved: false,
             status: status,
             modified: moment().unix(),
             modifiedBy: auth?.currentUser?.uid,

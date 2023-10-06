@@ -52,7 +52,7 @@ import { shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 // import { createPeerMentorPairs, checkForDuplicates } from './suggestUtil'
 import { Personnel, Trip, Vehicle } from '../../../domain/entities/Transport'
-import { db, storage } from '../../../app/boot'
+import { db, storage } from '../../boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     TRIPS_REPOSITORY,

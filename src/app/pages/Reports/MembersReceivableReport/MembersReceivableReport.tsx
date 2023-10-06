@@ -280,9 +280,10 @@ function MemberReceivableReport() {
                         bodyStyle={{
                             padding: xs ? 12 : undefined,
                         }}
+                        bordered
+                        title="Total Members"
                     >
                         <Statistic
-                            title="Total Members"
                             valueStyle={{
                                 fontSize: xs ? 16 : undefined,
                             }}

@@ -7,7 +7,7 @@ import {
     // EditOutlined,
     UserOutlined,
 } from '@ant-design/icons'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,

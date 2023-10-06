@@ -7,7 +7,7 @@ import {
     // EditOutlined,
     UserOutlined,
 } from '@ant-design/icons'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     PERSONNEL_REPOSITORY,
@@ -1114,12 +1114,15 @@ const PersonnelDashboard = () => {
                                                                                 'lighter',
                                                                             fontSize: 12,
                                                                             textDecoration:
-                                                                            totalDeductions >
-                                                                            0
-                                                                                ? 'underline' : undefined,
-                                                                            cursor: totalDeductions >
-                                                                            0
-                                                                                ? 'pointer' : undefined,
+                                                                                totalDeductions >
+                                                                                0
+                                                                                    ? 'underline'
+                                                                                    : undefined,
+                                                                            cursor:
+                                                                                totalDeductions >
+                                                                                0
+                                                                                    ? 'pointer'
+                                                                                    : undefined,
                                                                         }}
                                                                     >
                                                                         Total

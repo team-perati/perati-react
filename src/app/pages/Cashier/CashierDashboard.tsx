@@ -4,7 +4,7 @@ import { ProCard } from '@ant-design/pro-components'
 import { GiPayMoney } from 'react-icons/gi'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import { EXPENSE_REPOSITORY } from '../../../data/repositories/constants'
 import {
     collection,

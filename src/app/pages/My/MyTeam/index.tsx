@@ -19,7 +19,7 @@ import {
     SearchOutlined,
 } from '@ant-design/icons'
 // import AddTeammateButton from './components/AddTeammateButton'
-import { useAppDispatch, useAppSelector } from '../../../store'
+import { useAppSelector } from '../../../store'
 import {
     // getTeamMembers,
     removeTeamMember,
@@ -28,7 +28,6 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { shallowEqual } from 'react-redux'
 import { TeamMember } from '../../../../domain/entities/Team'
-import { updateTeamState } from '../../../redux/team/team.slice'
 // import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { FaUserClock, FaUserEdit } from 'react-icons/fa'
@@ -41,7 +40,7 @@ import {
 } from '@ant-design/pro-components'
 import {
     PERSONNEL_REPOSITORY,
-    employmentStatusOptions,
+    employeeStatus,
     // TRIPS_REPOSITORY,
     // VEHICLE_REPOSITORY,
     positions,
@@ -57,60 +56,30 @@ import {
     // onSnapshot,
 } from 'firebase/firestore'
 import moment from 'moment'
-import { db } from '../../../../app/boot'
+import { db } from '../../../boot'
 import { Personnel } from '../../../../domain/entities/Transport'
 import Table from '../../../../app/components/Table'
-import { Member } from '../../../../domain/entities/Member'
 import { Attendance } from '@/domain/entities/Attendance'
 import EmployeeAvatar from '../../../../app/components/EmployeeAvatar'
 import { calculateWorkTime } from './hrUtils'
 
 const MyPersonnel = () => {
-    const { currentTeamMembers, activeTeam, email, styles, hr } =
-        useAppSelector(
-            (state) => ({
-                currentTeamMembers: state.team.currentTeamMembers,
-                activeTeam: state.team.selectedTeamData.partnerCode,
-                hr: state.team.selectedTeamData.hr,
-                email: state.auth.user.email,
-                styles: state.styles,
-                // activeTeam: state.auth.user.activeTeam,
-            }),
-            shallowEqual
-        )
+    const { currentEmployees, activeTeam, email, styles, hr } = useAppSelector(
+        (state) => ({
+            currentEmployees: state.team.currentEmployees,
+            activeTeam: state.team.selectedTeamData.partnerCode,
+            hr: state.team.selectedTeamData.hr,
+            email: state.auth.user.email,
+            styles: state.styles,
+            // activeTeam: state.auth.user.activeTeam,
+        }),
+        shallowEqual
+    )
     // const [columns, setColumns] = useState<any[]>([])
-    const dispatch = useAppDispatch()
     const navigate = useNavigate()
 
-    // const onSuccessRoleChange = async (team: TeamMember) => {
-    //     const members = [...currentTeamMembers]
-    //     const idx = members.findIndex((member) => member.id === team.id)
-    //     if (idx < 0) return
-    //     await updateTeamMember({
-    //         id: team.id,
-    //         partnerCode: activeTeam,
-    //         role: team.role,
-    //         dateAccepted: moment().unix(),
-    //         status: 'accepted',
-    //     })
-
-    //     members[idx] = {
-    //         ...members[idx],
-    //         role: team.role,
-    //         status: 'accepted',
-    //         dateAccepted: moment().unix(),
-    //     }
-
-    //     dispatch(
-    //         updateTeamState({
-    //             currentTeamMembers: members,
-    //         })
-    //     )
-    // }
-
     const removeMember = async (id: string) => {
-        const members = [...currentTeamMembers]
-        const idx = members.findIndex((member) => member.id === id)
+        const members = [...currentEmployees]
         const found = members.find((member) => member.id === id)
         if (!found || !found.partnerCode) return
         // eslint-disable-next-line no-console
@@ -118,42 +87,10 @@ const MyPersonnel = () => {
 
         await removeTeamMember(id, 'resigned')
         message.success('Successfully resigned employee from payroll.')
-        members.splice(idx, 1)
-        dispatch(
-            updateTeamState({
-                currentTeamMembers: members,
-            })
-        )
     }
 
-    // useEffect(() => {
-    //     if (!activeTeam) return
-    //     const ref = collection(db, PERSONNEL_REPOSITORY)
-    //     const q = query(
-    //         ref,
-    //         where('partnerCode', '==', activeTeam),
-    //         where('isRemoved', '==', false)
-    //     )
-
-    //     const unsub = onSnapshot(q, async (docSnap) => {
-    //         // const source = docSnap.metadata.fromCache ? 'local cache' : 'server'
-    //         const data = docSnap.docs.map((docSnaps) => {
-    //             return {
-    //                 ...docSnaps.data(),
-    //                 id: docSnaps.id,
-    //             } as any
-    //         })
-    //         // const promises = await Promise.all(data)
-    //         dispatch(
-    //             updateTeamState({
-    //                 currentTeamMembers: data,
-    //             })
-    //         )
-    //     })
-    //     return () => unsub()
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [activeTeam])
-
+    const [status, setStatus] = useState('active')
+    const [form] = ProForm.useForm()
     const [toSearch, setToSearch] = useState('')
 
     const cachedFilters = localStorage.getItem('personnelFilters')
@@ -161,10 +98,6 @@ const MyPersonnel = () => {
     const [currentFilters, setCurrentFilters] = useState(filters)
     // eslint-disable-next-line no-console
     // console.log(filters);
-    useEffect(() => {
-        setCurrentFilters(filters)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
     const columns: any = [
         {
             title: 'Name',
@@ -273,39 +206,11 @@ const MyPersonnel = () => {
     ]
 
     const [filteredMembers, setFilteredMembers] =
-        useState<any>(currentTeamMembers)
+        useState<any>(currentEmployees)
 
     const handleSearch = (e: string) => {
         setToSearch(e)
     }
-
-    useEffect(() => {
-        let timeout: any
-        if (toSearch) {
-            timeout = setTimeout(() => {
-                const filtered = [...currentTeamMembers].filter(
-                    (teamMember: Member) => {
-                        const splittedTitle = (teamMember.displayName as string)
-                            .toLowerCase()
-                            .replace(/ /g, '')
-                        const splittedEmail = (teamMember.email as string)
-                            .toLowerCase()
-                            .replace(/ /g, '')
-                        return (
-                            splittedTitle.includes(toSearch.toLowerCase()) ||
-                            splittedEmail.includes(toSearch.toLowerCase())
-                        )
-                    }
-                )
-                setFilteredMembers(filtered)
-            }, 100)
-        } else {
-            setFilteredMembers(currentTeamMembers)
-        }
-        return () => {
-            timeout && clearTimeout(timeout)
-        }
-    }, [currentTeamMembers, toSearch, activeTeam])
 
     const [openTimeInOut, setOpenTimeInOut] = useState(false)
     const [currentEmployee, setCurrentEmployee] = useState<any>(undefined)
@@ -550,9 +455,40 @@ const MyPersonnel = () => {
             // console.log(values, resp)
         }
     }
+    useEffect(() => {
+        setCurrentFilters(filters)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+    useEffect(() => {
+        let timeout: any
+        if (toSearch) {
+            timeout = setTimeout(() => {
+                const filtered = [...currentEmployees].filter((teamMember) => {
+                    const splittedTitle = (teamMember.displayName as string)
+                        .toLowerCase()
+                        .replace(/ /g, '')
+                    const splittedEmail = (teamMember.email as string)
+                        .toLowerCase()
+                        .replace(/ /g, '')
+                    return (
+                        splittedTitle.includes(toSearch.toLowerCase()) ||
+                        splittedEmail.includes(toSearch.toLowerCase())
+                    )
+                })
+                setFilteredMembers(filtered)
+            }, 100)
+        } else {
+            setFilteredMembers(currentEmployees)
+        }
+        return () => {
+            timeout && clearTimeout(timeout)
+        }
+    }, [currentEmployees, toSearch, activeTeam])
 
-    const [status, setStatus] = useState('active')
-    const [form] = ProForm.useForm()
+    useEffect(() => {
+        const filtered = currentEmployees.filter((val) => val.status === status)
+        setFilteredMembers(filtered)
+    }, [status, currentEmployees])
     return (
         <>
             <div className="page-layout">
@@ -663,12 +599,10 @@ const MyPersonnel = () => {
                         <Col>
                             <Dropdown
                                 menu={{
-                                    items: employmentStatusOptions.map(
-                                        (status) => ({
-                                            label: status.label,
-                                            key: status.value,
-                                        })
-                                    ),
+                                    items: employeeStatus.map((status) => ({
+                                        label: status.label,
+                                        key: status.value,
+                                    })),
                                     onClick: (selected) =>
                                         setStatus(selected.key),
                                     activeKey: status,

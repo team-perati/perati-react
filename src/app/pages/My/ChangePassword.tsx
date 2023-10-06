@@ -3,7 +3,7 @@ import {
     PlusOutlined,
     UploadOutlined,
 } from '@ant-design/icons'
-import { auth, db, storage } from '../../../app/boot'
+import { auth, db, storage } from '../../boot'
 import { useAppSelector } from '../../../app/store'
 import { ProForm, ProFormText } from '@ant-design/pro-components'
 import {

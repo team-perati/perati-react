@@ -27,6 +27,7 @@ interface TeamSlice {
     drivers: Personnel[]
     assistants: Personnel[]
     otherPersonnel: Personnel[]
+    currentEmployees: Personnel[]
 }
 
 export const initialTeamState: TeamSlice = {
@@ -79,6 +80,7 @@ export const initialTeamState: TeamSlice = {
         isRemoved: false,
         memberId: '',
     },
+    currentEmployees: [],
 }
 
 export const teamSlice = createSlice({

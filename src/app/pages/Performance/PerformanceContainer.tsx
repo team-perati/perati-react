@@ -1,4 +1,4 @@
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 import { useAppSelector } from '../../../app/store'
 import { PERSONNEL_ATTENDANCE_REPOSITORY } from '../../../data/repositories/constants'
 import { Attendance } from '../../../domain/entities/Attendance'

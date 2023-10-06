@@ -1,4 +1,8 @@
 module.exports = {
+  parserOptions: {
+    tsconfigRootDir: __dirname,
+    sourceType: 'module',
+  },
   root: true,
   env: {
     es6: true,
@@ -8,10 +12,6 @@ module.exports = {
     "eslint:recommended",
   ],
   parser: "@typescript-eslint/parser",
-  parserOptions: {
-    project: ["tsconfig.json", "tsconfig.dev.json"],
-    sourceType: "module",
-  },
   ignorePatterns: [
     "/lib/**/*", // Ignore built files.
   ],

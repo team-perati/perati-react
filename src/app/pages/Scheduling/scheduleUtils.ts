@@ -2,7 +2,7 @@ import { PERSONNEL_ATTENDANCE_REPOSITORY } from '../../../data/repositories/cons
 import { collection, query, where, getDocs } from 'firebase/firestore'
 import { Attendance, Reservation } from '../../../domain/entities/Attendance'
 import moment from 'moment'
-import { db } from '../../../app/boot'
+import { db } from '../../boot'
 
 type NewRes = Reservation & {
     index: number

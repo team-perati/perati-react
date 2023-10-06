@@ -1,4 +1,4 @@
-import { db } from '../../../../app/boot'
+import { db } from '../../../boot'
 import {
     Checkbox,
     // Button,

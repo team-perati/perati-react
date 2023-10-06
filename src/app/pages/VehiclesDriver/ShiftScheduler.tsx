@@ -30,7 +30,7 @@ import {
     updateDoc,
     where,
 } from 'firebase/firestore'
-import { db, storage } from '../../../app/boot'
+import { db, storage } from '../../boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     TRIPS_REPOSITORY,

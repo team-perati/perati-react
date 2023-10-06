@@ -789,7 +789,7 @@ const Branch = () => {
                     </Col>
                     <Col>
                         <Row gutter={[12, 12]}>
-                            <Col span={12}>
+                            <Col>
                                 <Button
                                     size="large"
                                     loading={loading}
@@ -803,7 +803,7 @@ const Branch = () => {
                                     Reset
                                 </Button>
                             </Col>
-                            <Col span={12}>
+                            <Col>
                                 {/* {currentTeamPermission.role === 'viewer' ||
                                 currentTeamPermission.status !== 'accepted' ? (
                                     <Button disabled>Save</Button>

@@ -77,6 +77,13 @@ const PublicRoute = (prop: any) => {
                 navigate('/report-issues')
                 return
             }
+
+            if (user.role === 'regular_member') {
+                navigate(`/app/u`, {
+                    replace: true,
+                })
+                return
+            }
             navigate(`/app/${route}/home`, {
                 replace: true,
             })

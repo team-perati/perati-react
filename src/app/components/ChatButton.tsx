@@ -361,6 +361,7 @@ function ChatButton() {
     }
 
     useEffect(() => {
+        if (!open) return
         if (!activeTeam) return
         const ref = collection(db, PERSONNEL_REPOSITORY)
         const q = query(
@@ -386,7 +387,7 @@ function ChatButton() {
         })
         return () => unsub()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTeam])
+    }, [activeTeam, open])
 
     useEffect(() => {
         if (!activeTeam) return
