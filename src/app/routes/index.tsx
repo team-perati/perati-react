@@ -50,6 +50,7 @@ import SettingsContainer from '../pages/Settings/SettingsContainer'
 import { SiGoogleanalytics } from 'react-icons/si'
 import ChangePassword from '../pages/My/ChangePassword'
 import PerformanceContainer from '../pages/Performance/PerformanceContainer'
+import MyTotalReceivable from '../pages/Member/components/MyTotalReceivable'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -591,6 +592,23 @@ export const treasurerRoutes: Array<MenuDataItem> = [
         key: 'home',
         path: 'home',
         element: <ExpensesContainer />,
+    },
+]
+
+export const memberRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: ':userId',
+        element: <MyTotalReceivable />,
     },
 ]
 

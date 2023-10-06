@@ -56,11 +56,13 @@ import {
     gmRoutes,
     hrRoutes,
     itRoutes,
+    memberRoutes,
     protectedRoutes,
     treasurerRoutes,
 } from './routes'
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
+import MemberRoute from './routes/MemberRoute'
 // import UserRegister from './pages/Register/Registeration'
 
 const init = [
@@ -106,11 +108,12 @@ const initialRoutes = init.map((path) => {
 })
 const RouteManager = () => {
     const [routes, setRoutes] = useState(initialRoutes)
-    const { userRole, isLoggedInUser } = useAppSelector(
+    const { userRole, isLoggedInUser, uid } = useAppSelector(
         (state) => ({
             // @ts-ignore
             userRole: state.auth?.user?.role || '',
             isLoggedInUser: state?.auth?.isLoggedIn,
+            uid: state?.auth?.user.id,
             // activeTeam: state.auth.user.activeTeam,
             // selectedTeamData: state.team.selectedTeamData,
             // data: state.vehicle.selectedVehicleId
@@ -146,6 +149,8 @@ const RouteManager = () => {
             // @ts-ignore
             // if (userRole === 'general_manager') return routes
             // @ts-ignore
+            let wrapperElement: any
+            let fullPath = `/app/${route}`
             if (userRole === 'chairman') {
                 paths = protectedRoutes
                 // @ts-ignore
@@ -162,15 +167,17 @@ const RouteManager = () => {
                 paths = hrRoutes
             } else if (userRole === 'it_support') {
                 paths = itRoutes
+            } else if (userRole === 'regular_member') {
+                paths = memberRoutes
+
+                fullPath = `/app/u`
+                wrapperElement = <MemberRoute paths={paths} />
             } else {
                 paths = defaultRoutes
             }
-            // if (partnerCode === 'perati') {
-            //     paths = protectedRoutes
-            // }
-
-            const fullPath = `/app/${route}`
-            let wrapperElement = <ProtectedRoute paths={paths} />
+            if (userRole !== 'regular_member') {
+                wrapperElement = <ProtectedRoute paths={paths} />
+            }
 
             const finalRoute = {
                 path: fullPath,
@@ -188,7 +195,7 @@ const RouteManager = () => {
         }
         // @ts-ignore
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, userRole])
+    }, [isLoggedInUser, userRole, uid])
     const router = createBrowserRouter(routes)
     return <RouterProvider router={router} />
 }

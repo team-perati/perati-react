@@ -29,6 +29,9 @@ const PublicRoute = (prop: any) => {
         }),
         shallowEqual
     )
+    // eslint-disable-next-line no-console
+    console.log(user)
+
     const navigate = useNavigate()
     // const location = useLocation()
     const dispatch = useAppDispatch()
@@ -79,7 +82,7 @@ const PublicRoute = (prop: any) => {
             }
 
             if (user.role === 'regular_member') {
-                navigate(`/app/u`, {
+                navigate(`/app/u/${user.id || user.uid}`, {
                     replace: true,
                 })
                 return

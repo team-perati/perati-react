@@ -112,11 +112,12 @@ export class AuthFirebaseImplementation implements AuthRepository {
                         if (!authuser) return
                         const user = await this.getUser(authuser.uid)
                         // res(payload)
-                        callback && callback(user)
+                        if (!user) return
+                        callback && callback({ ...user, id: authuser.uid })
                         // User is signed in.
                         // Only after this happens does my app redirect from the login to the main screen and start making authenticated calls with the token. This is what I meant when I said the user is authenticated, but it still fails intermittently after this.
                     } else {
-                        callback && callback(user)
+                        callback && callback(undefined)
                     }
                 },
                 () => {

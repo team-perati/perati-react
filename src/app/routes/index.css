@@ -4,6 +4,12 @@
     height: calc(100vh - 57px);
     overflow: auto;
 }
+.main-layout-member {
+    display: flex;
+    justify-content: center;
+    height: calc(100vh - 64px);
+    overflow: auto;
+}
 
 .page-layout-wide {
     width: 1236px;
@@ -41,7 +47,7 @@
     background-color: rgb(19, 121, 170) !important;
 }
 .groupings-hover:hover {
-    color: transparent !important
+    color: transparent !important;
 }
 .menu-hover:hover {
     color: #fff;
@@ -67,7 +73,11 @@
     overflow: visible;
     font-weight: bold;
 }
-.protected-menu .ant-menu-inline.ant-menu-root .ant-menu-item .ant-menu-inline.ant-menu-root .ant-menu-submenu-title {
+.protected-menu
+    .ant-menu-inline.ant-menu-root
+    .ant-menu-item
+    .ant-menu-inline.ant-menu-root
+    .ant-menu-submenu-title {
     background-color: red !important;
 }
 
@@ -101,6 +111,11 @@
         display: none;
     }
     .main-layout-content {
+        display: block;
+        justify-content: start;
+        overflow-x: hidden;
+    }
+    .main-layout-member {
         display: block;
         justify-content: start;
         overflow-x: hidden;

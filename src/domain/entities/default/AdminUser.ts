@@ -11,6 +11,7 @@ export interface User {
     id?: string
     activeTeam: string
     dontShowWelcomeMessage: boolean
+    uid?: string
 }
 
 export interface LoginProp {
