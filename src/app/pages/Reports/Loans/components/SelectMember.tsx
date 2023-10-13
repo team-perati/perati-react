@@ -109,6 +109,17 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
             open
             form={form}
             autoFocusFirstInput
+            onFinishFailed={(err) => {
+                if (err.errorFields.length) {
+                    const firstError = err.errorFields[0]
+                    message.destroy()
+                    message.error(firstError.errors)
+                    form.scrollToField(firstError.name, {
+                        behavior: 'smooth',
+                        block: 'center',
+                    })
+                }
+            }}
             modalProps={{
                 onCancel: () => onCancel(),
                 okText: 'Next',

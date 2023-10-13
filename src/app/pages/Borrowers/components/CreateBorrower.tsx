@@ -1,4 +1,13 @@
-import { Col, DatePicker, Form, Input, InputNumber, Modal, Row } from 'antd'
+import {
+    Col,
+    DatePicker,
+    Form,
+    Input,
+    InputNumber,
+    Modal,
+    Row,
+    message,
+} from 'antd'
 import TextArea from 'antd/lib/input/TextArea'
 import moment, { Moment } from 'moment'
 import React, { useEffect, useState } from 'react'
@@ -106,6 +115,17 @@ const CreateBorrower = () => {
                 id="borrower-form"
                 form={form}
                 onFinish={onSubmit}
+                onFinishFailed={(err) => {
+                    if (err.errorFields.length) {
+                        const firstError = err.errorFields[0]
+                        message.destroy()
+                        message.error(firstError.errors)
+                        form.scrollToField(firstError.name, {
+                            behavior: 'smooth',
+                            block: 'center',
+                        })
+                    }
+                }}
                 layout="vertical"
                 initialValues={{
                     note: '',

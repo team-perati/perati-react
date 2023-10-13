@@ -195,6 +195,17 @@ function UpdateLoan({
         <ModalForm<Loan>
             width={540}
             form={form}
+            onFinishFailed={(err) => {
+                if (err.errorFields.length) {
+                    const firstError = err.errorFields[0]
+                    message.destroy()
+                    message.error(firstError.errors)
+                    form.scrollToField(firstError.name, {
+                        behavior: 'smooth',
+                        block: 'center',
+                    })
+                }
+            }}
             title={'Update Loan'}
             open
             autoFocusFirstInput

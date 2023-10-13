@@ -854,7 +854,21 @@ const DashboardLayout = () => {
                 footer={null}
                 confirmLoading={loading}
             >
-                <ProForm form={form} onFinish={onFinishWriteOff}>
+                <ProForm
+                    form={form}
+                    onFinish={onFinishWriteOff}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            form.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
+                >
                     <Row gutter={[12, 12]}>
                         <Col span={12}>
                             <ProFormDatePicker

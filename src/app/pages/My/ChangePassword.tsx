@@ -219,7 +219,21 @@ function ChangePassword() {
                 </Col>
                 <Col>
                     <Card title={'Change Password'}>
-                        <ProForm form={passForm} onFinish={handlePassForm}>
+                        <ProForm
+                            form={passForm}
+                            onFinish={handlePassForm}
+                            onFinishFailed={(err) => {
+                                if (err.errorFields.length) {
+                                    const firstError = err.errorFields[0]
+                                    message.destroy()
+                                    message.error(firstError.errors)
+                                    passForm.scrollToField(firstError.name, {
+                                        behavior: 'smooth',
+                                        block: 'center',
+                                    })
+                                }
+                            }}
+                        >
                             <ProFormText.Password
                                 name="currentPassword"
                                 label="Current Password"

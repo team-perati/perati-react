@@ -80,9 +80,9 @@ const PublicRoute = (prop: any) => {
                 navigate('/report-issues')
                 return
             }
-
-            if (user.role === 'regular_member') {
-                navigate(`/app/u/${user.id || user.uid}`, {
+            const id = user.id || user.uid
+            if (user.role === 'regular_member' && id) {
+                navigate(`/app/u/${id}`, {
                     replace: true,
                 })
                 return

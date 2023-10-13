@@ -59,6 +59,17 @@ function ViewLoanPayments() {
     return (
         <ModalForm<Loan>
             form={form}
+            onFinishFailed={(err) => {
+                if (err.errorFields.length) {
+                    const firstError = err.errorFields[0]
+                    message.destroy()
+                    message.error(firstError.errors)
+                    form.scrollToField(firstError.name, {
+                        behavior: 'smooth',
+                        block: 'center',
+                    })
+                }
+            }}
             title={
                 <>
                     <Typography.Title level={3}>

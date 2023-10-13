@@ -765,6 +765,21 @@ function ShiftScheduler() {
 
                         <ProForm
                             form={endForm}
+                            onFinishFailed={(err) => {
+                                if (err.errorFields.length) {
+                                    const firstError =
+                                        err.errorFields[0]
+                                    message.destroy()
+                                    message.error(firstError.errors)
+                                    endForm.scrollToField(
+                                        firstError.name,
+                                        {
+                                            behavior: 'smooth',
+                                            block: 'center',
+                                        }
+                                    )
+                                }
+                            }}
                             disabled={currentEvent.status === 'done'}
                             onFinish={onSubmitEndTrip}
                             onValuesChange={(changed, vals) => {

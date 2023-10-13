@@ -310,6 +310,17 @@ const VehicleContainer = ({ isUpdate }: { isUpdate?: boolean }) => {
             >
                 <ProForm<Vehicle>
                     form={form}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            form.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={isUpdate ? handleUpdate : handleFinish}
                     // initialValues={{
                     //     ...memberStateInitialValues,

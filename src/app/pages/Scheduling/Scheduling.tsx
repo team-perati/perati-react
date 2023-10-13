@@ -786,6 +786,17 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         forAbsent: true,
                     }}
                     form={startForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            startForm.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitStartTrip}
                     submitter={{
                         resetButtonProps: {
@@ -948,6 +959,17 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
             >
                 <ProForm
                     form={endForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            endForm.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
                         // eslint-disable-next-line no-console
@@ -1707,6 +1729,17 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         }
                     }
                     form={remittanceForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            remittanceForm.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitRemittance}
                     // onValuesChange={(changed, vals) => {
                     //     // console.log(changed, vals)

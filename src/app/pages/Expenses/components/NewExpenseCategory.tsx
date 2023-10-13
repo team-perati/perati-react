@@ -1,5 +1,5 @@
 import { ModalForm, ProFormText } from '@ant-design/pro-components'
-import { Col, Form, Row, Tag, Typography } from 'antd'
+import { Col, Form, Row, Tag, Typography, message } from 'antd'
 import { useAppSelector } from '../../../store'
 import { shallowEqual } from 'react-redux'
 
@@ -24,6 +24,17 @@ function NewExpense() {
         <div>
             <ModalForm
                 form={form}
+                onFinishFailed={(err) => {
+                    if (err.errorFields.length) {
+                        const firstError = err.errorFields[0]
+                        message.destroy()
+                        message.error(firstError.errors)
+                        form.scrollToField(firstError.name, {
+                            behavior: 'smooth',
+                            block: 'center',
+                        })
+                    }
+                }}
                 title={
                     <Typography.Title level={3}>Title here</Typography.Title>
                 }

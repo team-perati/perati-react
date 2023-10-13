@@ -154,6 +154,17 @@ function SavingsDeposits({
     return (
         <ModalForm
             form={form}
+            onFinishFailed={(err) => {
+                if (err.errorFields.length) {
+                    const firstError = err.errorFields[0]
+                    message.destroy()
+                    message.error(firstError.errors)
+                    form.scrollToField(firstError.name, {
+                        behavior: 'smooth',
+                        block: 'center',
+                    })
+                }
+            }}
             open
             modalProps={{
                 onCancel: handleCancel,

@@ -132,6 +132,17 @@ function UserRegister() {
                 </div>
                 <Form
                     form={form}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            form.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={handleFinish}
                     style={{ width: '100%' }}
                     onValuesChange={handleValuesChange}

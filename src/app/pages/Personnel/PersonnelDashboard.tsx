@@ -345,6 +345,17 @@ const PersonnelDashboard = () => {
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
             <ModalForm
                 form={attendanceForm}
+                onFinishFailed={(err) => {
+                    if (err.errorFields.length) {
+                        const firstError = err.errorFields[0]
+                        message.destroy()
+                        message.error(firstError.errors)
+                        attendanceForm.scrollToField(firstError.name, {
+                            behavior: 'smooth',
+                            block: 'center',
+                        })
+                    }
+                }}
                 open={openTimeInOut}
                 onFinish={handleFinishV2}
                 modalProps={{

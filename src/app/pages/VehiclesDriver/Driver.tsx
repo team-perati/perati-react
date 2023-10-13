@@ -453,6 +453,17 @@ const DriverContainer = () => {
                             // onValuesChange={onValuesChange}
                             autoFocusFirstInput
                             submitter={false}
+                            onFinishFailed={(err) => {
+                                if (err.errorFields.length) {
+                                    const firstError = err.errorFields[0]
+                                    message.destroy()
+                                    message.error(firstError.errors)
+                                    form.scrollToField(firstError.name, {
+                                        behavior: 'smooth',
+                                        block: 'center',
+                                    })
+                                }
+                            }}
                         >
                             <ProForm.Item
                                 label={
@@ -1192,6 +1203,21 @@ const DriverContainer = () => {
                                 <Card title={'Change Password'}>
                                     <ProForm
                                         form={passForm}
+                                        onFinishFailed={(err) => {
+                                            if (err.errorFields.length) {
+                                                const firstError =
+                                                    err.errorFields[0]
+                                                message.destroy()
+                                                message.error(firstError.errors)
+                                                passForm.scrollToField(
+                                                    firstError.name,
+                                                    {
+                                                        behavior: 'smooth',
+                                                        block: 'center',
+                                                    }
+                                                )
+                                            }
+                                        }}
                                         onFinish={handlePassForm}
                                     >
                                         <ProFormText.Password

@@ -23,6 +23,7 @@ import {
     // Button,
     Image,
     Empty,
+    message,
 } from 'antd'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
@@ -224,6 +225,17 @@ const ViewEndTripDetails = ({
             >
                 <ProForm
                     form={endForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            endForm.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitEndTrip}
                     disabled
                     onValuesChange={(changed, vals) => {

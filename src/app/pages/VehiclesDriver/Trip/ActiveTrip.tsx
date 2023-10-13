@@ -541,6 +541,17 @@ const ActiveTrip = () => {
             <VehicleFinancialCalculator data={data} />
             <ModalForm
                 form={form}
+                onFinishFailed={(err) => {
+                    if (err.errorFields.length) {
+                        const firstError = err.errorFields[0]
+                        message.destroy()
+                        message.error(firstError.errors)
+                        form.scrollToField(firstError.name, {
+                            behavior: 'smooth',
+                            block: 'center',
+                        })
+                    }
+                }}
                 open={openTimeInOut}
                 onFinish={handleFinish}
                 modalProps={{
@@ -594,6 +605,17 @@ const ActiveTrip = () => {
                         date: moment(),
                     }}
                     form={startForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            form.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitStartTrip}
                     submitter={{
                         resetButtonProps: {
@@ -682,6 +704,17 @@ const ActiveTrip = () => {
             >
                 <ProForm
                     form={overtimeForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            form.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitOvertimeTrip}
                     submitter={{
                         resetButtonProps: {
@@ -756,6 +789,17 @@ const ActiveTrip = () => {
                         }
                     }
                     form={endForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            form.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitEndTrip}
                 >
                     <Row gutter={[12, 12]}>

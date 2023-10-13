@@ -208,6 +208,17 @@ function NewCapEx({ onClose }: NewCapExProps) {
                     </Typography.Title>
                 }
                 open
+                onFinishFailed={(err) => {
+                    if (err.errorFields.length) {
+                        const firstError = err.errorFields[0]
+                        message.destroy()
+                        message.error(firstError.errors)
+                        form.scrollToField(firstError.name, {
+                            behavior: 'smooth',
+                            block: 'center',
+                        })
+                    }
+                }}
                 autoFocusFirstInput
                 modalProps={{
                     onCancel: onClose,

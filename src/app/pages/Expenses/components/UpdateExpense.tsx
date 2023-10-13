@@ -136,6 +136,17 @@ function UpdateExpense({
     return (
         <ModalForm<Expense>
             form={form}
+            onFinishFailed={(err) => {
+                if (err.errorFields.length) {
+                    const firstError = err.errorFields[0]
+                    message.destroy()
+                    message.error(firstError.errors)
+                    form.scrollToField(firstError.name, {
+                        behavior: 'smooth',
+                        block: 'center',
+                    })
+                }
+            }}
             title={
                 <Typography.Title level={3}>Update Expense</Typography.Title>
             }

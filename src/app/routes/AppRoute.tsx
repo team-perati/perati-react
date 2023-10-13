@@ -234,9 +234,9 @@ function AppRoute() {
         await dispatch(logout())
         // navigate(`/login${search}`)
 
-        navigate(`/`, {
-            replace: true,
-        })
+        // navigate(`/`, {
+        //     replace: true,
+        // })
     }
     const handleChange = async (info: UploadChangeParam<UploadFile<any>>) => {
         if (info.file && info.file.type && !info.file.type.includes('text')) {

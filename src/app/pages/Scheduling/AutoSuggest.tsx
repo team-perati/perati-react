@@ -487,6 +487,17 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                         date: moment(),
                     }}
                     form={startForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            startForm.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitStartTrip}
                     submitter={{
                         resetButtonProps: {
@@ -566,6 +577,17 @@ function AutoSuggest({ vehicles }: AutoSuggestProps) {
                         }
                     }
                     form={endForm}
+                    onFinishFailed={(err) => {
+                        if (err.errorFields.length) {
+                            const firstError = err.errorFields[0]
+                            message.destroy()
+                            message.error(firstError.errors)
+                            endForm.scrollToField(firstError.name, {
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                    }}
                     onFinish={onSubmitEndTrip}
                     onValuesChange={(changed, vals) => {
                         // console.log(changed, vals)
