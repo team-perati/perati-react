@@ -89,6 +89,9 @@ const PublicRoute = (prop: any) => {
             }
             navigate(`/app/${route}/home`, {
                 replace: true,
+                state: {
+                    main: true,
+                },
             })
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

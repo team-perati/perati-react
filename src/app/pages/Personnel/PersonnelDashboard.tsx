@@ -45,7 +45,7 @@ import {
 } from 'firebase/firestore'
 import moment from 'moment'
 import React, { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppSelector } from '../../../app/store'
 import { shallowEqual } from 'react-redux'
 // import { isLate } from '../Borrowers/helper'
@@ -203,6 +203,7 @@ const PersonnelDashboard = () => {
         }
     }, [params, userId, hr])
 
+    const loc = useLocation()
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
     // const handleUpdateAttendance = async (
@@ -341,6 +342,8 @@ const PersonnelDashboard = () => {
         }
     }
 
+    // eslint-disable-next-line no-console
+    console.log(loc)
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
             <ModalForm
@@ -422,14 +425,16 @@ const PersonnelDashboard = () => {
                 <ProFormDigit label={'Overtime Pay'} name="overtimePay" />
             </ModalForm>
             <br />
-            <Row>
-                <Col span={8}>
-                    <Button type="link" onClick={() => navigate(-1)}>
-                        <ArrowLeftOutlined style={{ fontSize: 24 }} />
-                    </Button>
-                </Col>
-            </Row>
-            <br />
+            {!loc.state && !loc.state.main && <br />}
+            {!loc.state && !loc.state.main && (
+                <Row>
+                    <Col span={8}>
+                        <Button type="link" onClick={() => navigate(-1)}>
+                            <ArrowLeftOutlined style={{ fontSize: 24 }} />
+                        </Button>
+                    </Col>
+                </Row>
+            )}
             <Card
                 // extra={
                 //     personnel && personnel.id ? (

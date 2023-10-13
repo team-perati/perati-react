@@ -334,11 +334,11 @@ const PersonnelDashboard = () => {
                 minutesLate: resp.minutesLate,
                 hoursRendered: parseFloat(resp.hours.toFixed(2)),
             })
-            // eslint-disable-next-line no-console
-            // console.log(values, resp)
         }
     }
 
+    // eslint-disable-next-line no-console
+    console.log(navigate)
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
             <ModalForm
