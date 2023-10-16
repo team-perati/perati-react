@@ -4,7 +4,7 @@ import {
     Col,
     Dropdown,
     Grid,
-    Image,
+    // Image,
     Menu,
     Modal,
     Row,
@@ -58,7 +58,6 @@ import {
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
-import ReactSignatureCanvas from 'react-signature-canvas'
 import { ref, getDownloadURL, uploadString } from 'firebase/storage'
 import Table from '../../../app/components/Table'
 import { getAttendance } from './scheduleUtils'
@@ -729,13 +728,13 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             dataIndex: 'totalRevenue',
                             title: 'Gross Revenue',
                         },
-                        {
-                            dataIndex: 'signatureUrl',
-                            title: 'Signature',
-                            render(text: any) {
-                                return <Image src={text} width={150} />
-                            },
-                        },
+                        // {
+                        //     dataIndex: 'signatureUrl',
+                        //     title: 'Signature',
+                        //     render(text: any) {
+                        //         return <Image src={text} width={150} />
+                        //     },
+                        // },
                     ]}
                     scroll={{
                         x: 800,
@@ -1671,7 +1670,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         Check this box if the <b>Assistant</b> has already been
                         paid.
                     </ProFormCheckbox> */}
-                    <ProForm.Item label={'Signature'}>
+                    {/* <ProForm.Item label={'Signature'}>
                         <div
                             style={{
                                 border: `1px solid rgba(0,0,0, 0.2)`,
@@ -1679,7 +1678,6 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             }}
                         >
                             <div style={{ padding: 12, position: 'absolute' }}>
-                                {/* @ts-ignore */}
                                 <Button
                                     onClick={clearSignature}
                                     shape="round"
@@ -1701,7 +1699,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 />
                             </div>
                         </div>
-                    </ProForm.Item>
+                    </ProForm.Item> */}
                 </ProForm>
             </Modal>
             <Modal
@@ -1874,7 +1872,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         Check this box if the <b>Assistant</b> has already been
                         paid.
                     </ProFormCheckbox> */}
-                    <ProForm.Item label={'Signature'}>
+                    {/* <ProForm.Item label={'Signature'}>
                         <div
                             style={{
                                 border: `1px solid rgba(0,0,0, 0.2)`,
@@ -1882,7 +1880,6 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             }}
                         >
                             <div style={{ padding: 12, position: 'absolute' }}>
-                                {/* @ts-ignore */}
                                 <Button
                                     onClick={clearSignature}
                                     shape="round"
@@ -1893,7 +1890,6 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             </div>
                             <div>
                                 <ReactSignatureCanvas
-                                    // @ts-ignore
                                     ref={signatureRef}
                                     penColor="green"
                                     canvasProps={{
@@ -1904,7 +1900,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 />
                             </div>
                         </div>
-                    </ProForm.Item>
+                    </ProForm.Item> */}
                 </ProForm>
             </Modal>
             <Card

@@ -64,8 +64,9 @@ import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
 import { MdSettings } from 'react-icons/md'
 import { getUserRoute } from './helpers'
-import ChatButton from '../components/ChatButton'
+// import ChatButton from '../components/ChatButton'
 import { Content, Footer, Header } from 'antd/lib/layout/layout'
+import { BiHelpCircle } from 'react-icons/bi'
 // import { Personnel } from '@/domain/entities/Transport'
 
 const steps = [
@@ -407,6 +408,21 @@ function MemberRoute(props: any) {
                                                         }}
                                                     >
                                                         My Account
+                                                    </Menu.Item>
+                                                    <Menu.Item
+                                                        key="help"
+                                                        icon={<BiHelpCircle />}
+                                                        onClick={() => {
+                                                            if (
+                                                                // @ts-ignore
+                                                                window.Tawk_API
+                                                            ) {
+                                                                // @ts-ignore
+                                                                window.Tawk_API.showWidget()
+                                                            }
+                                                        }}
+                                                    >
+                                                        Help
                                                     </Menu.Item>
                                                     <Menu.Item
                                                         icon={

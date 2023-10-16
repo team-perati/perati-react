@@ -21,8 +21,8 @@ import {
     Statistic,
     Tooltip,
     // Button,
-    Image,
-    Empty,
+    // Image,
+    // Empty,
     message,
 } from 'antd'
 import moment from 'moment'
@@ -168,13 +168,13 @@ const ViewEndTripDetails = ({
                             dataIndex: 'totalRevenue',
                             title: 'Gross Revenue',
                         },
-                        {
-                            dataIndex: 'signatureUrl',
-                            title: 'Signature',
-                            render(text: any) {
-                                return <Image src={text} width={150} />
-                            },
-                        },
+                        // {
+                        //     dataIndex: 'signatureUrl',
+                        //     title: 'Signature',
+                        //     render(text: any) {
+                        //         return <Image src={text} width={150} />
+                        //     },
+                        // },
                     ]}
                     scroll={{
                         x: 800,
@@ -1112,7 +1112,7 @@ const ViewEndTripDetails = ({
                         Check this box if the <b>Assistant</b> has already been
                         paid.
                     </ProFormCheckbox> */}
-                    <ProForm.Item label={'Signature'}>
+                    {/* <ProForm.Item label={'Signature'}>
                         <div
                             style={{
                                 border: `1px solid rgba(0,0,0, 0.2)`,
@@ -1127,7 +1127,7 @@ const ViewEndTripDetails = ({
                                 )}
                             </div>
                         </div>
-                    </ProForm.Item>
+                    </ProForm.Item> */}
                 </ProForm>
             </Modal>
         </div>

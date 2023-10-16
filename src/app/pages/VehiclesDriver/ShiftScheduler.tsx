@@ -45,7 +45,7 @@ import {
     ProFormDigit,
     ProFormTextArea,
 } from '@ant-design/pro-components'
-import ReactSignatureCanvas from 'react-signature-canvas'
+// import ReactSignatureCanvas from 'react-signature-canvas'
 import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 import { ref, uploadString, getDownloadURL } from 'firebase/storage'
 // import { MdOutlineChangeCircle } from 'react-icons/md'
@@ -466,10 +466,10 @@ function ShiftScheduler() {
         const url = await getDownloadURL(uploadTask.ref)
         return url
     }
-    const clearSignature = () => {
-        // @ts-ignore
-        signatureRef?.current?.clear()
-    }
+    // const clearSignature = () => {
+    //     // @ts-ignore
+    //     signatureRef?.current?.clear()
+    // }
     const onSubmitEndTrip = async (values: any) => {
         if (!currentEvent) return
         setLoading(true)
@@ -767,17 +767,13 @@ function ShiftScheduler() {
                             form={endForm}
                             onFinishFailed={(err) => {
                                 if (err.errorFields.length) {
-                                    const firstError =
-                                        err.errorFields[0]
+                                    const firstError = err.errorFields[0]
                                     message.destroy()
                                     message.error(firstError.errors)
-                                    endForm.scrollToField(
-                                        firstError.name,
-                                        {
-                                            behavior: 'smooth',
-                                            block: 'center',
-                                        }
-                                    )
+                                    endForm.scrollToField(firstError.name, {
+                                        behavior: 'smooth',
+                                        block: 'center',
+                                    })
                                 }
                             }}
                             disabled={currentEvent.status === 'done'}
@@ -1657,7 +1653,7 @@ function ShiftScheduler() {
                                 Check this box if the <b>Assistant</b> has already been
                                 paid.
                             </ProFormCheckbox> */}
-                            <ProForm.Item label={'Signature'}>
+                            {/* <ProForm.Item label={'Signature'}>
                                 <div
                                     style={{
                                         border: `1px solid rgba(0,0,0, 0.2)`,
@@ -1670,7 +1666,6 @@ function ShiftScheduler() {
                                             position: 'absolute',
                                         }}
                                     >
-                                        {/* @ts-ignore */}
                                         <Button
                                             onClick={clearSignature}
                                             shape="round"
@@ -1681,7 +1676,6 @@ function ShiftScheduler() {
                                     </div>
                                     <div>
                                         <ReactSignatureCanvas
-                                            // @ts-ignore
                                             ref={signatureRef}
                                             penColor="green"
                                             canvasProps={{
@@ -1692,7 +1686,7 @@ function ShiftScheduler() {
                                         />
                                     </div>
                                 </div>
-                            </ProForm.Item>
+                            </ProForm.Item> */}
                         </ProForm>
                     </div>
                 )}

@@ -425,8 +425,7 @@ const PersonnelDashboard = () => {
                 <ProFormDigit label={'Overtime Pay'} name="overtimePay" />
             </ModalForm>
             <br />
-            {!loc.state && !loc.state.main && <br />}
-            {!loc.state && !loc.state.main && (
+            {loc.state && loc.state.main ? null : (
                 <Row>
                     <Col span={8}>
                         <Button type="link" onClick={() => navigate(-1)}>
@@ -435,6 +434,7 @@ const PersonnelDashboard = () => {
                     </Col>
                 </Row>
             )}
+            {loc.state && loc.state.main ? null : <br />}
             <Card
                 // extra={
                 //     personnel && personnel.id ? (

@@ -5,7 +5,7 @@ import {
     Segmented,
     Modal,
     Spin,
-    Image,
+    // Image,
     Grid,
     Button,
     Table as AntTable,
@@ -998,22 +998,22 @@ function FinancialReport() {
                                 title: 'Purpose',
                                 dataIndex: 'purpose',
                             },
-                            {
-                                title: 'Signature',
-                                dataIndex: 'signatureUrl',
-                                render: (text: any, data) => {
-                                    return (
-                                        <div>
-                                            {data.signatureUrl ? (
-                                                <Image
-                                                    src={data.signatureUrl}
-                                                    width={100}
-                                                />
-                                            ) : null}
-                                        </div>
-                                    )
-                                },
-                            },
+                            // {
+                            //     title: 'Signature',
+                            //     dataIndex: 'signatureUrl',
+                            //     render: (text: any, data) => {
+                            //         return (
+                            //             <div>
+                            //                 {data.signatureUrl ? (
+                            //                     <Image
+                            //                         src={data.signatureUrl}
+                            //                         width={100}
+                            //                     />
+                            //                 ) : null}
+                            //             </div>
+                            //         )
+                            //     },
+                            // },
                         ]}
                         summary={() => {
                             return (

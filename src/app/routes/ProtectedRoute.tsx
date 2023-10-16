@@ -63,6 +63,7 @@ import { UploadTypeResponse } from '../../data/repositories/api/cloud.firebase'
 import { getRouteName } from '../pages/Reports/MembersReceivableReport/helper'
 import { MdSettings } from 'react-icons/md'
 import { getUserRoute } from './helpers'
+import { BiHelpCircle } from 'react-icons/bi'
 import ChatButton from '../components/ChatButton'
 // import { Personnel } from '@/domain/entities/Transport'
 
@@ -90,6 +91,10 @@ const steps = [
         // tooltipClass: 'next-primary',
     },
 ]
+
+const menuIconStyle = {
+    fontSize: 18,
+}
 function ProtectedRoute(props: any) {
     const { user, activeTeam, styles } = useAppSelector(
         (state) => ({
@@ -254,6 +259,11 @@ function ProtectedRoute(props: any) {
     }, [collapsed])
 
     useEffect(() => {
+        // @ts-ignore
+        if (window.Tawk_API) {
+            // @ts-ignore
+            window.Tawk_API.hideWidget()
+        }
         let path = getRouteName()
         // const routePath = protectedRoutes.find((route) => route.key === path)
         // let name = path
@@ -487,15 +497,39 @@ function ProtectedRoute(props: any) {
                             <Menu>
                                 <Menu.Item
                                     key="my-account-settings"
-                                    icon={<MdSettings />}
+                                    icon={<MdSettings style={menuIconStyle} />}
                                     onClick={() => {
                                         navigate(`settings/${user.id}`)
                                     }}
                                 >
                                     My Account
                                 </Menu.Item>
+
                                 <Menu.Item
-                                    icon={<LogoutOutlined />}
+                                    key="help"
+                                    icon={
+                                        <BiHelpCircle style={menuIconStyle} />
+                                    }
+                                    onClick={() => {
+                                        if (
+                                            // @ts-ignore
+                                            window.Tawk_API
+                                        ) {
+                                            // @ts-ignore
+                                            // eslint-disable-next-line no-console
+                                            console.log(window.Tawk_API)
+
+                                            // @ts-ignore
+                                            window.Tawk_API.maximize()
+                                        }
+                                    }}
+                                >
+                                    Help
+                                </Menu.Item>
+                                <Menu.Item
+                                    icon={
+                                        <LogoutOutlined style={menuIconStyle} />
+                                    }
                                     onClick={() => {
                                         handleLogout()
                                     }}

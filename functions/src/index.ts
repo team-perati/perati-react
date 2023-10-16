@@ -84,15 +84,13 @@ const registeremployeerfid = onRequest(async (req: any, res: any) => {
         return
     }
 
-    const { id, partnerCode, accountNumber, deviceId, timestamp, location } =
-        req.body
-
+    const { id, email, deviceId, date } = req.body
+    logger.log(req.body)
     try {
         // Query the personnel collection to find the employee
         const employeeQuerySnapshot = await db
             .collection('personnel')
-            .where('accountNumber', '==', accountNumber)
-            .where('partnerCode', '==', partnerCode)
+            .where('email', '==', email)
             .get()
 
         // Check if the employee is found
@@ -106,16 +104,18 @@ const registeremployeerfid = onRequest(async (req: any, res: any) => {
         }
 
         const employee = employeeQuerySnapshot.docs[0].data()
-
+        const timestamp = moment(date, 'MMMM DD, YYYY HH:MM').unix()
         // Here, you can update the RFID registration details for the employee
         // For this example, I'm assuming there's an RFID collection to store these details
         await db.collection('RFIDRegistrations').doc(id).set({
-            employeeId: employee.id,
-            partnerCode,
-            accountNumber,
+            employeeId: employeeQuerySnapshot.docs[0].id,
+            partnerCode: employee.partnerCode,
+            // accountNumber,
             deviceId,
             timestamp,
-            location,
+        })
+        await employeeQuerySnapshot.docs[0].ref.update({
+            rfid_id: id,
         })
 
         res.status(200).json({
