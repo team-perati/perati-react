@@ -40,6 +40,7 @@ import {
     Grid,
     Layout,
     Menu,
+    message,
     Modal,
     notification,
     Row,
@@ -128,7 +129,6 @@ function ProtectedRoute(props: any) {
     const handleLogout = async () => {
         // @ts-ignore
         await dispatch(logout())
-        // navigate(`/login${search}`)
 
         // navigate(`/`, {
         //     replace: true,
@@ -275,6 +275,50 @@ function ProtectedRoute(props: any) {
     // eslint-disable-next-line no-console
     // console.log(activeTeam);
 
+    const timeoutInMilliseconds = 5 * 1000
+    useEffect(() => {
+        let timeoutId: any
+
+        const resetTimeout = () => {
+            // eslint-disable-next-line no-console
+            console.log('reset')
+
+            if (timeoutId) {
+                clearTimeout(timeoutId)
+            }
+
+            // Set a new timeout
+            timeoutId = setTimeout(() => {
+                message.info(
+                    'For security reasons you will be asked to relogin again.',
+                    15
+                )
+                localStorage.setItem('email', user.email)
+                navigate(`/login`)
+                handleLogout() // Call the logout function when the timeout is reached
+            }, timeoutInMilliseconds)
+        }
+
+        // Initialize the timeout
+        resetTimeout()
+
+        // Reset the timeout whenever there is user activity (e.g., mousemove or keypress)
+        const onUserActivity = () => {
+            resetTimeout()
+        }
+
+        // Attach event listeners for user activity
+        window.addEventListener('mousemove', onUserActivity)
+        window.addEventListener('keypress', onUserActivity)
+
+        // Clean up event listeners on unmount
+        return () => {
+            clearTimeout(timeoutId)
+            window.removeEventListener('mousemove', onUserActivity)
+            window.removeEventListener('keypress', onUserActivity)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [timeoutInMilliseconds])
     return (
         <div
             style={{

@@ -60,6 +60,7 @@ import {
     ProForm,
 } from '@ant-design/pro-components'
 import { formatNumberWithCommas } from '../../../app/components/utils'
+import PayslipPDF from '../../components/Employee/PayslipPDF'
 
 const PersonnelDashboard = () => {
     const params = useParams()
@@ -342,8 +343,6 @@ const PersonnelDashboard = () => {
         }
     }
 
-    // eslint-disable-next-line no-console
-    console.log(loc)
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
             <ModalForm
@@ -967,7 +966,6 @@ const PersonnelDashboard = () => {
                                 bordered
                                 renderItem={(item, idx) => {
                                     // eslint-disable-next-line no-console
-                                    console.log(item)
                                     // eslint-disable-next-line no-unused-vars
                                     let totalDeductions = 0
                                     if (item.deductions) {
@@ -984,7 +982,19 @@ const PersonnelDashboard = () => {
                                         )
                                     }
                                     return (
-                                        <List.Item>
+                                        <List.Item
+                                            style={{ position: 'relative' }}
+                                        >
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    top: 10,
+                                                    right: 16,
+                                                    zIndex: 99,
+                                                }}
+                                            >
+                                                <PayslipPDF data={item} />
+                                            </div>
                                             <Comment
                                                 datetime={`${moment
                                                     .unix(item.start)

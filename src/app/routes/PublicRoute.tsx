@@ -125,13 +125,22 @@ const PublicRoute = (prop: any) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isCompany])
 
-    // useEffect(() => {
-    //     if (!loggedIn && location.pathname === '/') {
-    //         const search = location.search || ''
-    //         navigate(`/login${search}`)
-    //     }
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [loggedIn])
+    useEffect(() => {
+        const email = localStorage.getItem('email')
+        if (!email) return
+
+        localStorage.removeItem('email')
+        let time = setTimeout(() => {
+            navigate(`login`, {
+                state: {
+                    email,
+                },
+            })
+        }, 2000)
+
+        return () => clearTimeout(time)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loggedIn])
     return (
         <div
             style={{

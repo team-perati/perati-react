@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     Button,
     Col,
@@ -71,6 +71,7 @@ function Login() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [errMessage])
+    const params = useLocation()
     useEffect(() => {
         dispatch(
             setAuthState({
@@ -79,6 +80,20 @@ function Login() {
         )
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
+    const passRef = useRef(null)
+    useEffect(() => {
+        // eslint-disable-next-line no-console
+        console.log(params)
+        if (!passRef.current) return
+        if (!params.state) return
+        if (!params.state.email) return
+        form.setFieldsValue({
+            email: params.state.email,
+        })
+        // @ts-ignore
+        passRef.current.focus()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [params, passRef])
 
     useEffect(() => {
         const getTeamData = async () => {
@@ -150,6 +165,7 @@ function Login() {
                 </Row>
                 <br />
                 <Form
+                    form={form}
                     onFinish={handleFinish}
                     style={{ width: '100%', color: 'white' }}
                     onValuesChange={handleValuesChange}
@@ -187,6 +203,7 @@ function Login() {
                         validateStatus={values.password}
                     >
                         <Input.Password
+                            ref={passRef}
                             className="changeB"
                             size="large"
                             // onChange={(event) => setPassword(event.currentTarget.value)}

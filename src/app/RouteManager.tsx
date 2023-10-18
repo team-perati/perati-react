@@ -195,7 +195,7 @@ const RouteManager = () => {
         }
         // @ts-ignore
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, userRole, uid])
+    }, [isLoggedInUser, userRole, uid, routes])
     const router = createBrowserRouter(routes)
     return <RouterProvider router={router} />
 }
