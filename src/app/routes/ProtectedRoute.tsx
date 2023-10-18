@@ -275,7 +275,7 @@ function ProtectedRoute(props: any) {
     // eslint-disable-next-line no-console
     // console.log(activeTeam);
 
-    const timeoutInMilliseconds = 5 * 1000
+    const timeoutInMilliseconds = 3 * 60 * 1000
     useEffect(() => {
         let timeoutId: any
 
