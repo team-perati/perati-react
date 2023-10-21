@@ -12,7 +12,7 @@ const Banner = ({ company, ...props }) => {
 
         if (name.match('button')) {
             return (
-                <Button type="primary" key={name} {...$item} href="/login">
+                <Button type="primary" key={name} {...$item} href="/app">
                     {item.children}
                 </Button>
             )

@@ -52,12 +52,12 @@ import { useAppDispatch, useAppSelector } from './store'
 import ProtectedRoute from './routes/ProtectedRoute'
 import {
     cashierRoutes,
+    chairmanRoutes,
     defaultRoutes,
     gmRoutes,
     hrRoutes,
     itRoutes,
     memberRoutes,
-    protectedRoutes,
     treasurerRoutes,
 } from './routes'
 import PublicRoute from './routes/PublicRoute'
@@ -128,13 +128,15 @@ const RouteManager = () => {
         }),
         shallowEqual
     )
+    // eslint-disable-next-line no-console
+    // console.log(isLoggedInUser)
     const dispatch = useAppDispatch()
     useEffect(() => {
         if (isLoggedInUser) {
             dispatch(
                 isLoggedIn((callback) => {
                     // eslint-disable-next-line no-console
-                    // console.log(callback)
+                    // console.log(isLoggedInUser)
 
                     dispatch(
                         setAuthState({
@@ -155,7 +157,7 @@ const RouteManager = () => {
             let wrapperElement: any
             let fullPath = `/app/${route}`
             if (userRole === 'chairman') {
-                paths = protectedRoutes
+                paths = chairmanRoutes
                 // @ts-ignore
             } else if (userRole === 'cashier') {
                 paths = cashierRoutes

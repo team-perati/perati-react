@@ -578,6 +578,23 @@ export const cashierRoutes: Array<MenuDataItem> = [
     },
 ]
 
+export const chairmanRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    PerformanceSnapshot,
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: ':userId',
+        element: <MyTotalReceivable />,
+    },
+]
 export const treasurerRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',
@@ -773,20 +790,20 @@ export const gmRoutes: Array<MenuDataItem> = [
         // open: true,
         // selected: true,
     },
-    {
-        name: 'Finance',
-        icon: <FaBook style={iconStyle} />,
-        key: 'finance',
-        path: 'finance',
-        element: <ExpensesContainer />,
-    },
-    {
-        name: 'Human Resource',
-        icon: <IoPeopleSharp style={iconStyle} />,
-        key: 'hr',
-        path: 'hr',
-        element: <PersonnelContainer />,
-    },
+    // {
+    //     name: 'Finance',
+    //     icon: <FaBook style={iconStyle} />,
+    //     key: 'finance',
+    //     path: 'finance',
+    //     element: <ExpensesContainer />,
+    // },
+    // {
+    //     name: 'Human Resource',
+    //     icon: <IoPeopleSharp style={iconStyle} />,
+    //     key: 'hr',
+    //     path: 'hr',
+    //     element: <PersonnelContainer />,
+    // },
     ProductInventory,
     {
         key: 'new-personnel',
