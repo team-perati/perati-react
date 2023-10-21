@@ -1586,137 +1586,149 @@ const PersonnelDashboard = () => {
                                                     : '---'}
                                             </Col>
                                         </Row>
-                                        <Divider style={{ margin: '8px 0' }} />
-                                        <table>
-                                            <tr>
-                                                <td
-                                                    style={{
-                                                        width: 150,
-                                                        fontWeight: 'lighter',
-                                                        fontSize: 12,
-                                                    }}
-                                                >
-                                                    Time Rendered
-                                                </td>
-                                                <td
-                                                    style={{
-                                                        width: 100,
-                                                        fontWeight: 500,
-                                                    }}
-                                                >
-                                                    {att.hoursRendered
-                                                        ? att.hoursRendered
-                                                        : '---'}
-                                                    h
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td
-                                                    style={{
-                                                        width: 150,
-                                                        fontWeight: 'lighter',
-                                                        fontSize: 12,
-                                                    }}
-                                                >
-                                                    Late
-                                                </td>
-                                                <td
-                                                    style={{
-                                                        width: 100,
-                                                        fontWeight: 500,
-                                                    }}
-                                                >
-                                                    {att.minutesLate
-                                                        ? att.minutesLate
-                                                        : '---'}
-                                                    m
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td
-                                                    style={{
-                                                        width: 150,
-                                                        fontWeight: 'lighter',
-                                                        fontSize: 12,
-                                                    }}
-                                                >
-                                                    Salary
-                                                </td>
-                                                <td
-                                                    style={{
-                                                        width: 100,
-                                                        fontWeight: 500,
-                                                    }}
-                                                >
-                                                    ₱
-                                                    {att.salary
-                                                        ? att.salary
-                                                        : '---'}
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td
-                                                    style={{
-                                                        width: 150,
-                                                        fontWeight: 'lighter',
-                                                        fontSize: 12,
-                                                    }}
-                                                >
-                                                    Incentives
-                                                </td>
-                                                <td
-                                                    style={{
-                                                        width: 100,
-                                                        fontWeight: 500,
-                                                    }}
-                                                >
-                                                    ₱
-                                                    {att.incentives
-                                                        ? att.incentives
-                                                        : '---'}
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td
-                                                    style={{
-                                                        width: 150,
-                                                        fontWeight: 'lighter',
-                                                        fontSize: 12,
-                                                    }}
-                                                >
-                                                    Overtime Pay
-                                                </td>
-                                                <td
-                                                    style={{
-                                                        width: 100,
-                                                        fontWeight: 500,
-                                                    }}
-                                                >
-                                                    ₱
-                                                    {att.overtimePay
-                                                        ? att.overtimePay
-                                                        : '---'}{' '}
-                                                    / {att.overtimeHours}h
-                                                </td>
-                                            </tr>
+                                        {!att.rfid && (
+                                            <Divider
+                                                style={{ margin: '8px 0' }}
+                                            />
+                                        )}
+                                        {att.rfid ? null : (
+                                            <table>
+                                                <tr>
+                                                    <td
+                                                        style={{
+                                                            width: 150,
+                                                            fontWeight:
+                                                                'lighter',
+                                                            fontSize: 12,
+                                                        }}
+                                                    >
+                                                        Time Rendered
+                                                    </td>
+                                                    <td
+                                                        style={{
+                                                            width: 100,
+                                                            fontWeight: 500,
+                                                        }}
+                                                    >
+                                                        {att.hoursRendered
+                                                            ? att.hoursRendered
+                                                            : '---'}
+                                                        h
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        style={{
+                                                            width: 150,
+                                                            fontWeight:
+                                                                'lighter',
+                                                            fontSize: 12,
+                                                        }}
+                                                    >
+                                                        Late
+                                                    </td>
+                                                    <td
+                                                        style={{
+                                                            width: 100,
+                                                            fontWeight: 500,
+                                                        }}
+                                                    >
+                                                        {att.minutesLate
+                                                            ? att.minutesLate
+                                                            : '---'}
+                                                        m
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        style={{
+                                                            width: 150,
+                                                            fontWeight:
+                                                                'lighter',
+                                                            fontSize: 12,
+                                                        }}
+                                                    >
+                                                        Salary
+                                                    </td>
+                                                    <td
+                                                        style={{
+                                                            width: 100,
+                                                            fontWeight: 500,
+                                                        }}
+                                                    >
+                                                        ₱
+                                                        {att.salary
+                                                            ? att.salary
+                                                            : '---'}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        style={{
+                                                            width: 150,
+                                                            fontWeight:
+                                                                'lighter',
+                                                            fontSize: 12,
+                                                        }}
+                                                    >
+                                                        Incentives
+                                                    </td>
+                                                    <td
+                                                        style={{
+                                                            width: 100,
+                                                            fontWeight: 500,
+                                                        }}
+                                                    >
+                                                        ₱
+                                                        {att.incentives
+                                                            ? att.incentives
+                                                            : '---'}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        style={{
+                                                            width: 150,
+                                                            fontWeight:
+                                                                'lighter',
+                                                            fontSize: 12,
+                                                        }}
+                                                    >
+                                                        Overtime Pay
+                                                    </td>
+                                                    <td
+                                                        style={{
+                                                            width: 100,
+                                                            fontWeight: 500,
+                                                        }}
+                                                    >
+                                                        ₱
+                                                        {att.overtimePay
+                                                            ? att.overtimePay
+                                                            : '---'}{' '}
+                                                        / {att.overtimeHours}h
+                                                    </td>
+                                                </tr>
 
-                                            <tr>
-                                                <td></td>
-                                                <td>
-                                                    <hr />
-                                                </td>
-                                            </tr>
+                                                <tr>
+                                                    <td></td>
+                                                    <td>
+                                                        <hr />
+                                                    </td>
+                                                </tr>
 
-                                            <tr>
-                                                <td>Gross Pay</td>
-                                                <td>
-                                                    ₱
-                                                    {(att.incentives || 0) +
-                                                        (att.salary || 0) +
-                                                        (att.overtimePay || 0)}
-                                                </td>
-                                            </tr>
-                                        </table>
+                                                <tr>
+                                                    <td>Gross Pay</td>
+                                                    <td>
+                                                        ₱
+                                                        {(att.incentives || 0) +
+                                                            (att.salary || 0) +
+                                                            (att.overtimePay ||
+                                                                0)}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        )}
                                     </div>
 
                                     <br />

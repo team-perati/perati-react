@@ -63,12 +63,15 @@ import {
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 import MemberRoute from './routes/MemberRoute'
-// import UserRegister from './pages/Register/Registeration'
-
+import UserRegister from './pages/Register/Registeration'
 const init = [
     {
         path: '/',
         element: <LandingHome />,
+    },
+    {
+        path: '/app',
+        element: <UserRegister />,
     },
     {
         path: '/invite/:teamId',
@@ -195,7 +198,7 @@ const RouteManager = () => {
         }
         // @ts-ignore
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoggedInUser, userRole, uid, routes])
+    }, [isLoggedInUser, userRole, uid])
     const router = createBrowserRouter(routes)
     return <RouterProvider router={router} />
 }

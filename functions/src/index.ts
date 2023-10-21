@@ -132,6 +132,99 @@ const registeremployeerfid = onRequest(async (req: any, res: any) => {
 })
 
 export { registeremployeerfid }
+
+const taprfid = onRequest(async (req, res) => {
+    // Check for POST request
+    if (req.method !== 'POST') {
+        res.status(500).send('Please send a POST request')
+        return
+    }
+
+    const { cardId, partnerCode, deviceId } = req.body
+    logger.log(req.body)
+    try {
+        const date = moment()
+
+        const employeeQuerySnapshot = await db
+            .collection('personnel')
+            .where('rfid_id', '==', cardId)
+            .where('partnerCode', '==', partnerCode)
+            .get()
+
+        if (employeeQuerySnapshot.empty) {
+            res.status(404).json({
+                status: 'fail',
+                message:
+                    'Employee with the provided cardId and partnerCode not found.',
+            })
+            return
+        }
+
+        // Query the personnel collection to find the employee
+        const attendanceSnapshot = await db
+            .collection('attendance')
+            .where('rfid', '==', cardId)
+            .where('partnerCode', '==', partnerCode)
+            .where('date', '==', date.format('MMM DD, YYYY'))
+            .get()
+
+        const employeeId = employeeQuerySnapshot.docs[0].id
+        const employee = employeeQuerySnapshot.docs[0].data()
+        // Check if the employee is found
+        const scsMsg = `Successfully recorded attendance for Employee: ${employee.displayName}-${employeeId}`
+        if (attendanceSnapshot.empty) {
+            // first tap of the day
+            const attendancePayload = {
+                status: 'done',
+                creation: date.unix(),
+                modified: date.unix(),
+                timeIn: date.unix(),
+                partnerCode: partnerCode,
+                employeeId: employeeId,
+                timeOut: 0,
+                timeLogs: [date.unix()],
+                date: date.format('MMM DD, YYYY'),
+                employeeRole: employee.role,
+                salary: employee.salary,
+                incentives: 0,
+                paymentStatus: 'pending',
+                modifiedBy: deviceId,
+                isRemoved: false,
+                overtimePay: 0,
+                overtimeHours: 0,
+                driverStatus: 'pending',
+                assistantStatus: 'pending',
+                employeeStatus: 'pending',
+                rfid: cardId,
+            }
+            await db.collection('attendance').add(attendancePayload)
+            logger.log(scsMsg)
+            res.status(200).json({
+                status: 'success',
+                message: scsMsg,
+            })
+            return
+        }
+
+        // attendance object already exists
+        const attendance = attendanceSnapshot.docs[0]
+        await attendance.ref.update({
+            timeLogs: FieldValue.arrayUnion(date.unix()),
+            timeOut: date.unix(),
+        })
+        logger.log('Attendance already exists')
+        logger.log(scsMsg)
+        res.status(200).json({
+            status: 'success',
+            message: scsMsg,
+        })
+    } catch (error) {
+        console.error('Error registering RFID:', error)
+        res.send(false)
+    }
+})
+
+export { taprfid }
 const calculateExpense = onDocumentCreated(
     '/expense/{documentId}',
     async (event: any) => {

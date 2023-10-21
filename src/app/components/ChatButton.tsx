@@ -512,16 +512,22 @@ function ChatButton() {
                             backgroundColor: styles.primary,
                             borderRadius: '8px 8px 0 0',
                             paddingLeft: chat.open ? undefined : 12,
+                            cursor: 'pointer',
                         }}
                         wrap={false}
                         align={'middle'}
+                        onClick={handleClose}
                     >
                         {chat.open && (
                             <Col span={2}>
                                 <Row justify={'center'}>
                                     <Col>
                                         <FaArrowLeft
-                                            onClick={handleBackChat}
+                                            onClick={(e) => {
+                                                e.preventDefault()
+                                                e.stopPropagation()
+                                                handleBackChat()
+                                            }}
                                             style={{
                                                 color: 'white',
                                                 cursor: 'pointer',
@@ -715,15 +721,9 @@ function ChatButton() {
                         <Col span={3}>
                             <Row justify={'center'}>
                                 <Col>
-                                    <Button
-                                        shape="circle"
-                                        type="text"
-                                        onClick={handleClose}
-                                    >
-                                        <CaretDownFilled
-                                            style={{ color: 'white' }}
-                                        />
-                                    </Button>
+                                    <CaretDownFilled
+                                        style={{ color: 'white' }}
+                                    />
                                 </Col>
                             </Row>
                         </Col>
@@ -1332,6 +1332,7 @@ function ChatButton() {
                                                                 }}
                                                                 title={
                                                                     <Typography.Paragraph
+                                                                        className="chat-item-text"
                                                                         ellipsis={{
                                                                             rows: 1,
                                                                         }}
@@ -1357,6 +1358,7 @@ function ChatButton() {
                                                                                 {item.latestSenderId ===
                                                                                 id ? (
                                                                                     <Typography.Paragraph
+                                                                                        className="chat-item-text"
                                                                                         ellipsis={{
                                                                                             rows: 1,
                                                                                         }}
@@ -1375,6 +1377,7 @@ function ChatButton() {
                                                                                     </Typography.Paragraph>
                                                                                 ) : (
                                                                                     <Typography.Paragraph
+                                                                                        className="chat-item-text"
                                                                                         ellipsis={{
                                                                                             rows: 1,
                                                                                         }}
@@ -1392,10 +1395,13 @@ function ChatButton() {
                                                                                 )}
                                                                             </Col>
                                                                             <Col>
-                                                                                •
+                                                                                <span className="chat-item-text">
+                                                                                    •
+                                                                                </span>
                                                                             </Col>
                                                                             <Col>
                                                                                 <Typography.Text
+                                                                                    className="chat-item-text"
                                                                                     style={{
                                                                                         color: '#65676b',
                                                                                     }}

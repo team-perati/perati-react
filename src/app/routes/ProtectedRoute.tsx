@@ -275,11 +275,11 @@ function ProtectedRoute(props: any) {
     // eslint-disable-next-line no-console
     // console.log(activeTeam);
 
-    const timeoutInMilliseconds = 3 * 60 * 1000
     useEffect(() => {
+        const timeoutInMilliseconds = 3 * 60 * 1000
         let timeoutId: any
 
-        const resetTimeout = () => {
+        const onUserActivity = () => {
             // eslint-disable-next-line no-console
             console.log('reset')
 
@@ -299,14 +299,6 @@ function ProtectedRoute(props: any) {
             }, timeoutInMilliseconds)
         }
 
-        // Initialize the timeout
-        resetTimeout()
-
-        // Reset the timeout whenever there is user activity (e.g., mousemove or keypress)
-        const onUserActivity = () => {
-            resetTimeout()
-        }
-
         // Attach event listeners for user activity
         window.addEventListener('mousemove', onUserActivity)
         window.addEventListener('keypress', onUserActivity)
@@ -318,7 +310,7 @@ function ProtectedRoute(props: any) {
             window.removeEventListener('keypress', onUserActivity)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [timeoutInMilliseconds])
+    }, [])
     return (
         <div
             style={{

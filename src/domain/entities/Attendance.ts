@@ -30,6 +30,7 @@ export interface Attendance extends Actions {
     isEmployeeHalfDay: boolean
     timeIn: number
     timeOut: number
+    timeLogs?: number[]
     rfid?: string
     vehicleId?: string
     tripId?: string

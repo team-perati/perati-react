@@ -530,8 +530,13 @@ function PayrollContainer({
 
                 const timeIn =
                     attendanceData.shiftStartTime || attendanceData.timeIn
+
+                const logs = attendanceData.timeLogs || []
+                const lastTimeOut = logs.length > 1 ? logs[1] : 0
                 const timeOut =
-                    attendanceData.shiftEndTime || attendanceData.timeOut
+                    attendanceData.shiftEndTime ||
+                    attendanceData.timeOut ||
+                    lastTimeOut
                 if (attendanceData.driverId) {
                     const ref = doc(
                         db,

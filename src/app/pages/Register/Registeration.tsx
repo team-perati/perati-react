@@ -114,87 +114,6 @@ function UserRegister() {
                 // ...
                 setIsLoading(false)
             })
-
-        // if (data.password !== data.verifyPassword) {
-        //     setValues({
-        //         ...values,
-        //         verifyPassword: 'error',
-        //     })
-        //     return
-        // }
-
-        // setIsLoading(true)
-        // const myTeams = inviter ? [inviter.partnerCode] : []
-        // const team = inviter ? inviter.partnerCode : ''
-        // const userData: User = {
-        //     email: data.email,
-        //     password: data.password,
-        //     partnerCode: data.partnerCode,
-        //     type: 'admin',
-        //     emailVerified: false,
-        //     displayName:
-        //         data.displayName.firstName + ' ' + data.displayName.lastName,
-        //     firstName: data.displayName.firstName || '',
-        //     lastName: data.displayName.lastName || '',
-        //     myTeams,
-        //     activeTeam: team,
-        //     dontShowWelcomeMessage: false,
-        // }
-        // const resp = await register(userData)
-
-        // setIsLoading(false)
-        // if (resp.status === 'auth/email-already-in-use') {
-        //     setValues({
-        //         email: 'error',
-        //         password: '',
-        //         verifyPassword: '',
-        //     })
-        //     message.error('User already exists')
-        //     form.resetFields(['password', 'verifyPassword'])
-
-        //     return
-        // }
-
-        // message.success('Account successfully created')
-        // if (inviter && resp.user) {
-        //     message.info(`Adding you as team member of ${inviter.name}.`)
-        //     await addTeamMember(
-        //         {
-        //             ...teamMemberInitialState,
-        //             ...userData,
-        //             memberId: resp.user.id as string,
-        //             role: 'viewer',
-        //             status: 'pending',
-        //             creation: moment().unix(),
-        //             modified: moment().unix(),
-        //             modifiedBy: resp.user.email,
-        //             isRemoved: false,
-        //             dateAccepted: 0,
-        //         },
-        //         team
-        //     )
-        //     navigate(`/teams/${inviter.id}`)
-        //     return
-        // }
-        // if (resp.user) {
-        //     localStorage.setItem('uid', resp.user.id as string)
-        //     dispatch(
-        //         setAuthState({
-        //             user: {
-        //                 ...userData,
-        //                 id: resp.user.id,
-        //             },
-        //         })
-        //     )
-        //     navigate(`/team/${resp.user.id}/onboard`)
-        //     dispatch(
-        //         updateTeamState({
-        //             showCreateModal: true,
-        //         })
-        //     )
-        // }
-        // form.resetFields()
-        // navigate('members')
     }
 
     const handleValuesChange = () => {
@@ -216,24 +135,31 @@ function UserRegister() {
         form.resetFields(['email', 'password', 'verifyPassword'])
     }
 
+    const queryParamsString = location.search.substring(1), // remove the "?" at the start
+        searchParams = new URLSearchParams(queryParamsString)
+    // invitedBy = searchParams.get('invitedBy')
+    const split = window.location.hostname.split('.')
+    const host = split[0]
     useEffect(() => {
         const getTeamData = async () => {
-            const queryParamsString = location.search.substring(1), // remove the "?" at the start
-                searchParams = new URLSearchParams(queryParamsString)
-            let partnerCode = searchParams.get('partnerCode')
-            // invitedBy = searchParams.get('invitedBy')
-            const split = window.location.hostname.split('.')
-            const host = split[0]
-            if (!partnerCode && host !== 'perati') partnerCode = host
-            if (!partnerCode) return
-            setInviterLoading(true)
-            const teamData = await getTeam(partnerCode)
-            setInviter(teamData)
+            try {
+                let partnerCode = searchParams.get('partnerCode')
+
+                if (!partnerCode && host !== 'perati') partnerCode = host
+                if (!partnerCode) return
+                setInviterLoading(true)
+                const teamData = await getTeam(partnerCode)
+                setInviter(teamData)
+                setInviterLoading(false)
+            } catch (err) {
+                // eslint-disable-next-line no-console
+                console.log(err)
+            }
             setInviterLoading(false)
         }
         getTeamData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [host, location])
     useEffect(() => {
         if (errMessage) {
             message.error(errMessage)
@@ -278,7 +204,7 @@ function UserRegister() {
                                 />
                             </Col> */}
                             {inviter ? (
-                                <Col span={xs ? 14 : 12}>
+                                <Col span={24}>
                                     <Typography.Title
                                         style={{
                                             textAlign: 'center',
@@ -295,7 +221,7 @@ function UserRegister() {
                                         >
                                             You are invited to:{' '}
                                         </Typography.Paragraph> */}
-                                        {inviter.name}
+                                        {inviter.name}'s Member Portal
                                     </Typography.Title>
                                     {/* <Typography.Paragraph
                                 style={{
@@ -486,7 +412,7 @@ function UserRegister() {
                                     : undefined
                             }
                         >
-                            SEND CONFIRMATION LINK
+                            SEND VERIFICATION CODE
                         </Button>
                     </Form.Item>
                 </Form>
