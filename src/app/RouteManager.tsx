@@ -52,12 +52,13 @@ import { useAppDispatch, useAppSelector } from './store'
 import ProtectedRoute from './routes/ProtectedRoute'
 import {
     cashierRoutes,
-    chairmanRoutes,
+    // chairmanRoutes,
     defaultRoutes,
-    gmRoutes,
+    // gmRoutes,
     hrRoutes,
     itRoutes,
     memberRoutes,
+    protectedRoutes,
     treasurerRoutes,
 } from './routes'
 import PublicRoute from './routes/PublicRoute'
@@ -157,7 +158,7 @@ const RouteManager = () => {
             let wrapperElement: any
             let fullPath = `/app/${route}`
             if (userRole === 'chairman') {
-                paths = chairmanRoutes
+                paths = protectedRoutes
                 // @ts-ignore
             } else if (userRole === 'cashier') {
                 paths = cashierRoutes
@@ -167,7 +168,7 @@ const RouteManager = () => {
             } else if (userRole === 'accounting_manager') {
                 paths = treasurerRoutes
             } else if (userRole === 'general_manager') {
-                paths = gmRoutes
+                paths = protectedRoutes
             } else if (userRole === 'hr_manager') {
                 paths = hrRoutes
             } else if (userRole === 'it_support') {
