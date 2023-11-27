@@ -1,20 +1,20 @@
 {
     "title": "Effortless Transition, Maximum Efficiency",
-    "text": "Ready to make the smart switch? Contact us today and embark on a journey towards streamlined, innovative banking!",
+    "text": "Join us today and embark on a journey towards streamlined, innovative banking!",
     "section": [
         {
-            "title": "No Data Servers Required",
-            "content": "Say goodbye to the complexity of installing and managing data servers in your office. We’ve streamlined the process for you.",
-            "icon": "landing/no-server.jpg"
-        },
-        {
-            "title": "Minimal Infrastructure Needed",
-            "content": "All you need to start is a secure vault for your money and a single PC for processing withdrawals and deposits. It’s that simple!",
+            "title": "Innovative Integration",
+            "content": "No more data servers in your office as PERATI seamlessly blends cloud-based technologies with online wallet platforms to create Banking Solutions previously only available to major financial institutions.",
             "icon": "landing/minimal-infra.jpg"
         },
         {
-            "title": "Rapid, Reliable Setup",
-            "content": "Our team ensures a smooth and fast transition, so you can operate as a fully functional Smart Cooperative Bank in just seven days.",
+            "title": "Transparency and Ethics",
+            "content": "PERATI's core brand purpose is to deliver software solutions that are transparent, ethical, and simple banking solutions. ",
+            "icon": "landing/ethics.jpg"
+        },
+        {
+            "title": "Unmatched Customer Experience",
+            "content": "Say goodbye to the complexity of manually importing your data. We’ve streamlined the process for you.",
             "icon": "landing/rapid-reliable.jpg"
         }
     ]

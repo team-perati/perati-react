@@ -46,7 +46,6 @@ const Home = ({ children }: any) => {
                 icon="graphs.svg"
                 id="about"
             />
-            <Testimonials type="right" icon="graphs.svg" id="testimonials" />
             <ContentBlock
                 type="right"
                 title={MissionContent.title}
@@ -61,6 +60,7 @@ const Home = ({ children }: any) => {
                 icon="waving.svg"
                 id="product"
             />
+            <Testimonials type="right" icon="graphs.svg" id="testimonials" />
             <ContactForm
                 title={ContactContent.title}
                 content={ContactContent.text}
