@@ -7,18 +7,20 @@ import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
 import { Helmet } from 'react-helmet'
 import PeratiHeader from '../pages/Home/PeratiLandingPage/PeratiHeader'
 import ClientHeader from '../pages/Home/ClientLandingPage/ClientHeader'
-import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
-import Footer2 from '../pages/Home/ClientLandingPage/Footer2'
+// import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
+// import Footer2 from '../pages/Home/ClientLandingPage/Footer2'
 import { getTeam } from '../redux/team/team.action'
 import { updateTeamState } from '../redux/team/team.slice'
 import { getUserRoute } from './helpers'
+// import Header from '../pages/Home/components/Header'
+import Footer from '../pages/Home/components/Footer'
 
 const PublicRoute = (prop: any) => {
     const split = window.location.hostname.split('.')
     const hostName = split[0]
     const isCompany = hostName !== 'perati'
     const { xs } = Grid.useBreakpoint()
-    const location = useLocation()
+    // const location = useLocation()
 
     const { loggedIn, user, errMessage, activeTeam } = useAppSelector(
         (state) => ({
@@ -33,7 +35,8 @@ const PublicRoute = (prop: any) => {
     console.log(user)
 
     const navigate = useNavigate()
-    // const location = useLocation()
+    // eslint-disable-next-line no-unused-vars
+    const location = useLocation()
     const dispatch = useAppDispatch()
     useEffect(() => {
         dispatch(
@@ -147,6 +150,7 @@ const PublicRoute = (prop: any) => {
                 position: 'relative',
                 height: '100vh',
                 width: '100vw',
+                overflow: 'auto',
             }}
         >
             <Helmet>
@@ -189,35 +193,18 @@ const PublicRoute = (prop: any) => {
                 {/* <meta property="og:type" content="article" /> */}
                 {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
             </Helmet>
+
             {!isCompany && <PeratiHeader isMobile={xs || false} />}
             {isCompany && <ClientHeader isMobile={xs} />}
             <div
                 style={{
                     position: 'relative',
-                    overflowY: 'auto',
-                    top: 80,
-                    height:
-                        location.pathname !== '/'
-                            ? 'calc(100% - 80px - 80px)'
-                            : 'calc(100% - 80px)',
-                    backgroundColor: 'white',
                 }}
             >
                 {prop.children}
             </div>
 
-            {location.pathname !== '/' && (
-                <div
-                    style={{
-                        position: 'absolute',
-                        width: '100%',
-                        bottom: 0,
-                        borderTop: '1px solid #ebedee',
-                    }}
-                >
-                    <Footer2 dataSource={Footer20DataSource} isMobile={xs} />
-                </div>
-            )}
+            <Footer />
         </div>
     )
 }

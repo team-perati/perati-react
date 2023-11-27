@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import ClientLandingPage from './ClientLandingPage/ClientLandingPage'
-import PeratiLandingPage from './PeratiLandingPage/PeratiLandingPage'
+// import PeratiLandingPage from './PeratiLandingPage/PeratiLandingPage'
+import Home from './pages/Home'
+import { Styles } from './styles'
 
 const LandingHome = () => {
     const [isCompany, setIsCompany] = useState(false)
@@ -11,7 +13,8 @@ const LandingHome = () => {
     }, [])
     return (
         <div>
-            {!isCompany && <PeratiLandingPage />}
+            <Styles />
+            {!isCompany && <Home />}
             {isCompany && <ClientLandingPage />}
         </div>
     )

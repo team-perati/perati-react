@@ -65,6 +65,7 @@ import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 import MemberRoute from './routes/MemberRoute'
 import UserRegister from './pages/Register/Registeration'
+import Success from './pages/Home/components/ContactForm/Success'
 const init = [
     {
         path: '/',
@@ -89,6 +90,10 @@ const init = [
     {
         path: '/login',
         element: <Login />,
+    },
+    {
+        path: '/contact-success',
+        element: <Success />,
     },
     {
         path: '/forgot',

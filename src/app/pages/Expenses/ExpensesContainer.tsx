@@ -334,7 +334,16 @@ function ExpensesContainer() {
             {showCollection.show && (
                 <NewCollection onClose={handleCloseNewCollection} />
             )}
-            {showCapEx.show && <NewCapEx onClose={handleCloseNewCapEx} />}
+            {showCapEx.show && (
+                <NewCapEx
+                    title={
+                        <Typography.Title level={3}>
+                            New Capital Expenditure
+                        </Typography.Title>
+                    }
+                    onClose={handleCloseNewCapEx}
+                />
+            )}
             {updateExpenseData.show && (
                 <UpdateExpense
                     data={updateExpenseData}

@@ -5,7 +5,7 @@ import {
     ProFormDigit,
     ProFormSelect,
     ProFormText,
-    ProFormTextArea,
+    // ProFormTextArea,
 } from '@ant-design/pro-components'
 import {
     Col,
@@ -40,8 +40,9 @@ import { cleanString } from '../../../../app/components/script'
 
 interface NewCapExProps {
     onClose: () => void
+    title?: any
 }
-function NewCapEx({ onClose }: NewCapExProps) {
+function NewCapEx({ onClose, title }: NewCapExProps) {
     const { categories, email, styles, selectedTeamData } = useAppSelector(
         (state) => ({
             showNewExpense: state.systemConfig.showNewExpense,
@@ -202,11 +203,7 @@ function NewCapEx({ onClose }: NewCapExProps) {
         <div>
             <ModalForm<Expense>
                 form={form}
-                title={
-                    <Typography.Title level={3}>
-                        New Capital Expenditure
-                    </Typography.Title>
-                }
+                title={title || undefined}
                 open
                 onFinishFailed={(err) => {
                     if (err.errorFields.length) {
@@ -258,12 +255,12 @@ function NewCapEx({ onClose }: NewCapExProps) {
                                 },
                             ]}
                             name="title"
-                            label="Supplier"
+                            label="Name"
                             placeholder="Please Enter"
                         />
                     </Col>
                     <Col span={12}>
-                        <ProFormDigit
+                        {/* <ProFormDigit
                             rules={[
                                 {
                                     required: true,
@@ -273,6 +270,18 @@ function NewCapEx({ onClose }: NewCapExProps) {
                             ]}
                             name="amount"
                             label="Cost"
+                            placeholder="Please Enter"
+                        /> */}
+                        <ProFormText
+                            rules={[
+                                {
+                                    required: true,
+                                    type: 'number',
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name="amount"
+                            label="Code"
                             placeholder="Please Enter"
                         />
                     </Col>
@@ -288,15 +297,15 @@ function NewCapEx({ onClose }: NewCapExProps) {
                                     message: 'This field is required',
                                 },
                             ]}
-                            name="quantity"
-                            label="Quantity"
+                            name="amount"
+                            label="Price per Piece"
                             placeholder="Please Enter"
                         />
                     </Col>
                     <Col span={12}>
                         <ProFormSelect
                             placeholder={'Select account'}
-                            label={'Capital Expenditure Category'}
+                            label={'Product Category'}
                             rules={[
                                 {
                                     required: true,
@@ -383,7 +392,7 @@ function NewCapEx({ onClose }: NewCapExProps) {
                         />
                     </Col>
                 </Row>
-                <ProFormTextArea
+                {/* <ProFormTextArea
                     rules={[
                         {
                             required: true,
@@ -395,7 +404,7 @@ function NewCapEx({ onClose }: NewCapExProps) {
                     style={{
                         width: '100%',
                     }}
-                />
+                /> */}
 
                 <Row gutter={[12, 12]}>
                     <Col span={12}>
@@ -418,12 +427,12 @@ function NewCapEx({ onClose }: NewCapExProps) {
                         />
                     </Col>
                     <Col span={12}>
-                        <ProFormText
+                        {/* <ProFormText
                             rules={[]}
                             name="chequeNumber"
                             label="Cheque No."
                             placeholder="Please Enter"
-                        />
+                        /> */}
                     </Col>
 
                     {/* <ProFormDatePicker

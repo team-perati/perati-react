@@ -13,12 +13,14 @@ import {
     Tooltip,
     Modal,
     message,
+    Grid,
 } from 'antd'
 import React, { useEffect, useState } from 'react'
 import { shallowEqual } from 'react-redux'
-import { MinusOutlined } from '@ant-design/icons'
+import { MinusOutlined, PlusCircleFilled } from '@ant-design/icons'
 import moment from 'moment'
 import {
+    ProCard,
     ProForm,
     ProFormDatePicker,
     ProFormDigit,
@@ -31,6 +33,7 @@ import {
 import { updateDoc, arrayUnion, increment, doc } from 'firebase/firestore'
 import { db } from '../../boot'
 import Table from '../../../app/components/Table'
+import NewCapEx from '../Expenses/components/NewCapEx'
 
 function ProductsContainer() {
     const {
@@ -210,7 +213,8 @@ function ProductsContainer() {
 
             const productWriteOffPayload = {
                 date: moment(data.date, 'MMMM DD, YYYY').unix(),
-                total: -data.numberOfProductsReduced,
+                total: -data.numberOfProductsRemaining,
+                remaining: data.numberOfProductsRemaining,
             }
 
             // const toAdd = [{
@@ -229,7 +233,8 @@ function ProductsContainer() {
             )
             await updateDoc(ref, {
                 productHistory: arrayUnion(productWriteOffPayload),
-                remainingQuantity: increment(-data.numberOfProductsReduced),
+                remainingQuantity: increment(-data.numberOfProductsRemaining),
+                total: data.numberOfProductsRemaining,
             })
             await updateDoc(teamref, {
                 [`product.${expenseData.category}`]: arrayUnion(
@@ -244,9 +249,72 @@ function ProductsContainer() {
             console.log(err)
         }
     }
+    const [show, setShow] = useState(false)
 
+    const handleShowNewCapEx = () => {
+        setShow(true)
+    }
+
+    const { xs } = Grid.useBreakpoint()
     return (
         <div className="page-layout-wide">
+            <Row gutter={[12, 12]}>
+                <Col lg={6} xs={12}>
+                    <ProCard
+                        hoverable
+                        bordered
+                        style={{
+                            maxHeight: 100,
+                            cursor: 'pointer',
+                        }}
+                        bodyStyle={{
+                            padding: 16,
+                        }}
+                        onClick={handleShowNewCapEx}
+                        colSpan={xs ? 100 : '150px'}
+                    >
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <PlusCircleFilled
+                                    style={{
+                                        fontSize: xs ? 16 : 28,
+                                        color: styles.primary,
+                                    }}
+                                />
+                            </Col>
+                        </Row>
+                        <Row justify={'center'} align={'middle'}>
+                            <Col>
+                                <Button
+                                    style={{
+                                        color: styles.primary,
+                                        fontSize: xs ? 16 : 16,
+                                        padding: 0,
+                                    }}
+                                    type={'text'}
+                                    onClick={handleShowNewCapEx}
+                                >
+                                    Product
+                                    {xs ? <br /> : ' '}
+                                    Item
+                                </Button>
+                            </Col>
+                        </Row>
+                    </ProCard>
+                </Col>
+            </Row>
+            {show && (
+                <NewCapEx
+                    onClose={() => {
+                        setShow(false)
+                    }}
+                    title={
+                        <Typography.Title level={3}>
+                            New Product
+                        </Typography.Title>
+                    }
+                />
+            )}
             <Modal
                 title={
                     productInventory.data
@@ -300,8 +368,8 @@ function ProductsContainer() {
                                         message: 'This field is required',
                                     },
                                 ]}
-                                name="numberOfProductsReduced"
-                                label="No. of Products Reduced/Used"
+                                name="numberOfProductsRemaining"
+                                label="No. of Products Remaining"
                                 max={
                                     productInventory?.data?.remainingQuantity ||
                                     0

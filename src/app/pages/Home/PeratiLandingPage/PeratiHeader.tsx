@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react'
 import PropTypes from 'prop-types'
 import classNames from 'classnames'
-import { Row, Col, Button } from 'antd'
-import { useNavigate } from 'react-router-dom'
+// import { Row, Col, Button } from 'antd'
+// import { useNavigate } from 'react-router-dom'
 import { getTeam } from '../../../../app/redux/team/team.action'
 import { updateTeamState } from '../../../../app/redux/team/team.slice'
 import { useAppDispatch } from '../../../../app/store'
+import Header from '../components/Header'
 // const searchEngine = 'Google';
 
 const PeratiHeader = ({
@@ -16,7 +17,7 @@ const PeratiHeader = ({
     isFirstScreen?: boolean
 }) => {
     // const [menuVisible, setMenuVisible] = useState(false);
-    const navigate = useNavigate()
+    // const navigate = useNavigate()
     // const onMenuVisibleChange = (visible) => {
     //   setMenuVisible(visible);
     // };
@@ -71,7 +72,8 @@ const PeratiHeader = ({
             className={headerClassName}
             style={{ padding: isMobile ? '0 12px' : undefined }}
         >
-            <nav
+            <Header />
+            {/* <nav
                 style={{
                     height: 80,
                     padding: isMobile ? 0 : '0 40px',
@@ -109,15 +111,15 @@ const PeratiHeader = ({
                                     Log In
                                 </Button>
                             </Col>
-                            {/* <Col>
+                            <Col>
                 <Button size="large" shape="round" onClick={() => navigate('/register')}>
                   Sign up
                 </Button>
-              </Col> */}
+              </Col>
                         </Row>
                     </Col>
                 </Row>
-            </nav>
+            </nav> */}
         </header>
     )
 }

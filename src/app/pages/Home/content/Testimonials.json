@@ -1,0 +1,28 @@
+{
+    "page4": [
+        {
+            "name": "Rodrigo",
+            "profile": "Chairman of the Board",
+            "avatar": "/landing/avatar/person1.jpg",
+            "comment": "...The decision to partner with PERATI was driven by their commitment to ethical and transparent business practices, which aligns perfectly with our core values of Trust, Honor, Decency, and Courage. Their comprehensive suite of banking and financial technologies has not just modernized our operations but has strategically positioned us at the forefront of the cooperative finance sector..."
+        },
+        {
+            "name": "Leo Perez",
+            "profile": "General Manager",
+            "avatar": "/landing/avatar/person1.jpg",
+            "comment": "As the Manager of a thriving cooperative, I was initially skeptical about the transition to digital banking. However, choosing PERATI turned out to be one of the best decisions we've ever made. Their innovative solutions have not only simplified our financial processes but also brought a new level of efficiency to our operations."
+        },
+        {
+            "name": "Marlon Gomez",
+            "profile": "Human Resource Manager",
+            "avatar": "/landing/avatar/person1.jpg",
+            "comment": "...the real standout feature has been the employee status tracking. Our HR associates can now effortlessly monitor and manage various employee details, from attendance to benefits, all in real-time. This level of visibility and control has dramatically improved our efficiency."
+        },
+        {
+            "name": "MJ Bautista",
+            "profile": "Accounting Manager",
+            "avatar": "/landing/avatar/person1.jpg",
+            "comment": "Releasing employee payroll, which used to be a cumbersome process, is now just a few clicks away. The system's accuracy in handling deductions, benefits, and tax computations has significantly reduced our error margin. Moreover, the real-time tracking feature provides us with up-to-date payroll status, allowing us to address any discrepancies promptly."
+        }
+    ]
+}

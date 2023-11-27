@@ -1,0 +1,102 @@
+@import './default.less';
+// @import './custom.less';
+#reat-content {
+    font-family: Helvetica Neue For Number, -apple-system, BlinkMacSystemFont,
+        Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        Helvetica Neue, Helvetica, Arial, sans-serif;
+}
+
+.page-wrapper44 {
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    .page {
+        width: 90%;
+        max-width: 1200px;
+        margin: auto;
+        position: relative;
+        h2 {
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        .separator {
+            margin-bottom: 65px;
+            display: inline-block;
+            width: 30px;
+            height: 5px;
+            background: #1890ff;
+            border-radius: 2.5px;
+        }
+    }
+}
+.page44 {
+    min-height: 715px;
+    padding: 130px 0;
+    background: #f8fafe;
+    .slick-slide {
+        height: 455px;
+        .user {
+            width: 98px;
+            height: 98px;
+            border-radius: 100%;
+            margin: auto;
+        }
+        .comment {
+            line-height: 48px;
+            font-size: 20px;
+            width: 100%;
+            max-width: 680px;
+            margin: 41px auto 47px;
+            position: relative;
+            color: #545454;
+            font-weight: 300;
+            > img {
+                position: absolute;
+                left: -40px;
+                top: -15px;
+            }
+        }
+        > h4 {
+            font-size: 30px;
+            line-height: 38px;
+            font-weight: normal;
+        }
+        > p {
+            margin-top: 16px;
+            font-size: 14px;
+            color: #888888;
+            font-weight: 300;
+        }
+    }
+    .slick-dots li {
+        margin: 0 8px;
+        button {
+            transition: opacity 0.3s;
+            width: 10px !important;
+            height: 10px !important;
+            background: #1890ff;
+            border-radius: 100%;
+            &:hover,
+            &:focus {
+                &::before {
+                    opacity: 1;
+                    background: #1890ff;
+                    width: 20px;
+                    height: 20px;
+                }
+            }
+            &::before {
+                transition: color 0.3s;
+            }
+        }
+        &.slick-active {
+            button {
+                background: #1890ff;
+                &::before {
+                    opacity: 1;
+                    background: #1890ff;
+                }
+            }
+        }
+    }
+}
