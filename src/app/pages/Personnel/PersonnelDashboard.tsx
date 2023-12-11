@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import {
     ArrowLeftOutlined,
     ClockCircleOutlined,
@@ -31,6 +32,7 @@ import {
     Comment,
     Popconfirm,
     Statistic,
+    Upload,
 } from 'antd'
 import {
     collection,
@@ -61,26 +63,32 @@ import {
 } from '@ant-design/pro-components'
 import { formatNumberWithCommas } from '../../../app/components/utils'
 import PayslipPDF from '../../components/Employee/PayslipPDF'
+import { MdAttachFile } from 'react-icons/md'
+import AddFilesModal from '../../components/Storage/AddFilesModal'
+// import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage'
+// import { randomId } from '../utils'
+import { GetEmployeeFiles } from '../../redux/team/team.action'
 
 const PersonnelDashboard = () => {
     const params = useParams()
     const [attendance, setAttendance] = useState<any[]>([])
     const [personnel, setPersonnel] = useState<Personnel | undefined>(undefined)
     const [attendanceForm] = ProForm.useForm()
-    const { styles, userId, role, hr, email } = useAppSelector(
+    const { styles, uid, role, hr, email, activeTeam } = useAppSelector(
         (state) => ({
             styles: state.styles,
-            userId: state.auth.user.id,
+            uid: state.auth.user.id || state.auth.user.uid,
             role: state.auth.user.role,
             email: state.auth.user.email,
             hr: state.team.selectedTeamData.hr,
-            // activeTeam: state.auth.user.activeTeam,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
     React.useEffect(() => {
-        const id = params.personnelId || params.userId || userId
+        const id = params.personnelId || params.userId || uid
         if (!id) return
+
         let resp: () => void | undefined
         const main = async () => {
             const personnelSnap = await getDoc(
@@ -202,11 +210,18 @@ const PersonnelDashboard = () => {
         return () => {
             resp && resp()
         }
-    }, [params, userId, hr])
+    }, [params, hr, uid])
 
     const loc = useLocation()
     const navigate = useNavigate()
     const { xs } = Grid.useBreakpoint()
+    const [filesModal, setFilesModal] = useState(false)
+    const [loadingUpload, setLoadingUpload] = useState(false)
+    // const [fileUrls, setFileUrls] = useState<any>([])
+
+    const handleCancelAddFiles = () => {
+        setFilesModal(false)
+    }
     // const handleUpdateAttendance = async (
     //     att: any,
     //     status: 'done' | 'absent'
@@ -232,7 +247,7 @@ const PersonnelDashboard = () => {
     >(undefined)
     const [openTimeInOut, setOpenTimeInOut] = useState(false)
     React.useEffect(() => {
-        const id = params.personnelId || params.userId || userId
+        const id = params.personnelId || params.userId || uid
         if (!id) return
         const paylsips = async () => {
             const ref = collection(db, PAYSLIPS_REPOSITORY)
@@ -251,7 +266,21 @@ const PersonnelDashboard = () => {
             setPayslips(payslips)
         }
         paylsips()
-    }, [params, userId])
+    }, [params, uid])
+    React.useEffect(() => {
+        if (!personnel) return
+        const id = personnel.id || params.personnelId || params.userId || uid
+        if (!id) return
+        const paylsips = async () => {
+            // setNewFilesData(info.fileList)
+            // const file = info.file
+            const resp = await GetEmployeeFiles(id as string, activeTeam)
+            // eslint-disable-next-line no-console
+            console.log(resp)
+            setFileList(resp)
+        }
+        paylsips()
+    }, [personnel, activeTeam, params.personnelId, params.userId, uid])
 
     const handleCancelUpdateAttendance = () => {
         setOpenTimeInOut(false)
@@ -342,6 +371,8 @@ const PersonnelDashboard = () => {
             // console.log(values, resp)
         }
     }
+    const [fileList, setFileList] = useState<any>([])
+    const onUploadChange = (info: any) => {}
 
     return (
         <div style={{ maxWidth: xs ? undefined : 846, padding: 12 }}>
@@ -515,7 +546,7 @@ const PersonnelDashboard = () => {
                                 letterSpacing: 1,
                             }}
                         >
-                            <Col xs={12} lg={6}>
+                            <Col xs={12} lg={8}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -523,19 +554,18 @@ const PersonnelDashboard = () => {
                                         fontSize: 'smaller',
                                     }}
                                 >
-                                    Earned
+                                    Salary Rate
                                 </Typography.Text>
                                 <br />
                                 <div
                                     style={{
                                         fontWeight: 'bolder',
-                                        textTransform: 'capitalize',
                                     }}
                                 >
-                                    ₱{personnel?.salaryBalance || 0}
+                                    ₱{personnel?.salary || 0}/day
                                 </div>
                             </Col>
-                            <Col xs={12} lg={6}>
+                            <Col xs={12} lg={8}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -555,7 +585,7 @@ const PersonnelDashboard = () => {
                                     {personnel?.role}
                                 </div>
                             </Col>
-                            <Col xs={12} lg={6}>
+                            <Col xs={12} lg={8}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -570,27 +600,10 @@ const PersonnelDashboard = () => {
                                     {personnel?.phone}
                                 </div>
                             </Col>
-                            <Col xs={12} lg={6}>
-                                <Typography.Text
-                                    style={{
-                                        color: 'white',
-                                        fontWeight: 'lighter',
-                                        fontSize: 'smaller',
-                                    }}
-                                >
-                                    Birth Date
-                                </Typography.Text>
-                                <br />
-
-                                <div style={{ fontWeight: 'bolder' }}>
-                                    {personnel && personnel.birthdate
-                                        ? moment
-                                              .unix(personnel?.birthdate)
-                                              .format('MMM DD, YYYY')
-                                        : '--'}
-                                </div>
-                            </Col>
-                            <Col xs={24}>
+                        </Row>
+                        <br />
+                        <Row gutter={[24, 24]}>
+                            <Col xs={12} lg={8}>
                                 <Typography.Text
                                     style={{
                                         color: 'white',
@@ -602,10 +615,64 @@ const PersonnelDashboard = () => {
                                 </Typography.Text>
                                 <br />
 
-                                <div style={{ fontWeight: 'bolder' }}>
+                                <div
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                    }}
+                                >
                                     {personnel && personnel.email
                                         ? personnel?.email
                                         : '--'}
+                                </div>
+                            </Col>
+                            <Col xs={12} lg={8}>
+                                <Typography.Text
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'lighter',
+                                        fontSize: 'smaller',
+                                    }}
+                                >
+                                    Birth Date
+                                </Typography.Text>
+                                <br />
+
+                                <div
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                    }}
+                                >
+                                    {personnel && personnel.birthdate
+                                        ? moment
+                                              .unix(personnel?.birthdate)
+                                              .format('MMM DD, YYYY')
+                                        : '--'}
+                                </div>
+                            </Col>
+                            <Col xs={12} lg={8}>
+                                <Typography.Text
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'lighter',
+                                        fontSize: 'smaller',
+                                    }}
+                                >
+                                    Joined Date
+                                </Typography.Text>
+                                <br />
+
+                                <div
+                                    style={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                    }}
+                                >
+                                    {personnel?.startDate &&
+                                        moment
+                                            .unix(personnel?.startDate)
+                                            .format('MMM DD, YYYY')}
                                 </div>
                             </Col>
                         </Row>
@@ -615,205 +682,6 @@ const PersonnelDashboard = () => {
             <br />
 
             <Row gutter={[24, 24]}>
-                <Col xs={24} md={12}>
-                    <Card
-                        bordered={false}
-                        headStyle={{
-                            borderBottom: 'none',
-                        }}
-                        title={
-                            <div style={{ color: 'white' }}>
-                                <Row
-                                    align={'middle'}
-                                    gutter={[12, 12]}
-                                    wrap={false}
-                                >
-                                    <Col>
-                                        <div
-                                            style={{
-                                                height: 25,
-                                                width: 10,
-                                                borderRadius: 10,
-                                                backgroundColor: styles.primary,
-                                            }}
-                                        ></div>
-                                    </Col>
-                                    <Col>
-                                        <Typography.Title
-                                            level={4}
-                                            style={{
-                                                marginBottom: 0,
-                                                color: 'white',
-                                            }}
-                                        >
-                                            Payroll Information
-                                        </Typography.Title>
-                                    </Col>
-                                </Row>
-                            </div>
-                        }
-                        style={{
-                            backgroundColor: '#272829',
-                            border: 'none',
-                            height: '100%',
-                            borderRadius: 12,
-                        }}
-                    >
-                        <div>
-                            <Descriptions
-                                layout={'vertical'}
-                                colon={false}
-                                style={{ textAlign: 'left' }}
-                            >
-                                <Descriptions.Item
-                                    label="Joining Date"
-                                    labelStyle={{
-                                        color: 'white',
-                                        fontSize: 'smaller',
-                                    }}
-                                    contentStyle={{
-                                        color: 'white',
-                                        fontWeight: 'bolder',
-                                    }}
-                                >
-                                    {personnel?.startDate &&
-                                        moment
-                                            .unix(personnel?.startDate)
-                                            .format('MMM DD, YYYY')}
-                                </Descriptions.Item>
-                                <Descriptions.Item
-                                    label="Employement Type"
-                                    labelStyle={{
-                                        color: 'white',
-                                        fontSize: 'smaller',
-                                    }}
-                                    contentStyle={{
-                                        color: 'white',
-                                        fontWeight: 'bolder',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    {personnel?.employmentStatus}
-                                </Descriptions.Item>
-                                <Descriptions.Item
-                                    label="Daily Salary"
-                                    labelStyle={{
-                                        color: 'white',
-                                        fontSize: 'smaller',
-                                    }}
-                                    contentStyle={{
-                                        color: 'white',
-                                        fontWeight: 'bolder',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    ₱{personnel?.salary || '---'}
-                                </Descriptions.Item>
-                            </Descriptions>
-                        </div>
-                    </Card>
-                </Col>
-                <Col xs={24} md={12}>
-                    <Card
-                        bordered={false}
-                        headStyle={{
-                            borderBottom: 'none',
-                        }}
-                        title={
-                            <div style={{ color: 'white' }}>
-                                <Row
-                                    align={'middle'}
-                                    gutter={[12, 12]}
-                                    wrap={false}
-                                >
-                                    <Col>
-                                        <div
-                                            style={{
-                                                height: 25,
-                                                width: 10,
-                                                borderRadius: 10,
-                                                backgroundColor: styles.primary,
-                                            }}
-                                        ></div>
-                                    </Col>
-                                    <Col>
-                                        <Typography.Title
-                                            level={4}
-                                            style={{
-                                                marginBottom: 0,
-                                                color: 'white',
-                                            }}
-                                        >
-                                            In case of emergency
-                                        </Typography.Title>
-                                    </Col>
-                                </Row>
-                            </div>
-                        }
-                        style={{
-                            backgroundColor: '#272829',
-                            border: 'none',
-                            borderRadius: 12,
-                            height: '100%',
-                        }}
-                    >
-                        <div>
-                            <Descriptions
-                                layout={'horizontal'}
-                                colon={false}
-                                style={{ textAlign: 'left' }}
-                            >
-                                <Descriptions.Item
-                                    label="Name:"
-                                    span={24}
-                                    labelStyle={{
-                                        color: 'white',
-                                        fontSize: 'smaller',
-                                    }}
-                                    contentStyle={{
-                                        color: 'white',
-                                        fontWeight: 'bolder',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    {personnel?.emergencyName || '---'}
-                                </Descriptions.Item>
-                                <Descriptions.Item
-                                    span={24}
-                                    label="Number:"
-                                    labelStyle={{
-                                        color: 'white',
-                                        fontSize: 'smaller',
-                                    }}
-                                    contentStyle={{
-                                        color: 'white',
-                                        fontWeight: 'bolder',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    {personnel?.emergencyPhone || '---'}
-                                </Descriptions.Item>
-                                <Descriptions.Item
-                                    label="Address:"
-                                    labelStyle={{
-                                        color: 'white',
-                                        fontSize: 'smaller',
-                                    }}
-                                    contentStyle={{
-                                        color: 'white',
-                                        fontWeight: 'bolder',
-                                        textTransform: 'capitalize',
-                                    }}
-                                >
-                                    {personnel?.emergencyPhone || '---'}
-                                </Descriptions.Item>
-                            </Descriptions>
-                        </div>
-                    </Card>
-                </Col>
-            </Row>
-            <br />
-            <Row gutter={xs ? [8, 24] : [24, 24]}>
                 <Col xs={24} md={12}>
                     <Card
                         bordered={false}
@@ -920,6 +788,107 @@ const PersonnelDashboard = () => {
                         </div>
                     </Card>
                 </Col>
+                <Col xs={24} md={12}>
+                    <Card
+                        bordered={false}
+                        headStyle={{
+                            borderBottom: 'none',
+                        }}
+                        title={
+                            <div style={{ color: 'white' }}>
+                                <Row
+                                    align={'middle'}
+                                    gutter={[12, 12]}
+                                    wrap={false}
+                                >
+                                    <Col>
+                                        <div
+                                            style={{
+                                                height: 25,
+                                                width: 10,
+                                                borderRadius: 10,
+                                                backgroundColor: styles.primary,
+                                            }}
+                                        ></div>
+                                    </Col>
+                                    <Col>
+                                        <Typography.Title
+                                            level={4}
+                                            style={{
+                                                marginBottom: 0,
+                                                color: 'white',
+                                            }}
+                                        >
+                                            In case of emergency
+                                        </Typography.Title>
+                                    </Col>
+                                </Row>
+                            </div>
+                        }
+                        style={{
+                            backgroundColor: '#272829',
+                            border: 'none',
+                            borderRadius: 12,
+                            height: '100%',
+                        }}
+                    >
+                        <div>
+                            <Descriptions
+                                layout={'horizontal'}
+                                colon={false}
+                                style={{ textAlign: 'left' }}
+                            >
+                                <Descriptions.Item
+                                    label="Name:"
+                                    span={24}
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.emergencyName || '---'}
+                                </Descriptions.Item>
+                                <Descriptions.Item
+                                    span={24}
+                                    label="Number:"
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.emergencyPhone || '---'}
+                                </Descriptions.Item>
+                                <Descriptions.Item
+                                    label="Address:"
+                                    labelStyle={{
+                                        color: 'white',
+                                        fontSize: 'smaller',
+                                    }}
+                                    contentStyle={{
+                                        color: 'white',
+                                        fontWeight: 'bolder',
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {personnel?.emergencyPhone || '---'}
+                                </Descriptions.Item>
+                            </Descriptions>
+                        </div>
+                    </Card>
+                </Col>
+            </Row>
+            <br />
+            <Row gutter={xs ? [8, 24] : [24, 24]}>
                 <Col xs={24} md={12}>
                     <div
                         style={{
@@ -1400,6 +1369,121 @@ const PersonnelDashboard = () => {
                             <Empty style={{ color: 'white' }} />
                         )}
                     </div>
+                </Col>
+                <Col xs={24} md={12}>
+                    <Card
+                        bordered={false}
+                        headStyle={{
+                            borderBottom: 'none',
+                        }}
+                        extra={
+                            <Button
+                                type="link"
+                                icon={
+                                    <MdAttachFile
+                                        style={{
+                                            fontSize: 24,
+                                            color: '#1890ff',
+                                            fontWeight: 'bold',
+                                        }}
+                                    />
+                                }
+                                onClick={() => setFilesModal(true)}
+                            ></Button>
+                        }
+                        title={
+                            <div style={{ color: 'white' }}>
+                                <Row
+                                    align={'middle'}
+                                    gutter={[12, 12]}
+                                    wrap={false}
+                                >
+                                    <Col>
+                                        <div
+                                            style={{
+                                                height: 25,
+                                                width: 10,
+                                                borderRadius: 10,
+                                                backgroundColor: styles.primary,
+                                            }}
+                                        ></div>
+                                    </Col>
+                                    <Col>
+                                        <Typography.Title
+                                            level={4}
+                                            style={{
+                                                marginBottom: 0,
+                                                color: 'white',
+                                            }}
+                                        >
+                                            Attachments
+                                        </Typography.Title>
+                                    </Col>
+                                </Row>
+                            </div>
+                        }
+                        style={{
+                            backgroundColor: '#272829',
+                            border: 'none',
+                            height: '100%',
+                            borderRadius: 12,
+                            overflowY: 'scroll',
+                            maxHeight: 300,
+                        }}
+                    >
+                        <AddFilesModal
+                            filesModal={filesModal}
+                            setFilesModal={setFilesModal}
+                            // userId={user.id || user.uid || ''}
+                            loadingUpload={loadingUpload}
+                            setLoadingUpload={setLoadingUpload}
+                            folderId={'employee-records'}
+                            onCancel={handleCancelAddFiles}
+                            employeeId={personnel?.id || ''}
+                        />
+                        <div
+                            style={{
+                                overflowY: 'scroll',
+                            }}
+                        >
+                            {fileList.length === 0 ? (
+                                <div>
+                                    <Empty style={{ color: 'white' }} />
+                                </div>
+                            ) : (
+                                <List
+                                    bordered
+                                    dataSource={[
+                                        ...fileList,
+                                        ...fileList,
+                                        ...fileList,
+                                    ]}
+                                    style={{ color: 'white' }}
+                                    renderItem={(item: any) => (
+                                        <List.Item title={item.name}>
+                                            <Comment
+                                                style={{
+                                                    color: '#1890ff',
+                                                }}
+                                                content={
+                                                    <Typography.Link
+                                                        onClick={() =>
+                                                            window.open(
+                                                                item.fileUrl,
+                                                                '_blank'
+                                                            )
+                                                        }
+                                                    >
+                                                        {item.name}
+                                                    </Typography.Link>
+                                                }
+                                            />
+                                        </List.Item>
+                                    )}
+                                />
+                            )}
+                        </div>
+                    </Card>
                 </Col>
             </Row>
             <br />

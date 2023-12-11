@@ -146,7 +146,8 @@ const InsideFolder = ({
     useEffect(() => {
         // eslint-disable-next-line no-console
         handleGetFiles()
-    }, [])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [folderId, user.activeTeam])
 
     return (
         <>

@@ -121,6 +121,24 @@ export const GetFiles = async (folderId: string, partnerCode: string) => {
     }))
 }
 
+export const GetEmployeeFiles = async (id: string, partnerCode: string) => {
+    const ref = collection(db, FILES_REPOSITORY)
+    const q = query(
+        ref,
+        where('partnerCode', '==', partnerCode),
+        where('employeeId', '==', id),
+        where('isRemoved', '==', false)
+    )
+    const snap = await getDocs(q)
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.getBookedStudents(payload)
+    return snap.docs.map((docSnap) => ({
+        ...docSnap.data(),
+        id: docSnap.id,
+    }))
+}
+
 export const SendFileToStudents = (payload: any) => {
     // const tutorRepo = new tutorsFirebaseRepository()
     // const tutorService = new GetTutor(tutorRepo)

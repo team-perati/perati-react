@@ -2,7 +2,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react'
 import { Modal, Upload, Button, Row, notification, message } from 'antd'
-import { InboxOutlined } from '@ant-design/icons'
+import { DeleteFilled, InboxOutlined } from '@ant-design/icons'
 // import { UploadTutorFiles } from '@/app/redux/tutors/tutors.actions'
 // import { useRouter } from 'next/router'
 // import { mixPanel } from '@/data/utils/mixpanelClass'
@@ -15,28 +15,39 @@ import moment from 'moment'
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage'
 import { storage } from '../../boot'
 import { UploadFile } from '../../redux/team/team.action'
+import { randomId } from '../../pages/utils'
+import FilesDeleteModal from './FilesDeleteModal'
 // import { companyType } from '@/app/redux/company/company.type'
 // import { authType } from '@/app/redux/auth/auth.type'
 
 interface AddFilesModalProps {
     filesModal: boolean
-    userId: string
+    // userId: string
     folderId: string
     loadingUpload: boolean
     setLoadingUpload: (value: boolean) => void
     setFilesModal: (value: boolean) => void
-    currentTab?: FileTab
+    accept?: string
+    onCancel?: () => void
+    default?: any[]
+    defaultData?: any
+    employeeId?: string
+    // currentTab?: FileTab
 }
 
 const { Dragger } = Upload
 const AddFilesModal = ({
-    currentTab,
+    // currentTab,
     filesModal,
     setFilesModal,
-    userId,
+    // userId,
     loadingUpload,
     setLoadingUpload,
     folderId,
+    accept,
+    onCancel,
+    defaultData,
+    employeeId,
 }: AddFilesModalProps) => {
     const history = useLocation()
     const queryFolderName = ''
@@ -55,7 +66,10 @@ const AddFilesModal = ({
             return false
         }
     }
-
+    const handleCancel = () => {
+        onCancel && onCancel()
+        setNewFilesData([])
+    }
     const cancelModalFiles = () => {
         setNewFilesData([])
         setFilesModal(false)
@@ -69,7 +83,9 @@ const AddFilesModal = ({
         const file = info.file
         const logoRef = ref(
             storage,
-            `/${user.activeTeam}/files/${file.uid}-${file.name}`
+            `/${user.activeTeam}/files/${randomId(3).toLowerCase()}-${
+                file.name
+            }`
         )
         const uploadTask = uploadBytesResumable(logoRef, file.originFileObj)
         return uploadTask.on(
@@ -119,10 +135,12 @@ const AddFilesModal = ({
                             size: uploadTask.snapshot.metadata.size,
                             fileName: uploadTask.snapshot.metadata.name,
                             type: file.type,
+                            employeeId: employeeId || '',
                             ref:
                                 uploadTask.snapshot.metadata.ref?.fullPath ||
                                 (await uploadTask).ref.fullPath,
                             status: 'done',
+                            isEmployeeRecords: folderId === 'employee-records',
                         }
 
                         setLoadingUpload(false)
@@ -167,41 +185,89 @@ const AddFilesModal = ({
         // }
     }
 
+    const [openDeleteModal, setOpenDeleteModal] = useState(false)
+    const [toDeleteData, setToDeleteData] = useState({
+        tutorId: '',
+        id: '',
+        folderName: '',
+        fileType: '',
+        fileName: '',
+        fileUrl: '',
+    })
+
+    const openModalHandler = (id: string) => {
+        setOpenDeleteModal(true)
+        setToDeleteData({
+            ...toDeleteData,
+            id,
+        })
+    }
+
+    const handleRemove = async (file: any) => {
+        console.log(file, false)
+
+        return true
+    }
+
+    useEffect(() => {
+        if (!defaultData) return
+        setFileUrls(defaultData)
+    }, [defaultData])
     return (
-        <Modal
-            title="ADD FILES"
-            visible={filesModal}
-            footer={null}
-            closable={false}
-            closeIcon={false}
-            onCancel={() => setFilesModal(false)}
-        >
-            <Dragger
-                multiple={false}
-                showUploadList={false}
-                customRequest={() => null}
-                fileList={newFilesData}
-                beforeUpload={() => true}
-                onChange={uploadFilesHandler}
+        <div key={folderId}>
+            <FilesDeleteModal
+                toDeleteData={toDeleteData}
+                setOpenDeleteModal={setOpenDeleteModal}
+                openDeleteModal={openDeleteModal}
+                setToDeleteData={setToDeleteData}
+                studentOrTutor="student"
+            />
+            <Modal
+                title="ADD FILES"
+                open={filesModal}
+                footer={null}
+                closeIcon={false}
+                onCancel={handleCancel}
+                destroyOnClose
             >
-                <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                </p>
-                <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                </p>
-                {/* <p className="ant-upload-hint">
+                <Dragger
+                    multiple={false}
+                    showUploadList={false}
+                    customRequest={() => null}
+                    fileList={newFilesData}
+                    beforeUpload={() => true}
+                    onChange={uploadFilesHandler}
+                    accept={accept}
+                >
+                    <p className="ant-upload-drag-icon">
+                        <InboxOutlined />
+                    </p>
+                    <p className="ant-upload-text">
+                        Click or drag file to this area to upload
+                    </p>
+                    {/* <p className="ant-upload-hint">
                     Maximum of 50MB files are only accepted
                 </p> */}
-            </Dragger>
-            <Upload fileList={fileUrls} />
-            <br />
-            <br />
-            <Row justify="space-between">
-                <Button onClick={cancelModalFiles} loading={loadingUpload}>
-                    Cancel
-                </Button>
-                {/* <Button
+                </Dragger>
+                <Upload
+                    showUploadList={{
+                        removeIcon(file) {
+                            return (
+                                <DeleteFilled
+                                    onClick={() => handleRemove(file)}
+                                />
+                            )
+                        },
+                    }}
+                    fileList={fileUrls}
+                />
+                <br />
+                <br />
+                <Row justify="space-between">
+                    <Button onClick={handleCancel} loading={loadingUpload}>
+                        Cancel
+                    </Button>
+                    {/* <Button
                     type="primary"
                     onClick={uploadFilesHandler}
                     disabled={fileDisableChecker()}
@@ -209,8 +275,9 @@ const AddFilesModal = ({
                 >
                     Add
                 </Button> */}
-            </Row>
-        </Modal>
+                </Row>
+            </Modal>
+        </div>
     )
 }
 

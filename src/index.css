@@ -82,6 +82,9 @@ html {
 .chat-item:hover .chat-item-text {
     color: white !important;
 }
+.white-text {
+    color: #1890ff !important;
+}
 
 .dashboard-title {
     font-family: 'PingFang SC';

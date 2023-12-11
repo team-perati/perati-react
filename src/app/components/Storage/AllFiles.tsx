@@ -283,10 +283,11 @@ const AllFiles = ({ isMember = true }: { isMember?: boolean }) => {
                 <AddFilesModal
                     filesModal={filesModal}
                     setFilesModal={setFilesModal}
-                    userId={user.id || user.uid || ''}
+                    // userId={user.id || user.uid || ''}
                     loadingUpload={loadingUpload}
                     setLoadingUpload={setLoadingUpload}
                     folderId={selectedFolderData?.id || ''}
+                    accept="pdf"
                 />
             )}
             <Row justify="center">
