@@ -194,6 +194,10 @@ function PayrollContainer({
             obj['deductions'] = deductions
             return obj
         })
+        const cols = columns.map((col: any) => ({
+            title: col.title,
+            dataIndex: col.dataIndex || col.title,
+        }))
         const updatePayrollPayload: any = {
             data: fixedPayslip,
             modified: moment().unix(),
@@ -201,9 +205,10 @@ function PayrollContainer({
             totalPayrollDeduction,
             totalPayrollAmount,
             deductions,
+            columns: cols,
         }
         // eslint-disable-next-line no-console
-        // console.log(updatePayrollPayload)
+        console.log(cols)
         const ref = doc(db, PAYROLLS_REPOSITORY, payroll.id)
         await updateDoc(ref, updatePayrollPayload)
         message.success('Successfully updated payroll')

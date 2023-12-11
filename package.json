@@ -53,6 +53,7 @@
         "react-awesome-reveal": "^4.2.7",
         "react-countup": "^6.4.2",
         "react-csv": "^2.2.2",
+        "react-doc-viewer": "^0.1.5",
         "react-dom": "^18.2.0",
         "react-fast-marquee": "^1.6.2",
         "react-helmet": "^6.1.0",

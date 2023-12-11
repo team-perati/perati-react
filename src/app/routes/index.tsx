@@ -23,6 +23,7 @@ import {
 // import { SiGoogleanalytics } from 'react-icons/si'
 import { IoGlobeSharp, IoPeopleSharp, IoSettingsSharp } from 'react-icons/io5'
 import {
+    MdAttachment,
     // MdOutlineAnalytics,
     MdSavings,
 } from 'react-icons/md'
@@ -51,6 +52,7 @@ import { SiGoogleanalytics } from 'react-icons/si'
 import ChangePassword from '../pages/My/ChangePassword'
 import PerformanceContainer from '../pages/Performance/PerformanceContainer'
 import MyTotalReceivable from '../pages/Member/components/MyTotalReceivable'
+import AllFiles from '../components/Storage/AllFiles'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -79,6 +81,13 @@ const PerformanceSnapshot = {
     key: 'performance',
     path: 'performance',
     element: <PerformanceContainer />,
+}
+const Files = {
+    name: 'Files',
+    icon: <MdAttachment style={iconStyle} />,
+    key: 'files',
+    path: 'files',
+    element: <AllFiles />,
 }
 export const coreBankingRoutes: Array<MenuDataItem> = [
     {
@@ -365,6 +374,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'finance',
         element: <ExpensesContainer />,
     },
+    Files,
     // {
     //     name: 'Members',
     //     icon: <TeamOutlined style={iconStyle} />,
@@ -790,13 +800,7 @@ export const gmRoutes: Array<MenuDataItem> = [
         // open: true,
         // selected: true,
     },
-    // {
-    //     name: 'Finance',
-    //     icon: <FaBook style={iconStyle} />,
-    //     key: 'finance',
-    //     path: 'finance',
-    //     element: <ExpensesContainer />,
-    // },
+    Files,
     // {
     //     name: 'Human Resource',
     //     icon: <IoPeopleSharp style={iconStyle} />,

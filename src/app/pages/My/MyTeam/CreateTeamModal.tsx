@@ -59,6 +59,10 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
         const randomIdx = Math.floor(Math.random() * rainbowColors.length)
         const teamPayload: Team = {
             backgroundUrl: '',
+            folders: [],
+            files: {
+                parentFolder: [],
+            },
             address: '',
             contactInfo: '',
             dividendFrequency: 'annual',

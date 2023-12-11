@@ -5,15 +5,161 @@ import { createAsyncThunk } from '@reduxjs/toolkit'
 import { Member } from '../../../domain/entities/Member'
 import {
     EmployementStatus,
+    FILES_REPOSITORY,
+    FOLDERS_REPOSITORY,
     PERSONNEL_REPOSITORY,
     TRIPS_REPOSITORY,
     VEHICLE_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { message } from 'antd'
-import { doc, getDoc, updateDoc } from 'firebase/firestore'
+import {
+    addDoc,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    updateDoc,
+    where,
+} from 'firebase/firestore'
 import { db } from '../../boot'
 import { Personnel, Vehicle } from '@/domain/entities/Transport'
+import { MoveFileProps } from '../../../domain/entities/File'
+import moment from 'moment'
 const localImpl = new TeamFirebaseImplementation()
+
+export const UploadFiles = (payload: {
+    uid: string
+    files: any[]
+    folderName: string
+    company?: boolean
+    callback?: any
+}) => {
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.uploadTutorFiles(payload)
+}
+
+export const UploadFolders = async (payload: {
+    uid: string
+    folderName: string
+    company?: boolean
+    callback?: any
+}) => {
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return await tutorService.uploadTutorFolders(payload)
+}
+
+export const MoveFile = (
+    payload: string,
+    folderMoved: {
+        from: string
+        to: string
+        company?: boolean
+        callback?: any
+    },
+    selectedFile: MoveFileProps,
+    studentOrTutor: string
+) => {
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.moveTutorFile(payload, folderMoved, selectedFile, studentOrTutor)
+}
+
+export const RenameFile = async (payload: { id: string; name: string }) => {
+    const { id, ...rest } = payload
+    await updateDoc(doc(db, FILES_REPOSITORY, payload.id), {
+        modified: moment().unix(),
+        ...rest,
+    })
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return await tutorService.renameTutorFileFolder(payload, editFile, studentOrTutor, selectedFile)
+}
+
+export const ArchivesFile = (payload: any, studentOrTutor: string) => {
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.archivesTutorFile(payload, studentOrTutor)
+}
+
+export const GetFolders = async (partnerCode: string) => {
+    if (!partnerCode) return undefined
+    const ref = collection(db, FOLDERS_REPOSITORY)
+    const q = query(
+        ref,
+        where('partnerCode', '==', partnerCode),
+        where('isRemoved', '==', false)
+    )
+    const snap = await getDocs(q)
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.getBookedStudents(payload)
+    return snap.docs.map((docSnap) => ({
+        ...docSnap.data(),
+        id: docSnap.id,
+    }))
+}
+
+export const GetFiles = async (folderId: string, partnerCode: string) => {
+    if (!partnerCode) return undefined
+    const ref = collection(db, FILES_REPOSITORY)
+    const q = query(
+        ref,
+        where('folderId', '==', folderId),
+        where('partnerCode', '==', partnerCode),
+        where('isRemoved', '==', false)
+    )
+    const snap = await getDocs(q)
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.getBookedStudents(payload)
+    return snap.docs.map((docSnap) => ({
+        ...docSnap.data(),
+        id: docSnap.id,
+    }))
+}
+
+export const SendFileToStudents = (payload: any) => {
+    // const tutorRepo = new tutorsFirebaseRepository()
+    // const tutorService = new GetTutor(tutorRepo)
+    // return tutorService.sendFileToStudents(payload)
+}
+
+export const UploadFolder = async (payload: { partnerCode: string }) => {
+    // const tutorRepo = new DataTuteesRepository()
+    // const tutorService = new getStudentInfo(tutorRepo)
+    // return tutorService.uploadStudentsFolder(payload)
+
+    // payload = firebaseAdd(payload)
+    const ref = collection(db, FOLDERS_REPOSITORY)
+
+    await addDoc(ref, payload)
+    // if (payload.uid) {
+    //     const ownerRef = doc(db, PERSONNEL_REPOSITORY, payload.uid)
+    //     await updateDoc(ownerRef, {
+    //         myTeams: arrayUnion(payload.partnerCode as string),
+    //     })
+    // }
+}
+
+export const UploadFile = async (payload: { partnerCode: string }) => {
+    // const tutorRepo = new DataTuteesRepository()
+    // const tutorService = new getStudentInfo(tutorRepo)
+    // return tutorService.uploadStudentsFolder(payload)
+
+    // payload = firebaseAdd(payload)
+    const ref = collection(db, FILES_REPOSITORY)
+
+    await addDoc(ref, payload)
+    // if (payload.uid) {
+    //     const ownerRef = doc(db, PERSONNEL_REPOSITORY, payload.uid)
+    //     await updateDoc(ownerRef, {
+    //         myTeams: arrayUnion(payload.partnerCode as string),
+    //     })
+    // }
+}
 
 export const deleteTrip = async (id: string) => {
     if (!id) return

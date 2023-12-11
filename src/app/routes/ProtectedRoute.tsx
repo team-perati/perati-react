@@ -257,7 +257,14 @@ function ProtectedRoute(props: any) {
             }
         }, 500)
     }, [collapsed])
+    const [showRelogin, setShowRelogin] = useState(false)
 
+    const handleRelogin = () => {
+        // setShowRelogin(true)
+    }
+    const handleCancelRelogin = () => {
+        setShowRelogin(false)
+    }
     useEffect(() => {
         // @ts-ignore
         if (window.Tawk_API) {
@@ -294,8 +301,9 @@ function ProtectedRoute(props: any) {
                     15
                 )
                 localStorage.setItem('email', user.email)
-                navigate(`/login`)
-                handleLogout() // Call the logout function when the timeout is reached
+                handleRelogin()
+                // navigate(`/login`)
+                // handleLogout() // Call the logout function when the timeout is reached
             }, timeoutInMilliseconds)
         }
 
@@ -318,6 +326,9 @@ function ProtectedRoute(props: any) {
                 position: 'relative',
             }}
         >
+            <Modal open={showRelogin} onCancel={handleCancelRelogin}>
+                relogin
+            </Modal>
             <ChatButton />
             {welcomeOnboarding && (
                 <Modal

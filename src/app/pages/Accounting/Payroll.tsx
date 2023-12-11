@@ -47,6 +47,8 @@ import { GiBookPile } from 'react-icons/gi'
 import { Trip } from '@/domain/entities/Transport'
 import { Attendance } from '@/domain/entities/Attendance'
 import { HiEllipsisVertical } from 'react-icons/hi2'
+import { DownloadOutlined } from '@ant-design/icons'
+import { utils, writeFile } from 'xlsx'
 
 interface PayrollInterface {}
 
@@ -77,6 +79,50 @@ function Payroll(props: PayrollInterface) {
             show: true,
             data,
         })
+    }
+
+    // Helper function to map Ant Design column data to Excel headers
+    function mapAntdColumnsToExcelHeaders(columns: any[]) {
+        return columns.map((column: any) => column?.title || '')
+    }
+
+    // Helper function to map array of objects to 2D array for Excel
+    function mapDataToExcelRows(data: any[], columns: any[]) {
+        return data.map((row) => {
+            return columns.map((column) => {
+                return row[column.dataIndex]
+            })
+        })
+    }
+
+    // Main function to convert Ant Design table data to Excel
+    // eslint-disable-next-line no-unused-vars
+    async function exportAntdTableToExcel(
+        data: any[],
+        columns: any[],
+        filename = 'Export.xlsx'
+    ) {
+        // Map Ant Design columns to Excel headers
+        const wsheaders = mapAntdColumnsToExcelHeaders(columns)
+
+        // Map data to Excel rows
+        const wsdata = mapDataToExcelRows(data, columns)
+
+        // Create worksheet
+        const ws = utils.aoa_to_sheet([wsheaders, ...wsdata])
+
+        // Create workbook
+        const wb = utils.book_new()
+        utils.book_append_sheet(wb, ws, 'Sheet1')
+
+        // Write workbook to file
+        writeFile(wb, filename)
+    }
+    const handleDownloadRow = async (row: any) => {
+        // eslint-disable-next-line no-console
+        console.log(row)
+        if (!row.columns) return
+        await exportAntdTableToExcel(row.data, row.columns || [])
     }
 
     const handleChange = async (data: any) => {
@@ -664,19 +710,23 @@ function Payroll(props: PayrollInterface) {
                     {
                         title: 'Status',
                         dataIndex: 'status',
-                        render: (text) => (
-                            <Badge
-                                status={
-                                    text === 'pending'
-                                        ? 'processing'
-                                        : 'success'
-                                }
-                                text={
-                                    text === 'pending'
-                                        ? 'Processing'
-                                        : 'Finished'
-                                }
-                            />
+                        render: (text: any, row: any) => (
+                            <Row gutter={[12, 12]}>
+                                <Col>
+                                    <Badge
+                                        status={
+                                            text === 'pending'
+                                                ? 'processing'
+                                                : 'success'
+                                        }
+                                        text={
+                                            text === 'pending'
+                                                ? 'Processing'
+                                                : 'Finished'
+                                        }
+                                    />
+                                </Col>
+                            </Row>
                         ),
                     },
                     {
@@ -695,12 +745,14 @@ function Payroll(props: PayrollInterface) {
                                             View
                                         </Button>
                                     </Col>
-                                    {row.status === 'pending' && (
-                                        <Col>
-                                            <Dropdown
-                                                trigger={['click']}
-                                                overlay={
-                                                    <Menu>
+
+                                    <Col>
+                                        <Dropdown
+                                            trigger={['click']}
+                                            overlay={
+                                                <Menu>
+                                                    {row.status ===
+                                                        'pending' && (
                                                         <Popconfirm
                                                             title={
                                                                 "You can't undo! Are you sure you want to approve?"
@@ -715,32 +767,40 @@ function Payroll(props: PayrollInterface) {
                                                                 Approve
                                                             </Menu.Item>
                                                         </Popconfirm>
-                                                        <Popconfirm
-                                                            title={
-                                                                "You can't undo! Are you sure you want to delete?"
-                                                            }
-                                                            onConfirm={() =>
-                                                                deletePayroll(
-                                                                    row.id
-                                                                )
-                                                            }
-                                                        >
-                                                            <Menu.Item>
-                                                                Delete
-                                                            </Menu.Item>
-                                                        </Popconfirm>
-                                                    </Menu>
-                                                }
-                                            >
-                                                <Button
-                                                    type="link"
-                                                    size="small"
-                                                >
-                                                    More
-                                                </Button>
-                                            </Dropdown>
-                                        </Col>
-                                    )}
+                                                    )}
+
+                                                    <Menu.Item
+                                                        onClick={() =>
+                                                            handleDownloadRow(
+                                                                row
+                                                            )
+                                                        }
+                                                    >
+                                                        Download
+                                                    </Menu.Item>
+
+                                                    <Popconfirm
+                                                        title={
+                                                            "You can't undo! Are you sure you want to delete?"
+                                                        }
+                                                        onConfirm={() =>
+                                                            deletePayroll(
+                                                                row.id
+                                                            )
+                                                        }
+                                                    >
+                                                        <Menu.Item>
+                                                            Delete
+                                                        </Menu.Item>
+                                                    </Popconfirm>
+                                                </Menu>
+                                            }
+                                        >
+                                            <Button type="link" size="small">
+                                                More
+                                            </Button>
+                                        </Dropdown>
+                                    </Col>
                                 </Row>
                             )
                         },

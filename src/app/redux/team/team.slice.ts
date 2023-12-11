@@ -40,6 +40,10 @@ export const initialTeamState: TeamSlice = {
     createModal: false,
     selectedTeamId: '',
     selectedTeamData: {
+        folders: [],
+        files: {
+            parentFolder: [],
+        },
         name: '',
         backgroundUrl: '',
         partnerCode: '',

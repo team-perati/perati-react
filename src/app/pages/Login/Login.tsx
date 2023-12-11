@@ -47,7 +47,6 @@ function Login() {
             password: 'error',
         })
         dispatch(clearErr())
-        form.resetFields(['email', 'password'])
     }
     const handleFinish = async (data: any) => {
         await dispatch(login(data))

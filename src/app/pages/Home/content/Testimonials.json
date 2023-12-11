@@ -1,15 +1,15 @@
 {
     "page4": [
         {
-            "name": "Rodrigo",
-            "profile": "Chairman of the Board",
-            "avatar": "/landing/avatar/person1.jpg",
+            "name": "Edgar",
+            "profile": "General Manager",
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati%2Ffiles%2Frc-upload-1702329656819-20-Edgar.png?alt=media&token=8998da80-2ec0-43e3-a19c-96baa215fa7c",
             "comment": "...The decision to partner with PERATI was driven by their commitment to ethical and transparent business practices, which aligns perfectly with our core values of Trust, Honor, Decency, and Courage. Their comprehensive suite of banking and financial technologies has not just modernized our operations but has strategically positioned us at the forefront of the cooperative finance sector..."
         },
         {
             "name": "Leo Perez",
             "profile": "General Manager",
-            "avatar": "/landing/avatar/person1.jpg",
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati%2Ffiles%2Frc-upload-1702329656819-18-Leo.png?alt=media&token=ccd5dfd5-2995-4743-ab60-0e096de270dc",
             "comment": "As the Manager of a thriving cooperative, I was initially skeptical about the transition to digital banking. However, choosing PERATI turned out to be one of the best decisions we've ever made. Their innovative solutions have not only simplified our financial processes but also brought a new level of efficiency to our operations."
         },
         {

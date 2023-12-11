@@ -26,6 +26,10 @@ export interface Team extends TeamSettings {
     socialGoals: string[]
     registrationNumber: string
     registrationDate: number
+    folders: any[]
+    files: {
+        parentFolder: any[]
+    }
     loanInterestType:
         | 'reducing-balance'
         | 'straight-line'

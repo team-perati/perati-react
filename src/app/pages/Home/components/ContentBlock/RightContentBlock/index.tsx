@@ -42,7 +42,7 @@ const RightBlock = ({
                                                 color={item.color}
                                                 fixedWidth={true}
                                                 onClick={() =>
-                                                    scrollTo('about')
+                                                    scrollTo(item.scroll)
                                                 }
                                             >
                                                 {t(item.title)}
