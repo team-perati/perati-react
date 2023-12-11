@@ -1453,11 +1453,7 @@ const PersonnelDashboard = () => {
                             ) : (
                                 <List
                                     bordered
-                                    dataSource={[
-                                        ...fileList,
-                                        ...fileList,
-                                        ...fileList,
-                                    ]}
+                                    dataSource={fileList}
                                     style={{ color: 'white' }}
                                     renderItem={(item: any) => (
                                         <List.Item title={item.name}>
