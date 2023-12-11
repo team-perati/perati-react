@@ -89,6 +89,14 @@ const Files = {
     path: 'files',
     element: <AllFiles />,
 }
+
+const HR = {
+    name: 'Human Resources',
+    icon: <IoPeopleSharp style={iconStyle} />,
+    key: 'personnel',
+    path: 'hr',
+    element: <PersonnelContainer />,
+}
 export const coreBankingRoutes: Array<MenuDataItem> = [
     {
         name: 'Loans',
@@ -141,13 +149,7 @@ export const hrRoutes: Array<MenuDataItem> = [
         path: 'settings/:userId',
         element: <ChangePassword />,
     },
-    {
-        name: 'Human Resource',
-        icon: <IoPeopleSharp style={iconStyle} />,
-        key: 'personnel',
-        path: 'home',
-        element: <PersonnelContainer />,
-    },
+    HR,
     {
         key: 'new-personnel',
         path: 'home/new-personnel',
@@ -381,13 +383,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
     //     key: 'my-team',
     //     path: '/',
     // },
-    {
-        name: 'Human Resource',
-        icon: <IoPeopleSharp style={iconStyle} />,
-        key: 'personnel',
-        path: 'hr',
-        element: <PersonnelContainer />,
-    },
+    HR,
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
