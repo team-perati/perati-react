@@ -7,8 +7,8 @@ export interface TeamGroup {
     supervisorId: string
     supervisorName: string
     members: TeamGroupMember[]
-    scheduleIn: number
-    scheduleOut: number
+    scheduleIn: string
+    scheduleOut: string
     id?: string
     partnerCode: string
     isRemoved: boolean

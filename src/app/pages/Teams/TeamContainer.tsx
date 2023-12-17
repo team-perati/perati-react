@@ -94,7 +94,7 @@ function TeamContainer() {
             dataIndex: 'supervisorId',
             render: (text: string, data: TeamMember) => {
                 const val = members.find((pos) => pos.id === text)
-                return <div>{val?.email}</div>
+                return <div>{val?.email || val?.firstName}</div>
             },
         },
         {
@@ -113,15 +113,6 @@ function TeamContainer() {
             width: '50%',
             render: (text: string[], data: TeamMember) => {
                 // eslint-disable-next-line no-console
-                // console.log(text)
-                const memberProfiles = []
-                text.forEach((id) => {
-                    const member = members.find((pos) => pos.id === id)
-                    if (member) {
-                        memberProfiles.push()
-                    }
-                })
-                // const val = members.find((pos) => pos.id === text)
                 return <div>{text.length}</div>
             },
             filteredValue: currentFilters,

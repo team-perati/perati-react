@@ -13,15 +13,12 @@ import { useAppSelector } from '../../store'
 import { db } from '../../boot'
 // import { getTeamMembers } from '../../redux/team/team.action'
 import { TeamGroup } from '../../../domain/entities/Group'
-import { Member } from '../../../domain/entities/Member'
 
 interface AddGroupProps {
     onCancel: () => void
     toEdit?: TeamGroup | null
 }
 function AddGroup({ onCancel, toEdit }: AddGroupProps) {
-    // const dispatch = useAppDispatch()
-
     const [filteredMembers, setFilteredMembers] = useState<
         {
             label: string
@@ -51,7 +48,7 @@ function AddGroup({ onCancel, toEdit }: AddGroupProps) {
     )
 
     // eslint-disable-next-line no-console
-    // console.log(members)
+    console.log(members, filteredMembers)
     const handleSubmit = async (data: TeamGroup) => {
         if (toEdit) {
             handleSubmitUpdate(data)
@@ -114,17 +111,21 @@ function AddGroup({ onCancel, toEdit }: AddGroupProps) {
                 value: member.id,
             })
         })
-        const filteredLeaders: Member[] = members.filter(
-            (member) => member.role === 'team_leader'
-        )
+        const filteredLeaders: {
+            label: string
+            value: string
+        }[] = []
 
+        members.forEach((member) => {
+            if (member.role === 'team_leader') {
+                filteredLeaders.push({
+                    label: member.displayName as string,
+                    value: member.id,
+                })
+            }
+        })
         setFilteredMembers(newMembers)
-        setFilteredLeaders(
-            filteredLeaders.map((val) => ({
-                label: val.displayName,
-                value: val.id,
-            }))
-        )
+        setFilteredLeaders(filteredLeaders)
     }, [members])
     useEffect(() => {
         if (toEdit) {

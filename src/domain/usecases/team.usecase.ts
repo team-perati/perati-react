@@ -26,7 +26,7 @@ export class TeamService {
     }
 
     async getTeamGroupMembers(partnerCode: string, payload: any) {
-        return await this.teamRepo.getTeamMembers(partnerCode, payload)
+        return await this.teamRepo.getTeamGroupMembers(partnerCode, payload)
     }
 
     getTeamMemberPermission(

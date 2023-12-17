@@ -5,6 +5,7 @@ import { Personnel } from '../../../domain/entities/Transport'
 import { initialSystemState } from '../system.slice'
 import {
     getMyTeams,
+    getTeamGroupMembers,
     // getTeamMemberPermission,
     getTeamMembers,
 } from './team.action'
@@ -116,6 +117,14 @@ export const teamSlice = createSlice({
         })
 
         builder.addCase(getTeamMembers.pending, (state) => {
+            // console.trace('show')
+            state.currentTeamMembers = []
+        })
+
+        builder.addCase(getTeamGroupMembers.fulfilled, (state, action) => {
+            state.currentTeamMembers = action.payload
+        })
+        builder.addCase(getTeamGroupMembers.pending, (state) => {
             // console.trace('show')
             state.currentTeamMembers = []
         })

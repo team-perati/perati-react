@@ -1,7 +1,8 @@
 import {
+    // CheckCircleFilled,
     ClockCircleOutlined,
-    DeleteFilled,
-    EditFilled,
+    // DeleteFilled,
+    // EditFilled,
 } from '@ant-design/icons'
 import {
     Card,
@@ -10,36 +11,204 @@ import {
     Typography,
     Empty,
     Tag,
-    Divider,
-    Tooltip,
-    Popconfirm,
-    message,
-    Button,
+    // Divider,
+    // Tooltip,
+    // Popconfirm,
+    // message,
+    // Button,
 } from 'antd'
-import { doc, deleteDoc } from 'firebase/firestore'
+import {
+    // doc,
+    // deleteDoc,
+    collection,
+    query,
+    where,
+    getDocs,
+    // updateDoc,
+} from 'firebase/firestore'
 import moment from 'moment'
-import React, { useState } from 'react'
-import { PERSONNEL_ATTENDANCE_REPOSITORY } from '../../../data/repositories/constants'
+import React, { useEffect, useState } from 'react'
+import {
+    PERSONNEL_ATTENDANCE_REPOSITORY,
+    TEAM_GROUP_REPOSITORY,
+} from '../../../data/repositories/constants'
 import { Attendance } from '../../../domain/entities/Attendance'
 import { db } from '../../boot'
 import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
+import { TeamGroup } from '../../../domain/entities/Group'
+import { calculateWorkTime } from '../My/MyTeam/hrUtils'
 
 function TeamLeaderDashboard() {
-    const [attendance, setAttendance] = useState<any>([])
-    const { styles } = useAppSelector(
+    // const [attendance, setAttendance] = useState<any>([])
+    const [teamGroupData, setTeamGroupData] = useState<{
+        pendingAttendance: any[]
+        doneAttendance: any[]
+    }>({
+        pendingAttendance: [],
+        doneAttendance: [],
+    })
+    const { styles, activeTeam, userId } = useAppSelector(
         (state) => ({
             styles: state.styles,
             userId: state.auth.user.id,
             role: state.auth.user.role,
             email: state.auth.user.email,
             hr: state.team.selectedTeamData.hr,
-            // activeTeam: state.auth.user.activeTeam,
+            activeTeam: state.auth.user.activeTeam,
         }),
         shallowEqual
     )
 
-    const handleShowUpdateAttendance = (data: any) => {}
+    // const handleShowUpdateAttendance = (data: any) => {}
+
+    // const handleUpdateAttendance = async (
+    //     att: any,
+    //     status: 'done' | 'absent'
+    // ) => {
+    //     // if (!personnel) return
+    //     // let role: string = 'employee'
+    //     // if (personnel.role === 'assistant' || personnel.role === 'driver') {
+    //     //     role = personnel.role
+    //     // }
+    //     await updateDoc(
+    //         doc(db, PERSONNEL_ATTENDANCE_REPOSITORY, att.id as string),
+    //         {
+    //             // [`${role}Status`]: status,
+    //             status,
+    //         }
+    //     )
+    //     message.success('Successfully updated.')
+    //     // message.success(role)
+    // }
+    useEffect(() => {
+        if (!activeTeam) return
+        const main = async () => {
+            const ref = collection(db, TEAM_GROUP_REPOSITORY)
+            let q = query(
+                ref,
+                where('partnerCode', '==', activeTeam),
+                where('isRemoved', '==', false),
+                where('supervisorId', '==', userId)
+            )
+
+            const snap = await getDocs(q)
+            const data: any = snap.docs.map(async (docSnap) => {
+                const teamGroupData = docSnap.data() as TeamGroup
+                const pendingArrr: any = []
+                const doneArrr: any = []
+                const rsp = teamGroupData.members.map(async (memberId) => {
+                    const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
+
+                    const doneQ = query(
+                        ref,
+                        where('employeeId', '==', memberId),
+                        where('paymentStatus', '==', 'done')
+                    )
+                    const doneAttendance = await getDocs(doneQ)
+
+                    const donePromise = doneAttendance.docs.map((docSnap) => {
+                        const attendanceData = docSnap.data() as Attendance
+                        // eslint-disable-next-line no-console
+                        // console.log(docSnap.id)
+
+                        const workTime = calculateWorkTime(
+                            moment.unix(attendanceData.timeIn).format('HH:mm'),
+                            moment.unix(attendanceData.timeOut).format('HH:mm'),
+                            {
+                                firstShiftIn: teamGroupData.scheduleIn,
+                                firstShiftOut: teamGroupData.scheduleOut,
+                            }
+                        )
+                        const hours = workTime.hours || 0
+
+                        const minutesLate = workTime.minutesLate || 0
+                        return {
+                            ...attendanceData,
+                            status: attendanceData.paymentStatus,
+                            isAbsent:
+                                attendanceData.employeeStatus === 'absent',
+                            dateNumber: moment(
+                                docSnap.data().date,
+                                'MMM DD, YYYY'
+                            ).unix(),
+                            id: docSnap.id,
+                            incentives: attendanceData.incentives,
+                            salary: attendanceData.salary,
+                            overtimePay: attendanceData.overtimePay,
+                            overtimeHours: attendanceData.overtimeHours,
+                            hoursRendered: hours,
+                            minutesLate: minutesLate,
+                        }
+                    })
+                    donePromise.forEach((attd) => doneArrr.push(attd))
+
+                    const pendingQ = query(
+                        ref,
+                        where('employeeId', '==', memberId),
+                        where('paymentStatus', '==', 'pending')
+                    )
+                    const pendingAttendance = await getDocs(pendingQ)
+                    const attdPromise = pendingAttendance.docs.map(
+                        (docSnap) => {
+                            const attendanceData = docSnap.data() as Attendance
+                            // eslint-disable-next-line no-console
+                            // console.log(docSnap.id)
+
+                            const workTime = calculateWorkTime(
+                                moment
+                                    .unix(attendanceData.timeIn)
+                                    .format('HH:mm'),
+                                moment
+                                    .unix(attendanceData.timeOut)
+                                    .format('HH:mm'),
+                                {
+                                    firstShiftIn: teamGroupData.scheduleIn,
+                                    firstShiftOut: teamGroupData.scheduleOut,
+                                }
+                            )
+                            const hours = workTime.hours || 0
+
+                            const minutesLate = workTime.minutesLate || 0
+                            return {
+                                ...attendanceData,
+                                status: attendanceData.paymentStatus,
+                                isAbsent:
+                                    attendanceData.employeeStatus === 'absent',
+                                dateNumber: moment(
+                                    docSnap.data().date,
+                                    'MMM DD, YYYY'
+                                ).unix(),
+                                id: docSnap.id,
+                                incentives: attendanceData.incentives,
+                                salary: attendanceData.salary,
+                                overtimePay: attendanceData.overtimePay,
+                                overtimeHours: attendanceData.overtimeHours,
+                                hoursRendered: hours,
+                                minutesLate: minutesLate,
+                            }
+                        }
+                    )
+                    attdPromise.forEach((attd) => pendingArrr.push(attd))
+                })
+
+                await Promise.all(rsp)
+                let payload = {
+                    ...teamGroupData,
+                    id: docSnap.id,
+                    pendingAttendance: pendingArrr,
+                    doneAttendance: doneArrr,
+                }
+                setTeamGroupData(payload)
+                // setAttendance([...pendingArrr, ...doneArrr])
+                return payload
+            })
+            const final = await Promise.all(data)
+            // eslint-disable-next-line no-console
+            console.log(final)
+        }
+        main()
+    }, [activeTeam, userId])
     return (
         <div>
             <div className="page-layout">
@@ -89,515 +258,86 @@ function TeamLeaderDashboard() {
                                 borderRadius: 12,
                             }}
                         >
-                            {!attendance.length && (
+                            {!teamGroupData.pendingAttendance.length && (
                                 <Empty style={{ color: 'white' }} />
                             )}
                             <Row gutter={[24, 24]}>
-                                {attendance.map((att: Attendance) => {
-                                    return (
-                                        <Col
-                                            key={att.id}
-                                            xs={24}
-                                            sm={12}
-                                            md={8}
-                                        >
-                                            <Card
-                                                bordered={false}
-                                                headStyle={{
-                                                    borderBottom: 'none',
-                                                }}
-                                                title={
-                                                    <div
-                                                        style={{
-                                                            color: 'white',
-                                                        }}
-                                                    >
-                                                        <Row
-                                                            wrap={false}
-                                                            justify={
-                                                                'space-between'
-                                                            }
+                                {teamGroupData.pendingAttendance.map(
+                                    (att: Attendance) => {
+                                        return (
+                                            <Col key={att.id} span={24}>
+                                                <Card
+                                                    bordered={false}
+                                                    headStyle={{
+                                                        borderBottom: 'none',
+                                                    }}
+                                                    title={
+                                                        <div
+                                                            style={{
+                                                                color: 'white',
+                                                            }}
                                                         >
-                                                            <Col>
-                                                                <ClockCircleOutlined />{' '}
-                                                                {att.date}
-                                                            </Col>
-                                                            <Col>
-                                                                <Tag
-                                                                    color={
-                                                                        att.status ===
+                                                            <Row
+                                                                wrap={false}
+                                                                justify={
+                                                                    'space-between'
+                                                                }
+                                                            >
+                                                                <Col>
+                                                                    <ClockCircleOutlined />{' '}
+                                                                    {att.date} -
+                                                                    {att.timeIn
+                                                                        ? moment
+                                                                              .unix(
+                                                                                  att.timeIn
+                                                                              )
+                                                                              .format(
+                                                                                  ' hh:mm a'
+                                                                              )
+                                                                        : '---'}
+                                                                </Col>
+                                                                <Col>
+                                                                    <Tag
+                                                                        color={
+                                                                            att.status ===
+                                                                            'pending'
+                                                                                ? 'darkorange'
+                                                                                : att.status ===
+                                                                                  'absent'
+                                                                                ? '#bd4c5f'
+                                                                                : 'darkgreen'
+                                                                        }
+                                                                        style={{
+                                                                            borderRadius: 10,
+                                                                        }}
+                                                                    >
+                                                                        {att.status ===
                                                                         'pending'
-                                                                            ? 'darkorange'
+                                                                            ? 'Pending'
                                                                             : att.status ===
                                                                               'absent'
-                                                                            ? '#bd4c5f'
-                                                                            : 'darkgreen'
-                                                                    }
-                                                                    style={{
-                                                                        borderRadius: 10,
-                                                                    }}
-                                                                >
-                                                                    {att.status ===
-                                                                    'pending'
-                                                                        ? 'Pending'
-                                                                        : att.status ===
-                                                                          'absent'
-                                                                        ? 'Absent'
-                                                                        : 'Done'}
-                                                                </Tag>
-                                                            </Col>
-                                                        </Row>
-                                                    </div>
-                                                }
-                                                style={{
-                                                    backgroundColor: '#434343',
-                                                    border: 'none',
-                                                    borderRadius: 12,
-                                                }}
-                                                bodyStyle={{
-                                                    color: 'white',
-                                                    padding: '0 0 12px 0',
-                                                }}
-                                            >
-                                                <div
+                                                                            ? 'Absent'
+                                                                            : 'Done'}
+                                                                    </Tag>
+                                                                </Col>
+                                                            </Row>
+                                                        </div>
+                                                    }
                                                     style={{
-                                                        padding:
-                                                            '0 12px 0 18px',
+                                                        backgroundColor:
+                                                            '#434343',
+                                                        border: 'none',
+                                                        borderRadius: 12,
                                                     }}
-                                                >
-                                                    {att.employeeRole &&
-                                                    (att.employeeRole ===
-                                                        'driver' ||
-                                                        att.employeeRole ===
-                                                            'assistant') ? (
-                                                        <Row>
-                                                            <Col span={24}>
-                                                                <Row
-                                                                    wrap={false}
-                                                                    style={{
-                                                                        fontSize:
-                                                                            'smaller',
-                                                                    }}
-                                                                >
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                    >
-                                                                        Tandem
-                                                                    </Col>
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                    >
-                                                                        Unit
-                                                                        Details
-                                                                    </Col>
-                                                                </Row>
-                                                                <Row
-                                                                    wrap={false}
-                                                                    style={{
-                                                                        marginBottom: 12,
-                                                                    }}
-                                                                >
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                        style={{
-                                                                            fontWeight:
-                                                                                'bolder',
-                                                                        }}
-                                                                    >
-                                                                        {att.title
-                                                                            ? att.title
-                                                                            : '---'}
-                                                                    </Col>
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                        style={{
-                                                                            fontWeight:
-                                                                                'bolder',
-                                                                        }}
-                                                                    >
-                                                                        {att.routeName
-                                                                            ? `${att.routeName} - ${att.unit}`
-                                                                            : '---'}
-                                                                    </Col>
-                                                                </Row>
-                                                            </Col>
-                                                        </Row>
-                                                    ) : null}
-                                                    <Row
-                                                        wrap={false}
-                                                        style={{}}
-                                                    >
-                                                        <Col span={12}>
-                                                            <span
-                                                                style={{
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Check In
-                                                            </span>
-                                                        </Col>
-                                                        <Col span={12}>
-                                                            <span
-                                                                style={{
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Check Out
-                                                            </span>
-                                                        </Col>
-                                                    </Row>
-                                                    <Row wrap={false}>
-                                                        <Col
-                                                            span={12}
-                                                            style={{
-                                                                fontWeight:
-                                                                    'bolder',
-                                                            }}
-                                                        >
-                                                            {att.timeIn
-                                                                ? moment
-                                                                      .unix(
-                                                                          att.timeIn
-                                                                      )
-                                                                      .format(
-                                                                          'hh:mm a'
-                                                                      )
-                                                                : '---'}
-                                                        </Col>
-                                                        <Col
-                                                            span={12}
-                                                            style={{
-                                                                fontWeight:
-                                                                    'bolder',
-                                                            }}
-                                                        >
-                                                            {att.timeOut
-                                                                ? moment
-                                                                      .unix(
-                                                                          att.timeOut
-                                                                      )
-                                                                      .format(
-                                                                          'hh:mm a'
-                                                                      )
-                                                                : '---'}
-                                                        </Col>
-                                                    </Row>
-                                                    <Divider
-                                                        style={{
-                                                            margin: '8px 0',
-                                                        }}
-                                                    />
-                                                    <table>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Time Rendered
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                {att.hoursRendered
-                                                                    ? att.hoursRendered
-                                                                    : '---'}
-                                                                h
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Late
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                {att.minutesLate
-                                                                    ? att.minutesLate
-                                                                    : '---'}
-                                                                m
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Salary
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                ₱
-                                                                {att.salary
-                                                                    ? att.salary
-                                                                    : '---'}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Incentives
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                ₱
-                                                                {att.incentives
-                                                                    ? att.incentives
-                                                                    : '---'}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Overtime Pay
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                ₱
-                                                                {att.overtimePay
-                                                                    ? att.overtimePay
-                                                                    : '---'}{' '}
-                                                                /{' '}
-                                                                {
-                                                                    att.overtimeHours
-                                                                }
-                                                                h
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>
-                                                                <hr />
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td>Gross Pay</td>
-                                                            <td>
-                                                                ₱
-                                                                {(att.incentives ||
-                                                                    0) +
-                                                                    (att.salary ||
-                                                                        0) +
-                                                                    (att.overtimePay ||
-                                                                        0)}
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-
-                                                <br />
-                                                {att.status === 'pending' && (
-                                                    <Row
-                                                        justify="space-evenly"
-                                                        style={{
-                                                            borderTop:
-                                                                '1px solid rgba(50, 50, 50, .3)',
-                                                            paddingTop: 12,
-                                                        }}
-                                                    >
-                                                        <Col>
-                                                            <Tooltip title="Delete Attendance">
-                                                                <Popconfirm
-                                                                    title={
-                                                                        "This can't be undone. Are you sure?"
-                                                                    }
-                                                                    onConfirm={async () => {
-                                                                        const ref =
-                                                                            doc(
-                                                                                db,
-                                                                                PERSONNEL_ATTENDANCE_REPOSITORY,
-                                                                                att.id as string
-                                                                            )
-                                                                        const newAtt =
-                                                                            [
-                                                                                ...attendance,
-                                                                            ]
-                                                                        const idx =
-                                                                            newAtt.findIndex(
-                                                                                (
-                                                                                    attendance
-                                                                                ) =>
-                                                                                    attendance.id ===
-                                                                                    att.id
-                                                                            )
-                                                                        if (
-                                                                            idx >=
-                                                                            0
-                                                                        ) {
-                                                                            newAtt.splice(
-                                                                                idx,
-                                                                                1
-                                                                            )
-                                                                            setAttendance(
-                                                                                newAtt
-                                                                            )
-                                                                            await deleteDoc(
-                                                                                ref
-                                                                            )
-                                                                            message.success(
-                                                                                'Successfully deleted'
-                                                                            )
-                                                                        }
-                                                                    }}
-                                                                >
-                                                                    <Button
-                                                                        type="link"
-                                                                        key="edit"
-                                                                    >
-                                                                        <DeleteFilled
-                                                                            style={{
-                                                                                fontSize: 24,
-                                                                                fontWeight:
-                                                                                    'bold',
-                                                                                color: '#bd4c5f',
-                                                                            }}
-                                                                        />
-                                                                    </Button>
-                                                                </Popconfirm>
-                                                            </Tooltip>
-                                                        </Col>
-                                                        {/* <Col>
-                                                    <Tooltip title="Mark as Absent">
-                                                        <Popconfirm
-                                                            title={
-                                                                "This can't be undone. Are you sure?"
-                                                            }
-                                                            onConfirm={() =>
-                                                                handleUpdateAttendance(
-                                                                    att,
-                                                                    'absent'
-                                                                )
-                                                            }
-                                                        >
-                                                            <Button
-                                                                type="link"
-                                                                key="edit"
-                                                            >
-                                                                <CloseCircleFilled
-                                                                    style={{
-                                                                        fontSize: 24,
-                                                                        fontWeight:
-                                                                            'bold',
-                                                                        color: '#bd4c5f',
-                                                                    }}
-                                                                />
-                                                            </Button>
-                                                        </Popconfirm>
-                                                    </Tooltip>
-                                                </Col> */}
-                                                        <Col>
-                                                            <Tooltip
-                                                                title={
-                                                                    'Update Attendance'
-                                                                }
-                                                            >
-                                                                <Button
-                                                                    type="link"
-                                                                    onClick={() =>
-                                                                        handleShowUpdateAttendance(
-                                                                            att
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <EditFilled
-                                                                        style={{
-                                                                            fontSize: 24,
-                                                                            fontWeight:
-                                                                                'bold',
-                                                                        }}
-                                                                    />
-                                                                </Button>
-                                                            </Tooltip>
-                                                        </Col>
-                                                        {/* <Col>
-                                                    <Tooltip title="Mark as Done">
-                                                        <Popconfirm
-                                                            title={
-                                                                "This can't be undone. Are you sure?"
-                                                            }
-                                                            onConfirm={() =>
-                                                                handleUpdateAttendance(
-                                                                    att,
-                                                                    'done'
-                                                                )
-                                                            }
-                                                        >
-                                                            <Button
-                                                                type="link"
-                                                                key="accept"
-                                                            >
-                                                                <CheckCircleFilled
-                                                                    style={{
-                                                                        fontSize: 24,
-                                                                        fontWeight:
-                                                                            'bold',
-                                                                        color: '#5cb85c',
-                                                                    }}
-                                                                />
-                                                            </Button>
-                                                        </Popconfirm>
-                                                    </Tooltip>
-                                                </Col> */}
-                                                    </Row>
-                                                )}
-                                            </Card>
-                                        </Col>
-                                    )
-                                })}
+                                                    bodyStyle={{
+                                                        color: 'white',
+                                                        padding: '0 0 12px 0',
+                                                    }}
+                                                ></Card>
+                                            </Col>
+                                        )
+                                    }
+                                )}
                             </Row>
                         </Card>
                     </Col>
@@ -646,515 +386,86 @@ function TeamLeaderDashboard() {
                                 borderRadius: 12,
                             }}
                         >
-                            {!attendance.length && (
+                            {!teamGroupData.doneAttendance.length && (
                                 <Empty style={{ color: 'white' }} />
                             )}
                             <Row gutter={[24, 24]}>
-                                {attendance.map((att: Attendance) => {
-                                    return (
-                                        <Col
-                                            key={att.id}
-                                            xs={24}
-                                            sm={12}
-                                            md={8}
-                                        >
-                                            <Card
-                                                bordered={false}
-                                                headStyle={{
-                                                    borderBottom: 'none',
-                                                }}
-                                                title={
-                                                    <div
-                                                        style={{
-                                                            color: 'white',
-                                                        }}
-                                                    >
-                                                        <Row
-                                                            wrap={false}
-                                                            justify={
-                                                                'space-between'
-                                                            }
+                                {teamGroupData.doneAttendance.map(
+                                    (att: Attendance) => {
+                                        return (
+                                            <Col key={att.id} span={24}>
+                                                <Card
+                                                    bordered={false}
+                                                    headStyle={{
+                                                        borderBottom: 'none',
+                                                    }}
+                                                    title={
+                                                        <div
+                                                            style={{
+                                                                color: 'white',
+                                                            }}
                                                         >
-                                                            <Col>
-                                                                <ClockCircleOutlined />{' '}
-                                                                {att.date}
-                                                            </Col>
-                                                            <Col>
-                                                                <Tag
-                                                                    color={
-                                                                        att.status ===
+                                                            <Row
+                                                                wrap={false}
+                                                                justify={
+                                                                    'space-between'
+                                                                }
+                                                            >
+                                                                <Col>
+                                                                    <ClockCircleOutlined />{' '}
+                                                                    {att.date} -
+                                                                    {att.timeOut
+                                                                        ? moment
+                                                                              .unix(
+                                                                                  att.timeOut
+                                                                              )
+                                                                              .format(
+                                                                                  ' hh:mm a'
+                                                                              )
+                                                                        : '---'}
+                                                                </Col>
+                                                                <Col>
+                                                                    <Tag
+                                                                        color={
+                                                                            att.status ===
+                                                                            'pending'
+                                                                                ? 'darkorange'
+                                                                                : att.status ===
+                                                                                  'absent'
+                                                                                ? '#bd4c5f'
+                                                                                : 'darkgreen'
+                                                                        }
+                                                                        style={{
+                                                                            borderRadius: 10,
+                                                                        }}
+                                                                    >
+                                                                        {att.status ===
                                                                         'pending'
-                                                                            ? 'darkorange'
+                                                                            ? 'Pending'
                                                                             : att.status ===
                                                                               'absent'
-                                                                            ? '#bd4c5f'
-                                                                            : 'darkgreen'
-                                                                    }
-                                                                    style={{
-                                                                        borderRadius: 10,
-                                                                    }}
-                                                                >
-                                                                    {att.status ===
-                                                                    'pending'
-                                                                        ? 'Pending'
-                                                                        : att.status ===
-                                                                          'absent'
-                                                                        ? 'Absent'
-                                                                        : 'Done'}
-                                                                </Tag>
-                                                            </Col>
-                                                        </Row>
-                                                    </div>
-                                                }
-                                                style={{
-                                                    backgroundColor: '#434343',
-                                                    border: 'none',
-                                                    borderRadius: 12,
-                                                }}
-                                                bodyStyle={{
-                                                    color: 'white',
-                                                    padding: '0 0 12px 0',
-                                                }}
-                                            >
-                                                <div
+                                                                            ? 'Absent'
+                                                                            : 'Done'}
+                                                                    </Tag>
+                                                                </Col>
+                                                            </Row>
+                                                        </div>
+                                                    }
                                                     style={{
-                                                        padding:
-                                                            '0 12px 0 18px',
+                                                        backgroundColor:
+                                                            '#434343',
+                                                        border: 'none',
+                                                        borderRadius: 12,
                                                     }}
-                                                >
-                                                    {att.employeeRole &&
-                                                    (att.employeeRole ===
-                                                        'driver' ||
-                                                        att.employeeRole ===
-                                                            'assistant') ? (
-                                                        <Row>
-                                                            <Col span={24}>
-                                                                <Row
-                                                                    wrap={false}
-                                                                    style={{
-                                                                        fontSize:
-                                                                            'smaller',
-                                                                    }}
-                                                                >
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                    >
-                                                                        Tandem
-                                                                    </Col>
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                    >
-                                                                        Unit
-                                                                        Details
-                                                                    </Col>
-                                                                </Row>
-                                                                <Row
-                                                                    wrap={false}
-                                                                    style={{
-                                                                        marginBottom: 12,
-                                                                    }}
-                                                                >
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                        style={{
-                                                                            fontWeight:
-                                                                                'bolder',
-                                                                        }}
-                                                                    >
-                                                                        {att.title
-                                                                            ? att.title
-                                                                            : '---'}
-                                                                    </Col>
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                        style={{
-                                                                            fontWeight:
-                                                                                'bolder',
-                                                                        }}
-                                                                    >
-                                                                        {att.routeName
-                                                                            ? `${att.routeName} - ${att.unit}`
-                                                                            : '---'}
-                                                                    </Col>
-                                                                </Row>
-                                                            </Col>
-                                                        </Row>
-                                                    ) : null}
-                                                    <Row
-                                                        wrap={false}
-                                                        style={{}}
-                                                    >
-                                                        <Col span={12}>
-                                                            <span
-                                                                style={{
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Check In
-                                                            </span>
-                                                        </Col>
-                                                        <Col span={12}>
-                                                            <span
-                                                                style={{
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Check Out
-                                                            </span>
-                                                        </Col>
-                                                    </Row>
-                                                    <Row wrap={false}>
-                                                        <Col
-                                                            span={12}
-                                                            style={{
-                                                                fontWeight:
-                                                                    'bolder',
-                                                            }}
-                                                        >
-                                                            {att.timeIn
-                                                                ? moment
-                                                                      .unix(
-                                                                          att.timeIn
-                                                                      )
-                                                                      .format(
-                                                                          'hh:mm a'
-                                                                      )
-                                                                : '---'}
-                                                        </Col>
-                                                        <Col
-                                                            span={12}
-                                                            style={{
-                                                                fontWeight:
-                                                                    'bolder',
-                                                            }}
-                                                        >
-                                                            {att.timeOut
-                                                                ? moment
-                                                                      .unix(
-                                                                          att.timeOut
-                                                                      )
-                                                                      .format(
-                                                                          'hh:mm a'
-                                                                      )
-                                                                : '---'}
-                                                        </Col>
-                                                    </Row>
-                                                    <Divider
-                                                        style={{
-                                                            margin: '8px 0',
-                                                        }}
-                                                    />
-                                                    <table>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Time Rendered
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                {att.hoursRendered
-                                                                    ? att.hoursRendered
-                                                                    : '---'}
-                                                                h
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Late
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                {att.minutesLate
-                                                                    ? att.minutesLate
-                                                                    : '---'}
-                                                                m
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Salary
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                ₱
-                                                                {att.salary
-                                                                    ? att.salary
-                                                                    : '---'}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Incentives
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                ₱
-                                                                {att.incentives
-                                                                    ? att.incentives
-                                                                    : '---'}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td
-                                                                style={{
-                                                                    width: 150,
-                                                                    fontWeight:
-                                                                        'lighter',
-                                                                    fontSize: 12,
-                                                                }}
-                                                            >
-                                                                Overtime Pay
-                                                            </td>
-                                                            <td
-                                                                style={{
-                                                                    width: 100,
-                                                                    fontWeight: 500,
-                                                                }}
-                                                            >
-                                                                ₱
-                                                                {att.overtimePay
-                                                                    ? att.overtimePay
-                                                                    : '---'}{' '}
-                                                                /{' '}
-                                                                {
-                                                                    att.overtimeHours
-                                                                }
-                                                                h
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>
-                                                                <hr />
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td>Gross Pay</td>
-                                                            <td>
-                                                                ₱
-                                                                {(att.incentives ||
-                                                                    0) +
-                                                                    (att.salary ||
-                                                                        0) +
-                                                                    (att.overtimePay ||
-                                                                        0)}
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-
-                                                <br />
-                                                {att.status === 'pending' && (
-                                                    <Row
-                                                        justify="space-evenly"
-                                                        style={{
-                                                            borderTop:
-                                                                '1px solid rgba(50, 50, 50, .3)',
-                                                            paddingTop: 12,
-                                                        }}
-                                                    >
-                                                        <Col>
-                                                            <Tooltip title="Delete Attendance">
-                                                                <Popconfirm
-                                                                    title={
-                                                                        "This can't be undone. Are you sure?"
-                                                                    }
-                                                                    onConfirm={async () => {
-                                                                        const ref =
-                                                                            doc(
-                                                                                db,
-                                                                                PERSONNEL_ATTENDANCE_REPOSITORY,
-                                                                                att.id as string
-                                                                            )
-                                                                        const newAtt =
-                                                                            [
-                                                                                ...attendance,
-                                                                            ]
-                                                                        const idx =
-                                                                            newAtt.findIndex(
-                                                                                (
-                                                                                    attendance
-                                                                                ) =>
-                                                                                    attendance.id ===
-                                                                                    att.id
-                                                                            )
-                                                                        if (
-                                                                            idx >=
-                                                                            0
-                                                                        ) {
-                                                                            newAtt.splice(
-                                                                                idx,
-                                                                                1
-                                                                            )
-                                                                            setAttendance(
-                                                                                newAtt
-                                                                            )
-                                                                            await deleteDoc(
-                                                                                ref
-                                                                            )
-                                                                            message.success(
-                                                                                'Successfully deleted'
-                                                                            )
-                                                                        }
-                                                                    }}
-                                                                >
-                                                                    <Button
-                                                                        type="link"
-                                                                        key="edit"
-                                                                    >
-                                                                        <DeleteFilled
-                                                                            style={{
-                                                                                fontSize: 24,
-                                                                                fontWeight:
-                                                                                    'bold',
-                                                                                color: '#bd4c5f',
-                                                                            }}
-                                                                        />
-                                                                    </Button>
-                                                                </Popconfirm>
-                                                            </Tooltip>
-                                                        </Col>
-                                                        {/* <Col>
-                                                    <Tooltip title="Mark as Absent">
-                                                        <Popconfirm
-                                                            title={
-                                                                "This can't be undone. Are you sure?"
-                                                            }
-                                                            onConfirm={() =>
-                                                                handleUpdateAttendance(
-                                                                    att,
-                                                                    'absent'
-                                                                )
-                                                            }
-                                                        >
-                                                            <Button
-                                                                type="link"
-                                                                key="edit"
-                                                            >
-                                                                <CloseCircleFilled
-                                                                    style={{
-                                                                        fontSize: 24,
-                                                                        fontWeight:
-                                                                            'bold',
-                                                                        color: '#bd4c5f',
-                                                                    }}
-                                                                />
-                                                            </Button>
-                                                        </Popconfirm>
-                                                    </Tooltip>
-                                                </Col> */}
-                                                        <Col>
-                                                            <Tooltip
-                                                                title={
-                                                                    'Update Attendance'
-                                                                }
-                                                            >
-                                                                <Button
-                                                                    type="link"
-                                                                    onClick={() =>
-                                                                        handleShowUpdateAttendance(
-                                                                            att
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <EditFilled
-                                                                        style={{
-                                                                            fontSize: 24,
-                                                                            fontWeight:
-                                                                                'bold',
-                                                                        }}
-                                                                    />
-                                                                </Button>
-                                                            </Tooltip>
-                                                        </Col>
-                                                        {/* <Col>
-                                                    <Tooltip title="Mark as Done">
-                                                        <Popconfirm
-                                                            title={
-                                                                "This can't be undone. Are you sure?"
-                                                            }
-                                                            onConfirm={() =>
-                                                                handleUpdateAttendance(
-                                                                    att,
-                                                                    'done'
-                                                                )
-                                                            }
-                                                        >
-                                                            <Button
-                                                                type="link"
-                                                                key="accept"
-                                                            >
-                                                                <CheckCircleFilled
-                                                                    style={{
-                                                                        fontSize: 24,
-                                                                        fontWeight:
-                                                                            'bold',
-                                                                        color: '#5cb85c',
-                                                                    }}
-                                                                />
-                                                            </Button>
-                                                        </Popconfirm>
-                                                    </Tooltip>
-                                                </Col> */}
-                                                    </Row>
-                                                )}
-                                            </Card>
-                                        </Col>
-                                    )
-                                })}
+                                                    bodyStyle={{
+                                                        color: 'white',
+                                                        padding: '0 0 12px 0',
+                                                    }}
+                                                ></Card>
+                                            </Col>
+                                        )
+                                    }
+                                )}
                             </Row>
                         </Card>
                     </Col>
