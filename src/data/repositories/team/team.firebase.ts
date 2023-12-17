@@ -107,6 +107,48 @@ export class TeamFirebaseImplementation implements TeamRepository {
         const promises = await Promise.all(data)
         return promises
     }
+
+    async getTeamGroupMembers(
+        partnerCode: string,
+        payload: any
+    ): Promise<Member[]> {
+        const ref = collection(db, PERSONNEL_REPOSITORY)
+        let q = query(
+            ref,
+            where('partnerCode', '==', partnerCode),
+            where('isRemoved', '==', false)
+        )
+        // const year = moment()
+        //     .set('year', parseInt(payload.currentYear))
+        //     .startOf('year')
+
+        const snap = await getDocs(q)
+        const data: any = snap.docs.map(async (docSnap) => {
+            const memberData = docSnap.data()
+
+            let payload = {
+                ...memberData,
+                id: docSnap.id,
+            }
+            // eslint-disable-next-line no-console
+            // console.log(docSnap.id, memberData.memberId)
+
+            // if (memberData.memberId) {
+            //     const userSnap = await getDoc(
+            //         doc(db, 'users', memberData.memberId)
+            //     )
+            //     if (userSnap.exists()) {
+            //         payload = {
+            //             ...userSnap.data(),
+            //             ...payload,
+            //         }
+            //     }
+            // }
+            return payload
+        })
+        const promises = await Promise.all(data)
+        return promises
+    }
     getTeamMemberPermission(
         payload: {
             partnerCode: string

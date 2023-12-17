@@ -297,13 +297,13 @@ const MyPersonnel = () => {
         message.success('Successfully clocked employee in', 5)
         handleCancel()
     }
+
     // const handleFinish = async (data: any) => {
     //     if (!currentEmployee.currentAttendanceId) {
     //         const currentDate = moment(data.date, 'MMMM DD, YYYY')
     //         const timeIn = moment(data.timeIn, 'h:mmA')
     //             .set('M', currentDate.month())
     //             .set('D', currentDate.date())
-
     //         if (currentEmployee && !currentEmployee.salary) {
     //             message.destroy()
     //             message.error('Employee has no salary', 5)
@@ -311,7 +311,6 @@ const MyPersonnel = () => {
     //         // if(currentEmployee && !currentEmployee.salary){
     //         //     message.error("Assistant has no salary")
     //         // }
-
     //         const timeLogs = {
     //             timeIn: timeIn.unix(),
     //             partnerCode: currentEmployee.partnerCode,
@@ -335,7 +334,6 @@ const MyPersonnel = () => {
     //             timeInOfTheDay: timeIn.unix(),
     //             currentAttendanceId: resp.id,
     //         })
-
     //         message.destroy()
     //         message.success('Successfully clocked employee in', 5)
     //         handleCancel()
@@ -344,11 +342,9 @@ const MyPersonnel = () => {
     //         const timeIn = moment(data.timeIn, 'h:mmA')
     //             .set('M', currentDate.month())
     //             .set('D', currentDate.date())
-
     //         const timeOut = moment(data.timeOut, 'h:mmA')
     //             .set('M', currentDate.month())
     //             .set('D', currentDate.date())
-
     //         const attendanceRef = doc(
     //             db,
     //             PERSONNEL_ATTENDANCE_REPOSITORY,
@@ -358,7 +354,6 @@ const MyPersonnel = () => {
     //         //     data.date + ` ${data.timeOut}`,
     //         //     'MMMM DD, YYYY h:mmA'
     //         // )
-
     //         // eslint-disable-next-line no-unreachable
     //         await updateDoc(attendanceRef, {
     //             timeIn: timeIn.unix(),
@@ -379,6 +374,7 @@ const MyPersonnel = () => {
     //         handleCancel()
     //     }
     // }
+
     // eslint-disable-next-line no-unused-vars
     const employeeTimeIn = async () => {
         // empRfid2 = 123223232, empRfid3 = 32323223, 4 = 35225856

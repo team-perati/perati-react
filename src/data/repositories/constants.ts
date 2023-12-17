@@ -6,6 +6,7 @@ export const VEHICLE_REPOSITORY = 'vehicles'
 export const PAYROLLS_REPOSITORY = 'payrolls'
 export const DRIVERS_REPOSITORY = 'drivers'
 export const PERSONNEL_REPOSITORY = 'personnel'
+export const TEAM_GROUP_REPOSITORY = 'teamGroups'
 export const PAYSLIPS_REPOSITORY = 'payslips'
 export const PERSONNEL_ATTENDANCE_REPOSITORY = 'attendance'
 export const TRIPS_REPOSITORY = 'trips'
@@ -210,6 +211,10 @@ export const positions = [
     {
         value: 'taxi_operator',
         label: 'Taxi Operator',
+    },
+    {
+        value: 'team_leader',
+        label: 'Team Leader',
     },
     {
         value: 'ticketing_staff',

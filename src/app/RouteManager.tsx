@@ -59,6 +59,7 @@ import {
     itRoutes,
     memberRoutes,
     protectedRoutes,
+    teamLeaderRoutes,
     treasurerRoutes,
 } from './routes'
 import PublicRoute from './routes/PublicRoute'
@@ -167,6 +168,9 @@ const RouteManager = () => {
                 // @ts-ignore
             } else if (userRole === 'cashier') {
                 paths = cashierRoutes
+                // @ts-ignore
+            } else if (userRole === 'team_leader') {
+                paths = teamLeaderRoutes
                 // @ts-ignore
             } else if (userRole === 'treasurer') {
                 paths = treasurerRoutes

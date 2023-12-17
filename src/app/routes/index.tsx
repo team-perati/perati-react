@@ -8,6 +8,7 @@ import {
     DashboardOutlined,
     HomeFilled,
     DollarCircleFilled,
+    DashboardFilled,
     // ScheduleOutlined,
     // ScheduleOutlined,
 } from '@ant-design/icons'
@@ -53,6 +54,9 @@ import ChangePassword from '../pages/My/ChangePassword'
 import PerformanceContainer from '../pages/Performance/PerformanceContainer'
 import MyTotalReceivable from '../pages/Member/components/MyTotalReceivable'
 import AllFiles from '../components/Storage/AllFiles'
+import TeamContainer from '../pages/Teams/TeamContainer'
+import { HiUserGroup } from 'react-icons/hi2'
+import TeamLeaderDashboard from '../pages/Teams/TeamLeaderDashboard'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -74,6 +78,14 @@ const ProductInventory = {
 //     path: 'reports',
 //     element: <DashboardLayout />,
 // }
+
+const TeamsContainer = {
+    name: 'Teams',
+    icon: <HiUserGroup style={iconStyle} />,
+    key: 'reports-and-analytics',
+    path: 'reports',
+    element: <TeamContainer />,
+}
 
 const PerformanceSnapshot = {
     name: 'Performance Snapshot',
@@ -403,6 +415,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
+    TeamsContainer,
     {
         name: 'Payroll',
         icon: <DollarCircleFilled style={iconStyle} />,
@@ -581,6 +594,22 @@ export const cashierRoutes: Array<MenuDataItem> = [
         key: 'transport/personnel',
         path: 'transport/personnel/:personnelId/update',
         element: <Driver />,
+    },
+]
+export const teamLeaderRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    {
+        name: 'Dashboard',
+        icon: <DashboardFilled style={iconStyle} />,
+        // key: 'settings-userid',
+        path: ':userId',
+        element: <TeamLeaderDashboard />,
     },
 ]
 

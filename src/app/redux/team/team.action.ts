@@ -241,6 +241,14 @@ export const getTeamMembers = createAsyncThunk(
         return await teamService.getTeamMembers(activeTeam, rest)
     }
 )
+export const getTeamGroupMembers = createAsyncThunk(
+    'team/getTeamGroupMembers',
+    async (payload: { activeTeam: string; pageName: string }) => {
+        const teamService = new TeamService(localImpl)
+        const { activeTeam, ...rest } = payload
+        return await teamService.getTeamGroupMembers(activeTeam, rest)
+    }
+)
 
 export const getTeamMemberPermission = (
     payload: {

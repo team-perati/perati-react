@@ -40,7 +40,7 @@ import {
     Grid,
     Layout,
     Menu,
-    message,
+    // message,
     Modal,
     notification,
     Row,
@@ -259,9 +259,9 @@ function ProtectedRoute(props: any) {
     }, [collapsed])
     const [showRelogin, setShowRelogin] = useState(false)
 
-    const handleRelogin = () => {
-        // setShowRelogin(true)
-    }
+    // const handleRelogin = () => {
+    //     // setShowRelogin(true)
+    // }
     const handleCancelRelogin = () => {
         setShowRelogin(false)
     }
@@ -282,43 +282,43 @@ function ProtectedRoute(props: any) {
     // eslint-disable-next-line no-console
     // console.log(activeTeam);
 
-    useEffect(() => {
-        const timeoutInMilliseconds = 3 * 60 * 1000
-        let timeoutId: any
+    // useEffect(() => {
+    //     // const timeoutInMilliseconds = 3 * 60 * 1000
+    //     // let timeoutId: any
 
-        const onUserActivity = () => {
-            // eslint-disable-next-line no-console
-            console.log('reset')
+    //     // const onUserActivity = () => {
+    //     //     // eslint-disable-next-line no-console
+    //     //     // console.log('reset')
 
-            if (timeoutId) {
-                clearTimeout(timeoutId)
-            }
+    //     //     if (timeoutId) {
+    //     //         clearTimeout(timeoutId)
+    //     //     }
 
-            // Set a new timeout
-            timeoutId = setTimeout(() => {
-                message.info(
-                    'For security reasons you will be asked to relogin again.',
-                    15
-                )
-                localStorage.setItem('email', user.email)
-                handleRelogin()
-                // navigate(`/login`)
-                // handleLogout() // Call the logout function when the timeout is reached
-            }, timeoutInMilliseconds)
-        }
+    //     //     // Set a new timeout
+    //     //     timeoutId = setTimeout(() => {
+    //     //         message.info(
+    //     //             'For security reasons you will be asked to relogin again.',
+    //     //             15
+    //     //         )
+    //     //         localStorage.setItem('email', user.email)
+    //     //         handleRelogin()
+    //     //         // navigate(`/login`)
+    //     //         // handleLogout() // Call the logout function when the timeout is reached
+    //     //     }, timeoutInMilliseconds)
+    //     // }
 
-        // Attach event listeners for user activity
-        window.addEventListener('mousemove', onUserActivity)
-        window.addEventListener('keypress', onUserActivity)
+    //     // Attach event listeners for user activity
+    //     // window.addEventListener('mousemove', onUserActivity)
+    //     // window.addEventListener('keypress', onUserActivity)
 
-        // Clean up event listeners on unmount
-        return () => {
-            clearTimeout(timeoutId)
-            window.removeEventListener('mousemove', onUserActivity)
-            window.removeEventListener('keypress', onUserActivity)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    //     // Clean up event listeners on unmount
+    //     return () => {
+    //         // clearTimeout(timeoutId)
+    //         // window.removeEventListener('mousemove', onUserActivity)
+    //         // window.removeEventListener('keypress', onUserActivity)
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [])
     return (
         <div
             style={{

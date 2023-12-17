@@ -64,5 +64,5 @@ export interface Member extends Actions {
     vacationLeaveBalance: number
     paternityLeaveBalance: number
     maternityLeaveBalance: number
-    role: 'regular_member'
+    role: any
 }

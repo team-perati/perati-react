@@ -9,6 +9,7 @@ import {
     getTeamMembers,
 } from './team.action'
 import { Member } from '@/domain/entities/Member'
+import { TeamGroup } from '../../../domain/entities/Group'
 
 interface TeamSlice {
     showBorrowersForm: boolean
@@ -22,6 +23,7 @@ interface TeamSlice {
     selectedTeamData: Team
     myTeams: Team[]
     currentTeamMembers: Member[]
+    teamGroups: TeamGroup[]
     loading: boolean
     currentTeamPermission: TeamPermission
     drivers: Personnel[]
@@ -32,6 +34,7 @@ interface TeamSlice {
 
 export const initialTeamState: TeamSlice = {
     otherPersonnel: [],
+    teamGroups: [],
     drivers: [],
     assistants: [],
     showPayBorrower: false,
