@@ -11,6 +11,7 @@ import {
     Typography,
     Empty,
     Tag,
+    Avatar,
     // Divider,
     // Tooltip,
     // Popconfirm,
@@ -24,12 +25,15 @@ import {
     query,
     where,
     getDocs,
+    doc,
+    getDoc,
     // updateDoc,
 } from 'firebase/firestore'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
+    PERSONNEL_REPOSITORY,
     TEAM_GROUP_REPOSITORY,
 } from '../../../data/repositories/constants'
 import { Attendance } from '../../../domain/entities/Attendance'
@@ -38,6 +42,7 @@ import { useAppSelector } from '../../store'
 import { shallowEqual } from 'react-redux'
 import { TeamGroup } from '../../../domain/entities/Group'
 import { calculateWorkTime } from '../My/MyTeam/hrUtils'
+import { Personnel } from '../../../domain/entities/Transport'
 
 function TeamLeaderDashboard() {
     // const [attendance, setAttendance] = useState<any>([])
@@ -99,7 +104,9 @@ function TeamLeaderDashboard() {
                 const doneArrr: any = []
                 const rsp = teamGroupData.members.map(async (memberId) => {
                     const ref = collection(db, PERSONNEL_ATTENDANCE_REPOSITORY)
-
+                    const employeeDoc = doc(db, PERSONNEL_REPOSITORY, memberId)
+                    const employeeDocSnap = await getDoc(employeeDoc)
+                    const employeeData = employeeDocSnap.data()
                     const doneQ = query(
                         ref,
                         where('employeeId', '==', memberId),
@@ -123,7 +130,7 @@ function TeamLeaderDashboard() {
                         const hours = workTime.hours || 0
 
                         const minutesLate = workTime.minutesLate || 0
-                        return {
+                        let payload: any = {
                             ...attendanceData,
                             status: attendanceData.paymentStatus,
                             isAbsent:
@@ -139,7 +146,13 @@ function TeamLeaderDashboard() {
                             overtimeHours: attendanceData.overtimeHours,
                             hoursRendered: hours,
                             minutesLate: minutesLate,
+                            employeeData: undefined,
                         }
+
+                        if (employeeData) {
+                            payload.employeeData = employeeData
+                        }
+                        return payload
                     })
                     donePromise.forEach((attd) => doneArrr.push(attd))
 
@@ -170,7 +183,7 @@ function TeamLeaderDashboard() {
                             const hours = workTime.hours || 0
 
                             const minutesLate = workTime.minutesLate || 0
-                            return {
+                            let payload: any = {
                                 ...attendanceData,
                                 status: attendanceData.paymentStatus,
                                 isAbsent:
@@ -186,7 +199,13 @@ function TeamLeaderDashboard() {
                                 overtimeHours: attendanceData.overtimeHours,
                                 hoursRendered: hours,
                                 minutesLate: minutesLate,
+                                employeeData: undefined,
                             }
+
+                            if (employeeData) {
+                                payload.employeeData = employeeData
+                            }
+                            return payload
                         }
                     )
                     attdPromise.forEach((attd) => pendingArrr.push(attd))
@@ -263,7 +282,11 @@ function TeamLeaderDashboard() {
                             )}
                             <Row gutter={[24, 24]}>
                                 {teamGroupData.pendingAttendance.map(
-                                    (att: Attendance) => {
+                                    (
+                                        att: Attendance & {
+                                            employeeData: Personnel
+                                        }
+                                    ) => {
                                         return (
                                             <Col key={att.id} span={24}>
                                                 <Card
@@ -331,9 +354,66 @@ function TeamLeaderDashboard() {
                                                     }}
                                                     bodyStyle={{
                                                         color: 'white',
-                                                        padding: '0 0 12px 0',
                                                     }}
-                                                ></Card>
+                                                >
+                                                    <Card.Meta
+                                                        className="transport"
+                                                        avatar={
+                                                            <div
+                                                                style={{
+                                                                    position:
+                                                                        'relative',
+                                                                }}
+                                                            >
+                                                                <Avatar
+                                                                    src={
+                                                                        att
+                                                                            .employeeData
+                                                                            .idUrl
+                                                                    }
+                                                                    style={{
+                                                                        width: 64,
+                                                                        height: 64,
+                                                                        backgroundColor:
+                                                                            '#1890ff',
+                                                                        border: `2px solid ${'green'}`,
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        }
+                                                        title={
+                                                            <Typography.Link
+                                                                style={{
+                                                                    fontSize: 18,
+                                                                }}
+                                                                // onClick={() =>
+                                                                //     navigate(
+                                                                //         `personnel/${att.employeeId}`
+                                                                //     )
+                                                                // }
+                                                            >
+                                                                {
+                                                                    att
+                                                                        .employeeData
+                                                                        .email
+                                                                }
+                                                            </Typography.Link>
+                                                        }
+                                                        description={
+                                                            <Typography.Text
+                                                                style={{
+                                                                    color: 'white',
+                                                                }}
+                                                            >
+                                                                {
+                                                                    att
+                                                                        .employeeData
+                                                                        .phone
+                                                                }
+                                                            </Typography.Text>
+                                                        }
+                                                    />
+                                                </Card>
                                             </Col>
                                         )
                                     }
@@ -391,7 +471,11 @@ function TeamLeaderDashboard() {
                             )}
                             <Row gutter={[24, 24]}>
                                 {teamGroupData.doneAttendance.map(
-                                    (att: Attendance) => {
+                                    (
+                                        att: Attendance & {
+                                            employeeData: Personnel
+                                        }
+                                    ) => {
                                         return (
                                             <Col key={att.id} span={24}>
                                                 <Card
@@ -459,9 +543,66 @@ function TeamLeaderDashboard() {
                                                     }}
                                                     bodyStyle={{
                                                         color: 'white',
-                                                        padding: '0 0 12px 0',
                                                     }}
-                                                ></Card>
+                                                >
+                                                    <Card.Meta
+                                                        className="transport"
+                                                        avatar={
+                                                            <div
+                                                                style={{
+                                                                    position:
+                                                                        'relative',
+                                                                }}
+                                                            >
+                                                                <Avatar
+                                                                    src={
+                                                                        att
+                                                                            .employeeData
+                                                                            .idUrl
+                                                                    }
+                                                                    style={{
+                                                                        width: 64,
+                                                                        height: 64,
+                                                                        backgroundColor:
+                                                                            '#1890ff',
+                                                                        border: `2px solid ${'green'}`,
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        }
+                                                        title={
+                                                            <Typography.Link
+                                                                style={{
+                                                                    fontSize: 18,
+                                                                }}
+                                                                // onClick={() =>
+                                                                //     navigate(
+                                                                //         `personnel/${att.employeeId}`
+                                                                //     )
+                                                                // }
+                                                            >
+                                                                {
+                                                                    att
+                                                                        .employeeData
+                                                                        .email
+                                                                }
+                                                            </Typography.Link>
+                                                        }
+                                                        description={
+                                                            <Typography.Text
+                                                                style={{
+                                                                    color: 'white',
+                                                                }}
+                                                            >
+                                                                {
+                                                                    att
+                                                                        .employeeData
+                                                                        .phone
+                                                                }
+                                                            </Typography.Text>
+                                                        }
+                                                    />
+                                                </Card>
                                             </Col>
                                         )
                                     }

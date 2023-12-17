@@ -16,6 +16,7 @@ export interface Reservation {
 export interface Attendance extends Actions {
     draggable?: boolean
     withAssistant: boolean
+    employeeEmail?: string
     date: string
     driverId?: any
     assistantId?: any
