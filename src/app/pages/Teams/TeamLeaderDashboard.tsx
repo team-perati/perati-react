@@ -382,8 +382,9 @@ function TeamLeaderDashboard() {
                                                             </div>
                                                         }
                                                         title={
-                                                            <Typography.Link
+                                                            <Typography.Text
                                                                 style={{
+                                                                    color: 'white',
                                                                     fontSize: 18,
                                                                 }}
                                                                 // onClick={() =>
@@ -395,22 +396,35 @@ function TeamLeaderDashboard() {
                                                                 {
                                                                     att
                                                                         .employeeData
-                                                                        .email
-                                                                }
-                                                            </Typography.Link>
-                                                        }
-                                                        description={
-                                                            <Typography.Text
-                                                                style={{
-                                                                    color: 'white',
-                                                                }}
-                                                            >
-                                                                {
-                                                                    att
-                                                                        .employeeData
-                                                                        .phone
+                                                                        .displayName
                                                                 }
                                                             </Typography.Text>
+                                                        }
+                                                        description={
+                                                            <>
+                                                                <div>
+                                                                    <Typography.Link>
+                                                                        {
+                                                                            att
+                                                                                .employeeData
+                                                                                .email
+                                                                        }
+                                                                    </Typography.Link>
+                                                                </div>
+                                                                <div>
+                                                                    <Typography.Text
+                                                                        style={{
+                                                                            color: 'white',
+                                                                        }}
+                                                                    >
+                                                                        {
+                                                                            att
+                                                                                .employeeData
+                                                                                .phone
+                                                                        }
+                                                                    </Typography.Text>
+                                                                </div>
+                                                            </>
                                                         }
                                                     />
                                                 </Card>
@@ -571,8 +585,9 @@ function TeamLeaderDashboard() {
                                                             </div>
                                                         }
                                                         title={
-                                                            <Typography.Link
+                                                            <Typography.Text
                                                                 style={{
+                                                                    color: 'white',
                                                                     fontSize: 18,
                                                                 }}
                                                                 // onClick={() =>
@@ -584,22 +599,35 @@ function TeamLeaderDashboard() {
                                                                 {
                                                                     att
                                                                         .employeeData
-                                                                        .email
-                                                                }
-                                                            </Typography.Link>
-                                                        }
-                                                        description={
-                                                            <Typography.Text
-                                                                style={{
-                                                                    color: 'white',
-                                                                }}
-                                                            >
-                                                                {
-                                                                    att
-                                                                        .employeeData
-                                                                        .phone
+                                                                        .displayName
                                                                 }
                                                             </Typography.Text>
+                                                        }
+                                                        description={
+                                                            <>
+                                                                <div>
+                                                                    <Typography.Link>
+                                                                        {
+                                                                            att
+                                                                                .employeeData
+                                                                                .email
+                                                                        }
+                                                                    </Typography.Link>
+                                                                </div>
+                                                                <div>
+                                                                    <Typography.Text
+                                                                        style={{
+                                                                            color: 'white',
+                                                                        }}
+                                                                    >
+                                                                        {
+                                                                            att
+                                                                                .employeeData
+                                                                                .phone
+                                                                        }
+                                                                    </Typography.Text>
+                                                                </div>
+                                                            </>
                                                         }
                                                     />
                                                 </Card>
