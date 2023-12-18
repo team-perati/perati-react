@@ -255,7 +255,7 @@ function PayrollContainer({
         writeFile(wb, filename)
     }
     // eslint-disable-next-line no-console
-    // console.log(deductionObj, deductions)
+    console.log(payrollSettings.overtimePayEquation)
 
     useEffect(() => {
         const data = payslips.map((datum: any) => {
@@ -369,7 +369,8 @@ function PayrollContainer({
                                 },
                             },
                             render(row: any, record: any) {
-                                const overtimePayEquation = 1.25
+                                const overtimePayEquation =
+                                    payrollSettings.overtimePayEquation
                                 const rate = parseFloat(record.rate) / 8
                                 const overtimePay =
                                     Math.round(rate * overtimePayEquation) *
@@ -464,7 +465,7 @@ function PayrollContainer({
             setColumns(columns)
             setDeductionReady(true)
         }
-    }, [deductions])
+    }, [deductions, payrollSettings.overtimePayEquation])
 
     useEffect(() => {
         if (!payrollSettings || !payrollSettings.deductions) return

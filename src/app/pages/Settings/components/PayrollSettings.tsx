@@ -1,4 +1,4 @@
-import { Row, Col, Button, Divider, message } from 'antd'
+import { Row, Col, Button, Divider, message, InputNumber } from 'antd'
 import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../../app/store'
 import { shallowEqual } from 'react-redux'
@@ -7,6 +7,7 @@ import PayrollDeductions from '../../../../app/components/Payroll/PayrollDeducti
 import { SystemSettings } from '../../../../domain/entities/SystemSettings'
 import { updateTeam } from '../../../../app/redux/team/team.action'
 import moment from 'moment'
+import { ProFormDigit } from '@ant-design/pro-components'
 
 function PayrollSettings() {
     const [loading, setLoading] = useState(false)
@@ -72,6 +73,7 @@ function PayrollSettings() {
                     isEditing: false,
                 },
             ],
+            overtimePayEquation: 1.25,
         }
     )
 
@@ -108,10 +110,22 @@ function PayrollSettings() {
             earnings: data,
         })
     }
+
+    const handleOvertimePayChange = (data: any) => {
+        // eslint-disable-next-line no-console
+        // console.log(data);
+        setPayrollSettings({
+            ...payrollSettings,
+            overtimePayEquation: data,
+        })
+    }
     useEffect(() => {
         if (!payroll) return
         setPayrollSettings(payroll)
     }, [payroll])
+    // eslint-disable-next-line no-console
+    console.log(payrollSettings)
+
     return (
         <div>
             <div className={'settings-card'}>
@@ -125,6 +139,13 @@ function PayrollSettings() {
                         data={payrollSettings.deductions}
                         onChange={handleDeductionsChange}
                     />
+                    <Divider />
+                    <ProFormDigit label="Overtime Pay Calculations">
+                        <InputNumber
+                            value={payrollSettings.overtimePayEquation}
+                            onChange={handleOvertimePayChange}
+                        />
+                    </ProFormDigit>
                 </div>
 
                 <div className={'settings-card-footer'}>

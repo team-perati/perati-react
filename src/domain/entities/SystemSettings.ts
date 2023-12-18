@@ -23,6 +23,7 @@ export interface SystemSettings {
     payroll: {
         earnings: PayrollAddons[]
         deductions: PayrollAddons[]
+        overtimePayEquation: number
     }
     paymentFrequency: Frequency
     shareDividendFrequency: DividendFrequency

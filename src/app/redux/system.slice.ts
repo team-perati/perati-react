@@ -83,6 +83,7 @@ export const initialSystemState: SystemSettings = {
     payroll: {
         earnings: [],
         deductions: [],
+        overtimePayEquation: 1.25,
     },
 }
 
