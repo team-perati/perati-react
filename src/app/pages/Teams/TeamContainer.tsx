@@ -35,6 +35,7 @@ import { db } from '../../boot'
 import { updateTeamState } from '../../redux/team/team.slice'
 import { TeamGroup } from '../../../domain/entities/Group'
 import { SearchOutlined } from '@ant-design/icons'
+import EmployeeAvatar from '../../components/EmployeeAvatar'
 
 function TeamContainer() {
     const { xs } = Grid.useBreakpoint()
@@ -92,9 +93,16 @@ function TeamContainer() {
         {
             title: 'Team Leader',
             dataIndex: 'supervisorId',
-            render: (text: string, data: TeamMember) => {
+            render: (text: string, data: any) => {
                 const val = members.find((pos) => pos.id === text)
-                return <div>{val?.email || val?.firstName}</div>
+                return (
+                    <div>
+                        <EmployeeAvatar
+                            withLink={false}
+                            employee={val as any}
+                        />
+                    </div>
+                )
             },
         },
         {

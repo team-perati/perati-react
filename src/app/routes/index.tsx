@@ -612,6 +612,22 @@ export const teamLeaderRoutes: Array<MenuDataItem> = [
         element: <TeamLeaderDashboard />,
     },
 ]
+// export const agentRoutes: Array<MenuDataItem> = [
+//     {
+//         // name: 'My Account',
+//         // icon: <DollarOutlined style={iconStyle} />,
+//         // key: 'settings-userid',
+//         path: 'settings/:userId',
+//         element: <ChangePassword />,
+//     },
+//     {
+//         name: 'Dashboard',
+//         icon: <DashboardFilled style={iconStyle} />,
+//         // key: 'settings-userid',
+//         path: ':userId',
+//         element: <AgentDashboard />,
+//     },
+// ]
 
 export const chairmanRoutes: Array<MenuDataItem> = [
     {

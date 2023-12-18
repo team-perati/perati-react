@@ -1,4 +1,5 @@
 import {
+    CheckCircleFilled,
     // CheckCircleFilled,
     ClockCircleOutlined,
     // DeleteFilled,
@@ -12,6 +13,9 @@ import {
     Empty,
     Tag,
     Avatar,
+    Popconfirm,
+    Button,
+    Tooltip,
     // Divider,
     // Tooltip,
     // Popconfirm,
@@ -276,6 +280,10 @@ function TeamLeaderDashboard() {
                                 border: 'none',
                                 borderRadius: 12,
                             }}
+                            bodyStyle={{
+                                maxHeight: 600,
+                                overflowY: 'scroll',
+                            }}
                         >
                             {!teamGroupData.pendingAttendance.length && (
                                 <Empty style={{ color: 'white' }} />
@@ -356,77 +364,110 @@ function TeamLeaderDashboard() {
                                                         color: 'white',
                                                     }}
                                                 >
-                                                    <Card.Meta
-                                                        className="transport"
-                                                        avatar={
-                                                            <div
-                                                                style={{
-                                                                    position:
-                                                                        'relative',
-                                                                }}
-                                                            >
-                                                                <Avatar
-                                                                    src={
-                                                                        att
-                                                                            .employeeData
-                                                                            .idUrl
-                                                                    }
-                                                                    style={{
-                                                                        width: 64,
-                                                                        height: 64,
-                                                                        backgroundColor:
-                                                                            '#1890ff',
-                                                                        border: `2px solid ${'green'}`,
-                                                                    }}
-                                                                />
-                                                            </div>
-                                                        }
-                                                        title={
-                                                            <Typography.Text
-                                                                style={{
-                                                                    color: 'white',
-                                                                    fontSize: 18,
-                                                                }}
-                                                                // onClick={() =>
-                                                                //     navigate(
-                                                                //         `personnel/${att.employeeId}`
-                                                                //     )
-                                                                // }
-                                                            >
-                                                                {
-                                                                    att
-                                                                        .employeeData
-                                                                        .displayName
+                                                    <Row>
+                                                        <Col flex={1}>
+                                                            <Card.Meta
+                                                                className="transport"
+                                                                avatar={
+                                                                    <div
+                                                                        style={{
+                                                                            position:
+                                                                                'relative',
+                                                                        }}
+                                                                    >
+                                                                        <Avatar
+                                                                            src={
+                                                                                att
+                                                                                    .employeeData
+                                                                                    .idUrl
+                                                                            }
+                                                                            style={{
+                                                                                width: 64,
+                                                                                height: 64,
+                                                                                backgroundColor:
+                                                                                    '#1890ff',
+                                                                                border: `2px solid ${'green'}`,
+                                                                            }}
+                                                                        />
+                                                                    </div>
                                                                 }
-                                                            </Typography.Text>
-                                                        }
-                                                        description={
-                                                            <>
-                                                                <div>
-                                                                    <Typography.Link>
-                                                                        {
-                                                                            att
-                                                                                .employeeData
-                                                                                .email
-                                                                        }
-                                                                    </Typography.Link>
-                                                                </div>
-                                                                <div>
+                                                                title={
                                                                     <Typography.Text
                                                                         style={{
                                                                             color: 'white',
+                                                                            fontSize: 18,
                                                                         }}
+                                                                        // onClick={() =>
+                                                                        //     navigate(
+                                                                        //         `personnel/${att.employeeId}`
+                                                                        //     )
+                                                                        // }
                                                                     >
                                                                         {
                                                                             att
                                                                                 .employeeData
-                                                                                .phone
+                                                                                .displayName
                                                                         }
                                                                     </Typography.Text>
-                                                                </div>
-                                                            </>
-                                                        }
-                                                    />
+                                                                }
+                                                                description={
+                                                                    <>
+                                                                        <div>
+                                                                            <Typography.Link>
+                                                                                {
+                                                                                    att
+                                                                                        .employeeData
+                                                                                        .email
+                                                                                }
+                                                                            </Typography.Link>
+                                                                        </div>
+                                                                        <div>
+                                                                            <Typography.Text
+                                                                                style={{
+                                                                                    color: 'white',
+                                                                                }}
+                                                                            >
+                                                                                {
+                                                                                    att
+                                                                                        .employeeData
+                                                                                        .phone
+                                                                                }
+                                                                            </Typography.Text>
+                                                                        </div>
+                                                                    </>
+                                                                }
+                                                            />
+                                                        </Col>
+                                                        <Col span={4}>
+                                                            <Tooltip title="Mark as Done">
+                                                                <Popconfirm
+                                                                    title={
+                                                                        "This can't be undone. Are you sure?"
+                                                                    }
+                                                                    // onConfirm={() =>
+                                                                    //     handleUpdateAttendance(
+                                                                    //         att,
+                                                                    //         'done'
+                                                                    //     )
+                                                                    // }
+                                                                >
+                                                                    <Button
+                                                                        type="link"
+                                                                        key="accept"
+                                                                    >
+                                                                        <CheckCircleFilled
+                                                                            style={{
+                                                                                fontSize: 36,
+                                                                                fontWeight:
+                                                                                    'bold',
+                                                                                color: '#5cb85c',
+                                                                            }}
+                                                                        />
+                                                                    </Button>
+                                                                </Popconfirm>
+                                                            </Tooltip>
+                                                        </Col>
+                                                    </Row>
                                                 </Card>
                                             </Col>
                                         )
@@ -478,6 +519,10 @@ function TeamLeaderDashboard() {
                                 backgroundColor: '#272829',
                                 border: 'none',
                                 borderRadius: 12,
+                            }}
+                            bodyStyle={{
+                                maxHeight: 600,
+                                overflowY: 'scroll',
                             }}
                         >
                             {!teamGroupData.doneAttendance.length && (

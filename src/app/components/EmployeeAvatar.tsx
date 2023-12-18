@@ -12,11 +12,13 @@ interface EmployeeAvatarProps {
         rank?: number
     }
     initials?: boolean
+    withLink?: boolean
 }
 const phoneUtil = PhoneNumberUtil.getInstance()
 export default function EmployeeAvatar({
     employee,
     initials = true,
+    withLink = true,
 }: EmployeeAvatarProps) {
     const navigate = useNavigate()
 
@@ -130,12 +132,38 @@ export default function EmployeeAvatar({
             title={
                 <Typography.Link
                     style={{ fontSize: 18 }}
-                    onClick={() => navigate(`personnel/${id}`)}
+                    onClick={() => {
+                        if (!withLink) return
+                        navigate(`personnel/${id}`)
+                    }}
                 >
                     {driverName}
                 </Typography.Link>
             }
-            description={<Typography.Text style={{}}>{phone}</Typography.Text>}
+            description={
+                <>
+                    {employee.email ? (
+                        <div>
+                            <Typography.Text
+                                style={{
+                                    fontSize: 14,
+                                }}
+                            >
+                                {employee.email}
+                            </Typography.Text>
+                        </div>
+                    ) : null}
+                    <div>
+                        <Typography.Text
+                            style={{
+                                fontSize: 14,
+                            }}
+                        >
+                            {phone}
+                        </Typography.Text>
+                    </div>
+                </>
+            }
         />
     ) : null
 }

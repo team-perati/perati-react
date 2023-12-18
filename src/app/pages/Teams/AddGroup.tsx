@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Col, Form, Row, message } from 'antd'
+import { Col, Form, Row, Typography, message } from 'antd'
 import {
     ModalForm,
+    ProFormCheckbox,
     ProFormSelect,
     ProFormText,
     ProFormTimePicker,
@@ -275,6 +276,12 @@ function AddGroup({ onCancel, toEdit }: AddGroupProps) {
                     />
                 </Col>
             </Row>
+
+            <ProFormCheckbox name="lateEnabled">
+                <Typography.Text style={{ fontWeight: 'bolder' }}>
+                    Enable Late
+                </Typography.Text>
+            </ProFormCheckbox>
             {/* <ProFormSelect
                 rules={[
                     {
