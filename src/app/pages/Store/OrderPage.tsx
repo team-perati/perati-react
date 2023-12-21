@@ -132,7 +132,7 @@ function OrderPage() {
                                 <MDBRow>
                                     <MDBCol md="4">
                                         <MDBCardImage
-                                            src="https://mdbcdn.b-cdn.net/img/Photos/Horizontal/E-commerce/Vertical/12a.webp"
+                                            src={data.coverImage}
                                             className="rounded-3"
                                             style={{ width: '100px' }}
                                             alt="Blue Jeans Jacket"

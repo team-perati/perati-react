@@ -12,4 +12,5 @@ export interface StoreProduct {
     isRemoved: boolean
     images: string[]
     id?: string
+    coverImage: string
 }
