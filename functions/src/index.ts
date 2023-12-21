@@ -77,6 +77,77 @@ export const unionbankredirect = onRequest((req: any, res: any) => {
         })
 })
 
+export const getproductinformation = onRequest(async (req, res) => {
+    // Check for POST request
+    if (req.method !== 'POST') {
+        res.status(500).send('Please send a POST request')
+        return
+    }
+    logger.info(req.body)
+    const { productId } = req.body
+    try {
+        // if (!productId) return
+        res.set('Access-Control-Allow-Origin', '*')
+        const querySnap = await db
+            .collection('storeProducts')
+            .doc(productId)
+            .get()
+
+        if (!querySnap.exists) {
+            res.status(404).json({
+                status: 'fail',
+                message: 'Product not found.',
+            })
+            return
+        }
+        // Check if the employee is found
+
+        const queryData = querySnap.data()
+        logger.info(queryData)
+
+        // if (!queryData) {
+        //     return
+        // }
+
+        const teamSnap = await db
+            .collection('team')
+            .doc(queryData?.partnerCode)
+            .get()
+        const teamData = teamSnap.data()
+
+        const payload = {
+            ...queryData,
+            vendorData: teamData || undefined,
+        }
+        logger.info(payload)
+        res.status(200).send(JSON.stringify(payload))
+    } catch (err) {
+        logger.info(err)
+
+        res.status(500).json({
+            status: 'fail',
+            message: 'Error occurred during registration.',
+            data: err,
+        })
+    }
+    // const config = {
+    //     method: 'post',
+    //     url: 'https://api-uat.unionbankph.com/partners/sb/partners/v1/oauth2/token?grant_type=password&client_id=01a9dae7-7dc0-46dc-ba58-8df86850ccec&username=jdelacruzsb&password=password&scope=account_info',
+    //     headers: {
+    //         Accept: 'text/html',
+    //         'Content-Type': 'application/x-www-form-urlencoded',
+    //     },
+    // }
+
+    // axios(config)
+    //     .then(function (response: any) {
+    //         res.send(JSON.stringify(response.data))
+    //     })
+    //     .catch(function (error: any) {
+    //         res.send(error)
+    //     })
+})
+
 const registeremployeerfid = onRequest(async (req: any, res: any) => {
     // Check for POST request
     if (req.method !== 'POST') {

@@ -211,8 +211,8 @@ const Footer = ({ t }: any) => {
                         </NavLink>
                         <FooterContainer>
                             <code>
-                                <CopyrightCircleOutlined /> 2023 Perati
-                                Cooperatives System. All rights reserved.
+                                <CopyrightCircleOutlined /> 2023 • Perati • All
+                                rights reserved
                             </code>
                             {/* <SocialLink
                                 href="https://www.facebook.com/profile.php?id=100095090563720"

@@ -11,6 +11,7 @@ import {
 } from './team.action'
 import { Member } from '@/domain/entities/Member'
 import { TeamGroup } from '../../../domain/entities/Group'
+import { StoreProduct } from '../../../domain/entities/Store'
 
 interface TeamSlice {
     showBorrowersForm: boolean
@@ -31,12 +32,14 @@ interface TeamSlice {
     assistants: Personnel[]
     otherPersonnel: Personnel[]
     currentEmployees: Personnel[]
+    storeProducts: StoreProduct[]
 }
 
 export const initialTeamState: TeamSlice = {
     otherPersonnel: [],
     teamGroups: [],
     drivers: [],
+    storeProducts: [],
     assistants: [],
     showPayBorrower: false,
     showCreateModal: false,

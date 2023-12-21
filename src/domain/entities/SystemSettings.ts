@@ -41,6 +41,7 @@ export interface SystemSettings {
     loanCategories: string[]
     expenseCategories: string[]
     collectionCategories: string[]
+    productCollectionCategories: string[]
     capExCategories: string[]
     routeNames: string[]
     currentYear: string

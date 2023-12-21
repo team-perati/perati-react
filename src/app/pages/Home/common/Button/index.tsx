@@ -6,8 +6,14 @@ export const Button = ({
     fixedWidth,
     children,
     onClick,
+    ...props
 }: ButtonProps) => (
-    <StyledButton color={color} fixedWidth={fixedWidth} onClick={onClick}>
+    <StyledButton
+        color={color}
+        fixedWidth={fixedWidth}
+        onClick={onClick}
+        {...props}
+    >
         {children}
     </StyledButton>
 )

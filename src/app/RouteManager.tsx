@@ -67,6 +67,8 @@ import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
 import MemberRoute from './routes/MemberRoute'
 import UserRegister from './pages/Register/Registeration'
 import Success from './pages/Home/components/ContactForm/Success'
+import ProductPage from './pages/Store/ProductPage'
+import OrderPage from './pages/Store/OrderPage'
 const init = [
     {
         path: '/',
@@ -103,6 +105,14 @@ const init = [
     {
         path: '/delete-request-public',
         element: <DeleteAccountRequest />,
+    },
+    {
+        path: '/store/:productId',
+        element: <ProductPage />,
+    },
+    {
+        path: '/store/:productId/order',
+        element: <OrderPage />,
     },
     {
         path: '*',

@@ -85,6 +85,7 @@ export const initialSystemState: SystemSettings = {
         deductions: [],
         overtimePayEquation: 1.25,
     },
+    productCollectionCategories: [],
 }
 
 const localImpl = new SystemLocalImplementation()

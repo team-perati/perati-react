@@ -155,25 +155,6 @@ function AddGroup({ onCancel, toEdit }: AddGroupProps) {
                     })
                 }
             }}
-            // title={
-            //     <>
-            //         <Typography.Title level={3}>
-            //             {addData.name}
-            //         </Typography.Title>
-            //         Total Contribution:{' '}
-            //         <Typography.Text style={{ fontWeight: 700, fontSize: 18 }}>
-            //             {currency}
-            //             {memberTotalShareAmount}
-            //         </Typography.Text>
-            //         <div>
-            //             <Typography.Text
-            //                 style={{ fontWeight: 700, fontSize: 18 }}
-            //             >
-            //                 {addData.frequency}
-            //             </Typography.Text>
-            //         </div>
-            //     </>
-            // }
             open
             autoFocusFirstInput
             modalProps={{

@@ -11,6 +11,9 @@ const LandingHome = () => {
         const hostName = split[0]
         setIsCompany(hostName !== 'perati')
     }, [])
+    // eslint-disable-next-line no-console
+    console.log(isCompany)
+
     return (
         <div>
             <Styles />

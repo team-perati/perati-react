@@ -210,7 +210,7 @@ const AllFiles = ({ isMember = true }: { isMember?: boolean }) => {
         const payload = {
             modifiedBy: user.email,
             folderName: folderName,
-            partnerCode: user.partnerCode,
+            partnerCode: user.activeTeam,
             creation: moment().unix(),
             modified: moment().unix(),
             isRemoved: false,
@@ -255,7 +255,7 @@ const AllFiles = ({ isMember = true }: { isMember?: boolean }) => {
     }
     const handleFolders = async () => {
         setFetchLoading(true)
-        const data = await GetFolders(user.partnerCode)
+        const data = await GetFolders(user.activeTeam)
         console.log(data)
         setStudentFolders(data)
         setFetchLoading(false)

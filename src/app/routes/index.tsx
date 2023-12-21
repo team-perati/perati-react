@@ -57,6 +57,8 @@ import AllFiles from '../components/Storage/AllFiles'
 import TeamContainer from '../pages/Teams/TeamContainer'
 import { HiUserGroup } from 'react-icons/hi2'
 import TeamLeaderDashboard from '../pages/Teams/TeamLeaderDashboard'
+import { BiStore } from 'react-icons/bi'
+import StoreContainer from '../pages/Store/StoreContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -69,6 +71,14 @@ const ProductInventory = {
     key: 'products',
     path: 'products',
     element: <ProductsContainer />,
+}
+
+const StoreFront = {
+    name: 'Store',
+    icon: <BiStore style={iconStyle} />,
+    key: 'store',
+    path: 'store',
+    element: <StoreContainer />,
 }
 
 // const ReportsAnalytics = {
@@ -415,6 +425,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
+    StoreFront,
     TeamsContainer,
     {
         name: 'Payroll',
