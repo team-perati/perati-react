@@ -69,6 +69,8 @@ import UserRegister from './pages/Register/Registeration'
 import Success from './pages/Home/components/ContactForm/Success'
 import ProductPage from './pages/Store/ProductPage'
 import OrderPage from './pages/Store/OrderPage'
+import SuccessOrder from './pages/Store/SuccessOrder'
+import FailureOrder from './pages/Store/FailureOrder'
 const init = [
     {
         path: '/',
@@ -113,6 +115,14 @@ const init = [
     {
         path: '/store/:productId/order',
         element: <OrderPage />,
+    },
+    {
+        path: '/store/:productId/order/success',
+        element: <SuccessOrder />,
+    },
+    {
+        path: '/store/:productId/order/success',
+        element: <FailureOrder />,
     },
     {
         path: '*',

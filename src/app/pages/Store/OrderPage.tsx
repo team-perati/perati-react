@@ -12,24 +12,57 @@ import {
     MDBListGroup,
     MDBListGroupItem,
     MDBRow,
-    MDBTextArea,
     MDBTypography,
 } from 'mdb-react-ui-kit'
-import { Button, Col, Row, Spin } from 'antd'
+import { Button, Col, Form, Row, Spin } from 'antd'
 import { LeftOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { StoreProduct } from '../../../domain/entities/Store'
+import { addDoc, collection } from 'firebase/firestore'
+import { db } from '../../boot'
+import moment from 'moment'
+import { STORE_ORDERS_REPOSITORY } from '../../../data/repositories/constants'
+import { useAppSelector } from '../../store'
+import { shallowEqual } from 'react-redux'
 
 function OrderPage() {
     const navigate = useNavigate()
+    const activeTeam = useAppSelector(
+        (state) => state.auth.user.activeTeam,
+        shallowEqual
+    )
     const back = () => {
         navigate(-1)
     }
+
+    const [form] = Form.useForm()
     const [data, setData] = useState<StoreProduct | null>(null)
     const location = useLocation()
     // eslint-disable-next-line no-console
     console.log(location)
-
+    const handleFinish = async (formData: any) => {
+        try {
+            // eslint-disable-next-line no-console
+            console.log(data, formData)
+            const payload = {
+                orderData: data,
+                formData,
+                creation: moment().unix(),
+                modified: moment().unix(),
+                partnerCode: activeTeam,
+                isRemoved: false,
+            }
+            const ref = collection(db, STORE_ORDERS_REPOSITORY)
+            const resp = await addDoc(ref, payload)
+            navigate(`order/success`, {
+                state: {
+                    orderId: resp.id,
+                },
+            })
+        } catch (err) {
+            navigate(`order/failure`)
+        }
+    }
     useEffect(() => {
         if (!location.state) return
         setData(location.state)
@@ -58,52 +91,80 @@ function OrderPage() {
             )}
             <br />
             {data && (
-                <MDBRow>
-                    <MDBCol md="7" className="mb-4">
-                        <MDBCard className="mb-4">
-                            <MDBCardHeader className="py-3">
-                                <MDBTypography tag="h5" className="mb-0">
-                                    Contact Information
-                                </MDBTypography>
-                            </MDBCardHeader>
-                            <MDBCardBody>
-                                <form>
+                <Form form={form} onFinish={handleFinish}>
+                    <MDBRow>
+                        <MDBCol md="7" className="mb-4">
+                            <MDBCard className="mb-4">
+                                <MDBCardHeader className="py-3">
+                                    <MDBTypography tag="h5" className="mb-0">
+                                        Contact Information
+                                    </MDBTypography>
+                                </MDBCardHeader>
+                                <MDBCardBody>
                                     <MDBRow className="mb-4">
                                         <MDBCol>
-                                            <MDBInput
-                                                label="First name"
-                                                type="text"
-                                            />
+                                            <Form.Item
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                name="firstName"
+                                            >
+                                                <MDBInput
+                                                    name="firstName"
+                                                    label="First name"
+                                                    type="text"
+                                                />
+                                            </Form.Item>
                                         </MDBCol>
                                         <MDBCol>
-                                            <MDBInput
-                                                label="Last name"
-                                                type="text"
-                                            />
+                                            <Form.Item
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                    },
+                                                ]}
+                                                name="lastName"
+                                            >
+                                                <MDBInput
+                                                    label="Last name"
+                                                    type="text"
+                                                />
+                                            </Form.Item>
                                         </MDBCol>
                                     </MDBRow>
 
-                                    <MDBInput
-                                        label="Address"
-                                        type="text"
-                                        className="mb-4"
-                                    />
-                                    <MDBInput
-                                        label="Email"
-                                        type="text"
-                                        className="mb-4"
-                                    />
-                                    <MDBInput
-                                        label="Phone"
-                                        type="text"
-                                        className="mb-4"
-                                    />
-                                    <MDBTextArea
-                                        label="Additional information"
-                                        rows={4}
-                                        className="mb-4"
-                                    />
-
+                                    <Form.Item
+                                        rules={[
+                                            {
+                                                required: true,
+                                            },
+                                        ]}
+                                        name="address"
+                                    >
+                                        <MDBInput label="Address" type="text" />
+                                    </Form.Item>
+                                    <Form.Item
+                                        name="email"
+                                        rules={[
+                                            {
+                                                required: true,
+                                            },
+                                        ]}
+                                    >
+                                        <MDBInput label="Email" type="text" />
+                                    </Form.Item>
+                                    <Form.Item
+                                        name="phone"
+                                        rules={[
+                                            {
+                                                required: true,
+                                            },
+                                        ]}
+                                    >
+                                        <MDBInput label="Phone" type="text" />
+                                    </Form.Item>
                                     {/* <div className="d-flex justify-content-center">
                                     <MDBCheckbox
                                         name="flexCheck"
@@ -113,70 +174,72 @@ function OrderPage() {
                                         defaultChecked
                                     />
                                 </div> */}
-                                </form>
-                            </MDBCardBody>
-                        </MDBCard>
-                    </MDBCol>
+                                </MDBCardBody>
+                            </MDBCard>
+                        </MDBCol>
 
-                    <MDBCol md="5" className="mb-4 position-statics">
-                        <MDBCard className="mb-4">
-                            <MDBCardHeader className="py-3">
-                                <MDBTypography
-                                    tag="h5"
-                                    className="mb-0 text-font"
-                                >
-                                    1 item{' '}
-                                </MDBTypography>
-                            </MDBCardHeader>
-                            <MDBCardBody>
-                                <MDBRow>
-                                    <MDBCol md="4">
-                                        <MDBCardImage
-                                            src={data.coverImage}
-                                            className="rounded-3"
-                                            style={{ width: '100px' }}
-                                            alt="Blue Jeans Jacket"
-                                        />
-                                    </MDBCol>
-                                    <MDBCol md="6" className="ms-3">
-                                        <span className="mb-0 text-price">
-                                            ₱{data.price} / each
-                                        </span>
-                                        <p className="mb-0 text-descriptions">
-                                            {data.collection}{' '}
-                                        </p>
-                                        <p className="text-descriptions mt-0">
-                                            Qty:{' '}
-                                            <span className="text-descriptions fw-bold">
-                                                {data?.quantity}
+                        <MDBCol md="5" className="mb-4 position-statics">
+                            <MDBCard className="mb-4">
+                                <MDBCardHeader className="py-3">
+                                    <MDBTypography
+                                        tag="h5"
+                                        className="mb-0 text-font"
+                                    >
+                                        1 item{' '}
+                                    </MDBTypography>
+                                </MDBCardHeader>
+                                <MDBCardBody>
+                                    <MDBRow>
+                                        <MDBCol md="4">
+                                            <MDBCardImage
+                                                src={data.coverImage}
+                                                className="rounded-3"
+                                                style={{ width: '100px' }}
+                                                alt="Blue Jeans Jacket"
+                                            />
+                                        </MDBCol>
+                                        <MDBCol md="6" className="ms-3">
+                                            <span className="mb-0 text-price">
+                                                ₱{data.price} / each
                                             </span>
-                                        </p>
-                                    </MDBCol>
-                                </MDBRow>
-                            </MDBCardBody>
-                            <MDBCardFooter className="mt-4">
-                                <MDBListGroup flush>
-                                    <MDBListGroupItem className="d-flex justify-content-between align-items-center border-0 px-0 pb-0 text-muted">
-                                        Subtotal
-                                        <span>
-                                            ₱{data?.price * data?.quantity}
-                                        </span>
-                                    </MDBListGroupItem>
-                                    <MDBListGroupItem className="d-flex justify-content-between align-items-center border-0  px-0 fw-bold text-uppercase">
-                                        Total to pay
-                                        <span>
-                                            ₱{data?.price * data?.quantity}
-                                        </span>
-                                    </MDBListGroupItem>
-                                </MDBListGroup>
-                            </MDBCardFooter>
-                        </MDBCard>
+                                            <p className="mb-0 text-descriptions">
+                                                {data.collection}{' '}
+                                            </p>
+                                            <p className="text-descriptions mt-0">
+                                                Qty:{' '}
+                                                <span className="text-descriptions fw-bold">
+                                                    {data?.quantity}
+                                                </span>
+                                            </p>
+                                        </MDBCol>
+                                    </MDBRow>
+                                </MDBCardBody>
+                                <MDBCardFooter className="mt-4">
+                                    <MDBListGroup flush>
+                                        <MDBListGroupItem className="d-flex justify-content-between align-items-center border-0 px-0 pb-0 text-muted">
+                                            Subtotal
+                                            <span>
+                                                ₱{data?.price * data?.quantity}
+                                            </span>
+                                        </MDBListGroupItem>
+                                        <MDBListGroupItem className="d-flex justify-content-between align-items-center border-0  px-0 fw-bold text-uppercase">
+                                            Total to pay
+                                            <span>
+                                                ₱{data?.price * data?.quantity}
+                                            </span>
+                                        </MDBListGroupItem>
+                                    </MDBListGroup>
+                                </MDBCardFooter>
+                            </MDBCard>
 
-                        <MDBBtn size="lg" block>
-                            Make purchase
-                        </MDBBtn>
-                    </MDBCol>
-                </MDBRow>
+                            <Form.Item>
+                                <MDBBtn type="submit" size="lg" block>
+                                    Make purchase
+                                </MDBBtn>
+                            </Form.Item>
+                        </MDBCol>
+                    </MDBRow>
+                </Form>
             )}
         </div>
     )
