@@ -213,7 +213,7 @@ function StoreProducts() {
         console.log(location, window.location.host)
 
         // Set the text content to be copied
-        textarea.value = `https://${data.partnerCode}.${window.location.host}/store/${data.id}`
+        textarea.value = `https://${window.location.host}/store/${data.id}`
 
         // Set the textarea to be non-editable to avoid focus and move it off the screen
         textarea.setAttribute('readonly', '')

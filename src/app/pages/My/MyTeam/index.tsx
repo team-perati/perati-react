@@ -93,9 +93,9 @@ const MyPersonnel = () => {
     const [form] = ProForm.useForm()
     const [toSearch, setToSearch] = useState('')
 
-    const cachedFilters = localStorage.getItem('personnelFilters')
-    const filters = cachedFilters ? JSON.parse(cachedFilters) : []
-    const [currentFilters, setCurrentFilters] = useState(filters)
+    // const cachedFilters = localStorage.getItem('personnelFilters')
+    // const filters = cachedFilters ? JSON.parse(cachedFilters) : []
+    const [currentFilters, setCurrentFilters] = useState([])
     // eslint-disable-next-line no-console
     // console.log(filters);
     const columns: any = [
@@ -452,7 +452,7 @@ const MyPersonnel = () => {
         }
     }
     useEffect(() => {
-        setCurrentFilters(filters)
+        // setCurrentFilters(filters)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     useEffect(() => {
