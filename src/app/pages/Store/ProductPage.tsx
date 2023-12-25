@@ -1,4 +1,17 @@
-import { Card, Col, Image, Row, Statistic, Typography } from 'antd'
+import {
+    Card,
+    Col,
+    Row,
+    Typography,
+    Button as AntButton,
+    Statistic,
+    Descriptions,
+    Rate,
+    Divider,
+    List,
+    Avatar,
+    Space,
+} from 'antd'
 import React, { useEffect, useState } from 'react'
 import 'react-responsive-carousel/lib/styles/carousel.min.css'
 import { Carousel } from 'react-responsive-carousel'
@@ -6,16 +19,43 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../Home/common/Button'
 import {
     ProForm,
-    ProFormDigit,
+    ProFormSelect,
+    ProFormText,
     // ProFormSelect,
 } from '@ant-design/pro-components'
-import { StoreProduct } from '../../../domain/entities/Store'
+import { Product, StoreProduct } from '../../../domain/entities/Store'
+import { FaMinus, FaPlus } from 'react-icons/fa'
+import { LikeOutlined } from '@ant-design/icons'
+import moment from 'moment'
+
+const IconText = ({ icon, text }: { icon: React.FC; text: string }) => (
+    <Space>
+        {React.createElement(icon)}
+        {text}
+    </Space>
+)
+
+const data = Array.from({ length: 23 }).map((_, i) => ({
+    href: 'https://ant.design',
+    title: `ant design part ${i}`,
+    avatar: `https://xsgames.co/randomusers/avatar.php?g=pixel&key=${i}`,
+    rating: 4,
+    creation: moment().unix(),
+    modified: moment().unix(),
+    description:
+        'Ant Design, a design language for background applications, is refined by Ant UED Team.',
+    content:
+        'We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.',
+}))
 
 function ProductPage() {
     const params = useParams()
     const [product, setProduct] = useState<StoreProduct | undefined>(undefined)
     const [loading, setLoading] = useState(false)
     const [quantity, setQuantity] = useState(1)
+    const [itemSelected, setItemSelected] = useState<Product | undefined>(
+        undefined
+    )
     // eslint-disable-next-line no-console
     console.log(params)
     const getProduct = async () => {
@@ -92,7 +132,10 @@ function ProductPage() {
                                         >
                                             <Row gutter={[12, 12]}>
                                                 <Col span={10}>
-                                                    <Carousel showArrows>
+                                                    <Carousel
+                                                        showThumbs
+                                                        showArrows
+                                                    >
                                                         {product &&
                                                             product.images &&
                                                             product.images.map(
@@ -102,8 +145,11 @@ function ProductPage() {
                                                                             maxHeight: 500,
                                                                         }}
                                                                     >
-                                                                        <Image
+                                                                        <img
                                                                             src={
+                                                                                url
+                                                                            }
+                                                                            alt={
                                                                                 url
                                                                             }
                                                                         />
@@ -119,29 +165,180 @@ function ProductPage() {
                                                         <Typography.Title>
                                                             {product?.title}
                                                         </Typography.Title>
-                                                        <Typography.Paragraph
-                                                            style={{
-                                                                fontSize: 20,
-                                                                color: 'rgba(63, 63, 70, 1)',
-                                                                fontWeight: 400,
-                                                            }}
-                                                        >
-                                                            {
-                                                                product?.description
-                                                            }
-                                                        </Typography.Paragraph>
+                                                        <Row>
+                                                            <Col span={24}>
+                                                                <Row
+                                                                    align={
+                                                                        'middle'
+                                                                    }
+                                                                    wrap={false}
+                                                                >
+                                                                    <Col>
+                                                                        <Row
+                                                                            style={{
+                                                                                height: '100%',
+                                                                                marginBottom: 5,
+                                                                            }}
+                                                                            gutter={[
+                                                                                24,
+                                                                                24,
+                                                                            ]}
+                                                                            align={
+                                                                                'middle'
+                                                                            }
+                                                                            wrap={
+                                                                                false
+                                                                            }
+                                                                        >
+                                                                            <Col>
+                                                                                <Statistic
+                                                                                    value={
+                                                                                        (product &&
+                                                                                            product.sellerRatings) ||
+                                                                                        0
+                                                                                    }
+                                                                                    precision={
+                                                                                        1
+                                                                                    }
+                                                                                    valueStyle={{
+                                                                                        marginTop: 6,
+                                                                                    }}
+                                                                                />
+                                                                            </Col>
+                                                                            <Col>
+                                                                                <Rate
+                                                                                    allowHalf
+                                                                                    value={
+                                                                                        (product &&
+                                                                                            product.sellerRatings) ||
+                                                                                        0
+                                                                                    }
+                                                                                />
+                                                                            </Col>
+                                                                        </Row>
+                                                                    </Col>
+                                                                    <Col>
+                                                                        <div
+                                                                            style={{
+                                                                                height: '100%',
+                                                                            }}
+                                                                        >
+                                                                            <Divider
+                                                                                type="vertical"
+                                                                                style={{
+                                                                                    height: 30,
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                    </Col>
+                                                                    <Col>
+                                                                        {(product &&
+                                                                            product.sellerReviews) ||
+                                                                            ''}
+                                                                        {'+ '}
+                                                                        Reviews
+                                                                    </Col>
+                                                                    <Col>
+                                                                        <div
+                                                                            style={{
+                                                                                height: '100%',
+                                                                            }}
+                                                                        >
+                                                                            <Divider
+                                                                                type="vertical"
+                                                                                style={{
+                                                                                    height: 30,
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                    </Col>
+                                                                    <Col>
+                                                                        {(product &&
+                                                                            product.sellerProductsSold) ||
+                                                                            ''}
+                                                                        {'+ '}
+                                                                        Sold
+                                                                    </Col>
+                                                                </Row>
+                                                            </Col>
+                                                        </Row>
+                                                        <Divider />
                                                         <Row
-                                                            align={'middle'}
+                                                            wrap={false}
                                                             gutter={[24, 24]}
                                                         >
-                                                            {/* <Col span={12}>
-                                                            <Row
-                                                                align={'middle'}
-                                                                gutter={[
-                                                                    12, 12,
-                                                                ]}
-                                                            >
-                                                                <Col span={12}>
+                                                            <Col span={4}>
+                                                                <Typography.Paragraph type="secondary">
+                                                                    Shipping
+                                                                </Typography.Paragraph>
+                                                            </Col>
+                                                            <Col flex={1}>
+                                                                <div
+                                                                    style={{
+                                                                        minHeight: 100,
+                                                                    }}
+                                                                >
+                                                                    <Descriptions
+                                                                        layout={
+                                                                            'horizontal'
+                                                                        }
+                                                                        colon={
+                                                                            false
+                                                                        }
+                                                                        style={{
+                                                                            textAlign:
+                                                                                'left',
+                                                                        }}
+                                                                    >
+                                                                        <Descriptions.Item
+                                                                            label={
+                                                                                'Ships From'
+                                                                            }
+                                                                            labelStyle={{
+                                                                                color: 'rgba(0, 0, 0, 0.45)',
+                                                                                width: 110,
+                                                                            }}
+                                                                            span={
+                                                                                24
+                                                                            }
+                                                                        >
+                                                                            {product &&
+                                                                                product.sellerAddress}
+                                                                        </Descriptions.Item>
+                                                                        <Descriptions.Item
+                                                                            label={
+                                                                                'Shipping Fee'
+                                                                            }
+                                                                            labelStyle={{
+                                                                                color: 'rgba(0, 0, 0, 0.45)',
+                                                                                width: 110,
+                                                                            }}
+                                                                            span={
+                                                                                24
+                                                                            }
+                                                                        >
+                                                                            ₱0 -
+                                                                            Free
+                                                                        </Descriptions.Item>
+                                                                    </Descriptions>
+                                                                </div>
+                                                            </Col>
+                                                        </Row>
+                                                        <Row
+                                                            wrap={false}
+                                                            gutter={[24, 24]}
+                                                        >
+                                                            <Col span={4}>
+                                                                <Typography.Paragraph type="secondary">
+                                                                    Color/Variant
+                                                                </Typography.Paragraph>
+                                                            </Col>
+                                                            <Col flex={1}>
+                                                                <div
+                                                                    style={{
+                                                                        minHeight: 100,
+                                                                    }}
+                                                                >
                                                                     <ProFormSelect
                                                                         name="color"
                                                                         rules={[
@@ -152,141 +349,207 @@ function ProductPage() {
                                                                                     'Required',
                                                                             },
                                                                         ]}
-                                                                        label={
-                                                                            <Typography.Paragraph type="secondary">
-                                                                                Variant
-                                                                            </Typography.Paragraph>
-                                                                        }
                                                                         fieldProps={{
                                                                             size: 'large',
+                                                                            onSelect(
+                                                                                val,
+                                                                                opt
+                                                                            ) {
+                                                                                // eslint-disable-next-line no-console
+                                                                                console.log(
+                                                                                    val,
+                                                                                    opt
+                                                                                )
+                                                                                setItemSelected(
+                                                                                    opt.extraProps
+                                                                                )
+                                                                            },
                                                                         }}
                                                                         style={{
-                                                                            width: '100%',
+                                                                            width: '70%',
                                                                         }}
-                                                                        options={[
-                                                                            {
-                                                                                label: 'N/A',
-                                                                                value: 'n/a',
-                                                                            },
-                                                                        ]}
+                                                                        options={
+                                                                            product &&
+                                                                            product.products &&
+                                                                            product?.products.map(
+                                                                                (
+                                                                                    prd,
+                                                                                    idx
+                                                                                ) => ({
+                                                                                    label: `${prd.productName} - ₱${prd.productPrice}`,
+                                                                                    value: idx,
+                                                                                    extraProps:
+                                                                                        prd,
+                                                                                })
+                                                                            )
+                                                                        }
                                                                     />
-                                                                </Col>
-                                                                <Col span={12}>
-                                                                    <ProFormSelect
-                                                                        name="size"
-                                                                        label={
-                                                                            <Typography.Paragraph type="secondary">
-                                                                                Size
-                                                                            </Typography.Paragraph>
-                                                                        }
-                                                                        fieldProps={{
-                                                                            size: 'large',
-                                                                        }}
-                                                                        style={{
-                                                                            width: '100%',
-                                                                        }}
-                                                                        options={[
-                                                                            {
-                                                                                label: 'N/A',
-                                                                                value: 'n/a',
-                                                                            },
-                                                                        ]}
-                                                                        rules={[
-                                                                            {
-                                                                                required:
-                                                                                    true,
-                                                                                message:
-                                                                                    'Required',
-                                                                            },
-                                                                        ]}
-                                                                    />
-                                                                </Col>
-                                                            </Row>
-                                                        </Col> */}
-                                                            <Col span={12}>
-                                                                <Card>
-                                                                    <Row
-                                                                        align={
-                                                                            'middle'
-                                                                        }
-                                                                        justify={
-                                                                            'end'
-                                                                        }
-                                                                    >
-                                                                        <Col
-                                                                            span={
-                                                                                12
-                                                                            }
-                                                                        >
-                                                                            <ProFormDigit
-                                                                                name="quantity"
-                                                                                label={
-                                                                                    <Typography.Paragraph type="secondary">
-                                                                                        Quantity
-                                                                                    </Typography.Paragraph>
-                                                                                }
-                                                                                fieldProps={{
-                                                                                    style: {
-                                                                                        width: '70%',
-                                                                                    },
-                                                                                    size: 'large',
-                                                                                    value: quantity,
-                                                                                    onChange:
-                                                                                        (
-                                                                                            val
-                                                                                        ) =>
-                                                                                            setQuantity(
-                                                                                                (val as number) ||
-                                                                                                    0
-                                                                                            ),
-                                                                                }}
-                                                                                placeholder={
-                                                                                    '0'
-                                                                                }
-                                                                                rules={[
-                                                                                    {
-                                                                                        required:
-                                                                                            true,
-                                                                                        message:
-                                                                                            'Required',
-                                                                                    },
-                                                                                ]}
-                                                                            />
-                                                                        </Col>
-                                                                        <Col
-                                                                            span={
-                                                                                12
-                                                                            }
-                                                                        >
-                                                                            <Typography.Text
-                                                                                style={{
-                                                                                    fontSize:
-                                                                                        '1.875rem',
-                                                                                    fontWeight:
-                                                                                        'bold',
-                                                                                }}
-                                                                            >
-                                                                                <Statistic
-                                                                                    value={
-                                                                                        quantity *
-                                                                                        product.price
-                                                                                    }
-                                                                                    precision={
-                                                                                        2
-                                                                                    }
-                                                                                    prefix={
-                                                                                        '₱'
-                                                                                    }
-                                                                                    valueStyle={{
-                                                                                        fontSize: 30,
-                                                                                    }}
-                                                                                />
-                                                                            </Typography.Text>
-                                                                        </Col>
-                                                                    </Row>
-                                                                </Card>
+                                                                </div>
                                                             </Col>
                                                         </Row>
+                                                        <Row
+                                                            wrap={false}
+                                                            gutter={[24, 24]}
+                                                            style={{
+                                                                minHeight: 80,
+                                                            }}
+                                                        >
+                                                            <Col span={4}>
+                                                                <Typography.Paragraph type="secondary">
+                                                                    Quantity
+                                                                </Typography.Paragraph>
+                                                            </Col>
+                                                            <Col flex={1}>
+                                                                <Row
+                                                                    align={
+                                                                        'middle'
+                                                                    }
+                                                                    wrap={false}
+                                                                    gutter={[
+                                                                        12, 12,
+                                                                    ]}
+                                                                >
+                                                                    <Col>
+                                                                        <ProFormText
+                                                                            name="quantity"
+                                                                            addonAfter={
+                                                                                <AntButton
+                                                                                    type="link"
+                                                                                    style={{
+                                                                                        border: '1px solid rgba(0,0,0,.09)',
+                                                                                    }}
+                                                                                    size="large"
+                                                                                    onClick={() =>
+                                                                                        setQuantity(
+                                                                                            (
+                                                                                                quanty
+                                                                                            ) =>
+                                                                                                quanty +
+                                                                                                1
+                                                                                        )
+                                                                                    }
+                                                                                >
+                                                                                    <FaPlus />
+                                                                                </AntButton>
+                                                                            }
+                                                                            addonBefore={
+                                                                                <AntButton
+                                                                                    type="link"
+                                                                                    style={{
+                                                                                        border: '1px solid rgba(0,0,0,.09)',
+                                                                                    }}
+                                                                                    size="large"
+                                                                                    onClick={() =>
+                                                                                        setQuantity(
+                                                                                            (
+                                                                                                quanty
+                                                                                            ) =>
+                                                                                                quanty -
+                                                                                                1
+                                                                                        )
+                                                                                    }
+                                                                                >
+                                                                                    <FaMinus />
+                                                                                </AntButton>
+                                                                            }
+                                                                            lightProps={{
+                                                                                style: {
+                                                                                    border: '1px solid rgba(0,0,0,.09)',
+                                                                                },
+                                                                            }}
+                                                                            proFieldProps={{
+                                                                                mode: 'read',
+                                                                            }}
+                                                                            formItemProps={{
+                                                                                style: {
+                                                                                    margin: 0,
+                                                                                    fontSize: 24,
+                                                                                },
+                                                                            }}
+                                                                            bordered
+                                                                            fieldProps={{
+                                                                                size: 'large',
+                                                                                value: quantity,
+                                                                                style: {
+                                                                                    margin: 0,
+                                                                                    fontSize: 24,
+                                                                                },
+
+                                                                                onChange:
+                                                                                    (
+                                                                                        val
+                                                                                    ) =>
+                                                                                        setQuantity(
+                                                                                            val
+                                                                                                .target
+                                                                                                .valueAsNumber ||
+                                                                                                0
+                                                                                        ),
+                                                                            }}
+                                                                            placeholder={
+                                                                                '0'
+                                                                            }
+                                                                            style={{
+                                                                                margin: 0,
+                                                                            }}
+                                                                            rules={[
+                                                                                {
+                                                                                    required:
+                                                                                        true,
+                                                                                    message:
+                                                                                        'Required',
+                                                                                },
+                                                                            ]}
+                                                                        />
+                                                                    </Col>
+                                                                    <Col>
+                                                                        <Typography.Paragraph
+                                                                            type="secondary"
+                                                                            style={{
+                                                                                margin: 0,
+                                                                            }}
+                                                                        >
+                                                                            <Typography.Text>
+                                                                                {itemSelected &&
+                                                                                    itemSelected.productQuantity}
+                                                                            </Typography.Text>{' '}
+                                                                            pieces
+                                                                            available
+                                                                        </Typography.Paragraph>
+                                                                    </Col>
+                                                                </Row>
+                                                            </Col>
+                                                        </Row>
+                                                        <Card
+                                                            bodyStyle={{
+                                                                backgroundColor:
+                                                                    '#FAFAFA',
+                                                            }}
+                                                        >
+                                                            <Typography.Text
+                                                                style={{
+                                                                    fontSize:
+                                                                        '1.875rem',
+                                                                    fontWeight:
+                                                                        'bold',
+                                                                }}
+                                                            >
+                                                                <Statistic
+                                                                    value={
+                                                                        quantity *
+                                                                        (itemSelected?.productPrice ||
+                                                                            0)
+                                                                    }
+                                                                    precision={
+                                                                        2
+                                                                    }
+                                                                    prefix={'₱'}
+                                                                    valueStyle={{
+                                                                        fontSize: 30,
+                                                                    }}
+                                                                />
+                                                            </Typography.Text>
+                                                        </Card>
                                                         <br />
                                                         <Button
                                                             type="submit"
@@ -301,10 +564,111 @@ function ProductPage() {
                                     </div>
                                 )}
                             </Card>
+                            <br />
+                            {product && (
+                                <Card bordered title={'Product Description'}>
+                                    <div
+                                        style={
+                                            {
+                                                // fontSize: 20,
+                                                // color: 'rgba(63, 63, 70, 1)',
+                                                // fontWeight: 400,
+                                            }
+                                        }
+                                        dangerouslySetInnerHTML={{
+                                            __html: product?.description || '',
+                                        }}
+                                    />
+                                </Card>
+                            )}
+                            <br />
+                            {
+                                <Card bordered title={'Product Ratings'}>
+                                    <List
+                                        itemLayout="vertical"
+                                        size="large"
+                                        pagination={{
+                                            onChange: (page) => {
+                                                // eslint-disable-next-line no-console
+                                                console.log(page)
+                                            },
+                                            pageSize: 3,
+                                        }}
+                                        dataSource={data}
+                                        renderItem={(item) => (
+                                            <List.Item
+                                                key={item.title}
+                                                actions={[
+                                                    // <IconText
+                                                    //     icon={StarOutlined}
+                                                    //     text="156"
+                                                    //     key="list-vertical-star-o"
+                                                    // />,
+                                                    <IconText
+                                                        icon={LikeOutlined}
+                                                        text="156"
+                                                        key="list-vertical-like-o"
+                                                    />,
+                                                    // <IconText
+                                                    //     icon={MessageOutlined}
+                                                    //     text="2"
+                                                    //     key="list-vertical-message"
+                                                    // />,
+                                                ]}
+
+                                                // extra={
+                                                //     <img
+                                                //         width={272}
+                                                //         alt="logo"
+                                                //         src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png"
+                                                //     />
+                                                // }
+                                            >
+                                                <List.Item.Meta
+                                                    avatar={
+                                                        <Avatar
+                                                            src={item.avatar}
+                                                        />
+                                                    }
+                                                    title={
+                                                        <>
+                                                            <a href={item.href}>
+                                                                {item.title}
+                                                            </a>
+                                                            <div>
+                                                                <Rate
+                                                                    allowHalf
+                                                                    value={
+                                                                        item.rating
+                                                                    }
+                                                                    style={{
+                                                                        fontSize: 12,
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </>
+                                                    }
+                                                    // description={
+                                                    //     <div>
+                                                    //         <div>
+                                                    //             {
+                                                    //                 item.description
+                                                    //             }
+                                                    //         </div>
+                                                    //     </div>
+                                                    // }
+                                                />
+                                                {item.content}
+                                            </List.Item>
+                                        )}
+                                    />
+                                </Card>
+                            }
                         </Col>
                     </Row>
                 </Col>
             </Row>
+            <br />
         </div>
     )
 }

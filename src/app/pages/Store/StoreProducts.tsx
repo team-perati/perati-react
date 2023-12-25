@@ -5,15 +5,16 @@ import {
     ProFormDigit,
     ProFormSelect,
     ProFormText,
-    ProFormTextArea,
 } from '@ant-design/pro-components'
 import {
     Button,
     Card,
     Col,
     Divider,
+    Form,
     Image,
     Input,
+    InputNumber,
     Row,
     Space,
     Table,
@@ -33,6 +34,7 @@ import {
     EditOutlined,
     CopyFilled,
     InboxOutlined,
+    CloseOutlined,
 } from '@ant-design/icons'
 import {
     addDoc,
@@ -60,6 +62,9 @@ import {
 import { randomId } from '../utils'
 import Dragger from 'antd/lib/upload/Dragger'
 import { HiDocumentCheck } from 'react-icons/hi2'
+
+import ReactQuill from 'react-quill'
+import 'react-quill/dist/quill.snow.css'
 function StoreProducts() {
     const { styles, categories, email, activeTeam, storeProducts } =
         useAppSelector(
@@ -92,6 +97,7 @@ function StoreProducts() {
     const location = useLocation()
 
     const [name, setName] = useState('')
+    // const [description, setDescription] = useState('')
     const [toEdit, setToEdit] = useState<StoreProduct | null>(null)
 
     const [selectedCategory, setSelectedCategory] = useState('')
@@ -454,7 +460,7 @@ function StoreProducts() {
                         },
                     ]}
                 />
-                <Row wrap={false} gutter={[12, 12]}>
+                {/* <Row wrap={false} gutter={[12, 12]}>
                     <Col span={12}>
                         <ProFormDigit
                             label="Price per quantity"
@@ -470,7 +476,6 @@ function StoreProducts() {
                         <ProFormDigit
                             label="Quantity"
                             name="quantity"
-                            disabled={toEdit !== null}
                             rules={[
                                 {
                                     required: true,
@@ -478,7 +483,7 @@ function StoreProducts() {
                             ]}
                         />
                     </Col>
-                </Row>
+                </Row> */}
 
                 <Row wrap={false} gutter={[12, 12]}>
                     <Col span={24}>
@@ -569,7 +574,7 @@ function StoreProducts() {
                         />
                     </Col>
                 </Row>
-                <ProFormTextArea
+                <ProForm.Item
                     name="description"
                     label="Description"
                     rules={[
@@ -578,8 +583,190 @@ function StoreProducts() {
                             message: 'This field is required',
                         },
                     ]}
-                />
+                >
+                    <ReactQuill theme="snow" />
+                </ProForm.Item>
 
+                <ProForm.Item
+                    label={
+                        <Typography.Paragraph style={{ fontWeight: 'bold' }}>
+                            Colors/Variations
+                        </Typography.Paragraph>
+                    }
+                >
+                    <Form.List name="products">
+                        {(fields, { add, remove }) => (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    rowGap: 16,
+                                    flexDirection: 'column',
+                                }}
+                            >
+                                <Row gutter={[6, 6]}>
+                                    {fields.map((field) => (
+                                        <Col span={24} key={field.key}>
+                                            <Card
+                                                size="small"
+                                                title={`Item ${field.name + 1}`}
+                                                key={field.key}
+                                                extra={
+                                                    <CloseOutlined
+                                                        onClick={() => {
+                                                            remove(field.name)
+                                                        }}
+                                                    />
+                                                }
+                                            >
+                                                <Row gutter={[12, 12]}>
+                                                    <Col flex={1}>
+                                                        <Form.Item
+                                                            label="Title"
+                                                            name={[
+                                                                field.name,
+                                                                'productName',
+                                                            ]}
+                                                            rules={[
+                                                                {
+                                                                    required:
+                                                                        true,
+                                                                },
+                                                            ]}
+                                                        >
+                                                            <Input />
+                                                        </Form.Item>
+                                                    </Col>
+                                                    <Col span={6}>
+                                                        <Form.Item
+                                                            label="Available"
+                                                            name={[
+                                                                field.name,
+                                                                'productQuantity',
+                                                            ]}
+                                                            rules={[
+                                                                {
+                                                                    required:
+                                                                        true,
+                                                                },
+                                                            ]}
+                                                        >
+                                                            <InputNumber />
+                                                        </Form.Item>
+                                                    </Col>
+                                                    <Col span={6}>
+                                                        <Form.Item
+                                                            label="Price"
+                                                            name={[
+                                                                field.name,
+                                                                'productPrice',
+                                                            ]}
+                                                            rules={[
+                                                                {
+                                                                    required:
+                                                                        true,
+                                                                },
+                                                            ]}
+                                                        >
+                                                            <InputNumber />
+                                                        </Form.Item>
+                                                    </Col>
+                                                </Row>
+
+                                                {/* Nest Form.List */}
+                                            </Card>
+                                        </Col>
+                                    ))}
+                                </Row>
+                                <Button
+                                    type="dashed"
+                                    onClick={() => add()}
+                                    block
+                                >
+                                    + Add Item
+                                </Button>
+                            </div>
+                        )}
+                    </Form.List>
+                </ProForm.Item>
+                {/* <ProFormTextArea
+                    name="description"
+                    label="Description"
+                    rules={[
+                        {
+                            required: true,
+                            message: 'This field is required',
+                        },
+                    ]}
+                /> */}
+                <ProForm.Item
+                    label={
+                        <Typography.Paragraph style={{ fontWeight: 'bold' }}>
+                            Seller Information
+                        </Typography.Paragraph>
+                    }
+                >
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormText
+                                label="Name"
+                                name="sellerName"
+                                rules={[
+                                    {
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormText
+                                label="Address"
+                                name="sellerAddress"
+                                rules={[
+                                    {
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormText
+                                label="Products Sold"
+                                name="sellerProductsSold"
+                                rules={[
+                                    {
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <ProFormDigit
+                                label="Ratings"
+                                name="sellerRatings"
+                                rules={[
+                                    {
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        </Col>
+                    </Row>
+                    <Row gutter={[12, 12]}>
+                        <Col span={12}>
+                            <ProFormDigit
+                                label="Reviews"
+                                name="sellerReviews"
+                                rules={[
+                                    {
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        </Col>
+                    </Row>
+                </ProForm.Item>
                 {toEdit && (
                     <div>
                         <Typography.Paragraph style={{ fontWeight: 'bold' }}>

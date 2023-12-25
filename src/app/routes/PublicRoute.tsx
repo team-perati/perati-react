@@ -204,7 +204,7 @@ const PublicRoute = (prop: any) => {
                 {prop.children}
             </div>
 
-            <Footer />
+            {location.pathname.includes('store') ? null : <Footer />}
         </div>
     )
 }

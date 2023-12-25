@@ -1,3 +1,9 @@
+export interface Product {
+    productName: string
+    productPrice: number
+    productQuantity: number
+}
+
 export interface StoreProduct {
     title: string
     description: string
@@ -13,4 +19,22 @@ export interface StoreProduct {
     images: string[]
     id?: string
     coverImage: string
+    products: Product[]
+    sellerName: string
+    sellerAddress: string
+    sellerProductsSold: number
+    sellerRatings: number
+    sellerReviews: number
+    ratings: ProductRating[]
+}
+
+export interface ProductRating {
+    avatar: string
+    href: string
+    title: string
+    description: string
+    content: string
+    rating: number
+    creation: number
+    modified: number
 }
