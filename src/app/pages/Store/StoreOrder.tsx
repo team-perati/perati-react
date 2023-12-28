@@ -93,6 +93,13 @@ function StoreOrder() {
                         },
                     },
                     {
+                        title: 'Quantity',
+                        dataIndex: 'orderData.quantity',
+                        render(value, record: any, index) {
+                            return record?.orderData?.productQuantity || ''
+                        },
+                    },
+                    {
                         title: 'Total',
                         dataIndex: 'vendorData',
                         render(value, record: any, index) {

@@ -28,6 +28,7 @@ export interface StoreProduct {
     ratings: ProductRating[]
     color: string
     productName: string
+    productQuantity: string
 }
 
 export interface ProductRating {
