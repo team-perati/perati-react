@@ -16,32 +16,30 @@ import {
 } from 'mdb-react-ui-kit'
 import { Button, Col, Form, Row, Spin } from 'antd'
 import { LeftOutlined } from '@ant-design/icons'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { StoreProduct } from '../../../domain/entities/Store'
 import { addDoc, collection } from 'firebase/firestore'
 import { db } from '../../boot'
 import moment from 'moment'
 import { STORE_ORDERS_REPOSITORY } from '../../../data/repositories/constants'
-import { useAppSelector } from '../../store'
-import { shallowEqual } from 'react-redux'
 
 function OrderPage() {
     const navigate = useNavigate()
-    const activeTeam = useAppSelector(
-        (state) => state.auth.user.activeTeam,
-        shallowEqual
-    )
     const back = () => {
         navigate(-1)
     }
+    const params = useParams()
 
     const [form] = Form.useForm()
     const [data, setData] = useState<StoreProduct | null>(null)
     const location = useLocation()
+
     // eslint-disable-next-line no-console
     console.log(location)
     const handleFinish = async (formData: any) => {
         try {
+            const split = window.location.hostname.split('.')
+            const hostName = split[0]
             // eslint-disable-next-line no-console
             console.log(data, formData)
             const payload = {
@@ -49,24 +47,30 @@ function OrderPage() {
                 formData,
                 creation: moment().unix(),
                 modified: moment().unix(),
-                partnerCode: activeTeam,
+                partnerCode: hostName,
                 isRemoved: false,
             }
             const ref = collection(db, STORE_ORDERS_REPOSITORY)
             const resp = await addDoc(ref, payload)
-            navigate(`order/success`, {
+            navigate(`success`, {
                 state: {
                     orderId: resp.id,
                 },
             })
         } catch (err) {
-            navigate(`order/failure`)
+            navigate(`failure`)
         }
     }
     useEffect(() => {
-        if (!location.state) return
+        if (!location.state) {
+            navigate(`/store/${params.productId}`)
+
+            return
+        }
         setData(location.state)
-    }, [location])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [location, params])
+    useEffect(() => {}, [data])
     return (
         <div className="mx-auto mt-5" style={{ maxWidth: '900px' }}>
             {data ? (

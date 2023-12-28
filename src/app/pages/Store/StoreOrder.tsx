@@ -49,9 +49,19 @@ function StoreOrder() {
                 columns={[
                     {
                         title: 'Name',
+                        dataIndex: 'formData.firstName',
+                        render(value, record: any, index) {
+                            const name = `${
+                                record?.formData?.firstName || ''
+                            } ${record?.formData?.lastName || ''}`
+                            return name
+                        },
+                    },
+                    {
+                        title: 'Email',
                         dataIndex: 'formData.email',
                         render(value, record: any, index) {
-                            return record?.formData?.lastName || ''
+                            return record?.formData?.email || ''
                         },
                     },
                     {

@@ -121,7 +121,7 @@ const init = [
         element: <SuccessOrder />,
     },
     {
-        path: '/store/:productId/order/success',
+        path: '/store/:productId/order/failure',
         element: <FailureOrder />,
     },
     {

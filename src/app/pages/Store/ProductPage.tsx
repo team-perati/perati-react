@@ -61,12 +61,6 @@ const fullNames = [
     'Charlotte Wilson',
 ]
 
-// Function to generate a random full name
-function getRandomFullName() {
-    const randomIndex = Math.floor(Math.random() * fullNames.length)
-    return fullNames[randomIndex]
-}
-
 // Generating 10 rating objects
 const ratingObjects: any = []
 const ratingComments = [
@@ -94,15 +88,14 @@ export interface Rating {
 }
 for (let i = 0; i < 10; i++) {
     const rating = (Math.random() * (5 - 4) + 4).toFixed(1) // Generating random rating between 4 and 5
-    const fullName = getRandomFullName() // Getting a random full name
 
     const ratingObject: Rating = {
-        title: fullName,
+        title: fullNames[i],
         avatar: undefined,
         href: `Link ${i + 1}`,
         rating: parseFloat(rating), // Converting rating to a float number
         content: ratingComments[i],
-        fullName: fullName, // Assigning the generated full name
+        fullName: fullNames[i], // Assigning the generated full name
         numberOfLikes: numberOfLikes[i],
     }
 
