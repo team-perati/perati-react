@@ -96,7 +96,7 @@ function StoreOrder() {
                         title: 'Quantity',
                         dataIndex: 'orderData.quantity',
                         render(value, record: any, index) {
-                            return record?.orderData?.productQuantity || ''
+                            return record?.orderData?.quantity || ''
                         },
                     },
                     {
