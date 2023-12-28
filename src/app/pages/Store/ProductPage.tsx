@@ -621,7 +621,11 @@ function ProductPage() {
                             </Card>
                             <br />
                             {product && (
-                                <Card bordered title={'Product Description'}>
+                                <Card
+                                    bordered
+                                    title={'Product Description'}
+                                    loading={loading}
+                                >
                                     <div
                                         style={
                                             {
@@ -638,7 +642,11 @@ function ProductPage() {
                             )}
                             <br />
                             {
-                                <Card bordered title={'Product Ratings'}>
+                                <Card
+                                    bordered
+                                    title={'Product Ratings'}
+                                    loading={loading}
+                                >
                                     <List
                                         itemLayout="vertical"
                                         size="large"
