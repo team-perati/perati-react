@@ -25,7 +25,7 @@ import {
 } from '@ant-design/pro-components'
 import { Product, StoreProduct } from '../../../domain/entities/Store'
 import { FaMinus, FaPlus } from 'react-icons/fa'
-import { LikeOutlined } from '@ant-design/icons'
+import { LikeOutlined, UserOutlined } from '@ant-design/icons'
 // import moment from 'moment'
 
 const IconText = ({ icon, text }: { icon: React.FC; text: string }) => (
@@ -47,6 +47,67 @@ const IconText = ({ icon, text }: { icon: React.FC; text: string }) => (
 //     content:
 //         'We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.',
 // }))
+// Sample full names for generating random names
+const fullNames = [
+    'John Doe',
+    'Emily Smith',
+    'Alex Johnson',
+    'Sophia Williams',
+    'Michael Brown',
+    'Olivia Davis',
+    'William Garcia',
+    'Ava Rodriguez',
+    'James Martinez',
+    'Charlotte Wilson',
+]
+
+// Function to generate a random full name
+function getRandomFullName() {
+    const randomIndex = Math.floor(Math.random() * fullNames.length)
+    return fullNames[randomIndex]
+}
+
+// Generating 10 rating objects
+const ratingObjects: any = []
+const ratingComments = [
+    'Super-fast delivery! Received my order in just two days. Impressed with the prompt service.',
+    'Great customer support! They were very helpful in resolving an issue with my order quickly and efficiently.',
+    'High-quality products! The item I received matches the description perfectly. Very satisfied with the purchase.',
+    'Easy returns process. Had to return an item, and the process was hassle-free. Got my refund without any issues.',
+    'Excellent variety! The website offers a wide range of products to choose from. Found exactly what I needed.',
+    "User-friendly interface. Navigating through the website was a breeze. It's well-organized and easy to find products.",
+    'Reliable and trustworthy. Have been shopping here for a while, and they consistently deliver great service and products.',
+    'Great deals and discounts! Always on the lookout for their sales. Amazing prices for quality items.',
+    'Secure packaging! My order arrived in perfect condition, thanks to the careful packaging.',
+    "Frequent updates on order status. Loved the regular updates about my order's progress. It kept me informed.",
+]
+const numberOfLikes = [25, 42, 18, 55, 37, 63, 29, 48, 21, 34]
+
+export interface Rating {
+    title: string
+    avatar?: string
+    href: string
+    rating: number
+    content: string
+    fullName: string
+    numberOfLikes: number
+}
+for (let i = 0; i < 10; i++) {
+    const rating = (Math.random() * (5 - 4) + 4).toFixed(1) // Generating random rating between 4 and 5
+    const fullName = getRandomFullName() // Getting a random full name
+
+    const ratingObject: Rating = {
+        title: fullName,
+        avatar: undefined,
+        href: `Link ${i + 1}`,
+        rating: parseFloat(rating), // Converting rating to a float number
+        content: ratingComments[i],
+        fullName: fullName, // Assigning the generated full name
+        numberOfLikes: numberOfLikes[i],
+    }
+
+    ratingObjects.push(ratingObject)
+}
 
 function ProductPage() {
     const params = useParams()
@@ -57,7 +118,7 @@ function ProductPage() {
         undefined
     )
     // eslint-disable-next-line no-console
-    console.log(params)
+    console.log(ratingObjects)
     const getProduct = async () => {
         setLoading(true)
         try {
@@ -594,8 +655,8 @@ function ProductPage() {
                                             },
                                             pageSize: 3,
                                         }}
-                                        dataSource={[]}
-                                        renderItem={(item: any) => (
+                                        dataSource={ratingObjects}
+                                        renderItem={(item: Rating) => (
                                             <List.Item
                                                 key={item.title}
                                                 actions={[
@@ -606,7 +667,7 @@ function ProductPage() {
                                                     // />,
                                                     <IconText
                                                         icon={LikeOutlined}
-                                                        text="156"
+                                                        text={`${item.numberOfLikes}`}
                                                         key="list-vertical-like-o"
                                                     />,
                                                     // <IconText
@@ -628,6 +689,9 @@ function ProductPage() {
                                                     avatar={
                                                         <Avatar
                                                             src={item.avatar}
+                                                            icon={
+                                                                <UserOutlined />
+                                                            }
                                                         />
                                                     }
                                                     title={
