@@ -26,7 +26,7 @@ import {
 import { Product, StoreProduct } from '../../../domain/entities/Store'
 import { FaMinus, FaPlus } from 'react-icons/fa'
 import { LikeOutlined } from '@ant-design/icons'
-import moment from 'moment'
+// import moment from 'moment'
 
 const IconText = ({ icon, text }: { icon: React.FC; text: string }) => (
     <Space>
@@ -35,18 +35,18 @@ const IconText = ({ icon, text }: { icon: React.FC; text: string }) => (
     </Space>
 )
 
-const data = Array.from({ length: 23 }).map((_, i) => ({
-    href: 'https://ant.design',
-    title: `ant design part ${i}`,
-    avatar: `https://xsgames.co/randomusers/avatar.php?g=pixel&key=${i}`,
-    rating: 4,
-    creation: moment().unix(),
-    modified: moment().unix(),
-    description:
-        'Ant Design, a design language for background applications, is refined by Ant UED Team.',
-    content:
-        'We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.',
-}))
+// const data = Array.from({ length: 23 }).map((_, i) => ({
+//     href: 'https://ant.design',
+//     title: `ant design part ${i}`,
+//     avatar: `https://xsgames.co/randomusers/avatar.php?g=pixel&key=${i}`,
+//     rating: 4,
+//     creation: moment().unix(),
+//     modified: moment().unix(),
+//     description:
+//         'Ant Design, a design language for background applications, is refined by Ant UED Team.',
+//     content:
+//         'We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.',
+// }))
 
 function ProductPage() {
     const params = useParams()
@@ -594,8 +594,8 @@ function ProductPage() {
                                             },
                                             pageSize: 3,
                                         }}
-                                        dataSource={data}
-                                        renderItem={(item) => (
+                                        dataSource={[]}
+                                        renderItem={(item: any) => (
                                             <List.Item
                                                 key={item.title}
                                                 actions={[
