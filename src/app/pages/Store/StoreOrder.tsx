@@ -86,6 +86,13 @@ function StoreOrder() {
                         },
                     },
                     {
+                        title: 'Variant',
+                        dataIndex: 'orderData.productName',
+                        render(value, record: any, index) {
+                            return record?.orderData?.productName || ''
+                        },
+                    },
+                    {
                         title: 'Total',
                         dataIndex: 'vendorData',
                         render(value, record: any, index) {

@@ -189,7 +189,7 @@ function OrderPage() {
                                         tag="h5"
                                         className="mb-0 text-font"
                                     >
-                                        1 item{' '}
+                                        {data?.productName || ''}
                                     </MDBTypography>
                                 </MDBCardHeader>
                                 <MDBCardBody>

@@ -151,14 +151,15 @@ function ProductPage() {
     const navigate = useNavigate()
     const [form] = ProForm.useForm()
     const handleSubmit = async (data: any) => {
-        // eslint-disable-next-line no-console
-        console.log(data)
         const payload = {
-            ...data,
             ...product,
+            ...data,
+            ...itemSelected,
             productId: params.productId,
             quantity,
         }
+        // eslint-disable-next-line no-console
+        console.log(payload)
         navigate(`/store/${params.productId}/order`, {
             state: payload,
         })

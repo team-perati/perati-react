@@ -26,6 +26,8 @@ export interface StoreProduct {
     sellerRatings: number
     sellerReviews: number
     ratings: ProductRating[]
+    color: string
+    productName: string
 }
 
 export interface ProductRating {
