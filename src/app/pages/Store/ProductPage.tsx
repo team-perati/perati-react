@@ -216,7 +216,7 @@ function ProductPage() {
                                             onFinish={handleSubmit}
                                         >
                                             <Row gutter={[12, 12]}>
-                                                <Col span={10}>
+                                                <Col lg={10} xs={24}>
                                                     <Carousel
                                                         showThumbs
                                                         showArrows
@@ -243,11 +243,16 @@ function ProductPage() {
                                                             )}
                                                     </Carousel>
                                                 </Col>
-                                                <Col span={14}>
+                                                <Col lg={14} xs={24}>
                                                     <div
                                                         style={{ padding: 24 }}
                                                     >
-                                                        <Typography.Title>
+                                                        <Typography.Title
+                                                            style={{
+                                                                fontSize:
+                                                                    '1.4rem',
+                                                            }}
+                                                        >
                                                             {product?.title}
                                                         </Typography.Title>
                                                         <Row>
@@ -352,7 +357,10 @@ function ProductPage() {
                                                             wrap={false}
                                                             gutter={[24, 24]}
                                                         >
-                                                            <Col span={4}>
+                                                            <Col
+                                                                span={4}
+                                                                xs={0}
+                                                            >
                                                                 <Typography.Paragraph type="secondary">
                                                                     Shipping
                                                                 </Typography.Paragraph>
@@ -409,12 +417,14 @@ function ProductPage() {
                                                                 </div>
                                                             </Col>
                                                         </Row>
-                                                        <Row
-                                                            wrap={false}
-                                                            gutter={[24, 24]}
-                                                        >
-                                                            <Col span={4}>
-                                                                <Typography.Paragraph type="secondary">
+                                                        <Row gutter={[24, 24]}>
+                                                            <Col md={4} xs={24}>
+                                                                <Typography.Paragraph
+                                                                    type="secondary"
+                                                                    style={{
+                                                                        marginBottom: 0,
+                                                                    }}
+                                                                >
                                                                     Color/Variant
                                                                 </Typography.Paragraph>
                                                             </Col>
@@ -479,7 +489,10 @@ function ProductPage() {
                                                                 minHeight: 80,
                                                             }}
                                                         >
-                                                            <Col span={4}>
+                                                            <Col
+                                                                span={4}
+                                                                xs={0}
+                                                            >
                                                                 <Typography.Paragraph type="secondary">
                                                                     Quantity
                                                                 </Typography.Paragraph>
