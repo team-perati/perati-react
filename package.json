@@ -61,6 +61,7 @@
         "react-dom": "^18.2.0",
         "react-fast-marquee": "^1.6.2",
         "react-helmet": "^6.1.0",
+        "react-helmet-async": "^2.0.4",
         "react-i18next": "^13.5.0",
         "react-international-phone": "^3.0.0",
         "react-phone-number-input": "^3.3.2",

@@ -26,7 +26,7 @@ import {
 import { Product, StoreProduct } from '../../../domain/entities/Store'
 import { FaMinus, FaPlus } from 'react-icons/fa'
 import { LikeOutlined, UserOutlined } from '@ant-design/icons'
-import { Helmet } from 'react-helmet'
+import { Helmet } from 'react-helmet-async'
 import { useAppSelector } from '../../store'
 // import moment from 'moment'
 
@@ -206,6 +206,15 @@ function ProductPage() {
                                                 {`${teamName}-${product.title}`}
                                             </title>
 
+                                            <link
+                                                rel="icon"
+                                                href={product.coverImage}
+                                            />
+
+                                            <link
+                                                rel="canonical"
+                                                href={product.coverImage}
+                                            />
                                             <meta
                                                 property="og:url"
                                                 content={window.location.href}
