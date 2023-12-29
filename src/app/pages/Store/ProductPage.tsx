@@ -187,11 +187,25 @@ function ProductPage() {
                                         className="page-layout"
                                         style={{ width: '100%' }}
                                     >
-                                        <Helmet>
-                                            <meta charSet="utf-8" />
+                                        <Helmet
+                                            async
+                                            title={`${teamName}-${product.title}`}
+                                            defaultTitle={`${teamName}-${product.title}`}
+                                            link={[
+                                                <link
+                                                    rel="canonical"
+                                                    href={product.coverImage}
+                                                />,
+                                                <link
+                                                    rel="icon"
+                                                    href={product.coverImage}
+                                                />,
+                                            ]}
+                                        >
                                             <title>
                                                 {`${teamName}-${product.title}`}
                                             </title>
+
                                             <meta
                                                 property="og:url"
                                                 content={window.location.href}
