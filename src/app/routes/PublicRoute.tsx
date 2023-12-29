@@ -4,7 +4,6 @@ import { Grid, message } from 'antd'
 import { useAppDispatch, useAppSelector } from '../store'
 import { shallowEqual } from 'react-redux'
 import { isLoggedIn, setAuthState } from '../redux/auth/auth.slice'
-import { Helmet } from 'react-helmet'
 import PeratiHeader from '../pages/Home/PeratiLandingPage/PeratiHeader'
 import ClientHeader from '../pages/Home/ClientLandingPage/ClientHeader'
 // import { Footer20DataSource } from '../pages/Home/ClientLandingPage/data.source'
@@ -163,47 +162,6 @@ const PublicRoute = (prop: any) => {
                 overflow: 'auto',
             }}
         >
-            <Helmet>
-                <meta charSet="utf-8" />
-                <title>Perati</title>
-                <meta name="twitter:title" content="Perati" />
-                <meta property="og:title" content="Perati" />
-                <meta property="og:site_name" content="Perati" />
-
-                <meta
-                    name="description"
-                    content="The best way to manage your cooperative in one place"
-                />
-                <meta
-                    property="og:description"
-                    content="The best way to manage your cooperative in one place"
-                />
-                <meta
-                    name="twitter:card"
-                    content="The best way to manage your cooperative in one place"
-                />
-                <meta
-                    name="twitter:description"
-                    content="The best way to manage your cooperative in one place"
-                />
-
-                <meta
-                    name="twitter:image"
-                    content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7"
-                />
-                <meta
-                    property="og:image"
-                    content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7"
-                />
-                <meta
-                    property="og:url"
-                    content="https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati2.png?alt=media&token=419c602f-d1f6-4860-a702-7af0e4ec27d7"
-                />
-                {/* <meta property="og:locale" content="en_US" /> */}
-                {/* <meta property="og:type" content="article" /> */}
-                {/* <meta property="fb:app_id" content="ID_APP_FACEBOOK" /> */}
-            </Helmet>
-
             {!isCompany && <PeratiHeader isMobile={xs || false} />}
             {isCompany && <ClientHeader isMobile={xs} />}
             <div
