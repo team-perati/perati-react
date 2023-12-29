@@ -42,6 +42,9 @@ const PublicRoute = (prop: any) => {
         dispatch(
             isLoggedIn(async (callback) => {
                 if (!callback) return
+                // eslint-disable-next-line no-console
+                console.log(callback)
+
                 await dispatch(
                     setAuthState({
                         user: callback,
@@ -61,7 +64,14 @@ const PublicRoute = (prop: any) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     useEffect(() => {
+        // eslint-disable-next-line no-console
+        console.log(user)
+
         if (!user) return
+
+        if (!user.role) {
+            message.error('Missing Role')
+        }
         // @ts-ignore
         if (user.role && loggedIn) {
             // const search = location.search || ''

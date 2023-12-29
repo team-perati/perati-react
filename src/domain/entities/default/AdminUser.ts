@@ -1,3 +1,5 @@
+import { Personnel } from '../Transport'
+
 export interface User {
     email: string
     displayName: string
@@ -12,6 +14,7 @@ export interface User {
     activeTeam: string
     dontShowWelcomeMessage: boolean
     uid?: string
+    role?: Personnel['role']
 }
 
 export interface LoginProp {

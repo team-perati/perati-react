@@ -26,6 +26,8 @@ import {
 import { Product, StoreProduct } from '../../../domain/entities/Store'
 import { FaMinus, FaPlus } from 'react-icons/fa'
 import { LikeOutlined, UserOutlined } from '@ant-design/icons'
+import { Helmet } from 'react-helmet'
+import { useAppSelector } from '../../store'
 // import moment from 'moment'
 
 const IconText = ({ icon, text }: { icon: React.FC; text: string }) => (
@@ -110,6 +112,10 @@ function ProductPage() {
     const [itemSelected, setItemSelected] = useState<Product | undefined>(
         undefined
     )
+
+    const { teamName } = useAppSelector((state) => ({
+        teamName: state.team.selectedTeamData.name || '',
+    }))
     // eslint-disable-next-line no-console
     console.log(ratingObjects)
     const getProduct = async () => {
@@ -164,6 +170,8 @@ function ProductPage() {
             state: payload,
         })
     }
+    // eslint-disable-next-line no-console
+    console.log(window.location, product)
 
     return (
         <div style={{ backgroundColor: 'rgb(241, 242, 243)' }}>
@@ -179,6 +187,28 @@ function ProductPage() {
                                         className="page-layout"
                                         style={{ width: '100%' }}
                                     >
+                                        <Helmet>
+                                            <meta charSet="utf-8" />
+                                            <title>
+                                                {`${teamName}-${product.title}`}
+                                            </title>
+                                            <meta
+                                                property="og:url"
+                                                content={window.location.href}
+                                            />
+                                            <meta
+                                                property="og:title"
+                                                content={product.title}
+                                            />
+                                            <meta
+                                                property="og:description"
+                                                content={product.description}
+                                            />
+                                            <meta
+                                                property="og:image"
+                                                content={product.coverImage}
+                                            />
+                                        </Helmet>
                                         <br />
                                         <ProForm
                                             form={form}

@@ -31,6 +31,7 @@ export class AuthFirebaseImplementation implements AuthRepository {
             activeTeam: docData.activeTeam || '',
             dontShowWelcomeMessage: docData.dontShowWelcomeMessage,
             id,
+            role: docData.role,
         }
         if (docData.role && docData.role !== 'regular_member') {
             const personnelData = (
