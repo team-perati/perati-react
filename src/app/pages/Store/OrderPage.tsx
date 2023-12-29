@@ -138,17 +138,6 @@ function OrderPage() {
                                             </Form.Item>
                                         </MDBCol>
                                     </MDBRow>
-
-                                    <Form.Item
-                                        rules={[
-                                            {
-                                                required: true,
-                                            },
-                                        ]}
-                                        name="address"
-                                    >
-                                        <MDBInput label="Address" type="text" />
-                                    </Form.Item>
                                     <Form.Item
                                         name="email"
                                         rules={[
@@ -169,6 +158,34 @@ function OrderPage() {
                                     >
                                         <MDBInput label="Phone" type="text" />
                                     </Form.Item>
+                                    <Form.Item
+                                        rules={[
+                                            {
+                                                required: true,
+                                            },
+                                        ]}
+                                        name="address"
+                                    >
+                                        <MDBInput
+                                            label="Full Address"
+                                            type="text"
+                                        />
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        rules={[
+                                            {
+                                                required: true,
+                                            },
+                                        ]}
+                                        name="landmark"
+                                    >
+                                        <MDBInput
+                                            label="Land Mark"
+                                            type="text"
+                                        />
+                                    </Form.Item>
+
                                     {/* <div className="d-flex justify-content-center">
                                     <MDBCheckbox
                                         name="flexCheck"
@@ -204,7 +221,7 @@ function OrderPage() {
                                         </MDBCol>
                                         <MDBCol md="6" className="ms-3">
                                             <span className="mb-0 text-price">
-                                                ₱{data.price} / each
+                                                ₱{data.productPrice} / each
                                             </span>
                                             <p className="mb-0 text-descriptions">
                                                 {data.collection}{' '}
@@ -223,13 +240,17 @@ function OrderPage() {
                                         <MDBListGroupItem className="d-flex justify-content-between align-items-center border-0 px-0 pb-0 text-muted">
                                             Subtotal
                                             <span>
-                                                ₱{data?.price * data?.quantity}
+                                                ₱
+                                                {data?.productPrice *
+                                                    data?.quantity}
                                             </span>
                                         </MDBListGroupItem>
                                         <MDBListGroupItem className="d-flex justify-content-between align-items-center border-0  px-0 fw-bold text-uppercase">
                                             Total to pay
                                             <span>
-                                                ₱{data?.price * data?.quantity}
+                                                ₱
+                                                {data?.productPrice *
+                                                    data?.quantity}
                                             </span>
                                         </MDBListGroupItem>
                                     </MDBListGroup>

@@ -106,7 +106,7 @@ function StoreOrder() {
                             return (
                                 <div>
                                     ₱
-                                    {record?.orderData?.price *
+                                    {record?.orderData?.productPrice *
                                         record?.orderData?.quantity}
                                 </div>
                             )
