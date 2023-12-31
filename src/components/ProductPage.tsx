@@ -700,7 +700,7 @@ function ProductPage({ data, productId }: ProductPageProps) {
                           }
                           title={
                             <>
-                              <a href={item.href}>{item.title}</a>
+                              <Typography.Text>{item.title}</Typography.Text>
                               <div>
                                 <Rate
                                   allowHalf
