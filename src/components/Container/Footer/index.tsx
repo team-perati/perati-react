@@ -4,7 +4,6 @@ import { Row, Col } from "antd";
 import {
   FooterSection,
   Title,
-  NavLink,
   Extra,
   LogoContainer,
   Para,
@@ -20,6 +19,7 @@ import {
 import { CopyrightCircleOutlined } from "@ant-design/icons";
 import Container from "..";
 import { SvgIcon } from "../SvgIcon";
+import Link from "next/link";
 
 interface SocialLinkProps {
   href: string;
@@ -186,7 +186,7 @@ const Footer = () => {
             align="middle"
             style={{ paddingTop: "3rem" }}
           >
-            <NavLink to="/">
+            <Link href="/">
               <LogoContainer>
                 <SvgIcon
                   src="logo192.png"
@@ -195,7 +195,7 @@ const Footer = () => {
                   height="64px"
                 />
               </LogoContainer>
-            </NavLink>
+            </Link>
             <FooterContainer>
               <code>
                 <CopyrightCircleOutlined /> 2023 • Perati • All rights reserved

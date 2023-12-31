@@ -62,7 +62,7 @@ const Header = ({ t }: any) => {
       <Container>
         <Row justify="space-between">
           <Link href="/">
-            <LogoContainer to="/" aria-label="homepage">
+            <LogoContainer aria-label="homepage">
               <SvgIcon src="logo512.png" width="auto" height="80px" />
             </LogoContainer>
           </Link>
