@@ -1,0 +1,21 @@
+{
+    "title": "Effortless Transition, Maximum Efficiency",
+    "text": "Join us today and embark on a journey towards streamlined, innovative banking!",
+    "section": [
+        {
+            "title": "Innovative Integration",
+            "content": "No more data servers in your office as PERATI seamlessly blends cloud-based technologies with online wallet platforms to create Banking Solutions previously only available to major financial institutions.",
+            "icon": "landing/minimal-infra.jpg"
+        },
+        {
+            "title": "Transparency and Ethics",
+            "content": "PERATI's core brand purpose is to deliver software solutions that are transparent, ethical, and simple banking solutions. ",
+            "icon": "landing/ethics.jpg"
+        },
+        {
+            "title": "Unmatched Customer Experience",
+            "content": "Say goodbye to the complexity of manually importing your data. We’ve streamlined the process for you.",
+            "icon": "landing/rapid-reliable.jpg"
+        }
+    ]
+}

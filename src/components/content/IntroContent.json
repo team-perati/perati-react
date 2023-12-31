@@ -1,0 +1,15 @@
+{
+    "title": "PERATI Information Technology Services",
+    "text": " Join the Movement: Imagine a World Where Business is Synonymous with Trust and Progress - That's the World PERATI is Building.",
+    "button": [
+        {
+            "title": "Book a FREE Consultation",
+            "scroll": "contact"
+        },
+        {
+            "title": "Learn more",
+            "color": "#fff",
+            "scroll": "about"
+        }
+    ]
+}
