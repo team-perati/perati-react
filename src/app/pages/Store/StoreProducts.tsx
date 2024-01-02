@@ -217,10 +217,9 @@ function StoreProducts() {
         if (!data.id) return
         // eslint-disable-next-line no-console
         console.log(location, window.location.host)
-
+        const encoded = encodeURIComponent(data.title)
         // Set the text content to be copied
-        textarea.value = `https://${window.location.host}/store/${data.id}`
-
+        textarea.value = `https://store.perati.co/${data.partnerCode}/store/${data.id}?t=${encoded}`
         // Set the textarea to be non-editable to avoid focus and move it off the screen
         textarea.setAttribute('readonly', '')
         textarea.style.position = 'absolute'

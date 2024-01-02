@@ -148,6 +148,45 @@ export const getproductinformation = onRequest(async (req, res) => {
     //     })
 })
 
+export const storeorderinformation = onRequest(async (req, res) => {
+    // Check for POST request
+    if (req.method !== 'POST') {
+        res.status(500).send('Please send a POST request')
+        return
+    }
+    logger.info(req.body)
+    try {
+        // if (!productId) return
+        res.set('Access-Control-Allow-Origin', '*')
+        const querySnap = await db.collection('storeOrders').add({
+            ...req.body,
+            formData: JSON.parse(req.body.formData),
+            orderData: JSON.parse(req.body.orderData),
+            creation: moment().unix(),
+            modified: moment().unix(),
+            isRemoved: false,
+        })
+
+        // if (!queryData) {
+        //     return
+        // }
+
+        res.status(200).send(
+            JSON.stringify({
+                orderId: querySnap.id,
+            })
+        )
+    } catch (err) {
+        logger.info(err)
+
+        res.status(500).json({
+            status: 'fail',
+            message: 'Error occurred while storing order.',
+            data: err,
+        })
+    }
+})
+
 const registeremployeerfid = onRequest(async (req: any, res: any) => {
     // Check for POST request
     if (req.method !== 'POST') {
