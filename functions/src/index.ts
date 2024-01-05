@@ -11,7 +11,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 // import functions from 'firebase-functions'
 import moment from 'moment'
 import { onRequest } from 'firebase-functions/v2/https'
-import axios from 'axios'
+import axios, { AxiosRequestConfig } from 'axios'
 import * as logger from 'firebase-functions/logger'
 initializeApp()
 const auth = admin.auth()
@@ -368,6 +368,59 @@ const calculateExpense = onDocumentCreated(
     }
 )
 export { calculateExpense as calculateexpense }
+
+export const sendordertextnotification = onDocumentCreated(
+    '/storeOrders/{storeOrderId}',
+    async (event: any) => {
+        // Grab the current value of what was written to Firestore.
+        const data = event.data.data()
+        if (data.partnerCode) {
+            const ref = db.collection('team').doc(data.partnerCode)
+            const snap = await ref.get()
+            const teamData = snap.data()
+            if (teamData && teamData.assignedStoreOrderNotificationNumber) {
+                const number = teamData.assignedStoreOrderNotificationNumber
+                const msg = `Product Order #: ${
+                    event.params.storeOrderId
+                }, Total: ${data.productPrice * data.productQuantity}, From:  ${
+                    data.formData.firstName
+                } ${data.formData.lastName} ${data.formData.phone}`
+
+                const config: AxiosRequestConfig<any> = {
+                    method: 'post',
+                    url: `https://api.semaphore.co/api/v4/messages`,
+                    headers: {
+                        Accept: 'text/html',
+                        'Content-Type': 'application/json',
+                    },
+                    data: {
+                        apikey: '2f24511665232d41a7e9f183bc466f15',
+                        number,
+                        message: msg,
+                    },
+                }
+
+                return axios(config)
+                    .then(async function (response) {
+                        logger.log('Success')
+                        logger.log(response.data)
+                        await db.collection('textMessages').add({
+                            ...response.data,
+                            partnerCode: data.partnerCode,
+                            creation: moment().unix(),
+                            modified: moment().unix(),
+                            orderId: event.params.storeOrderId,
+                        })
+                    })
+                    .catch(function (error: any) {
+                        logger.log('Error sending text')
+                        logger.log(error)
+                    })
+            }
+        }
+        return null
+    }
+)
 
 const calculateExpenseMetricOnUpdate = onDocumentUpdated(
     '/expense/{documentId}',
