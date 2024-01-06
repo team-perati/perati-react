@@ -755,10 +755,11 @@ function StoreProducts() {
                                                                         ]
                                                                     }
                                                                     width={
-                                                                        '100%'
+                                                                        'auto'
                                                                     }
                                                                     style={{
-                                                                        maxHeight: 225,
+                                                                        height: 150,
+                                                                        maxHeight: 150,
                                                                     }}
                                                                 />
                                                             ) : (
