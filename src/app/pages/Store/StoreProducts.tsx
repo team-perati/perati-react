@@ -7,6 +7,7 @@ import {
     ProFormText,
 } from '@ant-design/pro-components'
 import {
+    Avatar,
     Button,
     Card,
     Col,
@@ -352,6 +353,102 @@ function StoreProducts() {
         )
     }
 
+    const uploadProductAvatarHandler = async (info: any, idx: number) => {
+        if (!toEdit) return
+        setLoading(true)
+        const file = info.file
+        const logoRef = ref(
+            storage,
+            `/${activeTeam}/files/${randomId(3).toLowerCase()}-${file.name}`
+        )
+        const uploadTask = uploadBytesResumable(logoRef, file.originFileObj)
+        return uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+                // Observe state change events such as progress, pause, and resume
+                // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
+                switch (snapshot.state) {
+                    case 'paused':
+                        // eslint-disable-next-line no-console
+                        console.log('Upload is paused')
+                        break
+                    case 'running':
+                        // eslint-disable-next-line no-console
+                        console.log('Upload is running')
+                        setFileStatus({
+                            ...fileStatus,
+                            [file.uid]:
+                                snapshot.bytesTransferred / snapshot.totalBytes,
+                        })
+                        break
+                    case 'success':
+                        // eslint-disable-next-line no-console
+                        message.success('Successfully uploaded')
+                        break
+                }
+            },
+            (error) => {
+                setLoading(false)
+                // Handle unsuccessful uploads
+                message.error(error.message)
+            },
+            () => {
+                // Handle successful uploads on complete
+                // For instance, get the download URL: https://firebasestorage.googleapis.com/...
+                getDownloadURL(uploadTask.snapshot.ref).then(
+                    async (downloadURL) => {
+                        const payload = {
+                            fileUrl: downloadURL,
+                            folderId: '',
+                            partnerCode: activeTeam,
+                            creation: moment().unix(),
+                            modified: moment().unix(),
+                            isRemoved: false,
+                            modifiedBy: email,
+                            name: uploadTask.snapshot.metadata.name,
+                            size: uploadTask.snapshot.metadata.size,
+                            fileName: uploadTask.snapshot.metadata.name,
+                            type: file.type,
+                            employeeId: '',
+                            ref:
+                                uploadTask.snapshot.metadata.ref?.fullPath ||
+                                (await uploadTask).ref.fullPath,
+                            status: 'done',
+                            isEmployeeRecords: false,
+                            productIndex: idx,
+                        }
+                        const productRef = doc(
+                            db,
+                            STORE_PRODUCT_REPOSITORY,
+                            toEdit.id as string
+                        )
+
+                        await updateDoc(productRef, {
+                            [`productImages.${idx}`]: downloadURL,
+                        })
+                        setToEdit({
+                            ...toEdit,
+                            productImages: {
+                                ...toEdit.productImages,
+                                [`${idx}`]: downloadURL,
+                            },
+                        })
+                        setLoading(false)
+                        await UploadFile(payload)
+                        message.success('Successfully uploaded')
+                        // eslint-disable-next-line no-console
+                        console.log(uploadTask.snapshot.metadata.size)
+                        // if (fieldName === 'backgroundUrl') {
+                        //     setBackgroundUrl(downloadURL)
+                        // } else {
+                        //     setFileUrl(downloadURL)
+                        // }
+                    }
+                )
+            }
+        )
+    }
+
     const handleRemove = async (data: any) => {
         if (!toEdit) return
         setLoading(true)
@@ -406,6 +503,10 @@ function StoreProducts() {
         }
         setLoading(false)
     }
+
+    // eslint-disable-next-line no-console
+    console.log(toEdit)
+
     return (
         <div>
             <ModalForm<StoreProduct>
@@ -589,7 +690,7 @@ function StoreProducts() {
                 <ProForm.Item
                     label={
                         <Typography.Paragraph style={{ fontWeight: 'bold' }}>
-                            Colors/Variations
+                            Variations
                         </Typography.Paragraph>
                     }
                 >
@@ -603,7 +704,7 @@ function StoreProducts() {
                                 }}
                             >
                                 <Row gutter={[6, 6]}>
-                                    {fields.map((field) => (
+                                    {fields.map((field, idx) => (
                                         <Col span={24} key={field.key}>
                                             <Card
                                                 size="small"
@@ -618,56 +719,121 @@ function StoreProducts() {
                                                 }
                                             >
                                                 <Row gutter={[12, 12]}>
-                                                    <Col flex={1}>
-                                                        <Form.Item
-                                                            label="Title"
-                                                            name={[
-                                                                field.name,
-                                                                'productName',
-                                                            ]}
-                                                            rules={[
-                                                                {
-                                                                    required:
-                                                                        true,
-                                                                },
-                                                            ]}
+                                                    <Col span={12}>
+                                                        <Dragger
+                                                            multiple={false}
+                                                            showUploadList={
+                                                                false
+                                                            }
+                                                            customRequest={() =>
+                                                                null
+                                                            }
+                                                            fileList={
+                                                                newFilesData
+                                                            }
+                                                            beforeUpload={() =>
+                                                                true
+                                                            }
+                                                            onChange={(info) =>
+                                                                uploadProductAvatarHandler(
+                                                                    info,
+                                                                    idx
+                                                                )
+                                                            }
+                                                            accept="image/png, image/jpeg, image/jpg"
                                                         >
-                                                            <Input />
-                                                        </Form.Item>
+                                                            {toEdit?.productImages &&
+                                                            toEdit
+                                                                ?.productImages[
+                                                                idx
+                                                            ] ? (
+                                                                <img
+                                                                    src={
+                                                                        toEdit
+                                                                            ?.productImages[
+                                                                            idx
+                                                                        ]
+                                                                    }
+                                                                    width={
+                                                                        '100%'
+                                                                    }
+                                                                    style={{
+                                                                        maxHeight: 225,
+                                                                    }}
+                                                                />
+                                                            ) : (
+                                                                <>
+                                                                    <p className="ant-upload-drag-icon">
+                                                                        <Avatar />
+                                                                    </p>
+                                                                    <p className="ant-upload-text">
+                                                                        Click or
+                                                                        drag
+                                                                        file to
+                                                                        this
+                                                                        area to
+                                                                        upload
+                                                                    </p>
+                                                                </>
+                                                            )}
+                                                        </Dragger>
                                                     </Col>
-                                                    <Col span={6}>
-                                                        <Form.Item
-                                                            label="Available"
-                                                            name={[
-                                                                field.name,
-                                                                'productQuantity',
-                                                            ]}
-                                                            rules={[
-                                                                {
-                                                                    required:
-                                                                        true,
-                                                                },
-                                                            ]}
-                                                        >
-                                                            <InputNumber />
-                                                        </Form.Item>
-                                                    </Col>
-                                                    <Col span={6}>
-                                                        <Form.Item
-                                                            label="Price"
-                                                            name={[
-                                                                field.name,
-                                                                'productPrice',
-                                                            ]}
-                                                            rules={[
-                                                                {
-                                                                    required:
-                                                                        true,
-                                                                },
-                                                            ]}
-                                                        >
-                                                            <InputNumber />
-                                                        </Form.Item>
+                                                    <Col span={12}>
+                                                        <Row>
+                                                            <Col span={24}>
+                                                                <Form.Item
+                                                                    label="Title"
+                                                                    name={[
+                                                                        field.name,
+                                                                        'productName',
+                                                                    ]}
+                                                                    rules={[
+                                                                        {
+                                                                            required:
+                                                                                true,
+                                                                        },
+                                                                    ]}
+                                                                >
+                                                                    <Input />
+                                                                </Form.Item>
+                                                            </Col>
+                                                        </Row>
+                                                        <Row gutter={[12, 12]}>
+                                                            <Col span={12}>
+                                                                <Form.Item
+                                                                    label="Available"
+                                                                    name={[
+                                                                        field.name,
+                                                                        'productQuantity',
+                                                                    ]}
+                                                                    rules={[
+                                                                        {
+                                                                            required:
+                                                                                true,
+                                                                        },
+                                                                    ]}
+                                                                >
+                                                                    <InputNumber />
+                                                                </Form.Item>
+                                                            </Col>
+                                                            <Col span={12}>
+                                                                <Form.Item
+                                                                    label="Price"
+                                                                    name={[
+                                                                        field.name,
+                                                                        'productPrice',
+                                                                    ]}
+                                                                    rules={[
+                                                                        {
+                                                                            required:
+                                                                                true,
+                                                                        },
+                                                                    ]}
+                                                                >
+                                                                    <InputNumber />
+                                                                </Form.Item>
+                                                            </Col>
+                                                        </Row>
                                                     </Col>
                                                 </Row>
 
@@ -883,10 +1049,6 @@ function StoreProducts() {
                                     </Tag>
                                 )
                             },
-                        },
-                        {
-                            title: 'Inventory',
-                            dataIndex: 'quantity',
                         },
                         {
                             title: 'Actions',

@@ -90,7 +90,7 @@ function StoreContainer() {
     }, [activeTeam])
     return (
         <div>
-            <div className="page-layout">
+            <div className="page-layout-wide">
                 <Menu
                     onClick={onClick}
                     selectedKeys={[current]}

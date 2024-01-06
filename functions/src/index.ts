@@ -382,7 +382,7 @@ export const sendordertextnotification = onDocumentCreated(
                 const number = teamData.assignedStoreOrderNotificationNumber
                 const msg = `Product Order #: ${
                     event.params.storeOrderId
-                }, Total: ${data.productPrice * data.productQuantity}, From:  ${
+                }, Total: ${parseInt(data.totalPrice || 0)}, From:  ${
                     data.formData.firstName
                 } ${data.formData.lastName} ${data.formData.phone}`
 

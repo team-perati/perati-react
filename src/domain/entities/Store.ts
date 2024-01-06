@@ -30,6 +30,7 @@ export interface StoreProduct {
     productName: string
     productQuantity: number
     productPrice: number
+    productImages?: any | undefined
 }
 
 export interface ProductRating {
