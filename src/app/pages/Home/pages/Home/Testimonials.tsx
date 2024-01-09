@@ -47,10 +47,42 @@ const Testimonials = ({ icon, t, id }: any) => {
                                                     bodyStyle={{
                                                         height: '100%',
                                                     }}
+                                                    cover={
+                                                        <Row>
+                                                            <Col span={24}>
+                                                                <Row
+                                                                    justify={
+                                                                        'center'
+                                                                    }
+                                                                >
+                                                                    <Col
+                                                                        style={{
+                                                                            height: 200,
+                                                                        }}
+                                                                    >
+                                                                        <img
+                                                                            alt={
+                                                                                'example'
+                                                                            }
+                                                                            src={
+                                                                                item.avatar
+                                                                            }
+                                                                            height={
+                                                                                '200px'
+                                                                            }
+                                                                            style={{
+                                                                                width: 'auto',
+                                                                            }}
+                                                                        />
+                                                                    </Col>
+                                                                </Row>
+                                                            </Col>
+                                                        </Row>
+                                                    }
                                                 >
                                                     <Typography.Paragraph
                                                         ellipsis={{
-                                                            rows: 4,
+                                                            rows: 8,
                                                             expandable: true,
                                                         }}
                                                         type="secondary"

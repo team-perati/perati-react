@@ -1,28 +1,34 @@
 {
     "page4": [
         {
-            "name": "Edgar",
-            "profile": "General Manager",
-            "avatar": "https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati%2Ffiles%2Frc-upload-1702329656819-20-Edgar.png?alt=media&token=8998da80-2ec0-43e3-a19c-96baa215fa7c",
-            "comment": "...The decision to partner with PERATI was driven by their commitment to ethical and transparent business practices, which aligns perfectly with our core values of Trust, Honor, Decency, and Courage. Their comprehensive suite of banking and financial technologies has not just modernized our operations but has strategically positioned us at the forefront of the cooperative finance sector..."
+            "name": "Sarah Dawson",
+            "profile": "Chief Innovation Officer",
+            "avatar": "/landing/avatar/SarahDawson.jpg",
+            "comment": "Joining this movement towards cooperative business models has been exhilarating. We're not just building a company; we're crafting a community. The emphasis on inclusivity and employee empowerment resonates in every decision we make. It's invigorating to see diverse perspectives shaping our future."
         },
         {
-            "name": "Leo Perez",
+            "name": "Carlos Ramirez",
             "profile": "General Manager",
-            "avatar": "https://firebasestorage.googleapis.com/v0/b/perati-a2725.appspot.com/o/perati%2Ffiles%2Frc-upload-1702329656819-18-Leo.png?alt=media&token=ccd5dfd5-2995-4743-ab60-0e096de270dc",
-            "comment": "As the Manager of a thriving cooperative, I was initially skeptical about the transition to digital banking. However, choosing PERATI turned out to be one of the best decisions we've ever made. Their innovative solutions have not only simplified our financial processes but also brought a new level of efficiency to our operations."
+            "avatar": "/landing/avatar/CarlosRamirez.jpg",
+            "comment": "Transitioning to this cooperative approach has been a game-changer. The culture here prioritizes not just profits but also our well-being. It's refreshing to work in an environment where transparency and empathy drive our progress. I feel valued, heard, and inspired to contribute my best."
+        },
+        {
+            "name": "Maya Patel",
+            "profile": "Community Engagement Coordinator",
+            "avatar": "/landing/avatar/MayaPatel.jpg",
+            "comment": "Being part of a business that values community impact is incredible. Our mission isn't just about profits; it's about people. The cooperative model allows us to forge connections beyond our office walls, uplifting the communities we serve. It's more than a job; it's a fulfilling journey."
+        },
+        {
+            "name": "Daniel Thompson",
+            "profile": "Finance Analyst",
+            "avatar": "/landing/avatar/DanielThompson.jpg",
+            "comment": "Embracing a cooperative ethos has transformed how we view success. The 'all-in-one' approach simplifies our processes, allowing us to focus on what truly matters: progress. This model encourages collaboration and innovation, propelling us towards collective achievement."
         },
         {
             "name": "Marlon Gomez",
-            "profile": "Human Resource Manager",
-            "avatar": "/landing/avatar/person1.jpg",
-            "comment": "...the real standout feature has been the employee status tracking. Our HR associates can now effortlessly monitor and manage various employee details, from attendance to benefits, all in real-time. This level of visibility and control has dramatically improved our efficiency."
-        },
-        {
-            "name": "MJ Bautista",
-            "profile": "Accounting Manager",
-            "avatar": "/landing/avatar/person1.jpg",
-            "comment": "Releasing employee payroll, which used to be a cumbersome process, is now just a few clicks away. The system's accuracy in handling deductions, benefits, and tax computations has significantly reduced our error margin. Moreover, the real-time tracking feature provides us with up-to-date payroll status, allowing us to address any discrepancies promptly."
+            "profile": "HR Coordinator",
+            "avatar": "/landing/avatar/MarlonGomez.jpg",
+            "comment": "Our shift to a cooperative model has sparked a cultural evolution. It's no longer about hierarchy; it's about unity. Prioritizing employee-centric policies and empathy-driven practices has created a workplace where everyone feels valued and respected. It's inspiring to witness such positive change."
         }
     ]
 }
