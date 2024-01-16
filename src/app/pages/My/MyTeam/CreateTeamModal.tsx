@@ -80,7 +80,7 @@ const CreateTeamModal = ({ onBoard }: CreateTeamModalProps) => {
             registrationNumber: '',
             registrationDate: 0,
             dividendPayoutDate: 0,
-            loanInterestType: 'straight-line',
+            loanInterestType: 'reducing-balance',
             totalPersonnel: 0,
             ...teamInitialState,
             name,

@@ -214,12 +214,12 @@ function SelectMember({ onCancel, handleSuccess }: SelectMemberProp) {
                         </Row>
 
                         <ProFormText
-                            rules={[
-                                {
-                                    required: true,
-                                    message: 'This field is required.',
-                                },
-                            ]}
+                            // rules={[
+                            //     {
+                            //         required: true,
+                            //         message: 'This field is required.',
+                            //     },
+                            // ]}
                             label={'Present Address'}
                             name="presentAddress"
                         />

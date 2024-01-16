@@ -224,20 +224,14 @@ export class TeamFirebaseImplementation implements TeamRepository {
     ): Promise<boolean> {
         // payload = firebaseAdd(payload)
         const { id, partnerCode, ...rest } = payload
-        await updateDoc(
-            doc(
-                db,
-                TEAM_REPOSITORY,
-                payload.partnerCode,
-                'members',
-                payload.id
-            ),
-            {
-                modified: moment().unix(),
-                modifiedBy: auth?.currentUser?.uid,
-                ...rest,
-            }
-        )
+        // eslint-disable-next-line no-console
+        console.log(id, partnerCode, rest)
+
+        await updateDoc(doc(db, TEAM_REPOSITORY, partnerCode, 'members', id), {
+            modified: moment().unix(),
+            modifiedBy: auth?.currentUser?.uid,
+            ...rest,
+        })
         return true
     }
     async updateTeam(

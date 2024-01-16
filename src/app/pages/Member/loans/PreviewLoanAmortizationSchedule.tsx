@@ -44,21 +44,23 @@ function PreviewLoanAmortizationSchedule({
 // totalInterest,
 // tableData,
 PreviewLoanAmortizationScheduleProps) {
-    // console.log(data);
-
     // const [tableData, setTableData] = useState<any>([])
     // const [totalInterest, setTotalInterest] = useState(0)
     // const [totalPayment, setTotalPayment] = useState(0)
     // const [monthlyPayment, setMonthlyPayment] = useState(0)
     // const [numberOfPayments, setNumberOfPayments] = useState(0)
 
-    const { previewAmortization } = useAppSelector(
+    const { previewAmortization, draftLoanData } = useAppSelector(
         (state) => ({
+            draftLoanData: state.members.draftLoanData,
             previewAmortization: state.members.previewAmortization,
             // loanPenaltyUniformity: state.systemConfig.loanPenaltyUniformity,
         }),
         shallowEqual
     )
+
+    // eslint-disable-next-line no-console
+    console.log(data, draftLoanData)
     const [paymentSchedule] = useState<AmortizationSchedule>(data)
     // const calculateAmortization = (ln: Loan) => {
     //     if (!ln) return
@@ -229,6 +231,33 @@ PreviewLoanAmortizationScheduleProps) {
                             }}
                             value={paymentSchedule.totalInterest}
                             prefix="₱"
+                            precision={2}
+                        />
+                    </ProCard>
+                </Col>
+                <Col xs={12} md={6}>
+                    <ProCard
+                        bordered
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderRadius: 0,
+                            height: '100%',
+                        }}
+                        bodyStyle={{
+                            padding: xs ? 12 : undefined,
+                        }}
+                    >
+                        <Statistic
+                            title={
+                                <Typography.Title level={5}>
+                                    Interest Rate
+                                </Typography.Title>
+                            }
+                            valueStyle={{
+                                fontSize: xs ? 16 : undefined,
+                            }}
+                            value={draftLoanData?.interest || 0}
+                            suffix="%"
                             precision={2}
                         />
                     </ProCard>

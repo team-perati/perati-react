@@ -19,7 +19,7 @@ export function calculateAmortizationScheduleV2(
     const interestCalculationType =
         loanData?.loanInterestType || 'reducing-balance'
     if (interestCalculationType === 'reducing-balance') {
-        interestRate = loanData.interest / 1000
+        interestRate = loanData.interest / 100
     }
     // const loanTerm = loanData.termMonths;
     const numberOfPayments = loanData.termMonths

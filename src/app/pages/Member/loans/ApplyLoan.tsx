@@ -35,6 +35,7 @@ import { addDoc, collection } from 'firebase/firestore'
 import { LOANS_REPOSITORY } from '../../../../data/repositories/constants'
 import { db } from '../../../boot'
 import { calculateAmortizationScheduleV2 } from './amoritzationUtils'
+import { interestCalculations } from '../../../../domain/entities/Team'
 
 export interface PaymentSchedule {
     beginningBalance: number
@@ -412,7 +413,7 @@ const AddLoan = () => {
             disbursementDate: datum.disbursementDate || 0,
             withInitialLoanPayment: withInitialLoanPayment,
             numberOfPaymentsMade: 0,
-            loanInterestType,
+            loanInterestType: datum.loanInterestType || loanInterestType,
             unpaidInterest: datum.amount,
         }
 
@@ -483,6 +484,7 @@ const AddLoan = () => {
                     interest: systemLoanInterest,
                     startDate: moment(),
                     loanPenalty,
+                    loanInterestType: 'reducing-balance',
                 }}
                 onValuesChange={handleFieldChange}
             >
@@ -1083,19 +1085,6 @@ const AddLoan = () => {
                                                     },
                                                 ]}
                                             />
-                                            {/* <ProFormSelect
-                                width={'sm'}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'This field is required.',
-                                    },
-                                ]}
-                                options={loanPayBackValues}
-                                name="payback"
-                                label={'Payment Frequency'}
-                            // disabled={disableSelectPayback}
-                            /> */}
                                         </Col>
                                         <Col span={12}>
                                             <ProFormDigit
@@ -1123,6 +1112,27 @@ const AddLoan = () => {
                                     </Row>
                                     <Row wrap={false} gutter={[12, 0]}>
                                         <Col span={12}>
+                                            <ProFormSelect
+                                                width={'sm'}
+                                                rules={[
+                                                    {
+                                                        required: true,
+                                                        message:
+                                                            'This field is required.',
+                                                    },
+                                                ]}
+                                                options={interestCalculations}
+                                                name="loanInterestType"
+                                                fieldProps={{
+                                                    style: {
+                                                        width: '100%',
+                                                    },
+                                                }}
+                                                label={'Interest Calculation'}
+                                                // disabled={disableSelectPayback}
+                                            />
+                                        </Col>
+                                        <Col span={12}>
                                             <ProFormDatePicker
                                                 rules={[
                                                     {
@@ -1141,7 +1151,6 @@ const AddLoan = () => {
                                                 }}
                                             />
                                         </Col>
-                                        <Col span={12}></Col>
                                     </Row>
                                 </Col>
                             </Row>
