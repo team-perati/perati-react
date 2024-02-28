@@ -135,7 +135,7 @@ export const Footer20DataSource = {
       // },
       {
         name: 'privacy policy',
-        children: <a href="/privacy-policy" className="iubenda-black iubenda-noiframe iubenda-embed iubenda-noiframe " title="Privacy Policy ">Privacy Policy</a>,
+        children: `<a href="/privacy-policy" className="iubenda-black iubenda-noiframe iubenda-embed iubenda-noiframe " title="Privacy Policy ">Privacy Policy</a>`,
         className: 'copyright-text',
       },
     ],

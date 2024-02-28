@@ -18,7 +18,7 @@ import {
     Row,
     Typography,
 } from 'antd'
-import moment, { isMoment } from 'moment'
+import moment from 'moment'
 import { shallowEqual } from 'react-redux'
 import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
 import {
@@ -113,7 +113,7 @@ function TripContainer() {
             modifiedBy: email,
             partnerCode: activeTeam,
             timeIn: '',
-            date: isMoment(date)
+            date: moment.isMoment(date)
                 ? date.format('ddd, MMMM DD, YYYY')
                 : moment(date).format('ddd, MMMM DD, YYYY'),
             driverId,

@@ -29,6 +29,8 @@ const App = () => {
     //     }
     //     main()
     // }, [])
+    if (import.meta.env.NODE_ENV === 'production')
+        console.log = function no_console() {}
     return (
         <Provider store={store}>
             <ConfigProvider locale={en}>
