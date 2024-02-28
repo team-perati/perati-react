@@ -267,10 +267,10 @@ function ProtectedRoute(props: any) {
     }
     useEffect(() => {
         // @ts-ignore
-        if (window.Tawk_API && window.Tawk_API.hideWidget) {
-            // @ts-ignore
-            window.Tawk_API.hideWidget()
-        }
+        // if (window.Tawk_API && window.Tawk_API.hideWidget) {
+        //     // @ts-ignore
+        //     window.Tawk_API.hideWidget()
+        // }
         let path = getRouteName()
         // const routePath = protectedRoutes.find((route) => route.key === path)
         // let name = path
