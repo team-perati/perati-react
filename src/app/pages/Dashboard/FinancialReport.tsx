@@ -1388,8 +1388,8 @@ function FinancialReport() {
                                 opacity: 0.1,
                             }}
                             content={[
-                                `Perati-${teamData.name.toUpperCase()}`,
-                                `${teamData.name.toUpperCase()}-2023`,
+                                `Perati-${teamData?.name?.toUpperCase()}`,
+                                `${teamData?.name?.toUpperCase()}-2023`,
                             ]}
                             style={{ height: '297mm' }}
                         >

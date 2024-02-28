@@ -54,7 +54,7 @@ function GoogleMap(props: any) {
                 <GoogleMapReact
                     bootstrapURLKeys={{
                         key:
-                            process.env.REACT_APP_GOOGLE_MAP_API_KEY ||
+                            import.meta.env.VITE_APP_GOOGLE_MAP_API_KEY ||
                             'AIzaSyD5IU3fMJOaN3ySmrEZF4lHDH0yqh7zUPc',
                     }}
                     center={currentPos}
