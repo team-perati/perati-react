@@ -85,7 +85,8 @@
     },
     "scripts": {
         "start": "vite",
-        "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build",
+        "build": "vite build",
+        "local_build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build",
         "preview": "vite preview",
         "test": "vitest",
         "check_tsx": "yarn run prettier --write src/**/*.tsx && yarn run prettier --write src/**/**/*.tsx && eslint src/. --ext .tsx --fix",
