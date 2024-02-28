@@ -267,7 +267,7 @@ function ProtectedRoute(props: any) {
     }
     useEffect(() => {
         // @ts-ignore
-        if (window.Tawk_API) {
+        if (window.Tawk_API && window.Tawk_API.hideWidget) {
             // @ts-ignore
             window.Tawk_API.hideWidget()
         }
