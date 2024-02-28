@@ -13,7 +13,7 @@ import {
 } from './styles'
 
 const LeftContentBlock = ({
-    icon,
+    // icon,
     title,
     content,
     section,
