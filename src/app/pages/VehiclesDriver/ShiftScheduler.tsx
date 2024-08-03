@@ -30,7 +30,7 @@ import {
     updateDoc,
     where,
 } from 'firebase/firestore'
-import { db, storage } from '../../boot'
+import { db } from '../../boot'
 import {
     PERSONNEL_ATTENDANCE_REPOSITORY,
     TRIPS_REPOSITORY,
@@ -47,7 +47,7 @@ import {
 } from '@ant-design/pro-components'
 // import ReactSignatureCanvas from 'react-signature-canvas'
 import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
-import { ref, uploadString, getDownloadURL } from 'firebase/storage'
+// import { ref, uploadString, getDownloadURL } from 'firebase/storage'
 // import { MdOutlineChangeCircle } from 'react-icons/md'
 // interface ShiftSchedulerProps {
 //     vehicle: Vehicle
@@ -118,7 +118,7 @@ function ShiftScheduler() {
         driverOvertimePay: 0,
         assistantOvertimePay: 0,
     })
-    const signatureRef = useRef()
+    // const signatureRef = useRef()
     const [endForm] = ProForm.useForm()
     // load external events
 
@@ -447,25 +447,25 @@ function ShiftScheduler() {
             moment(args.endStr).unix(),
         ])
     }
-    const handleUploadChange = async (
-        file: { name: string; file: any },
-        callback?: (progress: number) => void
-    ) => {
-        // eslint-disable-next-line no-console
+    // const handleUploadChange = async (
+    //     file: { name: string; file: any },
+    //     _callback?: (_progress: number) => void
+    // ) => {
+    //     // eslint-disable-next-line no-console
 
-        const logoRef = ref(
-            storage,
-            `/${activeTeam}/schedulingremittance/${moment().unix()}/${
-                file.name + '.png'
-            }`
-        )
-        const uploadTask = await uploadString(logoRef, file.file, 'data_url', {
-            contentType: 'image/png',
-        })
+    //     const logoRef = ref(
+    //         storage,
+    //         `/${activeTeam}/schedulingremittance/${moment().unix()}/${
+    //             file.name + '.png'
+    //         }`
+    //     )
+    //     const uploadTask = await uploadString(logoRef, file.file, 'data_url', {
+    //         contentType: 'image/png',
+    //     })
 
-        const url = await getDownloadURL(uploadTask.ref)
-        return url
-    }
+    //     const url = await getDownloadURL(uploadTask.ref)
+    //     return url
+    // }
     // const clearSignature = () => {
     //     // @ts-ignore
     //     signatureRef?.current?.clear()
@@ -477,11 +477,11 @@ function ShiftScheduler() {
             const strt = moment(values?.shiftStartTime, 'MMMM DD, YYYY HH:mm')
             const end = moment(values?.shiftEndTime, 'MMMM DD, YYYY HH:mm')
 
-            const dataUrl = await handleUploadChange({
-                name: 'end-shift-confirmation',
-                // @ts-ignore
-                file: signatureRef?.current.toDataURL(),
-            })
+            // const dataUrl = await handleUploadChange({
+            //     name: 'end-shift-confirmation',
+            //     // @ts-ignore
+            //     file: signatureRef?.current.toDataURL(),
+            // })
 
             const payload: Trip = {
                 ...values,
@@ -533,7 +533,6 @@ function ShiftScheduler() {
                 // driverAllowance,
                 // assistantAllowance,
                 shiftHistory: [],
-                signatureUrl: dataUrl,
                 // totalCashReceived: totalCashReceived + pendingTotalCashReceived,
                 title: `${vehicle?.title} - ${vehicle?.routeName}`,
                 // driverAllowance: 0,
@@ -1888,7 +1887,7 @@ function ShiftScheduler() {
                                 '-'
                             )[0] + date.format('-YYYY-MM-DD')
                         let newEvents = [...newReservations]
-                        const found = newEvents.find((ev: any, idx) => {
+                        const found = newEvents.find((ev: any,) => {
                             if (ev.custom === employeeId) {
                                 return true
                             }
