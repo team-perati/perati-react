@@ -54,11 +54,11 @@ import ChangePassword from '../pages/My/ChangePassword'
 import PerformanceContainer from '../pages/Performance/PerformanceContainer'
 import MyTotalReceivable from '../pages/Member/components/MyTotalReceivable'
 import AllFiles from '../components/Storage/AllFiles'
-import TeamContainer from '../pages/Teams/TeamContainer'
-import { HiUserGroup } from 'react-icons/hi2'
+// import TeamContainer from '../pages/Teams/TeamContainer'
+// import { HiUserGroup } from 'react-icons/hi2'
 import TeamLeaderDashboard from '../pages/Teams/TeamLeaderDashboard'
-import { BiStore } from 'react-icons/bi'
-import StoreContainer from '../pages/Store/StoreContainer'
+// import { BiStore } from 'react-icons/bi'
+// import StoreContainer from '../pages/Store/StoreContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
 // import MemberReceivableReport from '../pages/Reports/MembersReceivableReport/MembersReceivableReport'
 export const iconStyle = {
@@ -73,13 +73,13 @@ const ProductInventory = {
     element: <ProductsContainer />,
 }
 
-const StoreFront = {
-    name: 'Store',
-    icon: <BiStore style={iconStyle} />,
-    key: 'store',
-    path: 'store',
-    element: <StoreContainer />,
-}
+// const StoreFront = {
+//     name: 'Store',
+//     icon: <BiStore style={iconStyle} />,
+//     key: 'store',
+//     path: 'store',
+//     element: <StoreContainer />,
+// }
 
 // const ReportsAnalytics = {
 //     name: 'Reports and Analytics',
@@ -89,13 +89,13 @@ const StoreFront = {
 //     element: <DashboardLayout />,
 // }
 
-const TeamsContainer = {
-    name: 'Teams',
-    icon: <HiUserGroup style={iconStyle} />,
-    key: 'reports-and-analytics',
-    path: 'reports',
-    element: <TeamContainer />,
-}
+// const TeamsContainer = {
+//     name: 'Teams',
+//     icon: <HiUserGroup style={iconStyle} />,
+//     key: 'reports-and-analytics',
+//     path: 'reports',
+//     element: <TeamContainer />,
+// }
 
 const PerformanceSnapshot = {
     name: 'Performance Snapshot',
@@ -398,7 +398,7 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'finance',
         element: <ExpensesContainer />,
     },
-    Files,
+    // Files,
     // {
     //     name: 'Members',
     //     icon: <TeamOutlined style={iconStyle} />,
@@ -425,8 +425,8 @@ export const protectedRoutes: Array<MenuDataItem> = [
         path: 'hr/:personnelId/update',
         element: <Driver />,
     },
-    StoreFront,
-    TeamsContainer,
+    // StoreFront,
+    // TeamsContainer,
     {
         name: 'Payroll',
         icon: <DollarCircleFilled style={iconStyle} />,

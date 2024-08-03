@@ -20,7 +20,7 @@ export interface SystemSettings {
         officeShiftOut?: string
         officeShiftIn?: string
     }
-    payroll: {
+    payroll?: {
         earnings: PayrollAddons[]
         deductions: PayrollAddons[]
         overtimePayEquation: number
