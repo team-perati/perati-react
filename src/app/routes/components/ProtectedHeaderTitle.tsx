@@ -66,7 +66,7 @@ const sizeMapping: {
 export const TeamHeader = ({
     sizeLevel,
     withAvatar = true,
-    withSwitch = false,
+    // withSwitch = false,
 }: TeamHeaderProps) => {
     const dispatch = useAppDispatch()
     const {
