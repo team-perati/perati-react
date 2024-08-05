@@ -28,43 +28,44 @@ const LeftContentBlock = ({
             <SvgIcon src={icon} width="100%" height="100%" />
           </Col> */}
                     <Col span={24}>
-                        <Row justify={'end'}>
-                            <Col>
-                                <ContentWrapper>
-                                    <h6 style={{ textAlign: 'right' }}>
+                                    <ContentWrapper>
+                                    <h6 style={{ textAlign: 'left' }}>
                                         {t(title)}
                                     </h6>
-                                    <Content style={{ textAlign: 'right' }}>
+                                    <Content style={{ textAlign: 'left' }}>
                                         {t(content)}
                                     </Content>
                                 </ContentWrapper>
-                            </Col>
-                        </Row>
+                                <br/>
+                                <br/>
                         <ServiceWrapper>
-                            <Row justify="space-between">
+                            <Row justify="space-evenly" gutter={[12, 12]}>
                                 {typeof section === 'object' &&
                                     section.map((item: any, id: number) => {
                                         return (
-                                            <Col key={id} span={7}>
+                                            <Col key={id} span={6}>
                                                 <Row justify={'center'}>
                                                     <Col>
                                                         <SvgIcon
                                                             src={item.icon}
-                                                            width="250px"
+                                                            width="100%"
                                                             height="250px"
                                                         />
-                                                    </Col>
-                                                </Row>
+                                                <br/>
+                                                <br/>
                                                 <MinTitle
                                                     style={{
-                                                        textAlign: 'center',
+                                                        textAlign: 'left',
                                                     }}
                                                 >
                                                     {t(item.title)}
                                                 </MinTitle>
-                                                <MinPara>
+                                                <MinPara style={{padding: 6}}>
                                                     {t(item.content)}
                                                 </MinPara>
+                                                    </Col>
+                                                </Row>
+                                                
                                             </Col>
                                         )
                                     })}

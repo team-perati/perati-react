@@ -16,15 +16,16 @@ import {
 import TESTIMONIALS from '../../content/Testimonials.json'
 import { withTranslation } from 'react-i18next'
 
-const Testimonials = ({ icon, t, id }: any) => {
+const Testimonials = ({ t, id }: any) => {
     return (
         <LeftContentSection>
             <Fade direction="left">
                 <Row align="middle" id={id}>
                     <Col span={24}>
-                        <h6 style={{ textAlign: 'center' }}>
-                            {t('Transformative Experience with PERATI')}
+                        <h6 style={{  }}>
+                            {t('Client Testimonials')}
                         </h6>
+                        <br />
                         <br />
                         <Marquee pauseOnHover>
                             <Row gutter={[24, 24]} style={{ paddingLeft: 24 }}>

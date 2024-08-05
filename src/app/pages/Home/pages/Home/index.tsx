@@ -21,7 +21,7 @@ import ContactForm from '../../components/ContactForm'
 // const ContentBlock = lazy(() => import('../../components/ContentBlock'))
 // const Testimonials = lazy(() => import('./Testimonials'))
 
-const Home = ({ children }: any) => {
+const Home = () => {
     return (
         <Container>
             <ScrollToTop />
