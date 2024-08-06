@@ -68,7 +68,7 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
       <nav
         style={{
           height: 80,
-          padding: isMobile ? 0 : '0 40px',
+          padding: isMobile ? 0 : '24px 40px 0',
           display: 'flex',
           alignItems: 'center',
           width: '100%',
@@ -78,12 +78,26 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
           <Col xs={8}>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate("/")}>
               {/* {logoUrl && ( */}
-              <img
+              <Row wrap={false} gutter={[12, 12]}>
+                <Col  >
+                <img
                 src={logoUrl || '/logo192.png'}
                 width={isMobile ? "100%" : 'auto'}
                 height={isMobile ? "100%" : 60}
                 alt={'Upload your logo'}
               />
+                </Col>
+                <Col style={{ 
+                  display: isMobile ? 'none' : 'block'
+                }}>
+                  <p style={{marginBottom: 0, fontSize: 22, fontWeight: 'bold'}}>
+                    PERATI
+                  </p>
+                  <p style={{fontSize: 14, fontWeight: 'bolder'}}>
+                    Streamline. Optimize. Analyze.
+                  </p>
+                </Col>
+</Row>
               {/* )} */}
             </div>
           </Col>
