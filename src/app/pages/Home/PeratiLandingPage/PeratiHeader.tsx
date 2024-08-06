@@ -6,7 +6,7 @@ import classNames from 'classnames'
 import { getTeam } from '../../../../app/redux/team/team.action'
 import { updateTeamState } from '../../../../app/redux/team/team.slice'
 import { useAppDispatch } from '../../../../app/store'
-import Header from '../components/Header'
+import ClientHeader from '../ClientLandingPage/ClientHeader'
 // const searchEngine = 'Google';
 
 const PeratiHeader = ({
@@ -72,7 +72,7 @@ const PeratiHeader = ({
             className={headerClassName}
             style={{ padding: isMobile ? '0 12px' : undefined }}
         >
-            <Header />
+            <ClientHeader isMobile={isMobile} />
             {/* <nav
                 style={{
                     height: 80,

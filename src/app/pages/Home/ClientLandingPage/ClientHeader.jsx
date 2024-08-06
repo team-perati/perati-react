@@ -4,8 +4,6 @@ import classNames from 'classnames';
 import { Row, Col, Button } from 'antd';
 import { useNavigate } from 'react-router-dom';
 // import { getMyTeam, } from '../../../redux/team/team.action';
-import { useAppSelector } from '../../../store';
-import { shallowEqual } from 'react-redux';
 // import { updateTeamState } from '../../../redux/team/team.slice';
 
 // const searchEngine = 'Google';
@@ -13,15 +11,6 @@ import { shallowEqual } from 'react-redux';
 const ClientHeader = ({ isFirstScreen, isMobile }) => {
   // const [menuVisible, setMenuVisible] = useState(false);
 
-  const {
-    logoUrl
-  } = useAppSelector(
-    (state) => ({
-      logoUrl: state.team.selectedTeamData.logoUrl || '',
-
-    }),
-    shallowEqual
-  )
 
   const navigate = useNavigate()
   // const onMenuVisibleChange = (visible) => {
@@ -81,7 +70,7 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
               <Row wrap={false} gutter={[12, 12]}>
                 <Col  >
                 <img
-                src={logoUrl || '/logo192.png'}
+                src={'/logo192.png'}
                 width={isMobile ? "100%" : 'auto'}
                 height={isMobile ? "100%" : 60}
                 alt={'Upload your logo'}
