@@ -2,11 +2,9 @@
     "title": "Streamline. Optimize. Analyze.",
     "text": "PERATI is a SaaS tool that streamlines fleet schedules, optimizes human resources, and provides end-shift data for analytics and reports. Enhance efficiency, monitor performance, and make informed decisions with our user-friendly, scalable, and customizable platform.",
     "button": [
-        
         {
-            "title": "Learn more",
-            "color": "#fff",
-            "scroll": "about"
+            "title": "Learn More",
+            "scroll": "contact"
         }
     ]
 }

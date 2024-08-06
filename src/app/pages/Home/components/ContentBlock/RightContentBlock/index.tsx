@@ -31,9 +31,9 @@ const RightBlock = ({
                 <Row justify="space-between" align="middle" id={id}>
                     <Col lg={11} md={11} sm={11} xs={24}>
                         <ContentWrapper>
-                            <h6>{t(title)}</h6>
+                            <h6 style={{fontWeight: "bold"}}>{t(title)}</h6>
                             <Content>{t(content)}</Content>
-                            <ButtonWrapper>
+                            <Row>
                                 {typeof button === 'object' &&
                                     button.map((item: any, id: number) => {
                                         return (
@@ -49,7 +49,7 @@ const RightBlock = ({
                                             </Button>
                                         )
                                     })}
-                            </ButtonWrapper>
+                            </Row>
                         </ContentWrapper>
                     </Col>
                     <Col lg={11} md={11} sm={12} xs={24}>
