@@ -42,7 +42,7 @@ const LeftContentBlock = ({
                                 {typeof section === 'object' &&
                                     section.map((item: any, id: number) => {
                                         return (
-                                            <Col key={id} span={6}>
+                                            <Col key={id} lg={6} sm={12} xs={24}>
                                                 <Row justify={'center'}>
                                                     <Col 
                                                             >
