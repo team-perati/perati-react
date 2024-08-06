@@ -1006,7 +1006,7 @@ function PayrollContainer({
                                         },
                                         format: 'MMM DD, YYYY',
                                         onOpenChange: (val) => setOpen(val),
-                                        onChange: (vals, format) => {
+                                        onChange: (vals, ) => {
                                             // eslint-disable-next-line no-console
                                             // console.log(vals, format, ref.current)
                                             if (!vals) {

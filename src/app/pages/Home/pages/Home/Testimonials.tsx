@@ -1,5 +1,5 @@
 // import icon from '@ant-design/compatible/lib/icon'
-import { Row, Col, Card, Typography } from 'antd'
+import { Row, Col, Card,  } from 'antd'
 // import { Content } from 'antd/lib/layout/layout'
 // import { t } from 'i18next'
 // import { title } from 'process'
