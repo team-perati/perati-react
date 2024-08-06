@@ -15,6 +15,7 @@ import {
 // import { ContentBlockProps } from '../../components/ContentBlock/types'
 import TESTIMONIALS from '../../content/Testimonials.json'
 import { withTranslation } from 'react-i18next'
+import { EllipsisOutlined } from '@ant-design/icons'
 
 const Testimonials = ({ t, id }: any) => {
     return (
@@ -43,51 +44,71 @@ const Testimonials = ({ t, id }: any) => {
                                                     style={{
                                                         width: 400,
                                                         height: '100%',
-                                                        paddingTop: 12,
+                                                        borderRadius: 10, border: "3px solid black"
+                                                    }}
+                                                    title={
+                                                        <div>
+                                                            <EllipsisOutlined style={{fontSize: 80, marginTop:-30}} />
+                                                        </div>
+                                                    }
+                                                    
+                                                    headStyle={{
+                                                        borderBottom: "3px solid black",
+                                                        height: 0,
+                                                        backgroundColor: "lightcyan",
+                                                        borderRadius: "10px 10px 0 0",
+                                                        padding: "0 24px"
                                                     }}
                                                     bodyStyle={{
                                                         height: '100%',
-                                                    }}
-                                                    cover={
-                                                        <Row>
-                                                            <Col span={24}>
-                                                                <Row
-                                                                    justify={
-                                                                        'center'
-                                                                    }
-                                                                >
-                                                                    <Col
-                                                                        style={{
-                                                                            height: 200,
-                                                                        }}
-                                                                    >
-                                                                        <img
-                                                                            alt={
-                                                                                'example'
-                                                                            }
-                                                                            src={
-                                                                                item.avatar
-                                                                            }
-                                                                            height={
-                                                                                '200px'
-                                                                            }
-                                                                            style={{
-                                                                                width: 'auto',
-                                                                            }}
-                                                                        />
-                                                                    </Col>
-                                                                </Row>
-                                                            </Col>
-                                                        </Row>
-                                                    }
+                                                        padding: 32                                                    }}
+                                                    // cover={
+                                                    //     <Row>
+                                                    //         <Col span={24}>
+                                                    //             <Row
+                                                    //                 justify={
+                                                    //                     'center'
+                                                    //                 }
+                                                    //             >
+                                                    //                 <Col
+                                                    //                     style={{
+                                                    //                         height: 200,
+                                                    //                     }}
+                                                    //                 >
+                                                    //                     <img
+                                                    //                         alt={
+                                                    //                             'example'
+                                                    //                         }
+                                                    //                         src={
+                                                    //                             item.avatar
+                                                    //                         }
+                                                    //                         height={
+                                                    //                             '200px'
+                                                    //                         }
+                                                    //                         style={{
+                                                    //                             width: 'auto',
+                                                    //                         }}
+                                                    //                     />
+                                                    //                 </Col>
+                                                    //             </Row>
+                                                    //         </Col>
+                                                    //     </Row>
+                                                    // }
                                                 >
-                                                    <Typography.Paragraph
-                                                        ellipsis={{
-                                                            rows: 8,
-                                                            expandable: true,
-                                                        }}
-                                                        type="secondary"
-                                                    >
+                                                <MinPara >
+                                                    
+                                                <span
+                                                            style={{
+                                                                color: 'black',
+                                                                fontWeight:
+                                                                    'bolder',
+                                                                fontSize:
+                                                                    'larger',
+                                                            }}
+                                                        >
+                                                            <b>"</b>
+                                                        </span>
+                                                    {t(item.comment)}
                                                         <span
                                                             style={{
                                                                 color: 'black',
@@ -99,19 +120,8 @@ const Testimonials = ({ t, id }: any) => {
                                                         >
                                                             <b>"</b>
                                                         </span>
-                                                        {t(item.comment)}
-                                                        <span
-                                                            style={{
-                                                                color: 'black',
-                                                                fontWeight:
-                                                                    'bolder',
-                                                                fontSize:
-                                                                    'larger',
-                                                            }}
-                                                        >
-                                                            <b>"</b>
-                                                        </span>
-                                                    </Typography.Paragraph>
+                                                </MinPara>
+
 
                                                     <Card.Meta
                                                         description={

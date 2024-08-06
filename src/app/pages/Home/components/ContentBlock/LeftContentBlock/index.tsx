@@ -45,12 +45,18 @@ const LeftContentBlock = ({
                                         return (
                                             <Col key={id} span={6}>
                                                 <Row justify={'center'}>
-                                                    <Col>
-                                                        <SvgIcon
+                                                    <Col 
+                                                            >
+                                                        <div >
+                                                        <img
+                                                            alt={item.title}
                                                             src={item.icon}
+                                                            style={{borderRadius: 10, border: "3px solid black"}}
                                                             width="100%"
-                                                            height="250px"
+                                                            height="auto"
+                                                            
                                                         />
+                                                        </div>
                                                 <br/>
                                                 <br/>
                                                 <MinTitle

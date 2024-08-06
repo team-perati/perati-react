@@ -5,22 +5,22 @@
         {
             "title": "Optimized Workflows",
             "content": "Efficient and effective workflows that align with your business needs and goals.",
-            "icon": "landing/minimal-infra.jpg"
+            "icon": "landing/Optimized Workflow.webp"
         },
         {
             "title": "Integrated Management",
             "content": "A unified platform that centralizes all aspects of fleet management for seamless operations.",
-            "icon": "landing/ethics.jpg"
+            "icon": "landing/Integrated Management.webp"
         },
         {
             "title": "Dedicated Support",
             "content": "Our team is committed to providing exceptional support to ensure your success and satisfaction.",
-            "icon": "landing/rapid-reliable.jpg"
+            "icon": "landing/Dedicated Support.webp"
         },
         {
             "title": "Automated Insights",
             "content": "Leverage intelligent automation tools to gain valuable insights and drive proactive decision-making.",
-            "icon": "landing/rapid-reliable.jpg"
+            "icon": "landing/AutomatedInsights.webp"
         }
     ]
 }
