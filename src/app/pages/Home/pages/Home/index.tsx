@@ -1,14 +1,14 @@
 // import { lazy } from 'react'
 import IntroContent from '../../content/IntroContent.json'
-import MiddleBlockContent from '../../content/MiddleBlockContent.json'
+// import MiddleBlockContent from '../../content/MiddleBlockContent.json'
 import AboutContent from '../../content/AboutContent.json'
+import TrustedByContent from '../../content/TrustedByContent.json'
 import MissionContent from '../../content/MissionContent.json'
-import ProductContent from '../../content/ProductContent.json'
 import ContactContent from '../../content/ContactContent.json'
 import Container from '../../common/Container'
 import ScrollToTop from '../../common/ScrollToTop'
 import ContentBlock from '../../components/ContentBlock'
-import MiddleBlock from '../../components/MiddleBlock'
+// import MiddleBlock from '../../components/MiddleBlock'
 import Testimonials from './Testimonials'
 import ContactForm from '../../components/ContactForm'
 // import Page4 from '../Page4'
@@ -21,7 +21,7 @@ import ContactForm from '../../components/ContactForm'
 // const ContentBlock = lazy(() => import('../../components/ContentBlock'))
 // const Testimonials = lazy(() => import('./Testimonials'))
 
-const Home = ({ children }: any) => {
+const Home = () => {
     return (
         <Container>
             <ScrollToTop />
@@ -33,11 +33,11 @@ const Home = ({ children }: any) => {
                 icon="landing/1.jpg"
                 id="intro"
             />
-            <MiddleBlock
+            {/* <MiddleBlock
                 title={MiddleBlockContent.title}
                 content={MiddleBlockContent.text}
                 button={MiddleBlockContent.button}
-            />
+            /> */}
             <ContentBlock
                 type="left"
                 title={AboutContent.title}
@@ -55,8 +55,9 @@ const Home = ({ children }: any) => {
             />
             <ContentBlock
                 type="left"
-                title={ProductContent.title}
-                content={ProductContent.text}
+                title={TrustedByContent.title}
+                content={TrustedByContent.text}
+                section={TrustedByContent.section}
                 icon="waving.svg"
                 id="product"
             />

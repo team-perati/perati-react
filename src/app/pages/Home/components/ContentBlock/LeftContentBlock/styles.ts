@@ -28,15 +28,19 @@ export const ServiceWrapper = styled('div')`
     max-width: 100%;
 `
 
-export const MinTitle = styled('h6')`
-    font-size: 15px;
-    line-height: 1rem;
+export const MinTitle = styled('h5')`
+    font-size: 22px;
     padding: 0.5rem 0;
-    text-transform: uppercase;
-    color: #000;
-    font-family: 'Motiva Sans Light', sans-serif;
+    color: #281A39;
+    font-family: Avenir, sans-serif;
+    font-weight: 600;
 `
 
 export const MinPara = styled('p')`
-    font-size: 13px;
+    font-size: 16px;
+    font-family: Avenir, sans-serif;
+    line-height: 1.6;
+    color: #281A39;
+
+
 `

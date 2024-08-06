@@ -18,7 +18,7 @@ export const Styles = createGlobalStyle`
     body,
     html,
     a {
-        font-family: 'Motiva Sans Light', sans-serif;
+        font-family: Avenir, sans-serif;
     }
 
 
@@ -57,11 +57,11 @@ export const Styles = createGlobalStyle`
     h4,
     h5,
     h6 {
-        font-family: 'Motiva Sans Bold', serif;
-        color: #18216d;
+        color: #281A39;
         font-size: 56px;
         line-height: 1.18;
 
+        font-family: Avenir, sans-serif;
         @media only screen and (max-width: 890px) {
           font-size: 47px;
         }
@@ -72,8 +72,9 @@ export const Styles = createGlobalStyle`
     }
 
     p {
-        color: #18216d;
+        color: #281A39;
         font-size: 21px;        
+        font-family: Avenir, sans-serif;
         line-height: 1.41;
     }
 

@@ -10,7 +10,7 @@ body {
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: Poppins, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
+    font-family: Avenir, Poppins, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
         Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif !important;
 }
 @media (prefers-reduced-motion: no-preference) {

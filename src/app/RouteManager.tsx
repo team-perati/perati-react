@@ -142,7 +142,7 @@ const RouteManager = () => {
         (state) => ({
             // @ts-ignore
             userRole: state.auth?.user?.role || '',
-            isLoggedInUser: state?.auth?.isLoggedIn,
+            isLoggedInUser: state?.auth?.isLoggedIn || false,
             uid: state?.auth?.user?.id || '',
             // activeTeam: state.auth.user.activeTeam,
             // selectedTeamData: state.team.selectedTeamData,

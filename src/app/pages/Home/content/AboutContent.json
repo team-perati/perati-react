@@ -1,21 +1,26 @@
 {
-    "title": "Effortless Transition, Maximum Efficiency",
-    "text": "Join us today and embark on a journey towards collaborative management!",
+    "title": "Our Solution",
+    "text": "Discover how PERATI's innovative features can transform your fleet management processes.",
     "section": [
         {
-            "title": "Comprehensive Unity",
-            "content": "We champion a comprehensive and unified system that forges lasting connections among business owners, managers, and employees. Our all-in-one solutions lay the groundwork for shared success.",
-            "icon": "landing/minimal-infra.jpg"
+            "title": "Optimized Workflows",
+            "content": "Efficient and effective workflows that align with your business needs and goals.",
+            "icon": "landing/Optimized Workflow.webp"
         },
         {
-            "title": "Simplicity in Empowerment",
-            "content": "Our commitment to simplicity empowers every stakeholder, from managers to employees, fostering an environment centered on empathy and trust. By prioritizing simplicity, we pave the way for mutual success.",
-            "icon": "landing/ethics.jpg"
+            "title": "Integrated Management",
+            "content": "A unified platform that centralizes all aspects of fleet management for seamless operations.",
+            "icon": "landing/Integrated Management.webp"
         },
         {
-            "title": "Empathy-Driven Progress",
-            "content": "We believe in empathy-driven progress, uniting business owners, managers, and employees to cultivate a culture of understanding and trust. Our focus on empathy fuels collective advancement and success.",
-            "icon": "landing/rapid-reliable.jpg"
+            "title": "Dedicated Support",
+            "content": "Our team is committed to providing exceptional support to ensure your success and satisfaction.",
+            "icon": "landing/Dedicated Support.webp"
+        },
+        {
+            "title": "Automated Insights",
+            "content": "Leverage intelligent automation tools to gain valuable insights and drive proactive decision-making.",
+            "icon": "landing/AutomatedInsights.webp"
         }
     ]
 }
