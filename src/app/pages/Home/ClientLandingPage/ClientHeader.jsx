@@ -90,12 +90,12 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
                 <Col style={{ 
                   display: isMobile ? 'none' : 'block'
                 }}>
-                  <p style={{marginBottom: 0, fontSize: 22, fontWeight: 'bold'}}>
+                  <h6 style={{marginBottom: 0, fontSize: 22, fontWeight: 'bold', color: "#281A39"}}>
                     PERATI
-                  </p>
-                  <p style={{fontSize: 14, fontWeight: 'bolder'}}>
+                  </h6>
+                  <h6 style={{fontSize: 14, fontWeight: 'bold', color: "#281A39"}}>
                     Streamline. Optimize. Analyze.
-                  </p>
+                  </h6>
                 </Col>
 </Row>
               {/* )} */}
