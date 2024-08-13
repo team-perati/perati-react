@@ -844,7 +844,7 @@ const ActiveTrip = () => {
                             <ProFormDigit
                                 addonBefore={<div>₱</div>}
                                 name="totalGasCost"
-                                label="Gas Cost"
+                                label="GASOLINE"
                             />
                         </Col>
                         <Col span={12}>

@@ -759,7 +759,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                         },
                         {
                             dataIndex: 'totalGasCost',
-                            title: 'Gas Cost',
+                            title: 'GASOLINE',
                         },
                         {
                             dataIndex: 'totalExpenses',
@@ -1173,7 +1173,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                 <ProFormDigit
                                     // addonBefore={<div>₱</div>}
                                     name="totalGasCost"
-                                    label="Gas Cost"
+                                    label="GASOLINE"
                                 />
                             </Col>
                             <Col xs={24} md={12}>
@@ -1567,7 +1567,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Gas Cost
+                                                                    GASOLINE
                                                                 </Typography.Text>
                                                             </td>
                                                             <td
@@ -1801,7 +1801,7 @@ const VehicleItem = ({ id }: VehicleItemProps) => {
                             <ProFormDigit
                                 // addonBefore={<div>₱</div>}
                                 name="totalGasCost"
-                                label="Gas Cost"
+                                label="GASOLINE"
                             />
                         </Col>
                         <Col xs={24} md={12}>

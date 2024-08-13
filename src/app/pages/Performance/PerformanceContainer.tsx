@@ -544,7 +544,7 @@ function PerformanceContainer() {
                                     prefix={'₱'}
                                     title={
                                         <p className="dashboard-title">
-                                            Average Gas Cost per Vehicle
+                                            Average GASOLINE per Vehicle
                                         </p>
                                     }
                                     precision={2}

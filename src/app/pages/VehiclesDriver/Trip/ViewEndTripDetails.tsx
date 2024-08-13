@@ -199,7 +199,7 @@ const ViewEndTripDetails = ({
                         },
                         {
                             dataIndex: 'totalGasCost',
-                            title: 'Gas Cost',
+                            title: 'GASOLINE',
                         },
                         {
                             dataIndex: 'totalExpenses',
@@ -584,7 +584,7 @@ const ViewEndTripDetails = ({
                                 <ProFormDigit
                                     // addonBefore={<div>₱</div>}
                                     name="totalGasCost"
-                                    label="Gas Cost"
+                                    label="GASOLINE"
                                 />
                             </Col>
                             <Col xs={24} md={12}>
@@ -976,7 +976,7 @@ const ViewEndTripDetails = ({
                                                                         color: 'white',
                                                                     }}
                                                                 >
-                                                                    Gas Cost
+                                                                    GASOLINE
                                                                 </Typography.Text>
                                                             </td>
                                                             <td
