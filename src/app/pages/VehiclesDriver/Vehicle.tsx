@@ -302,7 +302,7 @@ const VehicleContainer = ({ isUpdate }: { isUpdate?: boolean }) => {
                                     />
                                 </Button>
                             </Col>
-                            <Col span={8}>New Vehicle</Col>
+                            <Col span={8}>Add Bus</Col>
                             <Col span={8}></Col>
                         </Row>
                     )

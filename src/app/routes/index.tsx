@@ -199,7 +199,7 @@ export const hrRoutes: Array<MenuDataItem> = [
         element: <Payroll />,
     },
     {
-        name: 'Vehicle Dispatch',
+        name: 'Bus',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
@@ -282,9 +282,9 @@ export const acRoutes: Array<MenuDataItem> = [
         path: 'payroll',
         element: <Payroll />,
     },
-    PerformanceSnapshot,
+    // PerformanceSnapshot,
     {
-        name: 'Vehicle Dispatch',
+        name: 'Bus',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
@@ -435,9 +435,9 @@ export const protectedRoutes: Array<MenuDataItem> = [
         element: <Payroll />,
     },
     PerformanceSnapshot,
-    ProductInventory,
+    // ProductInventory,
     {
-        name: 'Vehicle Dispatch',
+        name: 'Bus',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
@@ -558,7 +558,7 @@ export const cashierRoutes: Array<MenuDataItem> = [
     //     element: <CashierDashboard />,
     // },
     {
-        name: 'Vehicle Dispatch',
+        name: 'Bus',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
@@ -734,7 +734,7 @@ export const itRoutes: Array<MenuDataItem> = [
     //     path: 'hr',
     //     element: <PersonnelContainer />,
     // },
-    ProductInventory,
+    // ProductInventory,
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
@@ -756,7 +756,7 @@ export const itRoutes: Array<MenuDataItem> = [
     },
     PerformanceSnapshot,
     {
-        name: 'Vehicle Dispatch',
+        name: 'Bus',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
@@ -860,7 +860,7 @@ export const gmRoutes: Array<MenuDataItem> = [
     //     path: 'hr',
     //     element: <PersonnelContainer />,
     // },
-    ProductInventory,
+    // ProductInventory,
     {
         key: 'new-personnel',
         path: 'hr/new-personnel',
@@ -889,7 +889,7 @@ export const gmRoutes: Array<MenuDataItem> = [
     },
     PerformanceSnapshot,
     {
-        name: 'Vehicle Dispatch',
+        name: 'Bus',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',

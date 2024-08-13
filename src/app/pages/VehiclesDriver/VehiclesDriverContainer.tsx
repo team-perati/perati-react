@@ -113,7 +113,7 @@ function VehiclesDriversContainer() {
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
     const [vehicles, setVehicles] = useState<Vehicle[]>([])
     const [filterVehicles, setFilterVehicles] = useState<Vehicle[]>([])
-    const [currentTab, setCurrentTab] = useState('Shift Assignment')
+    const [currentTab, setCurrentTab] = useState('Bus Assignment')
     // const dispatch = useAppDispatch()
     const handleNewVehicle = (e: any) => {
         e.preventDefault()
@@ -1301,7 +1301,7 @@ function VehiclesDriversContainer() {
                                     type={'text'}
                                     onClick={handleNewVehicle}
                                 >
-                                    New Vehicle
+                                    Add Bus
                                 </Button>
                             </Col>
                         </Row>
@@ -1644,10 +1644,10 @@ function VehiclesDriversContainer() {
                                 }}
                                 items={[
                                     // 'Active shift',
-                                    'Shift Assignment',
-                                    'Recent shifts',
+                                    'Bus Assignment',
+                                    'Bus Collection History',
                                     // 'Maintenance log',
-                                    'Vehicle settings',
+                                    'Bus Settings',
                                 ].map((tabName) => {
                                     // const id = String(i + 1);
 
@@ -1658,13 +1658,13 @@ function VehiclesDriversContainer() {
                                 })}
                             />
                             {currentTab === 'Active shift' && <ActiveTrip />}
-                            {currentTab === 'Shift Assignment' && (
+                            {currentTab === 'Bus Assignment' && (
                                 <TripSchedules status="waiting" />
                             )}
-                            {currentTab === 'Recent shifts' && (
+                            {currentTab === 'Bus Collection History' && (
                                 <TripSchedules status="done" />
                             )}
-                            {currentTab === 'Vehicle settings' && (
+                            {currentTab === 'Bus Settings' && (
                                 <VehicleContainer isUpdate />
                             )}
                         </Layout.Content>
