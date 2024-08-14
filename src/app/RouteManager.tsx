@@ -60,6 +60,7 @@ import {
     hrRoutes,
     itRoutes,
     memberRoutes,
+    payrollSpecialistRoutes,
     protectedRoutes,
     teamLeaderRoutes,
     treasurerRoutes,
@@ -200,6 +201,8 @@ const RouteManager = () => {
                 paths = bookKeeperRoutes
             } else if (userRole === 'dispatcher') {
                 paths = dispatcherRoutes
+            } else if (userRole === 'payroll_specialist') {
+                paths = payrollSpecialistRoutes
             } else if (userRole === 'accounting_manager') {
                 paths = treasurerRoutes
             } else if (userRole === 'general_manager') {

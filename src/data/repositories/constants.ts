@@ -231,6 +231,11 @@ export const positions = [
         value: 'treasurer',
         label: 'Treasurer',
     },
+    
+    {
+        value: 'payroll_specialist',
+        label: 'Payroll Specialist',
+    },
     {
         value: 'public_assistant_officer',
         label: 'Public Assistant Officer',

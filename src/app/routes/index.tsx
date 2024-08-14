@@ -256,6 +256,23 @@ export const hrRoutes: Array<MenuDataItem> = [
     //     element: <Driver />
     // },
 ]
+
+export const payrollSpecialistRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    {
+        name: 'Payroll',
+        icon: <DollarCircleFilled style={iconStyle} />,
+        key: 'home',
+        path: 'home',
+        element: <Payroll />,
+    },
+]
 export const acRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',
@@ -600,6 +617,13 @@ export const viewerRoutes: Array<MenuDataItem> = [
 ]
 
 export const dispatcherRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
     {
         name: 'Bus Daily Scheduling',
         icon: <FaBus style={iconStyle} />,

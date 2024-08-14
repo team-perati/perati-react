@@ -101,6 +101,7 @@ export interface Personnel extends Actions {
         | 'puj_operator'
         | 'washer'
         | 'book_keeper'
+        | 'payroll_specialist'
     phone: string
     photoUrl: string
     unpaidTrips: []
