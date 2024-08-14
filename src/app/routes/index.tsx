@@ -601,16 +601,53 @@ export const viewerRoutes: Array<MenuDataItem> = [
 
 export const dispatcherRoutes: Array<MenuDataItem> = [
     {
-        name: 'Vehicles',
-        icon: <CarOutlined style={iconStyle} />,
-        key: 'vehicles-drivers',
-        path: '/vehicles-drivers',
+        name: 'Bus Daily Scheduling',
+        icon: <FaBus style={iconStyle} />,
+        key: 'home',
+        path: 'home',
+        element: <VehiclesDriversContainer />,
+        // children: [
+        // ]
     },
     {
-        name: 'Vehicle Scheduling',
-        icon: <CarOutlined style={iconStyle} />,
-        key: 'unit-vehicles-drivers',
-        path: '/unit-scheduling',
+        path: 'home/new-vehicle',
+        key: 'transport-new-vehicle',
+        element: <VehicleContainer />,
+    },
+    {
+        // name: 'Scheduling',
+        // icon: <ScheduleOutlined style={iconStyle} />,
+        key: 'home-scheduling',
+        path: 'home/scheduling',
+        element: <Scheduling />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'home/scheduling/personnel',
+        path: 'home/scheduling/personnel/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'home/scheduling/personnel',
+        path: 'home/scheduling/personnel/:personnelId/update',
+        element: <Driver />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'home/personnel',
+        path: 'home/personnel/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'home/personnel',
+        path: 'home/personnel/:personnelId/update',
+        element: <Driver />,
     },
 ]
 
