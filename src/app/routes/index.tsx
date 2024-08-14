@@ -25,6 +25,8 @@ import {
 import { IoGlobeSharp, IoPeopleSharp, IoSettingsSharp } from 'react-icons/io5'
 import {
     MdAttachment,
+    MdOutlineSummarize,
+    MdReport,
     // MdOutlineAnalytics,
     MdSavings,
 } from 'react-icons/md'
@@ -57,6 +59,7 @@ import AllFiles from '../components/Storage/AllFiles'
 // import TeamContainer from '../pages/Teams/TeamContainer'
 // import { HiUserGroup } from 'react-icons/hi2'
 import TeamLeaderDashboard from '../pages/Teams/TeamLeaderDashboard'
+import BookKeeperReports from '../pages/Accounting/BookKeeperReports'
 // import { BiStore } from 'react-icons/bi'
 // import StoreContainer from '../pages/Store/StoreContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
@@ -343,16 +346,17 @@ export const bookKeeperRoutes: Array<MenuDataItem> = [
         path: 'settings/:userId',
         element: <ChangePassword />,
     },
+    // PerformanceSnapshot,
+    
     {
-        name: 'Home',
+        name: 'Summary Reports',
         key: 'home',
         path: 'home',
-        icon: <HomeFilled style={iconStyle} />,
-        element: <FinancialReport />,
+        icon: <MdOutlineSummarize style={iconStyle} />,
+        element: <BookKeeperReports />,
     },
-    // PerformanceSnapshot,
     {
-        name: 'Bus',
+        name: 'Bus Daily Collection',
         icon: <FaBus style={iconStyle} />,
         key: 'transport',
         path: 'transport',
