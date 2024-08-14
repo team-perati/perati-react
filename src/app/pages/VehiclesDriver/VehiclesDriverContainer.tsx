@@ -96,7 +96,7 @@ interface ForPrint {
 //     backgroundColor: '#7dbcea',
 // };
 function VehiclesDriversContainer() {
-    const { styles, activeTeam, teamName, routeNames, selectedVehicleId } =
+    const { styles, activeTeam, teamName, routeNames, selectedVehicleId, isAdmin } =
         useAppSelector(
             (state) => ({
                 styles: state.styles,
@@ -104,6 +104,7 @@ function VehiclesDriversContainer() {
                 teamName: state.team.selectedTeamData.name,
                 routeNames: state.team.selectedTeamData.routeNames,
                 selectedVehicleId: state.vehicle.selectedVehicleId,
+                isAdmin: state.auth.user.partnerCode === "perati"
             }),
             shallowEqual
         )
@@ -1257,7 +1258,7 @@ function VehiclesDriversContainer() {
             </Modal>
             {/* <Scheduling /> */}
             {xs && <br />}
-            <Row
+            {isAdmin && <Row
                 style={{
                     padding: 24,
                 }}
@@ -1440,7 +1441,7 @@ function VehiclesDriversContainer() {
                         </Col>
                     </Row>
                 </ProCard> */}
-            </Row>
+            </Row>}
             <Layout>
                 <Layout.Header
                     style={{
@@ -1455,9 +1456,10 @@ function VehiclesDriversContainer() {
                         style={{
                             width: '100%',
                             padding: '0 24px',
-                            backgroundColor: '#fbfbfb',
+                            // backgroundColor: '#fbfbfb',
                             marginTop: 4,
                         }}
+                        theme='dark'
                         mode="horizontal"
                         selectedKeys={[currentRoute]}
                         onClick={(menuInfo) => setCurrentRoute(menuInfo.key)}
@@ -1647,7 +1649,7 @@ function VehiclesDriversContainer() {
                                     'Bus Assignment',
                                     'Bus Collection History',
                                     // 'Maintenance log',
-                                    'Bus Settings',
+                                    // 'Bus Settings',
                                 ].map((tabName) => {
                                     // const id = String(i + 1);
 

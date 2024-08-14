@@ -334,6 +334,74 @@ export const acRoutes: Array<MenuDataItem> = [
     },
 ]
 
+
+export const bookKeeperRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    {
+        name: 'Home',
+        key: 'home',
+        path: 'home',
+        icon: <HomeFilled style={iconStyle} />,
+        element: <FinancialReport />,
+    },
+    // PerformanceSnapshot,
+    {
+        name: 'Bus',
+        icon: <FaBus style={iconStyle} />,
+        key: 'transport',
+        path: 'transport',
+        element: <VehiclesDriversContainer />,
+        // children: [
+        // ]
+    },
+    {
+        path: 'transport/new-vehicle',
+        key: 'transport-new-vehicle',
+        element: <VehicleContainer />,
+    },
+    {
+        // name: 'Scheduling',
+        // icon: <ScheduleOutlined style={iconStyle} />,
+        key: 'transport-scheduling',
+        path: 'transport/scheduling',
+        element: <Scheduling />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/scheduling/personnel',
+        path: 'transport/scheduling/personnel/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/scheduling/personnel',
+        path: 'transport/scheduling/personnel/:personnelId/update',
+        element: <Driver />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/personnel',
+        path: 'transport/personnel/:userId',
+        element: <PersonnelDashboard />,
+    },
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        key: 'transport/personnel',
+        path: 'transport/personnel/:personnelId/update',
+        element: <Driver />,
+    },
+]
+
 export const defaultRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',

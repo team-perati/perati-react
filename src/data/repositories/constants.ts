@@ -144,6 +144,10 @@ export const positions = [
         label: 'Assistant',
     },
     {
+        value: 'book_keeper',
+        label: 'Book Keeper',
+    },
+    {
         value: 'cashier',
         label: 'Cashier',
     },

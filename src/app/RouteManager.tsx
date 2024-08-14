@@ -51,6 +51,7 @@ import { useAppDispatch, useAppSelector } from './store'
 // import CashierDashboard from './pages/Cashier/CashierDashboard'
 import ProtectedRoute from './routes/ProtectedRoute'
 import {
+    bookKeeperRoutes,
     cashierRoutes,
     // chairmanRoutes,
     defaultRoutes,
@@ -194,6 +195,8 @@ const RouteManager = () => {
                 // @ts-ignore
             } else if (userRole === 'treasurer') {
                 paths = treasurerRoutes
+            } else if (userRole === 'book_keeper') {
+                paths = bookKeeperRoutes
             } else if (userRole === 'accounting_manager') {
                 paths = treasurerRoutes
             } else if (userRole === 'general_manager') {
