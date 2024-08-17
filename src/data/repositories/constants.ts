@@ -172,6 +172,10 @@ export const positions = [
         label: 'Finance Officer',
     },
     {
+        value: 'fleet_manager',
+        label: 'Fleet Manager',
+    },
+    {
         value: 'gasman',
         label: 'Gasman',
     },
@@ -214,6 +218,10 @@ export const positions = [
     {
         value: 'secretary',
         label: 'Secretary',
+    },
+    {
+        value: 'support_staff',
+        label: 'Support Staff',
     },
     {
         value: 'taxi_operator',
@@ -272,7 +280,7 @@ export const civilStatuses = [
         value: 'single',
     },
     {
-        label: 'Maried',
+        label: 'Married',
         value: 'maried',
     },
     {

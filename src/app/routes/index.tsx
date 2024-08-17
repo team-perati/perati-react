@@ -60,6 +60,7 @@ import AllFiles from '../components/Storage/AllFiles'
 // import { HiUserGroup } from 'react-icons/hi2'
 import TeamLeaderDashboard from '../pages/Teams/TeamLeaderDashboard'
 import BookKeeperReports from '../pages/Accounting/BookKeeperReports'
+import SchedulingMobileView from '../pages/Scheduling/SchedulingMobileView'
 // import { BiStore } from 'react-icons/bi'
 // import StoreContainer from '../pages/Store/StoreContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
@@ -675,6 +676,22 @@ export const dispatcherRoutes: Array<MenuDataItem> = [
     },
 ]
 
+export const fleetMgrRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    {
+        name: 'Fleet Scheduling',
+        icon: <HomeFilled style={iconStyle} />,
+        key: 'home',
+        path: 'home',
+        element: <SchedulingMobileView />,
+    },
+]
 export const cashierRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',

@@ -12,7 +12,7 @@ import {
     LogoContainer,
     Para,
     Large,
-    Chat,
+    // Chat,
     Empty,
     FooterContainer,
     Language,
@@ -75,7 +75,7 @@ const Footer = ({ t }: any) => {
                                     `Do you have any question? Feel free to reach out.`
                                 )}
                             </Para>
-                            <Chat
+                            {/* <Chat
                                 onClick={() => {
                                     if (
                                         // @ts-ignore
@@ -91,7 +91,7 @@ const Footer = ({ t }: any) => {
                                 }}
                             >
                                 {t(`Let's Chat`)}
-                            </Chat>
+                            </Chat> */}
                             <Row wrap={false} gutter={[12, 12]}>
                                 <Col>
                                     <Para style={{ width: '100%' }}>
