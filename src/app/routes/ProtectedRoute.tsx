@@ -329,7 +329,7 @@ function ProtectedRoute(props: any) {
             <Modal open={showRelogin} onCancel={handleCancelRelogin}>
                 relogin
             </Modal>
-            <ChatButton />
+            {/* <ChatButton /> */}
             {welcomeOnboarding && (
                 <Modal
                     width={700}

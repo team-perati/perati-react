@@ -144,6 +144,10 @@ export const positions = [
         label: 'Assistant',
     },
     {
+        value: 'book_keeper',
+        label: 'Book Keeper',
+    },
+    {
         value: 'cashier',
         label: 'Cashier',
     },
@@ -166,6 +170,10 @@ export const positions = [
     {
         value: 'finance_officer',
         label: 'Finance Officer',
+    },
+    {
+        value: 'fleet_manager',
+        label: 'Fleet Manager',
     },
     {
         value: 'gasman',
@@ -212,6 +220,10 @@ export const positions = [
         label: 'Secretary',
     },
     {
+        value: 'support_staff',
+        label: 'Support Staff',
+    },
+    {
         value: 'taxi_operator',
         label: 'Taxi Operator',
     },
@@ -226,6 +238,11 @@ export const positions = [
     {
         value: 'treasurer',
         label: 'Treasurer',
+    },
+    
+    {
+        value: 'payroll_specialist',
+        label: 'Payroll Specialist',
     },
     {
         value: 'public_assistant_officer',
@@ -263,7 +280,7 @@ export const civilStatuses = [
         value: 'single',
     },
     {
-        label: 'Maried',
+        label: 'Married',
         value: 'maried',
     },
     {

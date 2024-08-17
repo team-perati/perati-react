@@ -57,6 +57,7 @@ export interface Team extends TeamSettings {
     //     [key: string]: TeamRole
     // }
     busPersonnelSalaryPercentage: boolean
+    expenseCategories: any[]
 }
 
 export const dividendPayoutFrequencyTypes = [

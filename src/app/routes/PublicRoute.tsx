@@ -117,14 +117,14 @@ const PublicRoute = (prop: any) => {
     //   const split = window.location.hostname.split('.')
     const host = split[0]
     useEffect(() => {
-        if (!isCompany) return
+        if (!user.activeTeam) return
         const getTeamData = async () => {
             // const queryParamsString = location.search.substring(1), // remove the "?" at the start
             //     searchParams = new URLSearchParams(queryParamsString),
             //     partnerCode = searchParams.get('partnerCode')
             // invitedBy = searchParams.get('invitedBy')
 
-            const teamData = await getTeam(host)
+            const teamData = await getTeam(user.activeTeam)
 
             dispatch(
                 updateTeamState({
@@ -135,7 +135,7 @@ const PublicRoute = (prop: any) => {
         }
         getTeamData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isCompany])
+    }, [user.activeTeam])
 
     useEffect(() => {
         const email = localStorage.getItem('email')

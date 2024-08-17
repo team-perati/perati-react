@@ -78,7 +78,7 @@ export interface Personnel extends Actions {
     activeTeam: string
     dontShowWelcomeMessage: boolean
     myTeams: string[]
-    role:
+     role:
         | 'accounting_manager'
         | 'administrative_staff'
         | 'chairman'
@@ -100,6 +100,9 @@ export interface Personnel extends Actions {
         | 'public_assistant_officer'
         | 'puj_operator'
         | 'washer'
+        | 'book_keeper'
+        | 'payroll_specialist'
+        | 'fleet_manager'
     phone: string
     photoUrl: string
     unpaidTrips: []
