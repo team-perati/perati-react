@@ -1,11 +1,9 @@
-import React, { useRef, useState } from 'react';
-import { ProFormDateRangePicker } from '@ant-design/pro-components';
-import { Row, Col, Segmented, Button, Grid } from 'antd';
-import { FaPrint } from 'react-icons/fa';
+import React, { useRef, useState } from 'react'
+import { ProFormDateRangePicker } from '@ant-design/pro-components'
+import { Row, Col, Segmented, Button, Grid } from 'antd'
+import { FaPrint } from 'react-icons/fa'
 
-BookKeeperReports.propTypes = {
-    
-};
+BookKeeperReports.propTypes = {}
 
 function BookKeeperReports(props) {
     const { xs } = Grid.useBreakpoint()
@@ -36,9 +34,7 @@ function BookKeeperReports(props) {
         expenseReport: {},
         collectionReport: {},
     })
-    const handlePrint = () => {
-
-    }
+    const handlePrint = () => {}
     const onSelect = async (data: any) => {
         setCurrentFilter(data)
     }
@@ -72,8 +68,7 @@ function BookKeeperReports(props) {
                         }}
                     />
                 </Col>
-                
-                
+
                 <Col xs={24} lg={12}>
                     {!xs && (
                         <Row justify={'end'}>
@@ -94,9 +89,8 @@ function BookKeeperReports(props) {
                     )}
                 </Col>
             </Row>
-            
         </div>
-    );
+    )
 }
 
-export default BookKeeperReports;
+export default BookKeeperReports

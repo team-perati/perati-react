@@ -1,5 +1,5 @@
 // import icon from '@ant-design/compatible/lib/icon'
-import { Row, Col, Card,  } from 'antd'
+import { Row, Col, Card } from 'antd'
 // import { Content } from 'antd/lib/layout/layout'
 // import { t } from 'i18next'
 // import { title } from 'process'
@@ -23,9 +23,7 @@ const Testimonials = ({ t, id }: any) => {
             <Fade direction="left">
                 <Row align="middle" id={id}>
                     <Col span={24}>
-                        <h6 style={{  }}>
-                            {t('Client Testimonials')}
-                        </h6>
+                        <h6 style={{}}>{t('Client Testimonials')}</h6>
                         <br />
                         <br />
                         <Marquee pauseOnHover>
@@ -44,24 +42,34 @@ const Testimonials = ({ t, id }: any) => {
                                                     style={{
                                                         width: 400,
                                                         height: '100%',
-                                                        borderRadius: 10, border: "3px solid black"
+                                                        borderRadius: 10,
+                                                        border: '3px solid black',
                                                     }}
                                                     title={
                                                         <div>
-                                                            <EllipsisOutlined style={{fontSize: 80, marginTop:-30}} />
+                                                            <EllipsisOutlined
+                                                                style={{
+                                                                    fontSize: 80,
+                                                                    marginTop:
+                                                                        -30,
+                                                                }}
+                                                            />
                                                         </div>
                                                     }
-                                                    
                                                     headStyle={{
-                                                        borderBottom: "3px solid black",
+                                                        borderBottom:
+                                                            '3px solid black',
                                                         height: 0,
-                                                        backgroundColor: "lightcyan",
-                                                        borderRadius: "10px 10px 0 0",
-                                                        padding: "0 24px"
+                                                        backgroundColor:
+                                                            'lightcyan',
+                                                        borderRadius:
+                                                            '10px 10px 0 0',
+                                                        padding: '0 24px',
                                                     }}
                                                     bodyStyle={{
                                                         height: '100%',
-                                                        padding: 32                                                    }}
+                                                        padding: 32,
+                                                    }}
                                                     // cover={
                                                     //     <Row>
                                                     //         <Col span={24}>
@@ -95,20 +103,7 @@ const Testimonials = ({ t, id }: any) => {
                                                     //     </Row>
                                                     // }
                                                 >
-                                                <MinPara >
-                                                    
-                                                <span
-                                                            style={{
-                                                                color: 'black',
-                                                                fontWeight:
-                                                                    'bolder',
-                                                                fontSize:
-                                                                    'larger',
-                                                            }}
-                                                        >
-                                                            <b>"</b>
-                                                        </span>
-                                                    {t(item.comment)}
+                                                    <MinPara>
                                                         <span
                                                             style={{
                                                                 color: 'black',
@@ -120,8 +115,19 @@ const Testimonials = ({ t, id }: any) => {
                                                         >
                                                             <b>"</b>
                                                         </span>
-                                                </MinPara>
-
+                                                        {t(item.comment)}
+                                                        <span
+                                                            style={{
+                                                                color: 'black',
+                                                                fontWeight:
+                                                                    'bolder',
+                                                                fontSize:
+                                                                    'larger',
+                                                            }}
+                                                        >
+                                                            <b>"</b>
+                                                        </span>
+                                                    </MinPara>
 
                                                     <Card.Meta
                                                         description={

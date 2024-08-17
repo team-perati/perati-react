@@ -961,7 +961,7 @@ function ShiftScheduler() {
                                         />
                                     </Col>
                                     <Col xs={24} md={12}>
-                                    <ProFormDigit
+                                        <ProFormDigit
                                             // addonBefore={<div>₱</div>}
                                             name="totalGasCost"
                                             label="GASOLINE"
@@ -976,11 +976,9 @@ function ShiftScheduler() {
                                     </Col>
                                 </Row>
 
-
                                 <Row gutter={[12, 0]}>
                                     <Col xs={24} md={12}>
-                                    
-                                    <ProFormDigit
+                                        <ProFormDigit
                                             // addonBefore={<div>₱</div>}
                                             rules={[
                                                 {
@@ -989,7 +987,6 @@ function ShiftScheduler() {
                                                         'This field is required',
                                                 },
                                             ]}
-                                            
                                             name="tripTicketCogon"
                                             label="Trip Ticket(COGON)"
                                         />
@@ -1010,7 +1007,6 @@ function ShiftScheduler() {
                                         />
                                     </Col>
                                 </Row>
-                           
 
                                 <Row gutter={[12, 0]}>
                                     <Col xs={24} md={12}>
@@ -1037,15 +1033,12 @@ function ShiftScheduler() {
                                                         'This field is required',
                                                 },
                                             ]}
-                                            
                                             name="miscellaneousExpenses"
                                             label="Others/Meals"
                                             // addonAfter={'each'}
                                         />
                                     </Col>
                                 </Row>
-
-                                
 
                                 <Row gutter={[12, 0]}>
                                     <Col xs={24} md={12}>
@@ -1078,8 +1071,6 @@ function ShiftScheduler() {
                                         />
                                     </Col>
                                 </Row>
-                                
-                                
 
                                 <Row gutter={[12, 0]}>
                                     <Col xs={24} md={12}>
@@ -1912,7 +1903,7 @@ function ShiftScheduler() {
                                 '-'
                             )[0] + date.format('-YYYY-MM-DD')
                         let newEvents = [...newReservations]
-                        const found = newEvents.find((ev: any,) => {
+                        const found = newEvents.find((ev: any) => {
                             if (ev.custom === employeeId) {
                                 return true
                             }

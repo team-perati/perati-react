@@ -98,7 +98,7 @@ function ExpensesContainer() {
     const [updateExpenseData, setUpdateExpenseData] = useState<any>({
         show: false,
     })
-    
+
     // const [yearlyExpenses, setYearlyExpenses] = useState<number>(0)
     // const [yearlyExpense, setYearlyExpense] = useState<Expense[]>([])
     // const [toSearch] = useState('')
