@@ -96,18 +96,24 @@ interface ForPrint {
 //     backgroundColor: '#7dbcea',
 // };
 function VehiclesDriversContainer() {
-    const { styles, activeTeam, teamName, routeNames, selectedVehicleId, isAdmin } =
-        useAppSelector(
-            (state) => ({
-                styles: state.styles,
-                activeTeam: state.team.selectedTeamData.partnerCode,
-                teamName: state.team.selectedTeamData.name,
-                routeNames: state.team.selectedTeamData.routeNames,
-                selectedVehicleId: state.vehicle.selectedVehicleId,
-                isAdmin: state.auth.user.partnerCode === "perati"
-            }),
-            shallowEqual
-        )
+    const {
+        styles,
+        activeTeam,
+        teamName,
+        routeNames,
+        selectedVehicleId,
+        isAdmin,
+    } = useAppSelector(
+        (state) => ({
+            styles: state.styles,
+            activeTeam: state.team.selectedTeamData.partnerCode,
+            teamName: state.team.selectedTeamData.name,
+            routeNames: state.team.selectedTeamData.routeNames,
+            selectedVehicleId: state.vehicle.selectedVehicleId,
+            isAdmin: state.auth.user.partnerCode === 'perati',
+        }),
+        shallowEqual
+    )
     // const [selectedVehicle, setSelectedVehicle] = useState<string>('')
 
     const navigate = useNavigate()
@@ -1258,58 +1264,59 @@ function VehiclesDriversContainer() {
             </Modal>
             {/* <Scheduling /> */}
             {xs && <br />}
-            {isAdmin && <Row
-                style={{
-                    padding: 24,
-                }}
-            >
-                <Col xs={12} md={6} lg={4}>
-                    <ProCard
-                        hoverable
-                        style={{
-                            maxHeight: 100,
-                            cursor: 'pointer',
-                        }}
-                        bodyStyle={{
-                            maxHeight: 100,
-                            padding: 16,
-                        }}
-                        onClick={handleNewVehicle}
-                        colSpan={xs ? 100 : '200px'}
-                    >
-                        <Row
-                            justify={'center'}
-                            align={'middle'}
-                            style={{ height: 34 }}
+            {isAdmin && (
+                <Row
+                    style={{
+                        padding: 24,
+                    }}
+                >
+                    <Col xs={12} md={6} lg={4}>
+                        <ProCard
+                            hoverable
+                            style={{
+                                maxHeight: 100,
+                                cursor: 'pointer',
+                            }}
+                            bodyStyle={{
+                                maxHeight: 100,
+                                padding: 16,
+                            }}
+                            onClick={handleNewVehicle}
+                            colSpan={xs ? 100 : '200px'}
                         >
-                            <Col>
-                                <CarFilled
-                                    style={{
-                                        fontSize: xs ? 16 : 28,
-                                        color: styles.primary,
-                                    }}
-                                />
-                            </Col>
-                        </Row>
-                        <Row justify={'center'} align={'middle'}>
-                            <Col>
-                                <Button
-                                    style={{
-                                        color: styles.primary,
-                                        fontSize: xs ? 16 : 20,
-                                        padding: 0,
-                                    }}
-                                    type={'text'}
-                                    onClick={handleNewVehicle}
-                                >
-                                    Add Bus
-                                </Button>
-                            </Col>
-                        </Row>
-                    </ProCard>
-                </Col>
-                {/* <Col xs={12} md={6} lg={4}> */}
-                {/* <ProCard
+                            <Row
+                                justify={'center'}
+                                align={'middle'}
+                                style={{ height: 34 }}
+                            >
+                                <Col>
+                                    <CarFilled
+                                        style={{
+                                            fontSize: xs ? 16 : 28,
+                                            color: styles.primary,
+                                        }}
+                                    />
+                                </Col>
+                            </Row>
+                            <Row justify={'center'} align={'middle'}>
+                                <Col>
+                                    <Button
+                                        style={{
+                                            color: styles.primary,
+                                            fontSize: xs ? 16 : 20,
+                                            padding: 0,
+                                        }}
+                                        type={'text'}
+                                        onClick={handleNewVehicle}
+                                    >
+                                        Add Bus
+                                    </Button>
+                                </Col>
+                            </Row>
+                        </ProCard>
+                    </Col>
+                    {/* <Col xs={12} md={6} lg={4}> */}
+                    {/* <ProCard
                         hoverable
                         style={{
                             maxHeight: 100,
@@ -1353,56 +1360,56 @@ function VehiclesDriversContainer() {
                             </Col>
                         </Row>
                     </ProCard> */}
-                {/* </Col> */}
-                <Col xs={12} md={6} lg={4}>
-                    <ProCard
-                        hoverable
-                        style={{
-                            maxHeight: 100,
-                            cursor: 'pointer',
-                        }}
-                        bodyStyle={{
-                            maxHeight: 100,
-                            padding: 16,
-                        }}
-                        onClick={handlePrintShow}
-                        colSpan={xs ? 100 : '200px'}
-                    >
-                        <Row
-                            justify={'center'}
-                            align={'middle'}
-                            style={{ height: 34 }}
+                    {/* </Col> */}
+                    <Col xs={12} md={6} lg={4}>
+                        <ProCard
+                            hoverable
+                            style={{
+                                maxHeight: 100,
+                                cursor: 'pointer',
+                            }}
+                            bodyStyle={{
+                                maxHeight: 100,
+                                padding: 16,
+                            }}
+                            onClick={handlePrintShow}
+                            colSpan={xs ? 100 : '200px'}
                         >
-                            <Col>
-                                <PrinterFilled
-                                    style={{
-                                        fontSize: xs ? 16 : 28,
-                                        color: styles.primary,
-                                    }}
-                                />
-                            </Col>
-                        </Row>
-                        <Row justify={'center'} align={'middle'}>
-                            <Col>
-                                <Button
-                                    style={{
-                                        color: styles.primary,
-                                        fontSize: xs ? 16 : 20,
-                                        padding: 0,
-                                    }}
-                                    type={'text'}
-                                    onClick={handlePrintShow}
-                                >
-                                    Print Schedule
-                                </Button>
-                            </Col>
-                        </Row>
-                    </ProCard>
-                </Col>
+                            <Row
+                                justify={'center'}
+                                align={'middle'}
+                                style={{ height: 34 }}
+                            >
+                                <Col>
+                                    <PrinterFilled
+                                        style={{
+                                            fontSize: xs ? 16 : 28,
+                                            color: styles.primary,
+                                        }}
+                                    />
+                                </Col>
+                            </Row>
+                            <Row justify={'center'} align={'middle'}>
+                                <Col>
+                                    <Button
+                                        style={{
+                                            color: styles.primary,
+                                            fontSize: xs ? 16 : 20,
+                                            padding: 0,
+                                        }}
+                                        type={'text'}
+                                        onClick={handlePrintShow}
+                                    >
+                                        Print Schedule
+                                    </Button>
+                                </Col>
+                            </Row>
+                        </ProCard>
+                    </Col>
 
-                {/* <ProCard.Divider type={'vertical'} /> */}
+                    {/* <ProCard.Divider type={'vertical'} /> */}
 
-                {/* <ProCard
+                    {/* <ProCard
                     hoverable
                     style={{
                         maxHeight: 100,
@@ -1441,7 +1448,8 @@ function VehiclesDriversContainer() {
                         </Col>
                     </Row>
                 </ProCard> */}
-            </Row>}
+                </Row>
+            )}
             <Layout>
                 <Layout.Header
                     style={{
@@ -1459,7 +1467,7 @@ function VehiclesDriversContainer() {
                             // backgroundColor: '#fbfbfb',
                             marginTop: 4,
                         }}
-                        theme='dark'
+                        theme="dark"
                         mode="horizontal"
                         selectedKeys={[currentRoute]}
                         onClick={(menuInfo) => setCurrentRoute(menuInfo.key)}

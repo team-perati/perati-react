@@ -61,6 +61,7 @@ import AllFiles from '../components/Storage/AllFiles'
 import TeamLeaderDashboard from '../pages/Teams/TeamLeaderDashboard'
 import BookKeeperReports from '../pages/Accounting/BookKeeperReports'
 import SchedulingMobileView from '../pages/Scheduling/SchedulingMobileView'
+import BusDailyCollectionMobileView from '../pages/Treasurer/BusDailyCollectionMobileView'
 // import { BiStore } from 'react-icons/bi'
 // import StoreContainer from '../pages/Store/StoreContainer'
 // import ProductsContainer from '../pages/Products/ProductsContainer'
@@ -355,7 +356,6 @@ export const acRoutes: Array<MenuDataItem> = [
     },
 ]
 
-
 export const bookKeeperRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',
@@ -365,7 +365,6 @@ export const bookKeeperRoutes: Array<MenuDataItem> = [
         element: <ChangePassword />,
     },
     // PerformanceSnapshot,
-    
     {
         name: 'Summary Reports',
         key: 'home',
@@ -816,11 +815,11 @@ export const treasurerRoutes: Array<MenuDataItem> = [
         element: <ChangePassword />,
     },
     {
-        name: 'Home',
+        name: 'Daily Collection',
         icon: <HomeFilled style={iconStyle} />,
         key: 'home',
         path: 'home',
-        element: <ExpensesContainer />,
+        element: <BusDailyCollectionMobileView />,
     },
 ]
 

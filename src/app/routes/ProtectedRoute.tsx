@@ -426,10 +426,7 @@ function ProtectedRoute(props: any) {
                 menuDataRender={() => {
                     return props.paths
                 }}
-                subMenuItemRender={(
-                    item: any,
-                    dom: ReactNode,
-                ) => {
+                subMenuItemRender={(item: any, dom: ReactNode) => {
                     // eslint-disable-next-line no-console
                     // console.log(submenuProps, item)
 
@@ -514,9 +511,7 @@ function ProtectedRoute(props: any) {
                     padding: 0,
                 }}
                 logo={<img src={logo} style={{ height: 28 }} alt="" />}
-                headerTitleRender={() => (
-                    <ProtectedHeaderTitle />
-                )}
+                headerTitleRender={() => <ProtectedHeaderTitle />}
                 // headerContentRender={() =>
                 //     xs && <TeamHeader sizeLevel={5} withAvatar={false} />
                 // }

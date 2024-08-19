@@ -31,7 +31,7 @@ const RightBlock = ({
                 <Row justify="space-between" align="middle" id={id}>
                     <Col lg={11} md={11} sm={11} xs={24}>
                         <ContentWrapper>
-                            <h6 style={{fontWeight: "bold"}}>{t(title)}</h6>
+                            <h6 style={{ fontWeight: 'bold' }}>{t(title)}</h6>
                             <Content>{t(content)}</Content>
                             <Row>
                                 {typeof button === 'object' &&
