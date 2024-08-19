@@ -898,7 +898,7 @@ function ShiftScheduler() {
                                     <Typography.Text
                                         style={{ fontWeight: 'bolder' }}
                                     >
-                                        Daily Bus Collection
+                                        Shift Details
                                     </Typography.Text>
                                 }
                             >
@@ -950,7 +950,7 @@ function ShiftScheduler() {
                                         <ProFormDigit
                                             // addonBefore={'₱'}
                                             name="cashCollected"
-                                            label="Daily Income"
+                                            label="Cash Revenue"
                                             rules={[
                                                 {
                                                     required: true,
@@ -963,8 +963,8 @@ function ShiftScheduler() {
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
-                                            name="totalGasCost"
-                                            label="GASOLINE"
+                                            name="cardRevenue"
+                                            label="Card Revenue"
                                             rules={[
                                                 {
                                                     required: true,
@@ -980,6 +980,8 @@ function ShiftScheduler() {
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
+                                            name="totalCashReceived"
+                                            label="Cash Received"
                                             rules={[
                                                 {
                                                     required: true,
@@ -987,22 +989,14 @@ function ShiftScheduler() {
                                                         'This field is required',
                                                 },
                                             ]}
-                                            name="tripTicketCogon"
-                                            label="Trip Ticket(COGON)"
+                                            // addonAfter={'each'}
                                         />
                                     </Col>
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="tripTicketCanitoan"
-                                            label="Trip Ticket(CANITOAN)"
+                                            name="totalRoundTrips"
+                                            label="Total Round Trips"
                                             // addonAfter={'each'}
                                         />
                                     </Col>
@@ -1012,6 +1006,30 @@ function ShiftScheduler() {
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
+                                            name="totalPassengers"
+                                            label="No. of Passengers"
+                                            // addonAfter={'each'}
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}></Col>
+                                </Row>
+                            </ProForm.Item>
+
+                            <ProForm.Item
+                                label={
+                                    <Typography.Text
+                                        style={{ fontWeight: 'bolder' }}
+                                    >
+                                        Unit Expense
+                                    </Typography.Text>
+                                }
+                            >
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            name="totalGasCost"
+                                            label="Gas Cost"
                                             rules={[
                                                 {
                                                     required: true,
@@ -1019,8 +1037,37 @@ function ShiftScheduler() {
                                                         'This field is required',
                                                 },
                                             ]}
-                                            name="terminalFee"
-                                            label="Terminal Fee"
+                                        />
+                                    </Col>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonAfter={'Liter'}
+                                            name="totalGasConsumed"
+                                            label="Gas Equivalent in Liters"
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <Row gutter={[12, 0]}>
+                                    <Col xs={24} md={12}>
+                                        <ProFormDigit
+                                            // addonBefore={<div>₱</div>}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message:
+                                                        'This field is required',
+                                                },
+                                            ]}
+                                            name="dispatchingCost"
+                                            label="Dispatching Cost"
                                         />
                                     </Col>
                                     <Col xs={24} md={12}>
@@ -1034,76 +1081,13 @@ function ShiftScheduler() {
                                                 },
                                             ]}
                                             name="miscellaneousExpenses"
-                                            label="Others/Meals"
+                                            label="Miscellaneous Expenses"
                                             // addonAfter={'each'}
                                         />
                                     </Col>
                                 </Row>
 
                                 <Row gutter={[12, 0]}>
-                                    <Col xs={24} md={12}>
-                                        <ProFormDigit
-                                            // addonBefore={<div>₱</div>}
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="managementFee"
-                                            label="Management Fee"
-                                        />
-                                    </Col>
-                                    <Col xs={24} md={12}>
-                                        <ProFormDigit
-                                            // addonBefore={<div>₱</div>}
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="afcsFee"
-                                            label="AFCS FEE"
-                                            // addonAfter={'each'}
-                                        />
-                                    </Col>
-                                </Row>
-
-                                <Row gutter={[12, 0]}>
-                                    <Col xs={24} md={12}>
-                                        <ProFormDigit
-                                            // addonBefore={<div>₱</div>}
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="busMaintenance"
-                                            label="Bus Maintenance"
-                                        />
-                                    </Col>
-                                    <Col xs={24} md={12}>
-                                        <ProFormDigit
-                                            // addonBefore={<div>₱</div>}
-                                            rules={[
-                                                {
-                                                    required: true,
-                                                    message:
-                                                        'This field is required',
-                                                },
-                                            ]}
-                                            name="busCleaning"
-                                            label="Bus Cleaning"
-                                            // addonAfter={'each'}
-                                        />
-                                    </Col>
-                                </Row>
-                                {/* <Row gutter={[12, 0]}>
                                     <Col xs={24} md={12}>
                                         <ProFormDigit
                                             // addonBefore={<div>₱</div>}
@@ -1111,7 +1095,7 @@ function ShiftScheduler() {
                                             label="Current Odometer of Vehicle in KM"
                                         />
                                     </Col>
-                                </Row> */}
+                                </Row>
                             </ProForm.Item>
                             <ProForm.Item
                                 label={
@@ -1334,7 +1318,7 @@ function ShiftScheduler() {
                                                     //     showRevenueBreakdown()
                                                     // }
                                                     >
-                                                        Daily Income
+                                                        Gross Revenue
                                                     </Typography.Text>
                                                 }
                                                 // style={{
@@ -1903,7 +1887,7 @@ function ShiftScheduler() {
                                 '-'
                             )[0] + date.format('-YYYY-MM-DD')
                         let newEvents = [...newReservations]
-                        const found = newEvents.find((ev: any) => {
+                        const found = newEvents.find((ev: any,) => {
                             if (ev.custom === employeeId) {
                                 return true
                             }
