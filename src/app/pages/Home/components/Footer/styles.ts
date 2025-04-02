@@ -46,7 +46,8 @@ export const LogoContainer = styled('div')`
 export const Para = styled('div')`
     color: #18216d;
     font-size: 14px;
-    width: 70%;
+    width: 100%;
+    text-align: left;
 `
 
 export const Large = styled(Link)<any>`
@@ -130,7 +131,7 @@ export const Language = styled('h4')`
     font-size: 22px;
     text-transform: capitalize;
     color: #18216d;
-
+    text-align: left;
     @media screen and (max-width: 414px) {
         padding: 1.5rem 0;
     }

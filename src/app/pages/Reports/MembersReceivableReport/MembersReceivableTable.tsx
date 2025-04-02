@@ -98,7 +98,6 @@ import { useNavigate } from 'react-router-dom'
 
 const MembersReceivableTable = ({
     data,
-    currentMonth,
     shareDividendFrequency,
 }: {
     data: Array<Member>

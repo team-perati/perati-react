@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 // import PeratiLandingPage from './PeratiLandingPage/PeratiLandingPage'
 import Home from './pages/Home'
 import { Styles } from './styles'
+// import Landing from '@/app/components/Landing'
 
 const LandingHome = () => {
     const [isCompany, setIsCompany] = useState(false)
@@ -17,6 +18,7 @@ const LandingHome = () => {
         <div>
             <Styles />
             <Home />
+            {/* <Landing /> */}
             {/* {isCompany && <ClientLandingPage />} */}
         </div>
     )

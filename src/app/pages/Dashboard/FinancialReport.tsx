@@ -144,7 +144,6 @@ function FinancialReport() {
         })
 
         return () => unsub()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     const onSelect = async (data: any) => {
         setCurrentFilter(data)
@@ -308,7 +307,6 @@ function FinancialReport() {
             return
         }
         mainQuery()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentFilter, activeTeam, reports.start, reports.end])
 
     const [costOfSales, setCostOfSales] = useState<{
@@ -878,7 +876,7 @@ function FinancialReport() {
                             ref: ref,
                             open: open,
                             onOpenChange: (val) => setOpen(val),
-                            onChange: (vals, format) => {
+                            onChange: (vals, ) => {
                                 // eslint-disable-next-line no-console
                                 // console.log(vals, format, ref.current)
                                 if (!vals) {

@@ -128,7 +128,7 @@ const MyPersonnel = () => {
             // specify the condition of filtering result
             // here is that finding the name started with `value`
             width: '50%',
-            render: (text: string, data: TeamMember) => {
+            render: (text: string, ) => {
                 const val = positions.find((pos) => pos.value === text)
                 return <div>{val?.label || text}</div>
             },
@@ -451,10 +451,6 @@ const MyPersonnel = () => {
             // console.log(values, resp)
         }
     }
-    useEffect(() => {
-        // setCurrentFilters(filters)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
     useEffect(() => {
         let timeout: any
         if (toSearch) {

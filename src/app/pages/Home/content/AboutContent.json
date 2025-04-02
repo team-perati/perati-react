@@ -1,26 +1,21 @@
 {
-    "title": "Our Solution",
-    "text": "Discover how PERATI's innovative features can transform your fleet management processes.",
+    "title": "More Than Just Fare Collection",
+    "text": "Assembled in Cagayan de Oro, solidifying our commitment to exceptional after-sales support.",
     "section": [
         {
-            "title": "Optimized Workflows",
-            "content": "Efficient and effective workflows that align with your business needs and goals.",
-            "icon": "landing/Optimized Workflow.webp"
-        },
-        {
-            "title": "Integrated Management",
-            "content": "A unified platform that centralizes all aspects of fleet management for seamless operations.",
+            "title": "DECENTRALIZED",
+            "content": "Move away from centralized systems and gain full control over how your revenue is allocated. This ensures that you can prioritize payments as you see fit.",
             "icon": "landing/Integrated Management.webp"
         },
         {
-            "title": "Dedicated Support",
-            "content": "Our team is committed to providing exceptional support to ensure your success and satisfaction.",
-            "icon": "landing/Dedicated Support.webp"
+            "title": "FLEXIBLE",
+            "content": "From subscriptions to one-time payment options, this ensures your fleet can adapt to the evolving demands of your passengers.",
+            "icon": "landing/Optimized Workflow.webp"
         },
         {
-            "title": "Automated Insights",
-            "content": "Leverage intelligent automation tools to gain valuable insights and drive proactive decision-making.",
-            "icon": "landing/AutomatedInsights.webp"
+            "title": "INNOVATIVE",
+            "content": "Commuters can answer questions about your fleet and submit their responses via a platform, earning points and free rides for their contributions.",
+            "icon": "landing/Dedicated Support.webp"
         }
     ]
 }

@@ -55,7 +55,6 @@ const PersonnelContainer = () => {
             )
         })
         return () => unsub()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTeam])
     return (
         <div>
