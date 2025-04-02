@@ -8,7 +8,7 @@ import {
     RightBlockContainer,
     Content,
     ContentWrapper,
-    ButtonWrapper,
+    // ButtonWrapper,
 } from './styles'
 
 const RightBlock = ({

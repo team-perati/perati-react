@@ -1,10 +1,10 @@
 {
-    "title": "Streamline. Optimize. Analyze.",
-    "text": "PERATI integrates HR Information System, Fleet Scheduling and Rostering, and Financial Monitoring and Tracking into a comprehensive, all-in-one platform. It provides detailed analytics and reports based on end-shift data, streamlining operations and enhancing decision-making.",
+    "title": "The All-in-One Automated Fare Collection System",
+    "text": "FAREati: Transforming Every Commute Into a Seamless Experience.",
     "button": [
         {
             "title": "Learn More",
-            "scroll": "contact"
+            "scroll": "footer"
         }
     ]
 }

@@ -5,6 +5,7 @@ import {
     ProFormDigit,
     ProFormSelect,
     ProFormText,
+    ProFormTextArea,
     // ProFormTextArea,
 } from '@ant-design/pro-components'
 import {
@@ -272,37 +273,6 @@ function NewCapEx({ onClose, title }: NewCapExProps) {
                             label="Cost"
                             placeholder="Please Enter"
                         /> */}
-                        <ProFormText
-                            rules={[
-                                {
-                                    required: true,
-                                    type: 'number',
-                                    message: 'This field is required',
-                                },
-                            ]}
-                            name="amount"
-                            label="Code"
-                            placeholder="Please Enter"
-                        />
-                    </Col>
-                </Row>
-
-                <Row wrap={false} gutter={[12, 12]}>
-                    <Col span={12}>
-                        <ProFormDigit
-                            rules={[
-                                {
-                                    required: true,
-                                    type: 'number',
-                                    message: 'This field is required',
-                                },
-                            ]}
-                            name="amount"
-                            label="Price per Piece"
-                            placeholder="Please Enter"
-                        />
-                    </Col>
-                    <Col span={12}>
                         <ProFormSelect
                             placeholder={'Select account'}
                             label={'Product Category'}
@@ -392,7 +362,39 @@ function NewCapEx({ onClose, title }: NewCapExProps) {
                         />
                     </Col>
                 </Row>
-                {/* <ProFormTextArea
+
+                <Row wrap={false} gutter={[12, 12]}>
+                    <Col span={12}>
+                        <ProFormDigit
+                            rules={[
+                                {
+                                    required: true,
+                                    type: 'number',
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name="amount"
+                            label="Price per Piece"
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+                    <Col span={12}>
+                        
+                    <ProFormText
+                            rules={[
+                                {
+                                    required: true,
+                                    type: 'number',
+                                    message: 'This field is required',
+                                },
+                            ]}
+                            name="numberOfPieces"
+                            label="# of Pieces"
+                            placeholder="Please Enter"
+                        />
+                    </Col>
+                </Row>
+                <ProFormTextArea
                     rules={[
                         {
                             required: true,
@@ -400,11 +402,11 @@ function NewCapEx({ onClose, title }: NewCapExProps) {
                         },
                     ]}
                     name={'purpose'}
-                    label={'Purpose'}
+                    label={'Notes'}
                     style={{
                         width: '100%',
                     }}
-                /> */}
+                />
 
                 <Row gutter={[12, 12]}>
                     <Col span={12}>
@@ -427,15 +429,15 @@ function NewCapEx({ onClose, title }: NewCapExProps) {
                         />
                     </Col>
                     <Col span={12}>
-                        {/* <ProFormText
+                        <ProFormText
                             rules={[]}
                             name="chequeNumber"
                             label="Cheque No."
                             placeholder="Please Enter"
-                        /> */}
+                        />
                     </Col>
 
-                    {/* <ProFormDatePicker
+                    <ProFormDatePicker
                         fieldProps={{
                             format: 'MMMM DD, YYYY',
                         }}
@@ -450,8 +452,22 @@ function NewCapEx({ onClose, title }: NewCapExProps) {
                         name={'releaseDate'}
                         label={'Release Date'}
                         initialValue={moment()}
-                    /> */}
+                    />
                 </Row>
+                
+                <ProFormTextArea
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //         message: 'This field is required',
+                    //     },
+                    // ]}
+                    name={'purpose'}
+                    label={'Purpose'}
+                    style={{
+                        width: '100%',
+                    }}
+                />
             </ModalForm>
         </div>
     )

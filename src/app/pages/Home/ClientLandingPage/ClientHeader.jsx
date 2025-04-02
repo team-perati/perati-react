@@ -57,7 +57,7 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
       <nav
         style={{
           height: 80,
-          padding: isMobile ? 0 : '24px 40px 0',
+          padding: isMobile ? 0 : '24px 40px 24px',
           display: 'flex',
           alignItems: 'center',
           width: '100%',
@@ -79,12 +79,6 @@ const ClientHeader = ({ isFirstScreen, isMobile }) => {
                 <Col style={{ 
                   display: isMobile ? 'none' : 'block'
                 }}>
-                  <h6 style={{marginBottom: 0, fontSize: 22, fontWeight: 'bold', color: "#281A39"}}>
-                    PERATI
-                  </h6>
-                  <h6 style={{fontSize: 14, fontWeight: 'bold', color: "#281A39"}}>
-                    Streamline. Optimize. Analyze.
-                  </h6>
                 </Col>
 </Row>
               {/* )} */}
