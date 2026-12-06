@@ -65,6 +65,7 @@ import {
     protectedRoutes,
     teamLeaderRoutes,
     treasurerRoutes,
+    accountingRoutes
 } from './routes'
 import PublicRoute from './routes/PublicRoute'
 import { isLoggedIn, setAuthState } from './redux/auth/auth.slice'
@@ -192,6 +193,9 @@ const RouteManager = () => {
                 // @ts-ignore
             } else if (userRole === 'cashier') {
                 paths = cashierRoutes
+                // @ts-ignore
+            } else if (userRole === 'accounting') {
+                paths = accountingRoutes
                 // @ts-ignore
             } else if (userRole === 'team_leader') {
                 paths = teamLeaderRoutes

@@ -439,6 +439,36 @@ export const defaultRoutes: Array<MenuDataItem> = [
         element: <PersonnelDashboard />,
     },
 ]
+export const accountingRoutes: Array<MenuDataItem> = [
+    {
+        // name: 'My Account',
+        // icon: <DollarOutlined style={iconStyle} />,
+        // key: 'settings-userid',
+        path: 'settings/:userId',
+        element: <ChangePassword />,
+    },
+    // {
+    //     name: 'Home',
+    //     key: 'home',
+    //     path: 'home',
+    //     icon: <HomeFilled style={iconStyle} />,
+    //     element: <PersonnelDashboard />,
+    // },
+    {
+        name: 'Home',
+        key: 'home',
+        path: 'home',
+        icon: <HomeFilled style={iconStyle} />,
+        element: <FinancialReport />,
+    },
+    {
+        name: 'Finance',
+        icon: <FaBook style={iconStyle} />,
+        key: 'finance',
+        path: 'finance',
+        element: <ExpensesContainer />,
+    },
+]
 export const protectedRoutes: Array<MenuDataItem> = [
     {
         // name: 'My Account',
